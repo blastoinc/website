@@ -131,7 +131,10 @@ for (const [slug, description, file = slug] of chapters) {
   const chapter = readFileSync(join(toolchain, "docs/language", file + ".md"), "utf8")
     .replaceAll("\r\n", "\n").trim()
     .replaceAll("https://blasto.dev/#", "https://blasto.dev/blasto/#")
-    .replaceAll("](language/", "](https://github.com/blastoinc/blasto/blob/main/docs/language/");
+    .replaceAll("](language/", "](https://github.com/blastoinc/blasto/blob/main/docs/language/")
+    .replaceAll("Blasto AI", "Blasto Vibe")
+    .replaceAll("blasto333", "blastoinc")
+    .replaceAll("foreman.blasto.dev", "core.blasto.dev");
   const title = chapter.match(/^# (.+)$/m)[1];
   publish("docs/" + slug + ".md", chapter + "\n");
   index.push("- [" + title + "](https://blasto.dev/docs/" + slug + ".md): " + description);
