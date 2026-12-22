@@ -10,7 +10,7 @@ export const copy = {
     account: "Account and workspace", name: "Full name", email: "Work email", company: "Company or workspace name",
     next: "Continue", billing: "Manage existing billing", portal: "Manage billing", steps: "Next steps",
     web: "Open Blasto on the web", vibe: "Download the Blasto Vibe Flutter app", bots: "Download the Blasto Bots Flutter app",
-    setup: "Setup guide", month: "month", year: "year", noCard: "{days} days free. No card required. Pay only if you subscribe.",
+    help: "For setup instructions, open Help & Docs in the app.", month: "month", year: "year", noCard: "{days} days free. No card required. Pay only if you subscribe.",
     withCard: "Free for {days} days, then billed automatically.", now: "Billing begins at checkout.",
     invalid_promo: "Check the promo code and try again.", trial_already_started: "A trial already exists for this email and plan.",
     rate_limited: "Too many attempts. Try again in 10 minutes.", error: "Unable to continue. Check your details and try again.",
@@ -18,7 +18,7 @@ export const copy = {
     preview: "Preview only. No live access or charges.", active: "Subscription active", trialing: "Trial active",
     pending: "Awaiting confirmation", workspace: "Workspace", license: "License", start: "Started", end: "Period ends",
     mail: "Check your email for access details.", wait: "Refresh to check provisioning or look for an email from Blasto Inc.",
-    home: "Home", pricing: "Pricing", docs: "Docs", updates: "Updates", contact: "Contact", sign: "Sign Up", startTrial: "Start Trial",
+    home: "Home", pricing: "Pricing", updates: "Updates", contact: "Contact", sign: "Sign Up", startTrial: "Start Trial",
   },
   es: {
     signup: "Configura tu suscripción", trial: "Empieza tu prueba gratuita de {days} días", success: "Tu espacio de Blasto",
@@ -31,7 +31,7 @@ export const copy = {
     account: "Cuenta y espacio de trabajo", name: "Nombre completo", email: "Correo de trabajo", company: "Empresa o espacio de trabajo",
     next: "Continuar", billing: "Gestionar la facturación existente", portal: "Gestionar facturación", steps: "Próximos pasos",
     web: "Abrir Blasto en la web", vibe: "Descargar la aplicación Flutter de Blasto Vibe", bots: "Descargar la aplicación Flutter de Blasto Bots",
-    setup: "Guía de configuración", month: "mes", year: "año", noCard: "{days} días gratis sin tarjeta. Solo pagas si te suscribes.",
+    help: "Para ver los pasos de configuración, abre Ayuda y documentación en la aplicación.", month: "mes", year: "año", noCard: "{days} días gratis sin tarjeta. Solo pagas si te suscribes.",
     withCard: "{days} días gratis y después cobro automático.", now: "La facturación comienza al pagar.",
     invalid_promo: "Comprueba el código promocional e inténtalo de nuevo.", trial_already_started: "Ya existe una prueba para este correo y plan.",
     rate_limited: "Demasiados intentos. Vuelve a intentarlo en 10 minutos.", error: "No se pudo continuar. Revisa los datos e inténtalo de nuevo.",
@@ -39,7 +39,7 @@ export const copy = {
     preview: "Vista previa sin acceso real ni cargos.", active: "Suscripción activa", trialing: "Prueba activa",
     pending: "Pendiente de confirmación", workspace: "Espacio de trabajo", license: "Licencia", start: "Inicio", end: "Fin del período",
     mail: "Consulta tu correo para obtener los datos de acceso.", wait: "Actualiza la página o busca un correo de Blasto Inc para confirmar el acceso.",
-    home: "Inicio", pricing: "Precios", docs: "Documentación", updates: "Novedades", contact: "Contacto", sign: "Registrarse", startTrial: "Iniciar prueba",
+    home: "Inicio", pricing: "Precios", updates: "Novedades", contact: "Contacto", sign: "Registrarse", startTrial: "Iniciar prueba",
   },
 };
 const region = lang => lang === "es" ? "es-ES" : "en-US";
@@ -71,7 +71,7 @@ function init() {
     $("language").value = lang;
     for (const el of document.querySelectorAll("[data-copy]")) el.textContent = text(el.dataset.copy).replace("{days}", days());
     document.title = document.querySelector("h1").textContent + " · Blasto Inc";
-    const links = { "/": "home", "/pricing/": "pricing", "/docs/": "docs", "/updates/": "updates",
+    const links = { "/": "home", "/pricing/": "pricing", "/updates/": "updates",
       "/contact/": "contact", "/signup/": "sign", "/trial/": "startTrial" };
     for (const el of document.querySelectorAll("nav a,footer a:not(.wordmark)")) {
       if (el.origin === location.origin && links[el.pathname]) el.textContent = text(links[el.pathname]);
@@ -116,9 +116,12 @@ function init() {
       $("details").append(label, item);
     }
     for (const id of ["web", "vibe", "bots"]) {
-      const link = id === "web" ? receipt?.onboarding?.web_url : receipt?.onboarding?.mobile_apps[id];
-      if (link) $(id).href = link;
-      if ($(id).pathname === "/docs/") $(id).textContent = text("setup") + " · " + (id === "web" ? "Blasto" : id === "vibe" ? "Blasto Vibe" : "Blasto Bots");
+      const link = id === "web" ? receipt?.onboarding?.web_url : receipt?.onboarding?.mobile_apps?.[id];
+      // Keep the product links for previews and older receipts with relative setup URLs.
+      if (link?.startsWith("https://")) {
+        $(id).href = link;
+        $(id).textContent = text(id);
+      }
     }
   }
   $("language").onchange = () => {

@@ -60,7 +60,8 @@ test("sandbox trial, normalized duplicate protection and separate plan", async (
   const data = await call("signup/trial", account, {}, 201);
   assert.equal(data.mode, "sandbox");
   assert.equal(Date.parse(data.trial.expires_at)-Date.parse(data.trial.started_at), 14*86400000);
-  assert.ok(data.onboarding.mobile_apps.bots);
+  assert.equal(data.onboarding.web_url, "/pulse/");
+  assert.deepEqual(data.onboarding.mobile_apps, { vibe: "/vibe/", bots: "/bots/" });
   const duplicate = await call("signup/trial", { ...account, email:" ANA@example.org " }, {}, 409);
   assert.equal(duplicate.error.code, "trial_already_started");
   const second = await call("signup/trial", { ...account, selection:"builder" }, {}, 201);

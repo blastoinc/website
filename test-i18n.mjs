@@ -46,7 +46,7 @@ const known = new Set(Object.values(en));
 for (const file of ["home", "pulse", "vibe", "bots", "core", "pricing"]) {
   const source = read(file + ".blasto");
   const check = text => {
-    text = text.trim();
+    text = text.trim().replaceAll("&amp;", "&");
     if (!/[a-z]/i.test(text) || /^(?:Blasto(?: Inc| Pulse| Bots| Core| Vibe| Complete)?|(?:Pulse|Vibe|Bots|Core)(?: \+ (?:Vibe|Bots|Core))*)$/.test(text)) return;
     assert.ok(known.has(text), file + " missing translation for " + text);
   };
@@ -96,8 +96,14 @@ for (const text of ['lang="es" dir="ltr"', 'aria-label="Principal">Inicio', es["
   "<code>Home</code>", 'datetime="2024-02-29">29 de febrero de 2024', "Ver el trabajo en GitHub #42"]) assert.ok(page.includes(text), text);
 assert.ok(page.includes(">19:30</time>"));
 assert.equal(page, spanishPage(html));
-assert.equal(spanishPage("<h3>Architecture &amp; quickstart ↗</h3>"), "<h3>Arquitectura y guía rápida ↗</h3>");
-assert.equal(spanishPage('<a href="/docs/">Docs</a>'), '<a href="/docs/">Documentación</a>');
+assert.equal(spanishPage("<h3>The Last Table ↗</h3>"), "<h3>La última mesa ↗</h3>");
+const help = en["signup.help"].replaceAll("&", "&amp;");
+assert.ok(read("signup-success.blasto").includes(">" + help + "</p>"));
+assert.equal(spanishPage("<p>" + help + "</p>"), "<p>" + es["signup.help"] + "</p>");
+for (const catalog of [en, es]) {
+  assert.ok(!Object.keys(catalog).some(key => key === "nav.docs" || key.startsWith("docs.")));
+  assert.ok(read("public/signup/signup.js").includes(JSON.stringify(catalog["signup.help"])));
+}
 const negotiated = await localizedAsset(request("", "", "es-419"), assets);
 assert.equal(await negotiated.text(), page);
 assert.equal(negotiated.headers.get("set-cookie"), null);

@@ -14,19 +14,12 @@ const assets = [
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
   "contact/index.html", "contact/contact.css",
   "signup/index.html", "trial/index.html", "signup/success/index.html", "signup/cancel/index.html", "signup/signup.css", "signup/signup.js",
-  "docs/index.html", "docs/docs.js", "docs/docs.css", "llms.txt", "llms-full.txt", "llms-short.txt",
-  "llms-text.txt", "llms-read.txt", "llms-examples.txt",
-  "docs/language.md", "docs/quickstart.md", "docs/syntax.md", "docs/cli.md", "docs/repair.md",
-  "docs/fix.md", "docs/connect.md", "docs/generation.md", "docs/migration.md", "docs/worker.md",
-  "docs/documentation.md", "docs/web.md", "docs/sdk.md", "docs/routes.json", "docs/builtins.json", "docs/blasto.ebnf", "docs/syntax-v2.json", "docs/tickets.md", "docs/tickets.json",
-  "docs/explore.md", "docs/example-tests.md", "docs/change-review.md", "docs/error-help.md",
   "demos/workers/hello.js", "demos/workers/gate.js", "demos/workers/cart.js",
-  "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm", "404.html"
+  "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm"
 ];
-async function verify(file) {
-  const path = file === "404.html" ? "missing-page" : file.replace(/index\.html$/, "");
+async function verify(file, path = file.replace(/index\.html$/, "")) {
   const result = await fetch(origin + path, { redirect: "error", signal: AbortSignal.timeout(12000) });
-  assert.equal(result.status, file === "404.html" ? 404 : 200, file + " status");
+  assert.equal(result.status, file === "404.html" ? 404 : 200, path + " status");
   const policy = result.headers.get("content-security-policy") || "";
   if (!path) {
     assert.match(policy, /worker-src 'self'/);
@@ -42,7 +35,7 @@ async function verify(file) {
   if (file.endsWith(".jpg")) assert.match(result.headers.get("content-type") || "", /^image\/jpeg/);
   if (file.endsWith(".wasm")) assert.match(result.headers.get("content-type") || "", /^application\/wasm/);
   const bytes = await readFile(new URL("public/" + file, import.meta.url));
-  assert.ok(bytes.equals(Buffer.from(await result.arrayBuffer())), file + " differs from the tested build");
+  assert.ok(bytes.equals(Buffer.from(await result.arrayBuffer())), path + " differs from the tested build");
 }
 
 async function verifyGreeting() {
@@ -64,7 +57,9 @@ async function verifyGreeting() {
 for (let attempt = 1; ; attempt++) {
   try {
     await verifyGreeting();
-    await Promise.all(assets.map(verify));
+    await Promise.all(assets.map(file => verify(file)));
+    await Promise.all(["missing-page", "docs", "docs/", "docs/language.md", "es/docs/", "llms.txt"]
+      .map(path => verify("404.html", path)));
     console.log("Verified the greeting, HTTPS, CSP, 404 and " + assets.length + " assets at " + origin);
     break;
   } catch (error) {

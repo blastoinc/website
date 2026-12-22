@@ -101,7 +101,6 @@ function checkArticle(cwd) {
   assert.equal(runWasi(queuePost.source, args), article);
   const resources = [
     ["/bots/", "Explore Blasto Bots"],
-    ["/docs/#setup-bots", "Read the setup guide"],
   ];
   const nav = article.match(/<nav class="post-resources"[^>]*>([\s\S]+?)<\/nav>/);
   assert.ok(nav);
