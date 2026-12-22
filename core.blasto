@@ -5,16 +5,16 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Core</div>
       <h1>Run the fleet <em>behind your team.</em></h1>
       <p>Blasto Core coordinates AI work across tenants. Each worker gets an isolated workspace, with a shared view of fleet health.</p>
-      <div class="actions"><a class="button primary" href="/trial/?plan=complete">Start free trial</a><a class="button outline" href="/signup/?plan=complete">Subscribe</a><a class="button outline" href="/docs/#setup-core">Set up Core →</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <div class="actions"><a class="button primary" href="/trial/?plan=complete">Start free trial</a><a class="button outline" href="/signup/?plan=complete">Subscribe</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
     <div class="products">
       <section class="product"><h2>Route each job</h2><p>Choose Claude, Codex or Grok for a task. Configure model failover and use live browser control when a person needs to intervene.</p></section>
       <section class="product"><h2>Recover interrupted work</h2><p>Sync state checkpoints for recovery. Automatic rolling updates refresh workers in batches, including regular tools and AI CLIs.</p></section>
-      `, card("/node/", "Desktop installer", "Blasto Node", "Connect your computer to Blasto Core to run AI models or isolated jobs. Set it up in the desktop app."), `
+      `, card("/node/", "Included free with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or isolated jobs on your computer."), `
       <section class="product"><h2>Choose your storage</h2><p>Use Durable Objects, D1 or Hyperdrive for data. Plug in R2, S3, Azure Blob, GCS or local object storage.</p></section>
       <section class="product"><h2>Manage account email</h2><p>Use Cloudflare Email for welcome messages, verification, password resets, security alerts and invites.</p></section>
     </div>
-    `, card("/docs/", "Next step", "Docs", "Follow the guided setup walkthroughs for Core and the apps it powers."), `
   </main>`].join("");
 }
 

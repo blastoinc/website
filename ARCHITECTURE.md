@@ -7,7 +7,6 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 | `/` | home.blasto | Ecosystem overview and local film |
 | `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/pricing/` | Matching root filename | Product details and plan coverage |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
-| `/docs/` | docs.blasto, reference.blasto | Setup guides and the assembled language Markdown |
 | `/blog/`, `/blog/the-last-table/` | blog.blasto | Post summaries and reviewed D1 export |
 | `/blog/<slug>/` | post.blasto | Dated JSON in blog/posts |
 | `/updates/`, `/updates/YYYY-MM-DD/`, `/updates/feed.xml` | updates.blasto | updates.json |
@@ -15,9 +14,11 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 | Unknown paths | missing.blasto | public/404.html |
 | `/api/greeting` | greeting.blasto | Worker UTC hour |
 
+Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specific Help & Docs. Keep documentation out of the public build and navigation. Requests under `/docs` and `/es/docs` use the standard localized 404 from the ASSETS binding. The repository’s `docs/` directory contains internal setup notes only.
+
 ## Build boundaries
 
-- `paths.mjs` keeps site outputs separate from the public compiler checkout. `build-docs.mjs` writes route indexes, the RSS feed, reference chapters and agent guides. The optional `--blog-stdin` mode requires bytes matching the reviewed export.
+- `paths.mjs` keeps site outputs separate from the public compiler checkout. `build-site.mjs` writes route indexes and the RSS feed. The optional `--blog-stdin` mode requires bytes matching the reviewed export.
 - `build-demos.mjs` compiles hello, gate and cart to WebAssembly and records the native answers. The browser uses `app.js` and `runner.js` to launch dedicated workers. Keep the restrictive worker policy in `public/_headers`.
 - `build-edge.mjs` checks the generated greeting route and keeps the Worker module under `generated/`, outside the static directory. The adapter in `edge.mjs` supplies server time and delegates billing to billing-api.mjs. It forwards remaining paths to the ASSETS binding.
 - When adding a page, add its Blasto tests, include it in the renderer and site checks, then update the shared navigation and live verification list. Store prices in the pricing page only once approved.

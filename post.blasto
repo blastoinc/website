@@ -40,7 +40,6 @@ function resources(slug: string): string {
         return `
         <nav class="post-resources" aria-label="Blasto Bots">
           <a href="/bots/">Explore Blasto Bots</a>
-          <a href="/docs/#setup-bots">Read the setup guide</a>
         </nav>`;
     }
     return "";

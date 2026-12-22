@@ -1,6 +1,6 @@
 @font-face{font-family:Space;src:url(/fonts/space-grotesk.woff2) format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{--paper:#faf9f4;--ink:#1b1c18;--accent:#ed4711;--muted:#5b5c53;--line:#d9d9cf;--code:#1e201e;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+:root{--paper:#f7f6f2;--surface:#fffefa;--ink:#1f1e1d;--accent:#ad4828;--muted:#5b5c53;--line:#d9d9cf;--code:#1e201e;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 Inter,Arial,sans-serif}
@@ -294,7 +294,7 @@ footer.wrap{gap:12px 20px}
 .intro p,.mobile-note,.quickstart>p,.ecosystem .block>p{font-size:clamp(17px,1.5vw,20px);max-width:68ch;margin-top:18px}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:24px 0}
 .flow{grid-template-columns:repeat(4,1fr)}
-.product{display:block;border:1px solid var(--line);border-radius:14px;padding:clamp(20px,2vw,32px);background:var(--surface,#fffdf8)}
+.product{display:block;border:1px solid var(--line);border-radius:14px;padding:clamp(20px,2vw,32px);background:var(--surface)}
 a.product:hover{border-color:var(--accent)}
 .product small{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .product :is(h2,h3){font:700 clamp(23px,2vw,30px)/1.15 Space,Arial,sans-serif;letter-spacing:-.04em;margin:10px 0}
@@ -315,7 +315,7 @@ a.product:hover{border-color:var(--accent)}
  .ecosystem .hero{display:grid;grid-template-columns:1fr;gap:32px}
 }
 @media(prefers-color-scheme:dark){
- :root{color-scheme:dark;--paper:#161714;--ink:#faf9f4;--muted:#c2c3b9;--line:#42433c;--accent:#ff7848;--surface:#21221e;--code:#10110f}
+ :root{color-scheme:dark;--paper:#1f1e1d;--ink:#f7f6f2;--muted:#c2c3b9;--line:#42433c;--accent:#f29a75;--surface:#282725;--code:#10110f}
  header.wrap [aria-current],.product small,.quickstart a,body a:hover,#story a,.projects small,.textlink,.reader #toc [aria-current],.reader article p a{color:#ff976a}
  .primary,.primary:hover,.booking-demo input:checked+label,.vibe-sample input:checked+label{color:#191914;background:#ff976a}
  .outline:hover,.git:hover,#site-spec,.booking-demo{background:var(--surface)}

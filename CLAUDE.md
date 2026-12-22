@@ -12,12 +12,12 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 - `/core/` (`core.blasto`) — Blasto Core orchestration, worker fleet, storage, Cloudflare Email
 - `/blasto/` (`blasto.blasto`) — Blasto programming language, specs, benchmarks & live WASM demos
 - `/pricing/` (`pricing.blasto`) — 3-product plans, bundles, and trials
-- `/docs/` (`docs.blasto`) — Ecosystem quickstart & Blasto language reference
 - `/blog/`, `/updates/`, `/cloudflare/`, `/contact/`, `/404.html`, and `/api/greeting`
 
 ## Hard Rules
 - **Blasto Language:** Keep all pages written in `.blasto` importing shared chrome from `navigation.blasto` with inline `test(...)` checks.
 - **Branding:** Use consistent Blasto Inc branding (`Blasto`, `Blasto Core`, `Blasto Pulse`, `Blasto Vibe`, `Blasto Bots`, `Blasto Inc`, `blastoinc`, `blasto.dev`). Warm Blasto palette (`#f7f6f2` / `#fffefa` / `#ad4828` light, `#1f1e1d` / `#282725` / `#f29a75` dark). Never include `blasto333` or legacy `foreman` branding in user-facing surfaces.
+- Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specific Help & Docs. Keep documentation out of the public build and navigation.
 - **Videos:** Never embed YouTube iframes. All videos must be self-hosted ad-free MP4 files (e.g. `/blasto.mp4`).
 - **CI First:** Run full Blasto builds and test suites in GitHub Actions (`.github/workflows/ci.yml`). Keep PRs ready for review and wait for bot reviews before merging.
 

@@ -33,7 +33,7 @@ function page_head(): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f4">
+  <meta name="theme-color" content="#f7f6f2">
   <title>Blasto — Keep your rules when code changes</title>
   <meta name="description" content="Build fast apps in Blasto. See how a business rule becomes a test that catches mistakes when you or an AI change the code.">
   <meta property="og:site_name" content="Blasto">
@@ -48,7 +48,6 @@ function page_head(): string {
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml" title="Blasto daily updates">
   <link rel="canonical" href="https://blasto.dev/blasto/">
-  <link rel="alternate" type="text/plain" href="/llms.txt" title="Blasto agent index">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
@@ -268,8 +267,7 @@ function walkthrough(): string {
             <button type="button" id="next-step">Next →</button>
           </div>
         </div>
-        <p class="tour-note">Try this <a href="https://github.com/blastoinc/blasto/blob/main/docs/CHANGE_REVIEW.md">saved fix locally</a>. The GitHub steps are an illustration. This example cannot open a PR. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test</a></p>
-        <p class="tour-note"><a href="/docs/#connect-ai-and-open-a-draft-pr">Connect AI and GitHub</a> to open a draft when a test repeats a crash. <a href="/docs/#check-a-browser-failure">Try the missing seat in a browser test</a> or <a href="/docs/#spot-a-server-problem">save a server alert for review</a>.</p>
+        <p class="tour-note">The GitHub steps are an illustration. This example cannot open a PR.</p>
       </div>
     </section>`
     ].join("");
@@ -282,7 +280,7 @@ function examples(): string {
           <div class="eyebrow"><b>01</b> / Examples</div>
           <h2 id="ex-title">Run Blasto in your browser.</h2>
         </div>
-        <p>Pick a program and press Run. See how Blasto turns your code into safe Rust, then WebAssembly. <a href="/docs/#try-the-website-examples">Inputs stay in your browser.</a> Or <a href="/cloudflare/">try a live server</a>.</p>
+        <p>Pick a program and press Run. See how Blasto turns your code into safe Rust, then WebAssembly. Inputs stay in your browser. <a href="/cloudflare/">Try a live server</a>.</p>
       </div>
       <form class="console" id="demo" autocomplete="off">
         <div class="files" role="group" aria-label="Select a program">
@@ -325,7 +323,7 @@ function examples(): string {
         <h3 id="site-spec-title">What should your cart charge?</h3>
         <p>Try <strong>cart.blasto</strong> above. Three $5 items should cost <strong>$15</strong>. An empty cart should cost <strong>$0</strong>. The site’s spec records both totals so we can check them after every change.</p>
         <p>We check the cart, the tour and the <a href="/cloudflare/">Cloudflare greeting</a> before publishing the site. Each check covers only the examples we recorded.</p>
-        <p>Building from source? <a href="/docs/#check-a-spec-offline">Try <code>blasto spec check</code></a> in the preview after 0.5.0.</p>
+        <p>Building from source? Try <code>blasto spec check</code> in the preview after 0.5.0.</p>
         <div class="vision-links">
           <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/website/spec">Read the site spec <span aria-hidden="true">→</span></a>
           <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/website">Original site example <span aria-hidden="true">→</span></a>
@@ -343,7 +341,6 @@ function examples(): string {
         </div>
       </section>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
-      <p>Building from source? <a href="/docs/#count-a-guest-list">Count guests</a>, <a href="/docs/#read-a-number-from-text">add up expenses</a> or <a href="/docs/#look-up-library-functions">browse built-in functions</a>. In the preview after 0.5.0, <a href="/docs/#find-a-snack-within-budget">find a snack for $3</a>.</p>
     </section>`;
 }
 
@@ -354,8 +351,7 @@ function repair(): string {
         <h2 id="repair-title">From a failing test to a fix.</h2>
         <p>One version of the cart adds 5 and 3. It charges $8 instead of $15. That’s $7 lost on one order. Select <strong>Saved fix</strong> to see the change a model suggested.</p>
         <p>This example runs offline.</p>
-        <p>The <a href="https://github.com/blastoinc/blasto#install-from-source">development build</a> can <a href="/docs/#find-a-small-example-to-review">show where two fixes disagree</a>. You choose the right answer and <a href="/docs/#keep-the-example-as-a-test">save it as a test</a>.</p>
-        <a class="textlink" href="/docs/#fix-a-bug-with-a-local-model">Ask a local model with Ollama <span aria-hidden="true">→</span></a>
+        <p>The <a href="https://github.com/blastoinc/blasto#install-from-source">development build</a> can show where two fixes disagree. You choose the right answer and save it as a test.</p>
       </div>
       <div class="commands">
         <div class="cart-example" role="group" aria-label="Compare the cart calculation">
@@ -379,7 +375,7 @@ function repair(): string {
         </div>
         <div class="pane-head"><span>Try the saved reply</span><button data-copy="replay">Copy command</button></div>
         <pre id="replay" tabindex="0">./target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json</pre>
-        <p>After <a href="/docs/#try-it-without-installing-a-model">setup</a>, this command checks a saved suggestion offline. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
+        <p>This command checks a saved suggestion offline. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
       </div>
     </section>`;
 }
@@ -403,8 +399,6 @@ function hosted_models(): string {
         <h2 id="hosted-title">Choose a hosted model.</h2>
         <p>Use OpenAI, Anthropic or Gemini without running a model on your computer.</p>
         <p>Choosing a hosted model shares the calculation and failing test with your provider. Charges may apply.</p>
-        <a class="textlink" href="/docs/#use-a-hosted-model">Set up a hosted model <span aria-hidden="true">→</span></a>
-        <p>You can also <a href="/docs/#run-example-tests-on-github">request a fix on GitHub</a>.</p>
       </div>
       <div class="commands">
         <div class="methods">
@@ -427,9 +421,7 @@ function server(): string {
         <h2 id="server-title">One file. A working API.</h2>
         <p>Put <code>@GET</code> above a Blasto function to give it a local URL. The compiled executable includes the HTTP server. It runs without Blasto, Rust or Node installed.</p>
         <p><a href="/cloudflare/">Run Blasto on Cloudflare</a> to get a live greeting. See what runs on the server and what happens in your browser.</p>
-        <p>Use <code>--emit=worker</code> to try a <a href="/docs/#say-hello-with-a-local-worker">Worker on your computer</a>.</p>
-        <a class="textlink" href="/docs/#local-http-routes">Build your first route <span aria-hidden="true">→</span></a>
-        <p>On Linux, <a href="/docs/#try-a-fix-on-your-computer">try a saved fix on your computer</a>. You control when to try it, keep it for this session or switch back.</p>
+        <p>Use <code>--emit=worker</code> to try a Worker on your computer.</p>
       </div>
       <div class="commands">
         <div class="pane-head"><span>From a <a href="https://github.com/blastoinc/blasto">source checkout</a></span><button data-copy="serve">Copy commands</button></div>
@@ -541,11 +533,11 @@ function install(github: string, cargo: string, npm: string, homebrew: string, d
       <div>
         <div class="eyebrow"><b>05</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
-        <p><strong>These examples use TypeScript-style syntax in Blasto 0.5.0.</strong> Choose an installer below, then <a href="/docs/#run-your-first-file">run your first file</a>. Blasto 0.4.0 packages use earlier syntax.</p>
+        <p><strong>These examples use TypeScript-style syntax in Blasto 0.5.0.</strong> Choose an installer below, then run your first file. Blasto 0.4.0 packages use earlier syntax.</p>
 `,
         downloads(github),
         `        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
-        <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents. You can also <a href="/docs/#check-a-fix-in-docker">check a saved fix in Docker</a>.</p>
+        <p>The preview SDK for Linux x64 includes the compiler, linker and web libraries for offline builds.</p>
         <a class="textlink" href="https://github.com/blastoinc/blasto#get-blasto">Read the installation guide `,
         external_arrow(),
         `</a>

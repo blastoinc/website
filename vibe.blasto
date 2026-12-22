@@ -6,7 +6,8 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Vibe</div>
       <h1>Turn an idea into <em>working software.</em></h1>
       <p>Start with a Pulse finding or explore alternatives in the interactive Idea Generator. Plan a release, develop it and decide what ships.</p>
-      <div class="actions"><a class="button primary" href="/trial/?plan=vibe">Start free trial</a><a class="button outline" href="/signup/?plan=vibe">Subscribe</a><a class="button outline" href="/docs/#setup-vibe">Set up Vibe →</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <div class="actions"><a class="button primary" href="/trial/?plan=vibe">Start free trial</a><a class="button outline" href="/signup/?plan=vibe">Subscribe</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
     <div class="products">
       <section class="product"><h2>Planning Worksheets</h2><p>Use jump links to move between requirements, screens and tests. Answer clarifying prompts with dropdowns and checkboxes, then apply the plan in one click.</p></section>

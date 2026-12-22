@@ -1,14 +1,14 @@
-import { page_start, footer_for } from "./navigation.blasto";
+import { page_start, site_footer } from "./navigation.blasto";
 
 function content(): string {
     return `    <section class="hero">
       <div>
         <div class="eyebrow"><i></i>macOS · Windows · Linux</div>
         <h1>Blasto Node</h1>
-        <p>Use your computer to run AI models or jobs for Blasto Core. The desktop installer walks you through every step without a terminal.</p>
+        <p>Blasto Node is a free desktop app included with Blasto Core. Run AI models or jobs on your computer. The installer guides you through setup without a terminal.</p>
         <div class="actions">
-          <a class="button primary" href="/trial/?plan=complete">Start free trial</a>
-          <a class="button outline" href="/core/">Explore Blasto Core</a>
+          <a class="button primary" href="/core/">Explore Blasto Core</a>
+          <a class="button outline" href="/trial/?plan=complete">Try Blasto Complete for free</a>
         </div>
       </div>
       <div class="product" aria-hidden="true">
@@ -74,7 +74,7 @@ function content(): string {
     <section class="product">
       <h2>Help inside the app</h2>
       <p>Open the setup guides or ask the Help Assistant powered by Blasto Core. Both are available in English and Spanish right in Blasto Node.</p>
-      <div class="actions"><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <div class="actions"><a class="button outline" href="/pricing/">View Blasto Complete pricing</a></div>
     </section>
   </main>`;
 }
@@ -84,7 +84,7 @@ test(content().includes("Regular Compute Node") === true);
 test(content().includes("/trial/?plan=complete") === true);
 
 function main(): void {
-    console.log(page_start("node", "/node/", "Blasto Node · Blasto Inc", "Use your computer to run AI models or jobs for Blasto Core. The desktop installer walks you through every step without a terminal."));
+    console.log(page_start("node", "/node/", "Blasto Node · Included free with Blasto Core", "Blasto Node is a free desktop app included with Blasto Core. Run AI models or jobs on your computer. The installer guides you through setup without a terminal."));
     console.log(content());
-    console.log(footer_for("node"));
+    console.log(site_footer());
 }

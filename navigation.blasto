@@ -1,7 +1,7 @@
 export function menu_link(current: string, section: string, path: string, label: string): string {
-    if (current === "node" && section === "docs") { return ""; }
     const active = current === section ? ` aria-current="page"` : "";
-    return [`<a href="`, html.escape(path), `"`, active, ">", html.escape(label), "</a>"].join("");
+    const title = section === "node" ? ` title="Included free with Blasto Core"` : "";
+    return [`<a href="`, html.escape(path), `"`, active, title, ">", html.escape(label), "</a>"].join("");
 }
 
 export function menu(current: string): string {
@@ -14,7 +14,6 @@ export function menu(current: string): string {
         menu_link(current, "node", "/node/", "Node"),
         menu_link(current, "blasto", "/blasto/", "Blasto"),
         menu_link(current, "pricing", "/pricing/", "Pricing"),
-        menu_link(current, "docs", "/docs/", "Docs"),
         menu_link(current, "blog", "/blog/", "Blog"),
         menu_link(current, "updates", "/updates/", "Updates")
     ].join("\n");
@@ -33,13 +32,9 @@ export function page_header(current: string): string {
 }
 
 export function site_footer(): string {
-    return footer_for("");
-}
-
-export function footer_for(current: string): string {
     return [`  <footer class="wrap">
     <a class="wordmark" href="/">Blasto Inc</a>
-    `, menu(current), `
+    `, menu(""), `
     <a href="/cloudflare/">Cloudflare</a>
     <a href="/trial/">Start Trial</a>
     <a href="/signup/">Sign Up</a>

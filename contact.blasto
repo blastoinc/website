@@ -6,7 +6,7 @@ function main(): void {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f4">
+  <meta name="theme-color" content="#f7f6f2">
   <title>Contact Blasto Inc</title>
   <meta name="description" content="Contact Christopher Muench, maintainer of the Blasto programming language, through the project’s public GitHub issues.">
   <link rel="canonical" href="https://blasto.dev/contact/">
@@ -38,4 +38,4 @@ function main(): void {
     console.log(site_footer());
 }
 
-test(page_header("contact").includes(`href="/docs/"`) === true);
+test(page_header("contact").includes(`href="/pricing/"`) === true);

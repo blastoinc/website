@@ -31,7 +31,7 @@ function content(): string {
         `</div>
       <div class="products">`,
         card("/blasto/", "Built with", "Blasto programming language", "Compile checked rules to native code and WebAssembly. This site runs on Blasto too."),
-        card("/docs/", "Get started", "Architecture & quickstart", "Connect the products or try one small program."),
+        card("/blog/the-last-table/", "From the blog", "The Last Table", "See how a restaurant team builds a reservation app."),
         `</div>
       <div class="actions"><a class="button primary" href="/blasto/#projects">Try the seat rule →</a><a class="button outline" href="/blasto/#examples">Run live demos</a></div>
     </section>
