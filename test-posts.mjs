@@ -1,3 +1,4 @@
+import { formatPublicationTimes } from "./i18n/datetime.mjs";
 import { root, toolchain, compiler } from "./paths.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -89,7 +90,7 @@ function checkArticle(cwd) {
   function render(input) {
     const page = runNative(input, [slug, day]);
     assert.equal(runWasi(input, [slug, day]), page, "Native and WASI articles must match");
-    return page;
+    return formatPublicationTimes(page);
   }
 
   const page = render(source);

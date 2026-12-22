@@ -2,7 +2,7 @@ import { page_header, site_footer } from "./navigation.blasto";
 
 function main(): void {
     console.log(`<!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

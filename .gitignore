@@ -13,4 +13,5 @@ node_modules/
 /public/docs/*.ebnf
 /public/llms*.txt
 /public/updates/feed.xml
+/public/i18n/
 !.dev.vars.example

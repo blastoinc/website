@@ -4,6 +4,7 @@ export const copy = {
     cancel: "Checkout canceled", canceled: "You can retry checkout or try Blasto without a card.",
     retry: "Retry Stripe Checkout", switchTrial: "Start a 14-day free trial", free: "Start Free Trial",
     paid: "Subscribe via Stripe", choose: "Choose a plan", plan: "Product or bundle",
+    builder: "Builder Bundle", operations: "Operations Bundle",
     products: "Individual products", bundles: "Bundles", monthly: "Monthly", annual: "Annual · Save {pct}%",
     promo: "Promo code", apply: "Apply", applied: "{pct}% off the subscription", card: "Add a card now and subscribe after the trial",
     account: "Account and workspace", name: "Full name", email: "Work email", company: "Company or workspace name",
@@ -23,7 +24,8 @@ export const copy = {
     signup: "Configura tu suscripción", trial: "Empieza tu prueba gratuita de {days} días", success: "Tu espacio de Blasto",
     cancel: "Pago cancelado", canceled: "Puedes volver a intentar el pago o probar Blasto sin tarjeta.",
     retry: "Reintentar el pago con Stripe", switchTrial: "Empezar una prueba gratuita de 14 días", free: "Iniciar prueba gratuita",
-    paid: "Suscribirme con Stripe", choose: "Elige un plan", plan: "Producto o paquete",
+    paid: "Suscribirse con Stripe", choose: "Elige un plan", plan: "Producto o paquete",
+    builder: "Paquete de desarrollo", operations: "Paquete de operaciones",
     products: "Productos individuales", bundles: "Paquetes", monthly: "Mensual", annual: "Anual · Ahorra un {pct} %",
     promo: "Código promocional", apply: "Aplicar", applied: "{pct} % de descuento en la suscripción", card: "Añadir una tarjeta ahora y suscribirme después de la prueba",
     account: "Cuenta y espacio de trabajo", name: "Nombre completo", email: "Correo de trabajo", company: "Empresa o espacio de trabajo",
@@ -37,7 +39,7 @@ export const copy = {
     preview: "Vista previa sin acceso real ni cargos.", active: "Suscripción activa", trialing: "Prueba activa",
     pending: "Pendiente de confirmación", workspace: "Espacio de trabajo", license: "Licencia", start: "Inicio", end: "Fin del período",
     mail: "Consulta tu correo para obtener los datos de acceso.", wait: "Actualiza la página o busca un correo de Blasto Inc para confirmar el acceso.",
-    home: "Inicio", pricing: "Precios", docs: "Documentación", updates: "Novedades", contact: "Contacto", sign: "Registrarse", startTrial: "Probar gratis",
+    home: "Inicio", pricing: "Precios", docs: "Documentación", updates: "Novedades", contact: "Contacto", sign: "Registrarse", startTrial: "Iniciar prueba",
   },
 };
 const region = lang => lang === "es" ? "es-ES" : "en-US";
@@ -57,7 +59,7 @@ function init() {
   const view = document.querySelector(".signup").dataset.view;
   const query = new URLSearchParams(location.search);
   const selection = query.get("plan") || "pulse";
-  let lang = localStorage.getItem("blasto-language") === "es" ? "es" : "en";
+  let lang = document.documentElement.lang === "es" ? "es" : "en";
   let catalog, deal, receipt, message, notice, discount;
   let free = view === "trial", interval = "monthly";
   const text = key => key ? copy[lang][key] || copy[lang].error : "";
@@ -81,6 +83,9 @@ function init() {
     $("discount").textContent = deal ? text("applied").replace("{pct}", deal.discount_pct) : text(discount);
     if (!catalog) return;
     for (const group of $("plan").children) group.label = text(group.dataset.group);
+    for (const option of $("plan").options) {
+      if (option.value === "builder" || option.value === "operations") option.text = text(option.value);
+    }
     const plan = [...catalog.products, ...catalog.bundles].find(p => p.id === $("plan").value);
     const cents = Math.round(plan[interval + "_cents"] * (100 - (deal?.discount_pct || 0)) / 100);
     const cost = new Intl.NumberFormat(region(lang), { style: "currency", currency: "USD" }).format(cents / 100);
@@ -118,7 +123,8 @@ function init() {
   }
   $("language").onchange = () => {
     lang = $("language").value;
-    localStorage.setItem("blasto-language", lang);
+    // Save the choice through the same Worker cookie as the site language links.
+    fetch("?lang=" + lang, { method: "HEAD" }).catch(() => {});
     render();
   };
   async function checkout(body) {

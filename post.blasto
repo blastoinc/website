@@ -16,19 +16,17 @@ function date_part(text: string): u32 {
 }
 
 // The site build verifies the calendar date in the filename.
-function display_date(day: string): string {
+function valid_day(day: string): boolean {
     if (day.length !== 10 || day.charAt(4) !== "-" || day.charAt(7) !== "-") {
-        return "";
+        return false;
     }
     const year = day.slice(0, 4);
     const month = date_part(day.slice(5, 7));
     const date = date_part(day.slice(8, 10));
-    const months = ["January", "February", "March", "April", "May", "June",
-                    "July", "August", "September", "October", "November", "December"];
     if (date_part(year) === 0 || month < 1 || month > 12 || date < 1 || date > 31) {
-        return "";
+        return false;
     }
-    return months[month - 1] + " " + date.toString() + ", " + year;
+    return true;
 }
 
 function source_link(pr: u32): string {
@@ -48,13 +46,13 @@ function resources(slug: string): string {
     return "";
 }
 
-function opening(cover: PostRow, slug: string, day: string, label: string): string {
+function opening(cover: PostRow, slug: string, day: string): string {
     const title = cover.title;
     const summary = cover.story;
     const page = title + " — Blasto";
     const url = "https://blasto.dev/blog/" + html.escape(slug) + "/";
     return [`<!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,7 +76,7 @@ function opening(cover: PostRow, slug: string, day: string, label: string): stri
       <header>
         <div class="post-date">
           <a href="/blog/">← Blasto Blog</a>
-          <time datetime="`, html.escape(day), `">`, html.template("{{ label }}"), `</time>
+          <time datetime="`, html.escape(day), `"></time>
         </div>
         `, html.template(`<h1>{{ title }}</h1>
         <p>{{ summary }}</p>`), `
@@ -96,7 +94,7 @@ function section(row: PostRow): string {
       </section>`].join("");
 }
 
-function render_post(rows: PostRow[], slug: string, day: string, label: string): void {
+function render_post(rows: PostRow[], slug: string, day: string): void {
     if (rows.length < 3 || rows.length > 11) {
         fail("Expected an introduction and two to ten sections.");
     }
@@ -105,7 +103,7 @@ function render_post(rows: PostRow[], slug: string, day: string, label: string):
             fail("Each row needs a title, a paragraph and a pull request number.");
         }
     }
-    console.log(opening(rows[0], slug, day, label));
+    console.log(opening(rows[0], slug, day));
     for (let i = 1; i < rows.length; i++) {
         console.log(section(rows[i]));
     }
@@ -118,15 +116,14 @@ test(valid_slug("what-changed-2") === true);
 test(valid_slug("a--b") === false);
 test(valid_slug("../post") === false);
 test(valid_text("   ") === false);
-test(display_date("2026-05-03") === "May 3, 2026");
+test(valid_day("2026-05-03") === true);
 test(section({ title: "Tea & Cake", story: "<b>", pr: 1 }).includes("<p>&lt;b&gt;</p>") === true);
 
 function main(@stdin data: string, slug: string, day: string): void {
     if (!valid_slug(slug)) { fail("Use lowercase words or digits separated by single hyphens, up to 70 bytes."); }
-    const label = display_date(day);
-    if (label === "") { fail("Expected a date in YYYY-MM-DD format."); }
+    if (!valid_day(day)) { fail("Expected a date in YYYY-MM-DD format."); }
     if (const rows: PostRow[] = JSON.parse(data)) {
-        render_post(rows, slug, day, label);
+        render_post(rows, slug, day);
     } else {
         fail("Expected a list of blog rows with title, story and pr.");
     }

@@ -1,3 +1,5 @@
+import { SUPPORTED_LANGUAGES } from "./i18n/languages.mjs";
+import { formatPublicationTimes } from "./i18n/datetime.mjs";
 import { root, toolchain, compiler } from "./paths.mjs";
 // Publish each chapter once for selective retrieval and combine them for the reader.
 import { checkBlogOutput, readPosts, summaries } from "./posts.mjs";
@@ -12,6 +14,17 @@ function publish(file, text) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 }
+// Share the same Intl helpers and only the live demo messages with the browser.
+for (const file of ["languages.mjs", "datetime.mjs"]) {
+  publish("i18n/" + file, readFileSync(join(root, "i18n", file)));
+}
+const messages = {};
+for (const lang of SUPPORTED_LANGUAGES) {
+  const catalog = JSON.parse(readFileSync(join(root, "i18n/locales", lang + ".json"), "utf8"));
+  messages[lang] = Object.fromEntries(Object.entries(catalog).filter(([key]) => key.startsWith("cloud.")));
+}
+publish("i18n/cloud.mjs", "export default " + JSON.stringify(messages) + ";\n");
+
 // Build trusted pages ahead of time. Only the separate greeting runs on request.
 for (const [file, destination] of [
   ["home.blasto", "index.html"],
@@ -54,7 +67,7 @@ try {
   function renderStory(program, args, input, folder) {
     const html = execFileSync(program, args, { cwd: root, encoding: "utf8", timeout: 60000, input, maxBuffer: 4 * 1024 * 1024 });
     if (!html.startsWith("<!doctype html>\n") || !html.endsWith("</html>\n")) throw new Error("Incomplete blog page");
-    publish(folder + "/index.html", html);
+    publish(folder + "/index.html", formatPublicationTimes(html));
   }
   const posts = readPosts(join(root, "blog/posts"));
   checkBlogOutput(join(root, "public/blog"), posts);
@@ -122,7 +135,10 @@ for (const [slug, description, file = slug] of chapters) {
   const chapter = readFileSync(join(toolchain, "docs/language", file + ".md"), "utf8")
     .replaceAll("\r\n", "\n").trim()
     .replaceAll("https://blasto.dev/#", "https://blasto.dev/blasto/#")
-    .replaceAll("](language/", "](https://github.com/blastoinc/blasto/blob/main/docs/language/");
+    .replaceAll("](language/", "](https://github.com/blastoinc/blasto/blob/main/docs/language/")
+    .replaceAll("Blasto AI", "Blasto Vibe")
+    .replaceAll("blasto333", "blastoinc")
+    .replaceAll("foreman.blasto.dev", "core.blasto.dev");
   const title = chapter.match(/^# (.+)$/m)[1];
   publish("docs/" + slug + ".md", chapter + "\n");
   index.push("- [" + title + "](https://blasto.dev/docs/" + slug + ".md): " + description);

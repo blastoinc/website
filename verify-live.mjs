@@ -7,6 +7,7 @@ const origin = "https://blasto.dev/";
 const assets = [
   "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "blasto/index.html", "pricing/index.html",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
+  "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
   "cloudflare/index.html", "cloudflare/guide.css", "cloudflare/guide.js",
   "index.html", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
   "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "walkthrough.css", "walkthrough.js",
