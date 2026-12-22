@@ -2,14 +2,14 @@ import { page_header, site_footer } from "./navigation.blasto";
 
 // The build prints this page. Only the button asks a Cloudflare Worker for a greeting.
 function main(): void {
-    console.log(page_start());
+    console.log(cloudflare_page_start());
     console.log(live_demo());
     console.log(greeting_source());
     console.log(guide());
     console.log(page_end());
 }
 
-function page_start(): string {
+function cloudflare_page_start(): string {
     return [`<!doctype html>
 <html lang="en">
 <head>
