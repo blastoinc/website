@@ -1,9 +1,9 @@
-function menu_link(current: string, section: string, path: string, label: string): string {
+export function menu_link(current: string, section: string, path: string, label: string): string {
     const active = current === section ? ` aria-current="page"` : "";
     return [`<a href="`, html.escape(path), `"`, active, ">", html.escape(label), "</a>"].join("");
 }
 
-function menu(current: string): string {
+export function menu(current: string): string {
     return [
         menu_link(current, "home", "/", "Home"),
         menu_link(current, "pulse", "/pulse/", "Pulse"),
