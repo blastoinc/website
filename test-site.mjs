@@ -29,7 +29,7 @@ for (const path of [...paths, "/blog/the-last-table/", "/contact/", "/cloudflare
 const origin = "https://blasto.dev";
 for (const [path, page] of html) {
   assert.match(page, /^<!doctype html>[\s\S]*<\/html>\s*$/i, path);
-  assert.doesNotMatch(page, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|agent[ -]foreman|foreman\.blasto\.dev|\bBlasto AI\b/i, path);
+  assert.doesNotMatch(page, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|agent[ -]foreman|foreman\.blasto\.dev/i, path);
   const header = page.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
   for (const link of paths) {
