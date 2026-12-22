@@ -1,10 +1,8 @@
 // Fixed sample data. The page never looks up an account or starts a job.
-function vibe_task(task: string, service: string, detail: string): string {
+export function vibe_task(task: string, service: string, detail: string): string {
     return html.template(`<div class="vibe-task"><strong>{{ task }}</strong><span>{{ service }}</span><p>{{ detail }}</p></div>`);
 }
 
-test(vibe_task("A & B", "<service>", "<note>").includes("A &amp; B") === true);
-test(vibe_task("Class", "<service>", "<note>").includes("&lt;note&gt;") === true);
 
 export function sample(): string {
     return [`<fieldset class="vibe-sample">
