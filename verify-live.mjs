@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const origin = "https://blasto.dev/";
 const assets = [
-  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "blasto/index.html", "pricing/index.html",
+  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "node/index.html", "blasto/index.html", "pricing/index.html",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
   "cloudflare/index.html", "cloudflare/guide.css", "cloudflare/guide.js",

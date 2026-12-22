@@ -9,6 +9,7 @@ import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 
 const pages = ["home", "pulse", "vibe", "bots", "core", "blasto", "pricing", "docs", "blog", "updates"];
+pages.push("node");
 const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
 for (const name of [...pages, "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
@@ -43,6 +44,7 @@ for (const [path, page] of html) {
   const header = page.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
   for (const link of paths) {
+    if (path === "/node/" && link === "/docs/") continue;
     assert.ok(header.includes('href="' + link + '"') && footer.includes('href="' + link + '"'), path + " missing " + link);
   }
   assert.ok(footer.includes("Blasto Inc"), path);
@@ -58,6 +60,13 @@ for (const [path, page] of html) {
       assert.ok(statSync(join(assets, url.pathname), { throwIfNoEntry: false })?.isFile(), message);
     }
   }
+}
+const mainContent = path => html.get(path).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+assert.ok(mainContent("/core/").includes('href="/node/"'));
+assert.doesNotMatch(html.get("/node/"), /href="\/docs/);
+const nodeContent = mainContent("/node/");
+for (const href of ["/core/", "/trial/?plan=complete", "/pricing/"]) {
+  assert.ok(nodeContent.includes('href="' + href + '"'), href);
 }
 assert.match(html.get("/"), /<video[^>]+poster="\/blasto-film.jpg"[\s\S]*?<source src="\/blasto.mp4"/);
 

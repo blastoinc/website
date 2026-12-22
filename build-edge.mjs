@@ -1,9 +1,9 @@
-import { root, compiler } from "./paths.mjs";
-// Build only the reviewed greeting. Keep the server module outside public assets.
+import { root, compiler, nodePage } from "./paths.mjs";
+// Build the reviewed greeting. Keep the server module outside public assets.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 const source = "greeting.blasto";
 const blasto = (...args) => execFileSync(compiler, args, { cwd: root, stdio: "inherit" });
@@ -30,3 +30,9 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
+
+// Render the desktop installer page independently of the reference build.
+const html = execFileSync(compiler, ["run", "node.blasto"], { cwd: root, encoding: "utf8", timeout: 60000 });
+assert.match(html, /^<!doctype html>\n[\s\S]*<\/html>\n$/);
+mkdirSync(dirname(nodePage), { recursive: true });
+writeFileSync(nodePage, html);

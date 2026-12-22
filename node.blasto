@@ -1,0 +1,90 @@
+import { page_start, footer_for } from "./navigation.blasto";
+
+function content(): string {
+    return `    <section class="hero">
+      <div>
+        <div class="eyebrow"><i></i>macOS · Windows · Linux</div>
+        <h1>Blasto Node</h1>
+        <p>Use your computer to run AI models or jobs for Blasto Core. The desktop installer walks you through every step without a terminal.</p>
+        <div class="actions">
+          <a class="button primary" href="/trial/?plan=complete">Start free trial</a>
+          <a class="button outline" href="/core/">Explore Blasto Core</a>
+        </div>
+      </div>
+      <div class="product" aria-hidden="true">
+        <div class="eyebrow"><i></i>Connected to Blasto Core</div>
+        <h3>AI Worker Mode</h3>
+        <svg viewBox="0 0 440 136" width="100%" fill="none" stroke="var(--line)">
+          <path d="M0 24H440M0 64H440M0 104H440M88 8V128M176 8V128M264 8V128M352 8V128"/>
+          <path stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" d="M0 105H35L53 84L72 91L88 38L109 78L125 72L142 103H186L209 55L228 66L249 26L270 92L291 87L312 101H336L358 64L374 76L392 33L411 52H430"/>
+          <circle cx="430" cy="52" r="7" fill="var(--accent)" stroke="none"/>
+        </svg>
+        <small>Live activity preview</small>
+      </div>
+    </section>
+    <div class="products">
+      <section class="product">
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="7" y="7" width="26" height="26" rx="5"/>
+          <path d="M14 2V7M20 2V7M26 2V7M14 33V38M20 33V38M26 33V38M2 14H7M2 20H7M2 26H7M33 14H38M33 20H38M33 26H38"/>
+          <rect x="14" y="14" width="12" height="12" rx="2" stroke="var(--accent)"/>
+        </svg>
+        <h2>AI Worker Mode</h2>
+        <p>Run a local AI model server on your GPU or Apple Silicon. Connect Ollama, vLLM, llama.cpp or another server with an OpenAI-compatible API.</p>
+      </section>
+      <section class="product">
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="5" width="34" height="13" rx="3"/>
+          <rect x="3" y="22" width="34" height="13" rx="3"/>
+          <path stroke="var(--accent)" stroke-width="3" d="M9 11H16M9 28H16"/>
+        </svg>
+        <h2>Regular Compute Node</h2>
+        <p>Build and run Blasto programs on your own hardware. Each compute, build or execution job runs in isolation.</p>
+      </section>
+    </div>
+    <section class="projects block">
+      <h2>Three steps in the desktop app</h2>
+      <ol>
+        <li>
+          <div class="eyebrow">
+            <small>01</small>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3L10 21L13 13L21 10Z M13 13L21 21"/></svg>
+          </div>
+          <h3>Pick your mode</h3>
+          <p>Choose AI Worker Mode to serve models or Regular Compute Node to run jobs.</p>
+        </li>
+        <li>
+          <div class="eyebrow">
+            <small>02</small>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15L15 9M8 10L5 13A4 4 0 0 0 11 19L14 16M16 14L19 11A4 4 0 0 0 13 5L10 8"/></svg>
+          </div>
+          <h3>Connect your account</h3>
+          <p>Sign in to Blasto Core through your browser or paste a token into the app.</p>
+        </li>
+        <li>
+          <div class="eyebrow">
+            <small>03</small>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12H7L10 4L14 20L17 12H22"/></svg>
+          </div>
+          <h3>Install and monitor</h3>
+          <p>Install the native background service from the app. Check live activity from the system tray or menu bar.</p>
+        </li>
+      </ol>
+    </section>
+    <section class="product">
+      <h2>Help inside the app</h2>
+      <p>Open the setup guides or ask the Help Assistant powered by Blasto Core. Both are available in English and Spanish right in Blasto Node.</p>
+      <div class="actions"><a class="button outline" href="/pricing/">Compare plans</a></div>
+    </section>
+  </main>`;
+}
+
+test(content().includes("AI Worker Mode") === true);
+test(content().includes("Regular Compute Node") === true);
+test(content().includes("/trial/?plan=complete") === true);
+
+function main(): void {
+    console.log(page_start("node", "/node/", "Blasto Node · Blasto Inc", "Use your computer to run AI models or jobs for Blasto Core. The desktop installer walks you through every step without a terminal."));
+    console.log(content());
+    console.log(footer_for("node"));
+}

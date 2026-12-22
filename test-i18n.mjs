@@ -43,7 +43,7 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
 // Every translatable text node and card argument on the product pages must
 // resolve, even when a contributor changes the English fallback in Blasto.
 const known = new Set(Object.values(en));
-for (const file of ["home", "pulse", "vibe", "bots", "core", "pricing"]) {
+for (const file of ["home", "pulse", "vibe", "bots", "core", "node", "pricing"]) {
   const source = read(file + ".blasto");
   const check = text => {
     text = text.trim();

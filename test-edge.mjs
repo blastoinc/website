@@ -2,6 +2,8 @@
 // Cloudflare's request metadata and asset binding need stand-ins.
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
+import { readFileSync } from "node:fs";
+import { nodePage } from "./paths.mjs";
 import { checkSiteSpec } from "./spec/check.mjs";
 
 const wasm = new URL("./generated/greeting/program.wasm", import.meta.url).href;
@@ -76,3 +78,19 @@ for (const [path, status] of [["/", 200], ["/missing", 404]]) {
   assert.equal(await edge.fetch(request, { ASSETS }), asset);
 }
 console.log("Checked all 24 Blasto greetings, the public endpoint and static file fallback.");
+
+for (const [lang, ai, compute] of [
+  ["en", "AI Worker Mode", "Regular Compute Node"],
+  ["es", "Modo de trabajo con IA", "Nodo de cómputo estándar"],
+]) {
+  const request = new Request(new URL("/node/?lang=" + lang, url));
+  const ASSETS = { fetch(input) {
+    assert.equal(new URL(input.url).pathname, "/node/");
+    return new Response(readFileSync(nodePage), { headers: { "Content-Type": "text/html" } });
+  } };
+  const response = await edge.fetch(request, { ASSETS });
+  assert.equal(response.headers.get("Content-Language"), lang);
+  const page = await response.text();
+  assert.ok(page.includes('<html lang="' + lang + '" dir="ltr">'));
+  assert.ok(page.includes("<h2>" + ai + "</h2>") && page.includes("<h2>" + compute + "</h2>"));
+}
