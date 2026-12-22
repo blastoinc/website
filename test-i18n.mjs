@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { DEFAULT_LANGUAGE, INTL_LOCALES, SUPPORTED_LANGUAGES, languageFromAcceptLanguage,
+import { DEFAULT_LANGUAGE, INTL_LOCALES, SUPPORTED_LANGUAGES, atTimeWord, languageFromAcceptLanguage,
   normalizeLanguage, requestLanguage } from "./i18n/languages.mjs";
 import { formatPublicationTimes, formatDate, formatTime, formatDateTime, formatRelativeTime } from "./i18n/datetime.mjs";
 import { localizedAsset, spanishPage } from "./i18n/site.mjs";
 import { prepareUpdates } from "./updates.mjs";
+import { copy as signup } from "./public/signup/signup.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const spec = JSON.parse(read("spec/i18n.json"));
@@ -24,6 +25,54 @@ for (const key of Object.keys(en)) {
 }
 assert.equal(new Set(Object.values(en)).size, Object.keys(en).length, "Ambiguous Blasto fallback text");
 
+// Check localized values only. JS word boundaries miss accented letters such as the ú in tú.
+const words = list => list.trim().split(/\s+/).join("|");
+const informal = words(`
+  tú tu tus ti contigo tuyo tuya tuyos tuyas te puedes quieres tienes decides necesitas debes sabes haces
+  eliges cambias cambiáis digas puedas quieras tengas hagas necesites incluyas suscribes pagas dices das
+  guardas compartes introduces organizas solicitas asignas cambies olvidas apruebas compilas podrás podrías
+  deberías mostrarías conservarías volvieras inténtalo pruébalo únete mantén registrarte modifícala desarróllala compárala
+`);
+// Many commands double as third-person verbs. Look for them at clause or heading openings.
+const commands = words(`
+  empieza crea elige configura contacta instala abre selecciona escribe haz pon revisa guarda pulsa usa
+  vuelve lee descubre conoce conecta activa cambia añade agrega envía ejecuta conserva toma observa termina
+  ahorra inicia identifica lanza compara sigue convierte opera pide impulsa distribuye compila encuentra
+  interpreta aclara responde planifica separa publica trabaja gestiona asigna recupera sincroniza incorpora
+  solicita evalúa lleva incluye explora ofrece reanuda actualiza corrige alterna muestra pregunta
+  imagina detecta coloca permite
+`);
+const endWord = String.raw`(?![\p{L}\p{N}_])`;
+const informalWord = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${informal})${endWord}`, "iu");
+// Require context for ambiguous nouns ("Prueba activa", "Descarga completada") and verbs.
+const withObject = /(?:prueba|descarga|consulta)\s+(?:el|la|los|las|un|una|al|a|este|esta|su|sus|Blasto|nuevas|y)/;
+const contextual = /llama\s+a|espera\s+a que|comprueba\s+(?:con|el|la)/;
+const command = new RegExp(String.raw`(?:^|[.!?¡,·/:])\s*(?:${commands}|${withObject.source}|${contextual.source})${endWord}`, "iu");
+function checkSpanish(key, text) {
+  const value = text.normalize("NFC");
+  assert.doesNotMatch(value, informalWord, key + " must use usted");
+  assert.doesNotMatch(value, command, key + " must use formal commands");
+  assert.doesNotMatch(value.replace(/(?:^|·)\s*—\s*$/u, ""), /—/u, key + " contains an em dash");
+  // The object of "Try" is in a separate <strong> element.
+  if (key === "language.tryExample") assert.doesNotMatch(value, /^prueba$/iu, key);
+}
+for (const [key, value] of Object.entries(es)) checkSpanish(key, value);
+checkSpanish("atTimeWord.es", atTimeWord.es);
+
+// Signup uses different keys. The unique English fallback identifies each catalog entry.
+const translations = new Map(Object.entries(en).map(([key, text]) => [text, es[key]]));
+assert.deepEqual(Object.keys(signup.es).sort(), Object.keys(signup.en).sort());
+for (const [key, value] of Object.entries(signup.es)) {
+  checkSpanish("signup.js " + key, value);
+  assert.equal(value, translations.get(signup.en[key]), "signup.js " + key);
+}
+// These two English fallbacks include Spanish even before the Worker translates them.
+const form = read("signup-form.blasto");
+assert.ok(form.includes('aria-label="' + en["signup.language"] + '"'));
+assert.ok(form.includes("<noscript>" + en["signup.noscript"] + "</noscript>"));
+assert.equal(en["signup.language"], es["signup.language"].split(" / ").reverse().join(" / "));
+assert.equal(en["signup.noscript"], es["signup.noscript"].split(/(?<=\.) /).reverse().join(" "));
+
 const root = new URL(".", import.meta.url);
 const files = readdirSync(root).filter(file => !file.startsWith("test-"));
 for (const dir of ["public", "i18n"]) {
@@ -31,6 +80,7 @@ for (const dir of ["public", "i18n"]) {
 }
 for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
   const source = read(file);
+  for (const [, label] of source.matchAll(/<[^>]+(?:lang|value)="es"[^>]*>([^<]+)/g)) checkSpanish(file, label);
   for (const [, key] of source.matchAll(/(?:\bt\(\s*|\b(?:en|es)\[)["'`](.*?)["'`]/g)) {
     assert.ok(Object.hasOwn(en, key) && Object.hasOwn(es, key), file + " references " + key);
   }
@@ -100,9 +150,9 @@ assert.equal(spanishPage("<h3>The Last Table ↗</h3>"), "<h3>La última mesa �
 const help = en["signup.help"].replaceAll("&", "&amp;");
 assert.ok(read("signup-success.blasto").includes(">" + help + "</p>"));
 assert.equal(spanishPage("<p>" + help + "</p>"), "<p>" + es["signup.help"] + "</p>");
-for (const catalog of [en, es]) {
+for (const [lang, catalog] of Object.entries({ en, es })) {
   assert.ok(!Object.keys(catalog).some(key => key === "nav.docs" || key.startsWith("docs.")));
-  assert.ok(read("public/signup/signup.js").includes(JSON.stringify(catalog["signup.help"])));
+  assert.equal(signup[lang].help, catalog["signup.help"]);
 }
 const negotiated = await localizedAsset(request("", "", "es-419"), assets);
 assert.equal(await negotiated.text(), page);
