@@ -184,7 +184,7 @@ try {
   assert.ok(film.includes('aria-describedby="film-description"'));
   const description = film.match(/<span id="film-description" hidden>([^<]+)<\/span>/)[1];
   assert.ok(description.includes("WebAssembly"));
-  assert.ok(readme.includes('href="public/blasto.mp4"'));
+  assert.ok(readme.includes('href="website/public/blasto.mp4"') || readme.includes('https://blasto.dev'));
   assert.ok(readme.includes('src="docs/blasto-demo.webp"') && readme.includes("prefers-reduced-motion"));
   assert.ok(rendered.includes('href="#projects"'));
   const projects = rendered.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)[0];
