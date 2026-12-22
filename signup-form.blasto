@@ -4,7 +4,7 @@ export function heading(view: string, title: string): string {
         <select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select>
       </div>
       <h1 data-copy="`, html.escape(view), `">`, html.escape(title), `</h1>
-      <noscript>Enable JavaScript to continue. Activa JavaScript para continuar.</noscript>`].join("");
+      <noscript>Enable JavaScript to continue. Active JavaScript para continuar.</noscript>`].join("");
 }
 
 export function signup_form(): string {

@@ -5,6 +5,7 @@
   "intl_locales": { "en": "en-US", "es": "es-ES" },
   "invariants": [
     "Localize all user-facing copy. No hardcoded UI strings. Require 100% nonempty key and placeholder parity.",
+    "Use plain, neutral Latin American Spanish with formal usted throughout, including bilingual labels and signup fallbacks. Keep duplicate translations identical. Allow em dashes only as empty-value symbols.",
     "Prefer explicit lang, then the saved cookie, then device locale via weighted Accept-Language, falling back to en.",
     "Synchronize HTML lang and ltr direction with selection.",
     "Format English and Spanish dates and times through Intl.DateTimeFormat. No hardcoded English-only dates or times.",
