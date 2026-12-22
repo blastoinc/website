@@ -25,6 +25,7 @@ async function call(path, body, env = {}, status = 200, headers = {}, seen) {
 function mock(t, handler) {
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
+    url = String(url);
     calls.push({ url, ...options });
     return Response.json(handler(url, options));
   });
@@ -219,19 +220,33 @@ test("trial and checkout fail closed before creating access or a session", async
   }
 });
 
+test("mock Checkout validates and redeems once before returning success", async t => {
+  const calls = mock(t, () => ({ ok:true, data:{ valid:true } }));
+  const result = await call("signup/checkout", { ...account, interval:"monthly" }, inviteEnv);
+  assert.equal(result.mode, "mock");
+  assert.deepEqual(calls.map(request => request.url), [
+    "https://invites.test/api/v1/invites/validate",
+    "https://invites.test/api/v1/invites/redeem",
+  ]);
+  assert.deepEqual(JSON.parse(calls[1].body), { code:"CI-TEST", email:account.email, product:"website" });
+});
+
 test("trial redeems directly and Checkout redeems only once on fulfillment", async t => {
-  const calls = mock(t, url => url.endsWith("/licenses") ? license : { ok:true, data:{ valid:true } });
+  const calls = mock(t, url => {
+    if (url.endsWith("/checkout/sessions")) return { id:"cs_example", url:"https://checkout.stripe.com/test" };
+    return url.endsWith("/licenses") ? license : { ok:true, data:{ valid:true } };
+  });
   const body = { ...account, invite_code:undefined, inviteCode:" ci-test ", email:"invite@example.org", interval:"monthly" };
   await call("signup/trial", body, inviteEnv, 201);
-  await call("signup/checkout", body, inviteEnv);
+  await call("signup/checkout", body, { ...stripe, ...inviteEnv });
   const env = { ...stripe, ...admin, ...inviteEnv };
   const subscription = "sub_invited";
   await webhook("customer.subscription.created", { id:subscription, metadata:{ invite_required:"true" } }, "evt_invited", env);
   const session = { subscription, metadata:{ invite_code:"CI-TEST", email:body.email, workspace_name:"Studio", selection:"pulse" } };
   await webhook("checkout.session.completed", session, "evt_paid", env);
   await webhook("checkout.session.completed", session, "evt_again", env);
-  assert.equal(calls.length, 4);
-  for (const request of [calls[0], calls[3]]) {
+  assert.equal(calls.length, 5);
+  for (const request of [calls[0], calls[4]]) {
     assert.equal(request.url, "https://invites.test/api/v1/invites/redeem");
     assert.equal(request.redirect, "manual");
     assert.equal(request.headers["X-Blasto-Service-Secret"], inviteEnv.BLASTO_INVITE_SERVICE_SECRET);

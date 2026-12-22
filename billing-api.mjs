@@ -139,7 +139,7 @@ async function checkInvite(env, code, redeemEmail) {
   const action = redeemEmail ? "redeem" : "validate";
   let response, result;
   try {
-    response = await fetch(new URL("/api/v1/invites/" + action, origin), {
+    response = await fetch(new URL("/api/v1/invites/" + action, origin).href, {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000), headers,
       body: JSON.stringify(redeemEmail ? { code, email: redeemEmail, product: "website" } : { code }),
     });
@@ -198,6 +198,7 @@ async function checkout(env, body, account, plan, data, deal, origin, code) {
   const ref = crypto.randomUUID();
   const summary = { ok: true, amount_cents: amount, currency: "usd", trial_days: duration, onboarding: onboarding(env) };
   if (!env.STRIPE_SECRET_KEY) {
+    await checkInvite(env, code, account.email);
     const session_id = "cs_test_" + ref;
     return json(200, { ...summary, mode: "mock", session_id,
       checkout_url: origin + "/signup/success/?session_id=" + session_id + "&mode=mock&plan=" + plan.id + "&interval=" + interval });
