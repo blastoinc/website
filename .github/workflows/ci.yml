@@ -9,4 +9,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check English and Spanish localization
+        run: node test-i18n.mjs
       - uses: ./.github/actions/build

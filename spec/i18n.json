@@ -1,0 +1,13 @@
+{
+  "version": 5,
+  "supported_languages": ["en", "es"],
+  "default_language": "en",
+  "intl_locales": { "en": "en-US", "es": "es-ES" },
+  "invariants": [
+    "Localize all user-facing copy. No hardcoded UI strings. Require 100% nonempty key and placeholder parity.",
+    "Prefer explicit lang, then the saved cookie, then device locale via weighted Accept-Language, falling back to en.",
+    "Synchronize HTML lang and ltr direction with selection.",
+    "Format English and Spanish dates and times through Intl.DateTimeFormat. No hardcoded English-only dates or times.",
+    "Keep API fields backward-compatible and additive only."
+  ]
+}

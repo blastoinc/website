@@ -20,7 +20,7 @@ function opening(cover: Chapter, single: boolean): string {
     const address = single ? "https://blasto.dev/blog/the-last-table/" : "https://blasto.dev/blog/";
     const kind = single ? "article" : "website";
     return [`<!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -65,7 +65,7 @@ function table_demo(): string {
     const one = confirmations(1);
     const two = confirmations(2);
     return [`<fieldset class="last-table">
-      <legend>One table left at 7:30 pm</legend>
+      <legend>One table left at <time datetime="19:30"></time></legend>
       <p>Choose how many parties want it.</p>
       <input type="radio" name="parties" id="zero"><label for="zero">None</label>
       <input type="radio" name="parties" id="one"><label for="one">One</label>
@@ -160,7 +160,7 @@ function archive(data: string): void {
         const intro = post.story;
         const day = post.day;
         console.log([`    <article class="moment post-summary">
-      <time class="story-mark" datetime="`, html.escape(day), `">`, html.template("{{ day }}"), `</time>
+      <time class="story-mark" datetime="`, html.escape(day), `"></time>
       <div><h2><a href="/blog/`, post.slug, `/">`, html.template("{{ title }}"), `</a></h2>`,
         html.template("<p>{{ intro }}</p>"), `</div>
     </article>`].join(""));

@@ -1,3 +1,8 @@
+import { formatTime } from "../i18n/datetime.mjs";
+import messages from "../i18n/cloud.mjs";
+
+const lang = document.documentElement.lang;
+const t = key => messages[lang][key];
 const button = document.getElementById("greet");
 const label = button.querySelector("span");
 const greeting = document.getElementById("greeting");
@@ -8,11 +13,11 @@ const greetings = ["Good morning", "Good afternoon", "Good evening"];
 
 button.addEventListener("click", async () => {
   button.disabled = true;
-  label.textContent = "Running…";
-  greeting.textContent = "Waiting for reply";
+  label.textContent = t("cloud.running");
+  greeting.textContent = t("cloud.waiting");
   time.textContent = "—";
   center.textContent = "—";
-  status.textContent = "Contacting Cloudflare…";
+  status.textContent = t("cloud.connecting");
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
@@ -30,19 +35,19 @@ button.addEventListener("click", async () => {
         !(colo === null || (typeof colo === "string" && /^[A-Z]{3}$/.test(colo)))) {
       throw new Error("Unexpected reply");
     }
-    greeting.textContent = message;
-    time.textContent = utc.slice(11, 19) + " UTC";
-    center.textContent = colo ?? "Unavailable";
+    greeting.textContent = [t("cloud.morning"), t("cloud.afternoon"), t("cloud.evening")][greetings.indexOf(message)];
+    time.textContent = formatTime(utc, lang, { timeStyle: "medium", timeZone: "UTC" }) + " UTC";
+    center.textContent = colo ?? t("cloud.unavailable");
     status.textContent = colo
-      ? colo + " is the code for the Cloudflare data center that answered. Run again for a fresh time."
-      : "This reply has no data center code. Run again for a fresh time.";
-    label.textContent = "Run again";
+      ? t("cloud.code").replace("{{colo}}", colo)
+      : t("cloud.noCode");
+    label.textContent = t("cloud.again");
   } catch {
-    greeting.textContent = "No reply";
+    greeting.textContent = t("cloud.noReply");
     status.textContent = controller.signal.aborted
-      ? "The request timed out. Try again in a moment."
-      : "Couldn’t get a greeting. Check your connection and try again.";
-    label.textContent = "Try again";
+      ? t("cloud.timeout")
+      : t("cloud.error");
+    label.textContent = t("cloud.retry");
   } finally {
     clearTimeout(timeout);
     button.disabled = false;

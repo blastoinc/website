@@ -4,6 +4,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { root, compiler } from "./paths.mjs";
 import { readPosts } from "./posts.mjs";
+import { spanishPage } from "./i18n/site.mjs";
+import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 
 const pages = ["home", "pulse", "vibe", "bots", "core", "blasto", "pricing", "docs", "blog", "updates"];
@@ -30,6 +32,14 @@ const origin = "https://blasto.dev";
 for (const [path, page] of html) {
   assert.match(page, /^<!doctype html>[\s\S]*<\/html>\s*$/i, path);
   assert.doesNotMatch(page, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|agent[ -]foreman|foreman\.blasto\.dev|\bBlasto AI\b/i, path);
+  const spanish = spanishPage(page);
+  assert.ok(spanish.includes('<html lang="es" dir="ltr">'), path);
+  assert.ok(spanish.includes('href="?lang=en"') && spanish.includes('href="?lang=es"'), path);
+  assert.ok(spanish.includes('>Inicio</a>') && spanish.includes('>Precios</a>'), path);
+  for (const [, day, label] of page.matchAll(/<time[^>]*datetime="(\d{4}-\d{2}-\d{2})">([^<]*)<\/time>/g)) {
+    assert.equal(label, formatDate(day, "en"), path);
+    assert.ok(spanish.includes('datetime="' + day + '">' + formatDate(day, "es") + '</time>'), path);
+  }
   const header = page.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
   for (const link of paths) {

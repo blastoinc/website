@@ -1,3 +1,4 @@
+import { formatPublicationTimes } from "./i18n/datetime.mjs";
 import { root, toolchain, compiler } from "./paths.mjs";
 // Check the exact published Markdown. Never execute command snippets from the guide.
 import assert from "node:assert/strict";
@@ -343,10 +344,10 @@ try {
   const renderBlog = (format, data) => execFileSync(process.execPath,
     ["--no-warnings", join(toolchain, "tests/wasi.mjs"), "blog.wasm", format],
     { ...options, stdio: "pipe", input: JSON.stringify(data) });
-  assert.equal(renderBlog("article", storyRows), article);
+  assert.equal(formatPublicationTimes(renderBlog("article", storyRows)), article);
   const posts = readPosts(join(root, "blog/posts"));
   const index = summaries(JSON.stringify(storyRows), posts);
-  assert.equal(renderBlog("index", index), archive);
+  assert.equal(formatPublicationTimes(renderBlog("index", index)), archive);
   const samplePosts = [
     { day: "2027-02-01", slug: "a-new-menu", source: '[{"title":"Tea & toast","story":"<b>Breakfast</b>","pr":1}]' },
     { day: "2027-01-05", slug: "hours", source: '[{"title":"Opening hours","story":"At nine","pr":2}]' },

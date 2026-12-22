@@ -7,3 +7,8 @@ Follow `CLAUDE.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, and `docs/SETUP.md`.
 - Preserve self-hosted MP4 media (`/blasto.mp4`) — never embed YouTube iframes.
 - Keep zero `blasto333` or legacy `foreman` branding in user-facing pages.
 - Run CI via `.github/workflows/ci.yml` to verify all `.blasto` tests, generated HTML routes, WASM demos, and Wrangler dry-run packaging.
+
+## Internationalization
+- Every PR must localize all new user-facing copy in both en and es under i18n/locales. Keep Blasto fallback text aligned with en.json and maintain 100% key and placeholder parity.
+- Use i18n/datetime.mjs for all displayed dates and times. Never hardcode English formats or show raw ISO values. Preserve machine timestamps and additive-only APIs.
+- Follow spec/i18n.json and run `node test-i18n.mjs` before review.

@@ -20,3 +20,8 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 - **Branding:** Use consistent Blasto Inc branding (`Blasto`, `Blasto Core`, `Blasto Pulse`, `Blasto Vibe`, `Blasto Bots`, `Blasto Inc`, `blastoinc`, `blasto.dev`). Warm Blasto palette (`#f7f6f2` / `#fffefa` / `#ad4828` light, `#1f1e1d` / `#282725` / `#f29a75` dark). Never include `blasto333` or legacy `foreman` branding in user-facing surfaces.
 - **Videos:** Never embed YouTube iframes. All videos must be self-hosted ad-free MP4 files (e.g. `/blasto.mp4`).
 - **CI First:** Run full Blasto builds and test suites in GitHub Actions (`.github/workflows/ci.yml`). Keep PRs ready for review and wait for bot reviews before merging.
+
+## Internationalization
+- Every PR must localize all new user-facing copy in both en and es under i18n/locales. Keep Blasto fallback text aligned with en.json and maintain 100% key and placeholder parity.
+- Use i18n/datetime.mjs for all displayed dates and times. Never hardcode English formats or show raw ISO values. Preserve machine timestamps and additive-only APIs.
+- Follow spec/i18n.json and run `node test-i18n.mjs` before review.

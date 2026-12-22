@@ -321,3 +321,6 @@ a.product:hover{border-color:var(--accent)}
  .outline:hover,.git:hover,#site-spec,.booking-demo{background:var(--surface)}
  #vibe{color:var(--ink)}
 }
+
+.languages{font-size:14px;white-space:nowrap;color:var(--muted)}
+html:lang(en) .languages [lang=en],html:lang(es) .languages [lang=es]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}

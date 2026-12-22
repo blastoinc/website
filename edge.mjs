@@ -1,3 +1,4 @@
+import { localizedAsset } from "./i18n/site.mjs";
 import { handle } from "./generated/greeting/worker.mjs";
 
 function json(status, body) {
@@ -9,7 +10,7 @@ function json(status, body) {
 export default {
   async fetch(request, env) {
     const { pathname, search } = new URL(request.url);
-    if (pathname !== "/api/greeting") return env.ASSETS.fetch(request);
+    if (pathname !== "/api/greeting") return localizedAsset(request, env.ASSETS);
     if (request.method !== "GET") return json(405, { error: "method_not_allowed" });
     if (search || request.body) return json(400, { error: "invalid_request" });
 

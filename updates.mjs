@@ -1,13 +1,14 @@
+import { formatDate } from "./i18n/datetime.mjs";
+import { DEFAULT_LANGUAGE, localeFor } from "./i18n/languages.mjs";
 const fields = ["through", "topic", "title", "summary", "pr"];
 const limits = { topic: 36, title: 96, summary: 460 };
 const cutoff = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const timeZone = "America/New_York";
-const calendar = new Intl.DateTimeFormat("en-US", {
+const calendar = new Intl.DateTimeFormat(localeFor(DEFAULT_LANGUAGE), {
   timeZone, year: "numeric", month: "2-digit", day: "2-digit", era: "short",
 });
-const display = new Intl.DateTimeFormat("en-US", { timeZone, dateStyle: "long" });
 
-export function prepareUpdates(source) {
+export function prepareUpdates(source, lang = DEFAULT_LANGUAGE) {
   if (typeof source !== "string") throw new TypeError("Expected updates as JSON text");
   const updates = JSON.parse(source);
   if (!Array.isArray(updates) || !updates.length) throw new Error("Expected a nonempty list of updates");
@@ -39,6 +40,6 @@ export function prepareUpdates(source) {
     const day = parts.year.padStart(4, "0") + "-" + parts.month + "-" + parts.day;
     if (previous && day >= previous) throw new Error(name + " must be an earlier New York day");
     previous = day;
-    return { day, label: display.format(date), rfc: date.toUTCString(), topic, title, summary, pr };
+    return { day, label: formatDate(day, lang), rfc: date.toUTCString(), topic, title, summary, pr };
   });
 }
