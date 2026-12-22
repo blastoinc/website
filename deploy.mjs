@@ -15,11 +15,7 @@ assert.equal(config.preview_urls, false);
 assert.equal(config.main, "edge.mjs");
 assert.deepEqual(config.assets, {
   directory: "./public", binding: "ASSETS",
-<<<<<<< HEAD
   run_worker_first: true, not_found_handling: "404-page",
-=======
-  run_worker_first: ["/api/greeting", "/api/billing/*", "/api/signup/*", "/api/webhooks/stripe"], not_found_handling: "404-page",
->>>>>>> origin/main
 });
 
 const token = process.env.CLOUDFLARE_API_TOKEN;

@@ -31,7 +31,6 @@ for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signu
 const origin = "https://blasto.dev";
 for (const [path, page] of html) {
   assert.match(page, /^<!doctype html>[\s\S]*<\/html>\s*$/i, path);
-<<<<<<< HEAD
   assert.doesNotMatch(page, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|agent[ -]foreman|foreman\.blasto\.dev|\bBlasto AI\b/i, path);
   const spanish = spanishPage(page);
   assert.ok(spanish.includes('<html lang="es" dir="ltr">'), path);
@@ -41,9 +40,6 @@ for (const [path, page] of html) {
     assert.equal(label, formatDate(day, "en"), path);
     assert.ok(spanish.includes('datetime="' + day + '">' + formatDate(day, "es") + '</time>'), path);
   }
-=======
-  assert.doesNotMatch(page, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|agent[ -]foreman|foreman\.blasto\.dev/i, path);
->>>>>>> origin/main
   const header = page.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
   for (const link of paths) {

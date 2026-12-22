@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 import { localizedAsset } from "./i18n/site.mjs";
-=======
 import { handleBillingApi } from "./billing-api.mjs";
->>>>>>> origin/main
 import { handle } from "./generated/greeting/worker.mjs";
 
 function json(status, body) {
@@ -14,14 +11,10 @@ function json(status, body) {
 export default {
   async fetch(request, env) {
     const { pathname, search } = new URL(request.url);
-<<<<<<< HEAD
-    if (pathname !== "/api/greeting") return localizedAsset(request, env.ASSETS);
-=======
     if (pathname.startsWith("/api/billing/") || pathname.startsWith("/api/signup/") || pathname === "/api/webhooks/stripe") {
       return handleBillingApi(request, env);
     }
-    if (pathname !== "/api/greeting") return env.ASSETS.fetch(request);
->>>>>>> origin/main
+    if (pathname !== "/api/greeting") return localizedAsset(request, env.ASSETS);
     if (request.method !== "GET") return json(405, { error: "method_not_allowed" });
     if (search || request.body) return json(400, { error: "invalid_request" });
 

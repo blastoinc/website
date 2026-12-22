@@ -22,14 +22,12 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 - `build-edge.mjs` checks the generated greeting route and keeps the Worker module under `generated/`, outside the static directory. The adapter in `edge.mjs` supplies server time and delegates billing to billing-api.mjs. It forwards remaining paths to the ASSETS binding.
 - When adding a page, add its Blasto tests, include it in the renderer and site checks, then update the shared navigation and live verification list. Store prices in the pricing page only once approved.
 
-<<<<<<< HEAD
 ## Languages and publication dates
 
 Blasto renders the English fallback. The Worker selects a language from `?lang=`, the saved `lang` cookie or the browser's weighted `Accept-Language` header, in that order. Header links reload the current path with the selected language. The Worker varies HTML by language and passes other assets through unchanged.
 
 Keep complete Blasto text nodes in sync with the unique English values in `i18n/locales/en.json`. The Worker looks up their Spanish equivalents by key. Keep markup outside translations. Use `<time datetime="…"></time>` for blog dates and wall times. The build and Worker fill labels using `i18n/datetime.mjs`. Updates retain their New York publication day and RFC feed date. Run `node test-i18n.mjs` without the compiler.
-=======
+
 ## Signup
 
 The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` use signup-form.blasto and external bilingual assets. The Worker serves `/api/billing/plans`, `/api/billing/portal` and `/api/signup/{trial,checkout,status}`. No-card trials provision directly with Blasto Admin. Stripe fulfillment requires signed events at `/api/webhooks/stripe`. See [configuration and state boundaries](docs/STRIPE_SIGNUP.md).
->>>>>>> origin/main
