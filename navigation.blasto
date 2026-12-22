@@ -34,6 +34,8 @@ export function site_footer(): string {
     <a class="wordmark" href="/">Blasto Inc</a>
     `, menu(""), `
     <a href="/cloudflare/">Cloudflare</a>
+    <a href="/trial/">Start Trial</a>
+    <a href="/signup/">Sign Up</a>
     <a href="/contact/">Contact</a>
     <a href="https://github.com/blastoinc/blasto">GitHub</a>
   </footer>
@@ -54,6 +56,7 @@ export function page_start(current: string, path: string, title: string, summary
   <link rel="canonical" href="https://blasto.dev`, html.escape(path), `">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
+  `, current === "signup" ? `<link rel="stylesheet" href="/signup/signup.css"><script type="module" src="/signup/signup.js"></script>` : "", `
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml">
 </head>
 <body>

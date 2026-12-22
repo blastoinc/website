@@ -1,0 +1,195 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHmac, randomUUID } from "node:crypto";
+import { handleBillingApi } from "./billing-api.mjs";
+import { copy, formatDate } from "./public/signup/signup.js";
+
+const account = { name: "Ana Ruiz", email: "ana@example.org", company: "Studio", selection: "pulse" };
+const admin = { BLASTO_ADMIN_URL: "https://admin.example.org", BLASTO_ADMIN_API_KEY: randomUUID() };
+const stripe = { STRIPE_SECRET_KEY: randomUUID(), STRIPE_WEBHOOK_SECRET: randomUUID() };
+const promos = { BLASTO_PROMOS: JSON.stringify([{ code: "TEST", discount_pct: 10 }]) };
+const license = { data: { license: { id: "lic_1" }, license_key: randomUUID(), tenant_id: "ws_1" } };
+async function call(path, body, env = {}, status = 200, headers = {}, seen) {
+  const req = new Request("https://blasto.dev/api/" + path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+  const response = await handleBillingApi(req, env, seen);
+  const data = await response.json();
+  assert.equal(response.status, status, JSON.stringify(data));
+  assert.equal(data.api_version, "2026-12-01");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  return data;
+}
+function mock(t, handler) {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push({ url, ...options });
+    return Response.json(handler(url, options));
+  });
+  return calls;
+}
+test("catalog defaults, annual prices, live deals, configured promos and timeout fallback", async t => {
+  const data = await call("billing/plans");
+  assert.equal(data.source, "fallback");
+  assert.deepEqual(data.products.map(p => [p.monthly_cents, p.annual_cents]), [[1900,18240],[2900,27840],[3900,37440]]);
+  assert.equal(data.trial.default_days, 14);
+  assert.equal((await call("billing/plans?promo=test", undefined, promos)).promo.discount_pct, 10);
+  await call("billing/plans?promo=absent", undefined, {}, 400);
+  const calls = mock(t, () => ({ data: { ...data, policy: { default_trial_days: 21 }, deals: [{ code: "TEAM", discount_pct: 15 }] } }));
+  const live = await call("billing/plans?promo=team", undefined, admin);
+  assert.equal(live.source, "admin");
+  assert.equal(live.promo.discount_pct, 15);
+  assert.equal(live.trial.default_days, 21);
+  assert.equal(calls[0].url, admin.BLASTO_ADMIN_URL + "/api/billing/catalog");
+  assert.ok(calls[0].signal);
+  globalThis.fetch.mock.mockImplementation(() => { throw Error("timeout"); });
+  assert.equal((await call("billing/plans", undefined, admin)).source, "fallback");
+});
+test("reject invalid input and unsafe redirects", async () => {
+  for (const patch of [{ email:"missing" }, { company:" " }, { name:0 }, { locale:"fr" }, { trial_days:0 }, { trial_days:61 }, { selection:"core" }]) {
+    await call("signup/trial", { ...account, email:randomUUID()+"@example.org", ...patch }, {}, 400);
+  }
+  for (const patch of [{ interval:"week" }, { include_trial:1 }, { success_url:"https://blasto.dev.evil.test/" },
+    { cancel_url:"//example.org" }, { promo_code:"unknown" }]) {
+    await call("signup/checkout", { ...account, email:randomUUID()+"@example.org", interval:"annual", ...patch }, {}, 400);
+  }
+});
+test("sandbox trial, normalized duplicate protection and separate plan", async () => {
+  const data = await call("signup/trial", account, {}, 201);
+  assert.equal(data.mode, "sandbox");
+  assert.equal(Date.parse(data.trial.expires_at)-Date.parse(data.trial.started_at), 14*86400000);
+  assert.ok(data.onboarding.mobile_apps.bots);
+  const duplicate = await call("signup/trial", { ...account, email:" ANA@example.org " }, {}, 409);
+  assert.equal(duplicate.error.code, "trial_already_started");
+  const second = await call("signup/trial", { ...account, selection:"builder" }, {}, 201);
+  assert.deepEqual(second.trial.products, ["pulse","vibe"]);
+});
+test("admin trial sends entitlements and never exposes license key", async t => {
+  const calls = mock(t, () => license);
+  const result = await call("signup/trial", { ...account, selection:"complete", trial_days:7 }, admin, 201);
+  assert.equal(result.trial.license_id, "lic_1");
+  assert.ok(!JSON.stringify(result).includes(license.data.license_key));
+  assert.equal(calls[1].url, admin.BLASTO_ADMIN_URL + "/api/admin/licenses");
+  assert.equal(calls[1].headers.Authorization, "Bearer " + admin.BLASTO_ADMIN_API_KEY);
+  assert.deepEqual(JSON.parse(calls[1].body), { plan:"trial", name:account.name, email:account.email, company:"Studio",
+    duration_days:7, entitlements:{ products:["pulse","vibe","bots","core"] }, send_email:true });
+});
+test("IP and email windows", async () => {
+  for (let i=0; i<21; i++) await call("signup/trial", {}, {}, i<20 ? 400 : 429, { "CF-Connecting-IP":"192.0.2.1" });
+  for (let i=0; i<9; i++) await call("signup/trial", { ...account, email:"limited@example.org", selection:"missing" }, {}, i<8 ? 400 : 429);
+});
+test("mock checkout prices, bundle rounding and promo", async () => {
+  for (const [selection, monthly, annual] of [["pulse",1900,18240],["builder",4320,41472],["operations",5780,55488],["complete",6525,62640]]) {
+    for (const [interval, amount] of [["monthly",monthly],["annual",annual]]) {
+      const result = await call("signup/checkout", { ...account, selection, interval, email:selection+"@example.org" });
+      assert.equal(result.amount_cents, amount);
+      assert.equal(result.mode, "mock");
+      assert.match(result.session_id, /^cs_test_/);
+      assert.ok(result.checkout_url.includes("mode=mock&plan="+selection));
+    }
+  }
+  const deal = await call("signup/checkout", { ...account, selection:"operations", interval:"annual", promo_code:"TEST" }, promos);
+  assert.equal(deal.amount_cents, 49939);
+});
+test("Stripe subscription payload, card trial, override and status lookup", async t => {
+  const calls = mock(t, url => url.includes("?expand") ? { status:"complete", subscription:{ id:"sub_a", status:"active", start_date:123 },
+    metadata:{ selection:"bots", workspace_name:"Studio" } } : { id:"cs_test_123456789", url:"https://checkout.stripe.com/test" });
+  const body = { ...account, selection:"bots", interval:"annual", include_trial:true, locale:"es" };
+  const result = await call("signup/checkout", body, stripe);
+  assert.equal(result.mode, "stripe");
+  assert.equal(calls[0].url, "https://api.stripe.com/v1/checkout/sessions");
+  assert.equal(calls[0].headers.Authorization, "Bearer "+stripe.STRIPE_SECRET_KEY);
+  const form = Object.fromEntries(calls[0].body);
+  for (const [key, value] of Object.entries({ mode:"subscription", customer_email:account.email, allow_promotion_codes:"true",
+    "line_items[0][price_data][unit_amount]":"37440", "line_items[0][price_data][recurring][interval]":"year",
+    "line_items[0][price_data][product_data][name]":"Blasto Bots", "subscription_data[trial_period_days]":"14",
+    "metadata[workspace_name]":"Studio", "subscription_data[metadata][selection]":"bots", "metadata[locale]":"es" })) assert.equal(form[key], value);
+  assert.ok(form.success_url.includes("{CHECKOUT_SESSION_ID}"));
+  await call("signup/checkout", body, { ...stripe, STRIPE_PRICE_BOTS_ANNUAL:"price_example" });
+  assert.equal(calls[1].body.get("line_items[0][price]"), "price_example");
+  assert.equal((await call("signup/status?session_id="+result.session_id, undefined, stripe)).status, "active");
+});
+const seen = new Set();
+function webhook(type, object, id, env = stripe, status = 200, age = 0, bad = false) {
+  const raw = JSON.stringify({ id, type, data:{ object } }, null, 2);
+  const time = Math.floor(Date.now()/1000) - age;
+  const sig = createHmac("sha256", stripe.STRIPE_WEBHOOK_SECRET).update(time+"."+raw).digest("hex");
+  return call("webhooks/stripe", raw, env, status, { "Stripe-Signature":"t="+time+",v1="+(bad ? "0".repeat(64) : sig) }, seen);
+}
+test("webhooks reject missing, invalid and expired signatures and deduplicate valid events", async () => {
+  await call("webhooks/stripe", {}, stripe, 400);
+  await webhook("invoice.payment_failed", {}, "evt_1", stripe, 400, 0, true);
+  await webhook("invoice.payment_failed", {}, "evt_1", stripe, 400, 310);
+  assert.equal((await webhook("invoice.payment_failed", {}, "evt_1")).action, "suspended");
+  assert.equal((await webhook("invoice.payment_failed", {}, "evt_1")).duplicate, true);
+});
+test("Admin sync retries failed provisioning, links subscription once and applies statuses", async t => {
+  const env = { ...stripe, ...admin };
+  const metadata = { email:account.email, workspace_name:"Studio", selection:"builder" };
+  const session = { subscription:"sub_1", metadata };
+  const sub = { id:"sub_1", metadata };
+  let fail = true;
+  const calls = mock(t, () => { if (fail) throw Error(); return license; });
+  await webhook("checkout.session.completed", session, "evt_2", env, 502);
+  fail = false;
+  await webhook("checkout.session.completed", session, "evt_2", env);
+  await webhook("customer.subscription.created", sub, "evt_3", env);
+  await webhook("customer.subscription.updated", { ...sub, status:"active" }, "evt_4", env);
+  await webhook("invoice.payment_failed", { parent:{subscription_details:{subscription:"sub_1"}} }, "evt_5", env);
+  await webhook("customer.subscription.deleted", sub, "evt_6", env);
+  assert.equal(JSON.parse(calls[1].body).plan, "paid");
+  assert.deepEqual(calls.slice(2).map(c => JSON.parse(c.body).status), ["active","suspended","revoked"]);
+  assert.ok(calls.slice(2).every(c => c.url.endsWith("/licenses/lic_1/status")));
+});
+test("portal mock, validation, public login and authorized Stripe session", async t => {
+  const body = { customer_id:"cus_example" };
+  await call("billing/portal", { customer_id:"other" }, {}, 400);
+  await call("billing/portal", { ...body, return_url:"https://example.org" }, {}, 400);
+  assert.equal((await call("billing/portal", { email:account.email })).mode, "mock");
+  const calls = mock(t, url => url.includes("customers?") ? { data:[{ id:body.customer_id }] } : { url:"https://billing.stripe.com/session" });
+  const env = { ...stripe, BLASTO_PORTAL_API_KEY:randomUUID() };
+  await call("billing/portal", body, env, 401);
+  assert.equal((await call("billing/portal", body, { ...env, STRIPE_PORTAL_LOGIN_URL:"https://billing.stripe.com/p/login/example" })).mode, "login");
+  assert.equal(calls.length, 0);
+  const result = await call("billing/portal", { email:account.email }, env, 200, { Authorization:"Bearer "+env.BLASTO_PORTAL_API_KEY });
+  assert.equal(result.mode, "stripe");
+  assert.equal(calls[1].url, "https://api.stripe.com/v1/billing_portal/sessions");
+  assert.equal(calls[1].body.get("customer"), body.customer_id);
+});
+test("translation parity and localized times", () => {
+  assert.deepEqual(Object.keys(copy.en).sort(), Object.keys(copy.es).sort());
+  for (const lang of ["en","es"]) {
+    const date = new Date("2026-12-20T12:00:00Z");
+    assert.equal(formatDate(date, lang), new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-ES", {dateStyle:"long",timeStyle:"short"}).format(date));
+  }
+});
+
+test("card trial switch and recurring promo cannot stack Stripe discounts", async t => {
+  const body = { ...account, email:"promo@example.org", selection:"builder", interval:"monthly", include_trial:true };
+  await call("signup/checkout", body, { BLASTO_TRIAL_CARD_UPFRONT:"false" }, 400);
+  const calls = mock(t, () => ({ id:"cs_example", url:"https://checkout.stripe.com/test" }));
+  await call("signup/checkout", { ...body, promo_code:"TEST" }, { ...stripe, ...promos, STRIPE_PRICE_BUILDER_MONTHLY:"price_example" });
+  const form = calls[0].body;
+  assert.equal(form.get("line_items[0][price_data][unit_amount]"), "3888");
+  assert.equal(form.get("line_items[0][price_data][recurring][interval]"), "month");
+  assert.equal(form.has("allow_promotion_codes"), false);
+  assert.equal(form.has("line_items[0][price]"), false);
+});
+
+test("subscription-first delivery and persistent event records", async t => {
+  const records = new Map();
+  const env = { ...stripe, ...admin, BILLING_KV:{
+    get: key => records.get(key), put: (key, value) => records.set(key, value),
+  } };
+  const calls = mock(t, () => license);
+  const metadata = { email:account.email, workspace_name:"Studio", selection:"complete", interval:"annual" };
+  const sub = { id:"sub_first", status:"trialing", metadata };
+  await webhook("customer.subscription.created", sub, "evt_first", env);
+  seen.delete("evt_first");
+  assert.equal((await webhook("customer.subscription.created", sub, "evt_first", env)).duplicate, true);
+  await webhook("checkout.session.completed", { subscription:sub.id, metadata }, "evt_checkout", env);
+  assert.equal(records.get("subscription:sub_first"), "lic_1");
+  assert.equal(calls.length, 1);
+});

@@ -1,27 +1,32 @@
-import { page_start, site_footer, card } from "./navigation.blasto";
+import { page_start, site_footer } from "./navigation.blasto";
+
+function plan(id: string, title: string, detail: string): string {
+    return [`<section class="product"><h3>`, html.escape(title), `</h3><p>`, html.escape(detail),
+        `</p><div class="actions"><a class="button primary" href="/trial/?plan=`, html.escape(id),
+        `">Start 14-day free trial</a><a class="button outline" href="/signup/?plan=`, html.escape(id),
+        `">Subscribe via Stripe</a></div></section>`].join("");
+}
 
 function content(): string {
-    return [`    <section class="intro">
+    return [`<section class="intro">
       <div class="eyebrow"><i></i> Pricing</div>
       <h1>Choose your <em>starting point.</em></h1>
-      <p>Try a plan free for 14 days. Rates and savings are available by quote. Ask for monthly and annual totals for your team before you commit.</p>
+      <p>Try a plan free for 14 days. Pay monthly or save 20% with annual billing. Review the total before checkout.</p>
     </section>
     <h2>Individual plans</h2>
     <div class="products">`,
-        card("/pulse/", "Discovery", "Blasto Pulse", "Score problems and test assumptions before you invest."),
-        card("/vibe/", "Development", "Blasto Vibe", "Plan, build and deploy shared projects."),
-        card("/bots/", "Operations", "Blasto Bots", "Run personal and shared spaces with live browser takeover."),
-        `</div>
-    <h2>Bundles</h2>
-    <div class="products">`,
-        card("/contact/", "Pulse + Vibe", "Builder Bundle", "Take an idea from discovery to its first release."),
-        card("/contact/", "Vibe + Bots", "Ops Bundle", "Ship changes and coordinate day-to-day work."),
-        card("/contact/", "Pulse + Vibe + Bots + Core", "Blasto Complete", "Include the full workflow and manage your own worker fleet."),
-        `</div>
-    <section class="block">
-      <h2>Compare costs</h2>
-      <p>Ask Blasto Inc to compare bundle savings against separate plans and annual savings against monthly billing. Mention any promo or complimentary grants, or request self-hosted and enterprise options.</p>
-      <div class="actions"><a class="button primary" href="/contact/">Request pricing →</a></div>
+        plan("pulse", "Blasto Pulse", "Score problems and test assumptions before you invest."),
+        plan("vibe", "Blasto Vibe", "Plan, build and deploy shared projects."),
+        plan("bots", "Blasto Bots", "Run personal and shared spaces with live browser takeover."),
+        `</div><h2>Bundles</h2><div class="products">`,
+        plan("builder", "Builder Bundle", "Blasto Pulse and Blasto Vibe · Save 10%"),
+        plan("operations", "Operations Bundle", "Blasto Vibe and Blasto Bots · Save 15%"),
+        plan("complete", "Blasto Complete", "All three products with Blasto Core · Save 25%"),
+        `</div><section class="block">
+      <h2>Ready to get started?</h2>
+      <div class="actions"><a class="button primary" href="/trial/">Start 14-day free trial</a>
+      <a class="button outline" href="/signup/">Subscribe via Stripe</a>
+      <a href="/contact/">Ask about enterprise options →</a></div>
     </section>
   </main>`].join("");
 }
