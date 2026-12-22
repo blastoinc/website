@@ -1,6 +1,7 @@
 export function menu_link(current: string, section: string, path: string, label: string): string {
     const active = current === section ? ` aria-current="page"` : "";
-    return [`<a href="`, html.escape(path), `"`, active, ">", html.escape(label), "</a>"].join("");
+    const title = section === "node" ? ` title="Included free with Blasto Core"` : "";
+    return [`<a href="`, html.escape(path), `"`, active, title, ">", html.escape(label), "</a>"].join("");
 }
 
 export function menu(current: string): string {
@@ -10,6 +11,7 @@ export function menu(current: string): string {
         menu_link(current, "vibe", "/vibe/", "Vibe"),
         menu_link(current, "bots", "/bots/", "Bots"),
         menu_link(current, "core", "/core/", "Core"),
+        menu_link(current, "node", "/node/", "Node"),
         menu_link(current, "blasto", "/blasto/", "Blasto"),
         menu_link(current, "pricing", "/pricing/", "Pricing"),
         menu_link(current, "blog", "/blog/", "Blog"),

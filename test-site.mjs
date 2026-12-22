@@ -8,7 +8,7 @@ import { spanishPage } from "./i18n/site.mjs";
 import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 
-const pages = ["home", "pulse", "vibe", "bots", "core", "blasto", "pricing", "blog", "updates"];
+const pages = ["home", "pulse", "vibe", "bots", "core", "node", "blasto", "pricing", "blog", "updates"];
 const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
 for (const name of [...pages, "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
@@ -61,6 +61,16 @@ for (const [path, page] of html) {
       assert.ok(statSync(join(assets, url.pathname), { throwIfNoEntry: false })?.isFile(), message);
     }
   }
+}
+const mainContent = path => html.get(path).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+const coreContent = mainContent("/core/");
+assert.ok(coreContent.includes('href="/node/"'));
+assert.ok(coreContent.includes("<small>Included free with Blasto Core</small>"));
+assert.ok(spanishPage(coreContent).includes("<small>Incluido gratis con Blasto Core</small>"));
+assert.doesNotMatch(html.get("/node/"), /href="\/docs/);
+const nodeContent = mainContent("/node/");
+for (const href of ["/core/", "/trial/?plan=complete", "/pricing/"]) {
+  assert.ok(nodeContent.includes('href="' + href + '"'), href);
 }
 assert.match(html.get("/"), /<video[^>]+poster="\/blasto-film.jpg"[\s\S]*?<source src="\/blasto.mp4"/);
 
