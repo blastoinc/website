@@ -145,8 +145,13 @@ const markdown = reference.join("\n\n") + "\n";
 publish("llms-full.txt", markdown);
 publish("docs/language.md", markdown);
 // Blasto builds the reference and its table of contents before it ships.
+const docsMarkdown = markdown
+  .replaceAll("https://github.com/blasto333/agent-foreman", "https://github.com/blastoinc/core")
+  .replaceAll("https://github.com/blasto333/blasto", "https://github.com/blastoinc/blasto")
+  .replaceAll("`blasto333`", "`blastoinc`")
+  .replaceAll("blasto333", "blastoinc");
 const referenceHTML = execFileSync(compiler, ["run", "docs.blasto"], {
-  cwd: root, encoding: "utf8", input: markdown, timeout: 60000, maxBuffer: 4 * 1024 * 1024,
+  cwd: root, encoding: "utf8", input: docsMarkdown, timeout: 60000, maxBuffer: 4 * 1024 * 1024,
 });
 if (!referenceHTML.endsWith("</html>\n")) throw new Error("Incomplete reference");
 publish("docs/index.html", referenceHTML);
