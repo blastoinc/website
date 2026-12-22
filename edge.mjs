@@ -36,12 +36,16 @@ export default {
 
 async function waitlist(request, env) {
   const headers = {
-    "Access-Control-Allow-Origin": "*",
+    Vary: "Origin",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
   };
+  const caller = request.headers.get("Origin");
+  const allowed = ["https://blasto.dev", "https://www.blasto.dev",
+    ...(env.ALLOWED_ORIGINS || "").split(",").map(value => value.trim())];
+  if (caller && caller !== "*" && allowed.includes(caller)) headers["Access-Control-Allow-Origin"] = caller;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
 
   let locale = requestLanguage(request).lang;

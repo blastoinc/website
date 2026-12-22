@@ -32,3 +32,5 @@ Keep complete Blasto text nodes in sync with the unique English values in `i18n/
 ## Signup
 
 The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` use signup-form.blasto and external bilingual assets. The Worker serves `/api/billing/plans`, `/api/billing/portal` and `/api/signup/{trial,checkout,status}`. No-card trials provision directly with Blasto Admin. Stripe fulfillment requires signed events at `/api/webhooks/stripe`. See [configuration and state boundaries](docs/STRIPE_SIGNUP.md).
+
+Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment redeems once after successful provisioning. See [invite configuration](docs/SETUP.md#invite-only-signup).

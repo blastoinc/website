@@ -121,7 +121,46 @@ function provision(env, account, plan, duration_days) {
   const { email, name, company, products } = account;
   return admin(env, "", { plan, email, name, company, duration_days, entitlements: { products }, send_email: true });
 }
-async function trial(env, account, duration, deal) {
+let warnedOffline = false;
+async function checkInvite(env, code, redeemEmail) {
+  const offline = env.BLASTO_INVITE_CODES?.trim();
+  if (offline) {
+    if (!warnedOffline) console.warn("BLASTO_INVITE_CODES offline/CI override active. Admin invite checks are disabled.");
+    warnedOffline = true;
+    if (!offline.split(",").some(item => item.trim().toUpperCase() === code)) fail("INVITE_INVALID", 404);
+    return;
+  }
+
+  const secret = env.BLASTO_INVITE_SERVICE_SECRET?.trim();
+  if (!secret) fail("INVITE_SERVICE_UNAVAILABLE", 503);
+  const origin = env.ADMIN_API_URL || env.BLASTO_ADMIN_URL || "https://admin.blasto.dev";
+  const headers = { "Content-Type": "application/json" };
+  if (redeemEmail) headers["X-Blasto-Service-Secret"] = secret;
+  const action = redeemEmail ? "redeem" : "validate";
+  let response, result;
+  try {
+    response = await fetch(new URL("/api/v1/invites/" + action, origin), {
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000), headers,
+      body: JSON.stringify(redeemEmail ? { code, email: redeemEmail, product: "website" } : { code }),
+    });
+    result = await response.json();
+  } catch {
+    fail("INVITE_SERVICE_UNAVAILABLE", 503);
+  }
+  if (response.ok && result?.ok === true && result.data?.valid !== false) return;
+  const error = result?.error?.code ?? result?.error;
+  const statuses = { INVITE_INVALID: 404, INVITE_REVOKED: 410, INVITE_EXPIRED: 410,
+    INVITE_EXHAUSTED: 410, RATE_LIMITED: 429 };
+  if (statuses[error] !== response.status) fail("INVITE_SERVICE_UNAVAILABLE", 503);
+  if (error === "RATE_LIMITED" && response.headers.has("Retry-After")) {
+    const limited = json(429, { ok: false, error: { code: error } });
+    limited.headers.set("Retry-After", response.headers.get("Retry-After"));
+    throw limited;
+  }
+  fail(error, response.status);
+}
+
+async function trial(env, account, duration, deal, code) {
   if (!days(duration)) fail("invalid_trial_days");
   const key = account.email + ":" + account.selection;
   const now = Date.now();
@@ -129,6 +168,7 @@ async function trial(env, account, duration, deal) {
   trials.set(key, now + duration * day);
   bound(trials);
   try {
+    await checkInvite(env, code, account.email);
     const hash = await crypto.subtle.digest("SHA-256", encoder.encode(key));
     const suffix = Array.from(new Uint8Array(hash).slice(0, 12), n => n.toString(16).padStart(2, "0")).join("");
     const live = env.BLASTO_ADMIN_URL && env.BLASTO_ADMIN_API_KEY;
@@ -146,7 +186,7 @@ async function trial(env, account, duration, deal) {
     throw error;
   }
 }
-async function checkout(env, body, account, plan, data, deal, origin) {
+async function checkout(env, body, account, plan, data, deal, origin, code) {
   const { interval, include_trial = false } = body;
   if (!["monthly", "annual"].includes(interval)) fail("invalid_interval");
   if (typeof include_trial !== "boolean" || (include_trial && !data.trial.card_upfront_supported)) fail("invalid_trial");
@@ -154,6 +194,7 @@ async function checkout(env, body, account, plan, data, deal, origin) {
   const duration = include_trial ? data.trial.default_days : 0;
   const success = body.success_url === undefined ? origin + "/signup/success/?session_id={CHECKOUT_SESSION_ID}&mode=stripe&plan=" + plan.id : redirect(body.success_url, origin);
   const cancel = body.cancel_url === undefined ? origin + "/signup/cancel/?plan=" + plan.id : redirect(body.cancel_url, origin);
+  await checkInvite(env, code);
   const ref = crypto.randomUUID();
   const summary = { ok: true, amount_cents: amount, currency: "usd", trial_days: duration, onboarding: onboarding(env) };
   if (!env.STRIPE_SECRET_KEY) {
@@ -181,6 +222,8 @@ async function checkout(env, body, account, plan, data, deal, origin) {
     params["metadata[" + key + "]"] = value;
     params["subscription_data[metadata][" + key + "]"] = value;
   }
+  params["metadata[invite_code]"] = code;
+  params["subscription_data[metadata][invite_required]"] = "true";
   const session = await stripe(env, "checkout/sessions", params);
   if (!session.id || !session.url) fail("upstream_error", 502);
   return json(200, { ...summary, mode: "stripe", session_id: session.id, checkout_url: session.url });
@@ -224,6 +267,7 @@ async function verify(raw, header, secret) {
 }
 const actions = new Map([
   ["checkout.session.completed", "provision"],
+  ["checkout.session.async_payment_succeeded", "provision"],
   ["customer.subscription.created", "provision"],
   ["customer.subscription.updated", "active"],
   ["customer.subscription.deleted", "revoked"],
@@ -235,6 +279,8 @@ async function sync(env, event, sub) {
   const meta = obj.metadata || {};
   let action = actions.get(event.type);
   if (event.type === "checkout.session.completed" && obj.payment_status === "unpaid") return "pending";
+  // Only Checkout carries the code. Subscription creation can arrive before payment.
+  if (event.type === "customer.subscription.created" && meta.invite_required === "true") return "pending";
   if (event.type.startsWith("customer.subscription.") && action !== "revoked") {
     if (["incomplete", "incomplete_expired"].includes(obj.status)) return "pending";
     if (["past_due", "unpaid", "paused"].includes(obj.status)) action = "suspended";
@@ -257,6 +303,13 @@ async function sync(env, event, sub) {
     if (!result?.license?.id) fail("provision_failed", 502);
     licenses.set(key, result.license.id);
     bound(licenses);
+    if (meta.invite_code) {
+      try {
+        await checkInvite(env, meta.invite_code, account.email);
+      } catch {
+        console.error("Invite redemption failed after provisioning Stripe subscription", sub);
+      }
+    }
     if (store) await store.put(key, String(result.license.id));
   } else {
     if (!id) fail("license_not_linked", 503);
@@ -325,6 +378,9 @@ export async function handleBillingApi(request, env = {}, seen = events) {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) fail("invalid_request");
     if (path === "/api/billing/portal") return await portal(request, env, body, origin);
+    const invite = body.invite_code ?? body.inviteCode;
+    if (typeof invite !== "string" || !invite.trim()) fail("INVITE_REQUIRED");
+    const code = invite.trim().toUpperCase();
     const account = { email: email(body.email), name: field(body.name, "name"), company: field(body.company, "company"),
       selection: body.selection, locale: body.locale === undefined ? "en" : body.locale };
     limit(path + ":" + account.email, 8);
@@ -334,8 +390,8 @@ export async function handleBillingApi(request, env = {}, seen = events) {
     if (!plan) fail("invalid_selection");
     account.products = plan.products || [plan.id];
     const deal = promo(data, body.promo_code);
-    if (path === "/api/signup/trial") return await trial(env, account, body.trial_days === undefined ? data.trial.default_days : body.trial_days, deal);
-    return await checkout(env, body, account, plan, data, deal, origin);
+    if (path === "/api/signup/trial") return await trial(env, account, body.trial_days === undefined ? data.trial.default_days : body.trial_days, deal, code);
+    return await checkout(env, body, account, plan, data, deal, origin, code);
   } catch (error) {
     return error instanceof Response ? error : json(502, { ok: false, error: { code: "upstream_error" } });
   }

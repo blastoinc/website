@@ -30,9 +30,17 @@ All responses include api_version 2026-12-01, no-store and nosniff. Send JSON fo
 - GET `/api/signup/status?session_id=…` retrieves the completed session and expanded subscription for `/signup/success/`. Treat session IDs as sensitive. A redirect alone grants no access. The cancel page at `/signup/cancel/` can retry in the same tab or switch to a free trial.
 - POST `/api/billing/portal` accepts customer_id or email and an optional return_url. Public requests receive the hosted login or 401 if unavailable. Trusted servers may send Authorization Bearer with BLASTO_PORTAL_API_KEY to create a portal session directly. An email must resolve to exactly one customer.
 
+## Invite checks
+
+Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment redeems once after successful provisioning.
+
+See [setup](SETUP.md#invite-only-signup) for secrets and offline codes. POST `/api/v1/invites/validate` sends only the code. POST `/api/v1/invites/redeem` sends code, normalized email and product `website` with the server-only `X-Blasto-Service-Secret` header. Neither request follows redirects. Missing codes return 400, invalid codes 404, expired, revoked or exhausted codes 410, throttling 429 and unavailable checks 503.
+
+Only the Checkout session carries the code. Subscriptions marked `invite_required` wait for Checkout fulfillment. Older subscriptions retain first-event provisioning. Status polling only reads the license link. Reconcile logged redemption failures manually using the subscription ID. The Worker acknowledges fulfilled events even if redemption fails.
+
 ## Fulfillment and operations
 
-Register https://blasto.dev/api/webhooks/stripe in [Stripe Webhooks](https://docs.stripe.com/webhooks). Subscribe to checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted and invoice.payment_failed. Configure the endpoint signing secret. Verify a sandbox checkout and cancellation before enabling live payments. The Worker verifies v1 HMAC-SHA256 on the timestamp, a period and the unmodified request text with Web Crypto and a 300-second tolerance. A successful replay returns duplicate true. Failed work remains retryable.
+Register https://blasto.dev/api/webhooks/stripe in [Stripe Webhooks](https://docs.stripe.com/webhooks). Subscribe to checkout.session.completed, checkout.session.async_payment_succeeded, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted and invoice.payment_failed. Configure the endpoint signing secret. Verify a sandbox checkout and cancellation before enabling live payments. The Worker verifies v1 HMAC-SHA256 on the timestamp, a period and the unmodified request text with Web Crypto and a 300-second tolerance. A successful replay returns duplicate true. Failed work remains retryable.
 
 Checkout and subscription metadata carry the selection and workspace. The first eligible creation event calls POST `/api/admin/licenses` with plan paid, account details, duration_days, entitlements.products and send_email true. No-card trials use plan trial directly. The Worker links subscription IDs to license IDs. Updates activate or suspend access, deletion revokes it and failed invoices suspend it via POST `/api/admin/licenses/{id}/status`. Without Admin credentials, events report the intended action only.
 

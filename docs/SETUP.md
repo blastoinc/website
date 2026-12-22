@@ -33,3 +33,11 @@
 
 ## Production Deployment
 Trigger the **Deploy blasto.dev** workflow (`.github/workflows/deploy.yml`) via `workflow_dispatch` with `publish: true` once `CLOUDFLARE_API_TOKEN` is configured in repository secrets.
+
+## Invite-only signup
+
+Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment redeems once after successful provisioning.
+
+Set the same `BLASTO_INVITE_SERVICE_SECRET` Worker secret on Admin and the website. Keep it out of client assets. For offline development or CI only, `BLASTO_INVITE_CODES` accepts a comma-separated allowlist instead of calling the invite service. It logs one warning per isolate and does not track uses. Leave it unset in production.
+
+Invite and waitlist requests use `ADMIN_API_URL`, then `BLASTO_ADMIN_URL`, then `https://admin.blasto.dev`. Configure license provisioning separately as described in [Stripe signup](STRIPE_SIGNUP.md). Waitlist CORS permits https://blasto.dev and https://www.blasto.dev plus exact origins listed in comma-separated `ALLOWED_ORIGINS`. The Worker omits Origin when forwarding to Admin.

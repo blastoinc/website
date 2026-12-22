@@ -116,11 +116,11 @@ console.log("Checked all 24 Blasto greetings, the public endpoint, static file f
   const endpoint = "https://example.test/api/v1/waitlist";
   const send = (data, env = {}) => edge.fetch(new Request(endpoint, {
     method: "POST", body: JSON.stringify(data),
-    headers: { "Content-Type": "application/json", Cookie: "blasto_session=private" },
+    headers: { "Content-Type": "application/json", Origin: "https://blasto.dev", Cookie: "blasto_session=private" },
   }), env);
   const preflight = await edge.fetch(new Request(endpoint, { method: "OPTIONS" }), {});
   assert.equal(preflight.status, 204);
-  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), null);
   assert.equal(preflight.headers.get("Access-Control-Allow-Headers"), "Content-Type");
   assert.equal(preflight.headers.get("Access-Control-Allow-Credentials"), null);
   assert.equal((await edge.fetch(new Request(endpoint), {})).status, 405);
@@ -146,6 +146,8 @@ console.log("Checked all 24 Blasto greetings, the public endpoint, static file f
     assert.deepEqual(await response.json(), success);
     assert.equal(calls[0].url, "https://admin.test/api/v1/waitlist");
     assert.equal(calls[0].method, "POST");
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://blasto.dev");
+    assert.equal(calls[0].headers.get("Origin"), null);
     assert.equal(calls[0].headers.get("Cookie"), null);
     assert.deepEqual(await calls[0].json(), { name: "Ana", email: "ana@example.org", company: "Example",
       use_case: "Testing", language: "es", source: "website" });
