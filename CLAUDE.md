@@ -1,17 +1,17 @@
-# CLAUDE.md — blastoinc/website
+# CLAUDE.md · blastoinc/website
 
 ## Purpose
 Unified private marketing website for **Blasto Inc** (`https://blasto.dev`), written in the **Blasto programming language** and served via **Cloudflare Workers** (`edge.mjs` + `wrangler.jsonc`).
 
 ## Architecture & Routes
 Single domain `blasto.dev` with clean path-based routes (no separate marketing subdomains per product):
-- `/` (`home.blasto`) — Flagship Blasto Inc ecosystem home (Pulse -> Vibe -> Bots -> Core -> Blasto language)
-- `/pulse/` (`pulse.blasto`) — Blasto Pulse & `pulse-mobile`
-- `/vibe/` (`vibe.blasto`) — Blasto Vibe & `vibe-app`
-- `/bots/` (`bots.blasto`) — Blasto Bots & `bots-app`
-- `/core/` (`core.blasto`) — Blasto Core orchestration, worker fleet, storage, Cloudflare Email
-- `/blasto/` (`blasto.blasto`) — Blasto programming language, specs, benchmarks & live WASM demos
-- `/pricing/` (`pricing.blasto`) — 3-product plans, bundles, and trials
+- `/` (`home.blasto`) · Flagship Blasto Inc ecosystem home (Pulse -> Vibe -> Bots -> Core -> Blasto language)
+- `/pulse/` (`pulse.blasto`) · Blasto Pulse & `pulse-mobile`
+- `/vibe/` (`vibe.blasto`) · Blasto Vibe & `vibe-app`
+- `/bots/` (`bots.blasto`) · Blasto Bots & `bots-app`
+- `/core/` (`core.blasto`) · Blasto Core orchestration, worker fleet, storage, Cloudflare Email
+- `/blasto/` (`blasto.blasto`) · Blasto programming language, specs, benchmarks & live WASM demos
+- `/pricing/` (`pricing.blasto`) · 3-product plans, bundles, and trials
 - `/blog/`, `/updates/`, `/cloudflare/`, `/contact/`, `/404.html`, and `/api/greeting`
 
 ## Hard Rules
@@ -29,3 +29,9 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 ## Signup and billing
 
 Keep `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` synchronized with the bilingual signup module. Keep credentials and prices server-side in the billing integration. Verify `/api/billing/*`, `/api/signup/*` and `/api/webhooks/stripe` with `node test-signup.mjs`. Follow [Stripe signup](docs/STRIPE_SIGNUP.md) for direct trial provisioning and signed Checkout fulfillment.
+
+## Invite-only access
+
+Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holders use `/signup/` with an optional plan query. Existing trial and Stripe routes remain available. Invite enforcement belongs to the signup service.
+
+The bilingual form posts JSON to `/api/v1/waitlist`. The Worker validates name and email, accepts optional company and use_case, and forwards the page language and source `website` to the same path on Admin. Set `ADMIN_API_URL` or `BLASTO_ADMIN_URL` in that order of precedence. The default is `https://admin.blasto.dev`. Admin owns pending requests and operator alerts. Avoid automatic retries because each submission triggers an alert.

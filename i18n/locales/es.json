@@ -565,5 +565,19 @@
   "blog.missing": "Mantenga el número de teléfono. Jo aún no ha añadido un enlace de reserva.",
   "blog.wait": "Espere a que Jo conecte una cuenta de Codemagic.",
   "blog.pending": "Mantenga el número de teléfono hasta que Jo compruebe el enlace.",
-  "blog.approval": "La cuenta está lista. Espere a que Jo apruebe esta compilación."
+  "blog.approval": "La cuenta está lista. Espere a que Jo apruebe esta compilación.",
+  "waitlist.request": "Solicite acceso anticipado",
+  "waitlist.invite": "¿Tiene un código de invitación? Regístrese",
+  "waitlist.title": "Únase a la lista de espera",
+  "waitlist.intro": "El acceso requiere invitación. Únase a la lista de espera para solicitar una.",
+  "waitlist.name": "Nombre",
+  "waitlist.email": "Correo electrónico",
+  "waitlist.company": "Empresa (opcional)",
+  "waitlist.use": "Caso de uso (opcional)",
+  "waitlist.loading": "Estamos enviando su solicitud...",
+  "waitlist.success": "Ya está en la lista de espera. Hemos recibido su solicitud de invitación.",
+  "waitlist.error": "No pudimos confirmar su solicitud. Compruebe su conexión y vuelva a intentarlo.",
+  "waitlist.invalid": "Revise su nombre y su dirección de correo electrónico.",
+  "waitlist.method": "Envíe su solicitud mediante POST.",
+  "waitlist.js": "Active JavaScript para unirse a la lista de espera."
 }

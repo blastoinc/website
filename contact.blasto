@@ -1,4 +1,4 @@
-import { page_header, site_footer } from "./navigation.blasto";
+import { page_header, site_footer, waitlist } from "./navigation.blasto";
 
 function main(): void {
     console.log(`<!doctype html>
@@ -34,7 +34,9 @@ function main(): void {
       <a class="button" href="https://github.com/blastoinc/blasto/issues">Open GitHub Issues <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       <p class="notice">Posts are public. Please leave out sensitive information.</p>
     </section>
-  </main>`);
+`);
+    console.log(waitlist());
+    console.log(`  </main>`);
     console.log(site_footer());
 }
 

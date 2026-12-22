@@ -5,7 +5,7 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Bots</div>
       <h1>Work alongside <em>your bots.</em></h1>
       <p>Keep private tasks in a personal space. Invite people and bots to a shared space for work that needs a second pair of eyes.</p>
-      <div class="actions"><a class="button primary" href="/trial/?plan=bots">Start free trial</a><a class="button outline" href="/signup/?plan=bots">Subscribe</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <div class="actions"><a class="button primary" href="/#waitlist">Request early access</a><a class="button outline" href="/signup/?plan=bots">Have an invite code? Sign up</a><a href="/pricing/">Compare plans</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
     <div class="products">

@@ -1,4 +1,4 @@
-import { page_start, site_footer, card } from "./navigation.blasto";
+import { page_start, site_footer, card, waitlist } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="hero">
@@ -7,8 +7,9 @@ function content(): string {
         <h1>Find the problem.<br><em>Ship the fix.</em></h1>
         <p>Blasto Pulse finds problems worth solving. Build and ship a solution with Blasto Vibe, then put people and Blasto Bots to work together.</p>
         <div class="actions">
-          <a class="button primary" href="/pulse/">Start with Pulse →</a>
-          <a class="button outline" href="/pricing/">Compare plans</a>
+          <a class="button primary" href="#waitlist">Request early access</a>
+          <a class="button outline" href="/signup/">Have an invite code? Sign up</a>
+          <a href="/pricing/">Compare plans</a>
         </div>
       </div>
       <figure class="film" id="film">
@@ -35,7 +36,7 @@ function content(): string {
         `</div>
       <div class="actions"><a class="button primary" href="/blasto/#projects">Try the seat rule →</a><a class="button outline" href="/blasto/#examples">Run live demos</a></div>
     </section>
-  </main>`].join("");
+`, waitlist(), `  </main>`].join("");
 }
 
 test(content().includes("/blasto/#projects") === true);

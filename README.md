@@ -33,3 +33,9 @@ Pushes and pull requests run the same checks in GitHub Actions. Keep authored as
 ## Self-service billing
 
 Start a no-card trial at `/trial/` or subscribe at `/signup/`. Checkout returns to `/signup/success/` or `/signup/cancel/`. See [Stripe signup](docs/STRIPE_SIGNUP.md) for the billing, signup and webhook APIs, preview modes and production configuration.
+
+## Invite-only access
+
+Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holders use `/signup/` with an optional plan query. Existing trial and Stripe routes remain available. Invite enforcement belongs to the signup service.
+
+The bilingual form posts JSON to `/api/v1/waitlist`. The Worker validates name and email, accepts optional company and use_case, and forwards the page language and source `website` to the same path on Admin. Set `ADMIN_API_URL` or `BLASTO_ADMIN_URL` in that order of precedence. The default is `https://admin.blasto.dev`. Admin owns pending requests and operator alerts. Avoid automatic retries because each submission triggers an alert.

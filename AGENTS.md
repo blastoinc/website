@@ -1,11 +1,11 @@
-# AGENTS.md — blastoinc/website
+# AGENTS.md · blastoinc/website
 
 Follow `CLAUDE.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, and `docs/SETUP.md`.
 
 - All website pages are written in the **Blasto programming language** (`*.blasto`) and compiled via `blastoinc/blasto`.
 - Keep all product marketing on `blasto.dev` under path-based routes (`/`, `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/blasto/`, `/pricing/`, `/blog/`, `/updates/`, `/cloudflare/`, `/contact/`).
 - Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specific Help & Docs. Keep documentation out of the public build and navigation.
-- Preserve self-hosted MP4 media (`/blasto.mp4`) — never embed YouTube iframes.
+- Preserve self-hosted MP4 media (`/blasto.mp4`) · never embed YouTube iframes.
 - Keep zero `blasto333` or legacy `foreman` branding in user-facing pages.
 - Run CI via `.github/workflows/ci.yml` to verify all `.blasto` tests, generated HTML routes, WASM demos, and Wrangler dry-run packaging.
 
@@ -13,3 +13,9 @@ Follow `CLAUDE.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, and `docs/SETUP.md`.
 - Every PR must localize all new user-facing copy in both en and es under i18n/locales. Keep Blasto fallback text aligned with en.json and maintain 100% key and placeholder parity.
 - Use i18n/datetime.mjs for all displayed dates and times. Never hardcode English formats or show raw ISO values. Preserve machine timestamps and additive-only APIs.
 - Follow spec/i18n.json and run `node test-i18n.mjs` before review.
+
+## Invite-only access
+
+Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holders use `/signup/` with an optional plan query. Existing trial and Stripe routes remain available. Invite enforcement belongs to the signup service.
+
+The bilingual form posts JSON to `/api/v1/waitlist`. The Worker validates name and email, accepts optional company and use_case, and forwards the page language and source `website` to the same path on Admin. Set `ADMIN_API_URL` or `BLASTO_ADMIN_URL` in that order of precedence. The default is `https://admin.blasto.dev`. Admin owns pending requests and operator alerts. Avoid automatic retries because each submission triggers an alert.

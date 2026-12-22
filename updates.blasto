@@ -32,7 +32,7 @@ function page_head(url: string, heading: string, blurb: string): string {
   <meta property="og:title" content="`, title, `">
   <meta property="og:description" content="`, description, `">
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
-  <meta property="og:image:alt" content="Blasto — Build with AI. Run fast. Try it in your browser.">
+  <meta property="og:image:alt" content="Blasto · Build with AI. Run fast. Try it in your browser.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="`, url, `">
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml" title="Blasto daily updates">
@@ -131,7 +131,7 @@ function main(@stdin data: string, format: string): void {
     }
     if (format === "note" && entries.length === 1) {
         for (const row of entries) {
-            console.log(page_head(address(row.day), row.title + " — Blasto", row.summary));
+            console.log(page_head(address(row.day), row.title + " · Blasto", row.summary));
             console.log(page_header("updates"));
             console.log(`  <main class="wrap journal single" id="top">
     <a class="textlink" href="/updates/">← All daily updates</a>`);
@@ -143,7 +143,7 @@ function main(@stdin data: string, format: string): void {
     if (format !== "html") {
         fail("Choose html, rss or a single note.");
     }
-    console.log(page_head("https://blasto.dev/updates/", "Daily updates — Blasto", "Follow Blasto one day at a time. See what changed, why it matters and the work behind it."));
+    console.log(page_head("https://blasto.dev/updates/", "Daily updates · Blasto", "Follow Blasto one day at a time. See what changed, why it matters and the work behind it."));
     console.log(page_header("updates"));
     console.log(intro());
     for (const entry of entries) {

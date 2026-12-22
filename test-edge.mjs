@@ -111,3 +111,59 @@ for (const [lang, ai, compute, intro] of [
   assert.ok(page.includes("<h2>" + ai + "</h2>") && page.includes("<h2>" + compute + "</h2>"));
 }
 console.log("Checked all 24 Blasto greetings, the public endpoint, static file fallback and bilingual Node page.");
+
+{
+  const endpoint = "https://example.test/api/v1/waitlist";
+  const send = (data, env = {}) => edge.fetch(new Request(endpoint, {
+    method: "POST", body: JSON.stringify(data),
+    headers: { "Content-Type": "application/json", Cookie: "blasto_session=private" },
+  }), env);
+  const preflight = await edge.fetch(new Request(endpoint, { method: "OPTIONS" }), {});
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal(preflight.headers.get("Access-Control-Allow-Headers"), "Content-Type");
+  assert.equal(preflight.headers.get("Access-Control-Allow-Credentials"), null);
+  assert.equal((await edge.fetch(new Request(endpoint), {})).status, 405);
+
+  const original = globalThis.fetch;
+  const calls = [];
+  const success = { api_version: "1", ok: true, data: { request: { id: "123", status: "pending" } } };
+  const valid = { name: " Ana ", email: " ANA@example.org " };
+  try {
+    globalThis.fetch = async (url, options) => {
+      calls.push(new Request(url, options));
+      return Response.json(success);
+    };
+    for (const input of [null, {}, { ...valid, name: " " }, { ...valid, email: "bad" }, { ...valid, company: [] }]) {
+      const response = await send(input);
+      assert.equal(response.status, 400);
+      assert.equal((await response.json()).error, "INVALID_INPUT");
+    }
+    assert.equal(calls.length, 0);
+    const response = await send({ ...valid, company: " Example ", use_case: " Testing ", language: "es-MX",
+      source: "other", note: "ignored" }, { ADMIN_API_URL: "https://admin.test/", BLASTO_ADMIN_URL: "https://other.test" });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), success);
+    assert.equal(calls[0].url, "https://admin.test/api/v1/waitlist");
+    assert.equal(calls[0].method, "POST");
+    assert.equal(calls[0].headers.get("Cookie"), null);
+    assert.deepEqual(await calls[0].json(), { name: "Ana", email: "ana@example.org", company: "Example",
+      use_case: "Testing", language: "es", source: "website" });
+    await send(valid, { BLASTO_ADMIN_URL: "https://other.test" });
+    await send(valid);
+    assert.equal(calls[1].url, "https://other.test/api/v1/waitlist");
+    assert.equal(calls[2].url, "https://admin.blasto.dev/api/v1/waitlist");
+    assert.equal((await calls[2].json()).language, "en");
+    const failure = { ok: false, api_version: "1", error: "INVALID_INPUT", message: "Invalid input.", locale: "en" };
+    globalThis.fetch = async () => Response.json(failure, { status: 400 });
+    const rejected = await send(valid);
+    assert.equal(rejected.status, 400);
+    assert.deepEqual(await rejected.json(), failure);
+    globalThis.fetch = async () => { throw new Error("offline"); };
+    const offline = await send({ ...valid, language: "es" });
+    assert.equal(offline.status, 502);
+    assert.equal((await offline.json()).locale, "es");
+  } finally {
+    globalThis.fetch = original;
+  }
+}

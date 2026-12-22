@@ -2,15 +2,15 @@ import { page_start, site_footer } from "./navigation.blasto";
 
 function plan(id: string, title: string, detail: string): string {
     return [`<section class="product"><h3>`, html.escape(title), `</h3><p>`, html.escape(detail),
-        `</p><div class="actions"><a class="button primary" href="/trial/?plan=`, html.escape(id),
-        `">Start 14-day free trial</a><a class="button outline" href="/signup/?plan=`, html.escape(id),
-        `">Subscribe via Stripe</a></div></section>`].join("");
+        `</p><div class="actions"><a class="button primary" href="/#waitlist">Request early access</a><a class="button outline" href="/signup/?plan=`, html.escape(id),
+        `">Have an invite code? Sign up</a></div></section>`].join("");
 }
 
 function content(): string {
     return [`<section class="intro">
       <div class="eyebrow"><i></i> Pricing</div>
       <h1>Choose your <em>starting point.</em></h1>
+      <p>Access is by invitation only. Join the waitlist to request an invitation.</p>
       <p>Try a plan free for 14 days. Pay monthly or save 20% with annual billing. Review the total before checkout.</p>
     </section>
     <h2>Individual plans</h2>
@@ -24,8 +24,8 @@ function content(): string {
         plan("complete", "Blasto Complete", "All three products with Blasto Core · Save 25%"),
         `</div><section class="block">
       <h2>Ready to get started?</h2>
-      <div class="actions"><a class="button primary" href="/trial/">Start 14-day free trial</a>
-      <a class="button outline" href="/signup/">Subscribe via Stripe</a>
+      <div class="actions"><a class="button primary" href="/#waitlist">Request early access</a>
+      <a class="button outline" href="/signup/">Have an invite code? Sign up</a>
       <a href="/contact/">Ask about enterprise options →</a></div>
     </section>
   </main>`].join("");

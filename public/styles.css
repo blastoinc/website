@@ -324,3 +324,15 @@ a.product:hover{border-color:var(--accent)}
 
 .languages{font-size:14px;white-space:nowrap;color:var(--muted)}
 html:lang(en) .languages [lang=en],html:lang(es) .languages [lang=es]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+#waitlist{grid-column:1/-1;background:var(--code);color:#fffefa;border-radius:14px;padding:clamp(22px,4vw,52px);margin-bottom:40px;scroll-margin-top:20px}
+#waitlist p{color:#dcddd5;margin-top:12px}
+#waitlist form{display:grid;gap:18px;margin-top:24px;max-width:760px}
+#waitlist label{display:grid;gap:6px;min-width:0}
+#waitlist input,#waitlist textarea{width:100%;min-width:0;font:inherit;padding:12px;border:1px solid #aaa;border-radius:6px;background:#fffefa;color:#221c16}
+#waitlist button{margin:0;background:#ff976a;color:#221c16}
+#waitlist button:disabled{cursor:default;opacity:.7}
+@media(min-width:760px){
+ #waitlist form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #waitlist label:nth-child(n+3),#waitlist [role=status]{grid-column:1/-1}
+}
