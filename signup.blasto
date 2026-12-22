@@ -7,6 +7,7 @@ function content(): string {
 
 test(content().includes("Start Free Trial") === true);
 test(content().includes("Subscribe via Stripe") === true);
+test(content().includes("promo_code") === true);
 
 function main(): void {
     console.log(page_start("signup", "/signup/", "Set up your subscription · Blasto Inc", "Choose a Blasto product or bundle and set up your workspace."));

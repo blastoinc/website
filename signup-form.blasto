@@ -47,4 +47,3 @@ export function signup_form(): string {
     </form></section></main>`;
 }
 
-test(signup_form().includes("promo_code") === true);
