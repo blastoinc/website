@@ -32,11 +32,11 @@ All responses include api_version 2026-12-01, no-store and nosniff. Send JSON fo
 
 ## Invite checks
 
-Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment redeems once after successful provisioning.
+Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries.
 
 See [setup](SETUP.md#invite-only-signup) for secrets and offline codes. POST `/api/v1/invites/validate` sends only the code. POST `/api/v1/invites/redeem` sends code, normalized email and product `website` with the server-only `X-Blasto-Service-Secret` header. Neither request follows redirects. Missing codes return 400, invalid codes 404, expired, revoked or exhausted codes 410, throttling 429 and unavailable checks 503.
 
-Only the Checkout session carries the code. Subscriptions marked `invite_required` wait for Checkout fulfillment. Older subscriptions retain first-event provisioning. Status polling only reads the license link. Reconcile logged redemption failures manually using the subscription ID. The Worker acknowledges fulfilled events even if redemption fails.
+Only the Checkout session carries the code. Subscriptions marked `invite_required` wait for Checkout fulfillment. Older subscriptions retain first-event provisioning. Status polling only reads the license link. Unlinked Checkout sessions require a code. Redemption failures log the subscription ID and error code and return a non-2xx response so Stripe can retry. BILLING_KV stores redemption markers for seven days so provisioning retries can reuse a successful redemption across restarts.
 
 ## Fulfillment and operations
 

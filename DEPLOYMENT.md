@@ -12,4 +12,4 @@ The Worker is `blasto-dev`. The custom domain is the apex only. Worker previews 
 
 If the initial upload succeeds but binding fails, inspect the existing Worker and DNS ownership before retrying. For a regression, revert the site change on main and run the workflow again. Record the public compiler revision from the checkout log when comparing builds because the toolchain tracks main.
 
-Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment redeems once after successful provisioning. See [invite configuration](docs/SETUP.md#invite-only-signup).
+Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries. See [invite configuration](docs/SETUP.md#invite-only-signup).

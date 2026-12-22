@@ -275,6 +275,24 @@ const actions = new Map([
   ["invoice.payment_failed", "suspended"],
 ]);
 const syncing = new Set();
+const redeemed = new Set();
+
+async function redeemCheckout(env, sub, code, email) {
+  const key = "invite-redeemed:" + sub;
+  try {
+    if (typeof code !== "string" || !code.trim()) fail("INVITE_REQUIRED");
+    if (redeemed.has(key) || await env.BILLING_KV?.get(key)) return;
+    await checkInvite(env, code.trim().toUpperCase(), email);
+    redeemed.add(key);
+    bound(redeemed);
+    await env.BILLING_KV?.put(key, "1", { expirationTtl: 604800 });
+  } catch (error) {
+    const reason = error instanceof Response ? (await error.clone().json()).error.code : "INVITE_SERVICE_UNAVAILABLE";
+    console.error("Stripe invite redemption failed", sub, reason);
+    throw error;
+  }
+}
+
 async function sync(env, event, sub) {
   const obj = event.data.object;
   const meta = obj.metadata || {};
@@ -300,17 +318,13 @@ async function sync(env, event, sub) {
     const account = { email: email(obj.customer_details?.email || obj.customer_email || meta.email),
       name: meta.name || obj.customer_details?.name || meta.workspace_name, company: meta.workspace_name,
       products: plan.products || [plan.id] };
+    if (event.type.startsWith("checkout.session.")) {
+      await redeemCheckout(env, sub, meta.invite_code, account.email);
+    }
     const result = await provision(env, account, "paid", meta.interval === "annual" ? 366 : 31);
     if (!result?.license?.id) fail("provision_failed", 502);
     licenses.set(key, result.license.id);
     bound(licenses);
-    if (meta.invite_code) {
-      try {
-        await checkInvite(env, meta.invite_code, account.email);
-      } catch {
-        console.error("Invite redemption failed after provisioning Stripe subscription", sub);
-      }
-    }
     if (store) await store.put(key, String(result.license.id));
   } else {
     if (!id) fail("license_not_linked", 503);

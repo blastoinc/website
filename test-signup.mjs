@@ -131,7 +131,7 @@ test("webhooks reject missing, invalid and expired signatures and deduplicate va
 test("Admin sync retries failed provisioning, links subscription once and applies statuses", async t => {
   const env = { ...stripe, ...admin };
   const metadata = { email:account.email, workspace_name:"Studio", selection:"builder" };
-  const session = { subscription:"sub_1", metadata };
+  const session = { subscription:"sub_1", metadata:{ ...metadata, invite_code:account.invite_code } };
   const sub = { id:"sub_1", metadata };
   let fail = true;
   const calls = mock(t, () => { if (fail) throw Error(); return license; });
@@ -246,7 +246,7 @@ test("trial redeems directly and Checkout redeems only once on fulfillment", asy
   await webhook("checkout.session.completed", session, "evt_paid", env);
   await webhook("checkout.session.completed", session, "evt_again", env);
   assert.equal(calls.length, 5);
-  for (const request of [calls[0], calls[4]]) {
+  for (const request of [calls[0], calls[3]]) {
     assert.equal(request.url, "https://invites.test/api/v1/invites/redeem");
     assert.equal(request.redirect, "manual");
     assert.equal(request.headers["X-Blasto-Service-Secret"], inviteEnv.BLASTO_INVITE_SERVICE_SECRET);
@@ -257,7 +257,7 @@ test("trial redeems directly and Checkout redeems only once on fulfillment", asy
   assert.equal(calls[1].headers["X-Blasto-Service-Secret"], undefined);
 });
 
-test("failed redemption after payment logs once and leaves fulfillment linked", async t => {
+test("failed redemption after delayed payment logs once and blocks provisioning", async t => {
   const log = t.mock.method(console, "error", () => {});
   const calls = mock(t, url => url.endsWith("/licenses") ? license : { ok:false });
   const env = { ...stripe, ...admin, ...inviteEnv };
@@ -266,8 +266,58 @@ test("failed redemption after payment logs once and leaves fulfillment linked", 
   await webhook("checkout.session.completed", session, "evt_unpaid", env);
   assert.equal(calls.length, 0);
   session.payment_status = "paid";
-  await webhook("checkout.session.async_payment_succeeded", session, "evt_delayed", env);
-  assert.equal((await webhook("checkout.session.completed", session, "evt_linked", env)).action, "linked");
-  assert.equal(calls.length, 2);
+  await webhook("checkout.session.async_payment_succeeded", session, "evt_delayed", env, 503);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].url.endsWith("/redeem"));
   assert.equal(log.mock.callCount(), 1);
+  assert.equal(seen.has("evt_delayed"), false);
+});
+
+function checkoutFixture() {
+  const records = new Map();
+  const env = { ...stripe, ...admin, ...inviteEnv, BILLING_KV:{
+    get: key => records.get(key), put: (key, value) => records.set(key, value),
+  } };
+  const session = { subscription:"sub_" + randomUUID(), payment_status:"paid",
+    metadata:{ invite_required:"true", invite_code:account.invite_code, email:account.email,
+      workspace_name:"Studio", selection:"pulse" } };
+  return { records, env, session };
+}
+
+for (const type of ["checkout.session.completed", "checkout.session.async_payment_succeeded"]) {
+  for (const [code, status] of [["INVITE_EXHAUSTED", 410], ["INVITE_REVOKED", 410],
+    ["INVITE_SERVICE_UNAVAILABLE", 503], ["INVITE_REQUIRED", 400]]) {
+    test(type + " blocks provisioning on " + code, async t => {
+      const { records, env, session } = checkoutFixture();
+      const missing = code === "INVITE_REQUIRED";
+      if (missing) delete session.metadata.invite_code;
+      const log = t.mock.method(console, "error", () => {});
+      const fetchMock = t.mock.method(globalThis, "fetch", async () =>
+        Response.json({ ok:false, error:{ code } }, { status }));
+      const id = randomUUID();
+      assert.equal((await webhook(type, session, id, env, status)).error.code, code);
+      assert.deepEqual(fetchMock.mock.calls.map(c => c.arguments[0]),
+        missing ? [] : ["https://invites.test/api/v1/invites/redeem"]);
+      assert.equal(records.size, 0);
+      assert.equal(seen.has(id), false);
+      assert.deepEqual(log.mock.calls[0].arguments.slice(1), [session.subscription, code]);
+    });
+  }
+}
+
+test("provisioning retry reuses successful Checkout redemption", async t => {
+  const { records, env, session } = checkoutFixture();
+  let attempts = 0;
+  const calls = mock(t, url => {
+    if (url.endsWith("/redeem")) return { ok:true };
+    if (++attempts === 1) throw Error();
+    return license;
+  });
+  const id = randomUUID();
+  await webhook("checkout.session.completed", session, id, env, 502);
+  assert.equal(records.get("invite-redeemed:" + session.subscription), "1");
+  assert.equal(records.has("subscription:" + session.subscription), false);
+  assert.equal((await webhook("checkout.session.completed", session, id, env)).action, "provision");
+  assert.equal(records.get("subscription:" + session.subscription), "lic_1");
+  assert.deepEqual(calls.map(c => c.url.split("/").pop()), ["redeem", "licenses", "licenses"]);
 });
