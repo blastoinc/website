@@ -1,0 +1,15 @@
+import { page_start, site_footer } from "./navigation.blasto";
+import { heading, signup_form } from "./signup-form.blasto";
+
+function content(): string {
+    return [heading("signup", "Set up your subscription"), signup_form()].join("");
+}
+
+test(content().includes("Start Free Trial") === true);
+test(content().includes("Subscribe via Stripe") === true);
+
+function main(): void {
+    console.log(page_start("signup", "/signup/", "Set up your subscription · Blasto Inc", "Choose a Blasto product or bundle and set up your workspace."));
+    console.log(content());
+    console.log(site_footer());
+}

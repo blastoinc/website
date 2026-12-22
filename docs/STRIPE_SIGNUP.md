@@ -1,0 +1,41 @@
+# Blasto signup and billing
+
+The Blasto pages at `/signup/` and `/trial/` share a form. The first opens subscription mode and the second opens a no-card trial. Both accept `?plan=` with pulse, vibe, bots, builder, operations or complete. The external module uses same-origin fetch and prevents native form submission. Hosted Checkout handles payment details. The browser stores the language locally and keeps the latest trial receipt or checkout retry details in session storage. English and Spanish use en-US and es-ES dates in the visitor's time zone.
+
+## Configuration
+
+Copy [the template](../.dev.vars.example) to an ignored .dev.vars for development. Use Worker secrets for credentials. Keep test and production values separate. Run `node test-signup.mjs` offline with no credentials. GitHub Actions checks the generated pages and packaging.
+
+| Setting | Use |
+| --- | --- |
+| STRIPE_SECRET_KEY | Server credential for Checkout, subscription reads, customer lookup and portal creation. Prefer a restricted key with the necessary permissions. Blank enables mock checkout and portal. |
+| STRIPE_PUBLISHABLE_KEY | Reserved for client integrations. Hosted Checkout needs no client key here. |
+| STRIPE_WEBHOOK_SECRET | Signing secret specific to the webhook endpoint and environment. Blank rejects all webhooks. |
+| STRIPE_PORTAL_LOGIN_URL | Activate and copy the [Stripe hosted portal login](https://docs.stripe.com/customer-management/activate-no-code-customer-portal). Public callers verify ownership there. |
+| BLASTO_PORTAL_API_KEY | Separate bearer credential for trusted servers that already verified customer ownership. Never expose it to a browser. |
+| BLASTO_ADMIN_URL, BLASTO_ADMIN_API_KEY | HTTPS origin of Blasto Admin and its server bearer token. The catalog only requires the URL. Both are required to issue licenses. |
+| BLASTO_SITE_URL | Canonical origin for returns, normally https://blasto.dev. Blank uses the request origin. |
+| BLASTO_TRIAL_CARD_UPFRONT | Set false to disable optional Stripe trials. The trial page always starts without a card. |
+| BLASTO_WEB_URL, BLASTO_VIBE_APP_URL, BLASTO_BOTS_APP_URL | HTTPS web launch and Flutter app download destinations. Until configured the receipt links to setup guides. |
+| STRIPE_PRICE_&lt;ID&gt;_&lt;INTERVAL&gt; | Optional existing recurring price, for example STRIPE_PRICE_BUILDER_ANNUAL. Keep each price aligned with the USD catalog. |
+| BLASTO_PROMOS | JSON array of public recurring discounts, e.g. [{"code":"DEMO","discount_pct":10}]. Empty by default. |
+
+## HTTP contract
+
+All responses include api_version 2026-12-01, no-store and nosniff. Send JSON for signup and portal requests. Errors include `error.code`. Invalid inputs return 400, rate limits 429 and provider failures 502. The browser never receives an Admin license key.
+
+- GET `/api/billing/plans` reads the data envelope at Blasto Admin's `/api/billing/catalog` with a 2.5 second timeout, then falls back to built-in prices. Add `?promo=CODE` for a percentage preview. Deals support code, discount_pct or percent_off, active and expires_at. Only configure public, unrestricted recurring offers. All returned codes are visible.
+- POST `/api/signup/trial` accepts email, name, company, selection, optional locale (en or es), promo_code and integer trial_days from 1 to 60. The default is 14. A 201 response contains trial dates, tenant and license IDs and onboarding links. A duplicate returns 409 trial_already_started. Sandbox identifiers are deterministic. A promo on a free trial records the code only.
+- POST `/api/signup/checkout` uses the same account fields plus interval (monthly or annual), optional boolean include_trial and optional success_url and cancel_url on the site origin or https://blasto.dev. The Worker computes cents, creates a [Checkout Session](https://docs.stripe.com/api/checkout/sessions/create) and returns checkout_url. Annual pricing saves 20% before bundle savings of 10%, 15% or 25%. Core adds zero. Applied catalog promos use inline recurring prices, bypass price overrides and disable further promotion entry. Otherwise Stripe accepts its own codes. A mock return creates no subscription.
+- GET `/api/signup/status?session_id=…` retrieves the completed session and expanded subscription for `/signup/success/`. Treat session IDs as sensitive. A redirect alone grants no access. The cancel page at `/signup/cancel/` can retry in the same tab or switch to a free trial.
+- POST `/api/billing/portal` accepts customer_id or email and an optional return_url. Public requests receive the hosted login or 401 if unavailable. Trusted servers may send Authorization Bearer with BLASTO_PORTAL_API_KEY to create a portal session directly. An email must resolve to exactly one customer.
+
+## Fulfillment and operations
+
+Register https://blasto.dev/api/webhooks/stripe in [Stripe Webhooks](https://docs.stripe.com/webhooks). Subscribe to checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted and invoice.payment_failed. Configure the endpoint signing secret. Verify a sandbox checkout and cancellation before enabling live payments. The Worker verifies v1 HMAC-SHA256 on the timestamp, a period and the unmodified request text with Web Crypto and a 300-second tolerance. A successful replay returns duplicate true. Failed work remains retryable.
+
+Checkout and subscription metadata carry the selection and workspace. The first eligible creation event calls POST `/api/admin/licenses` with plan paid, account details, duration_days, entitlements.products and send_email true. No-card trials use plan trial directly. The Worker links subscription IDs to license IDs. Updates activate or suspend access, deletion revokes it and failed invoices suspend it via POST `/api/admin/licenses/{id}/status`. Without Admin credentials, events report the intended action only.
+
+The status API has no expiration extension operation. Initial paid licenses use 31 or 366 days. Confirm renewal and grace handling in Blasto Admin before launch. The public policy includes seven offline days, period-end cancellation and a 14-day new annual refund window. Configure cancellation and refunds separately in billing operations.
+
+Rate limits (20 per IP and 8 per signup email per endpoint in ten minutes), duplicate trial records and event and subscription caches are bounded to 5,000 entries per store per isolate. Restarts and other isolates can bypass them. A Worker KV binding named BILLING_KV persists subscription links and seven days of event IDs across restarts. KV is eventually consistent. Before production use durable atomic deduplication or enforce uniqueness in Blasto Admin, reconcile missed events and configure edge rate limits. Avoid mixing live Stripe with sandbox provisioning.

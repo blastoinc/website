@@ -1,0 +1,50 @@
+export function heading(view: string, title: string): string {
+    return [`<section class="signup" data-view="`, html.escape(view), `">
+      <div class="topline"><strong>Blasto Inc</strong>
+        <select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select>
+      </div>
+      <h1 data-copy="`, html.escape(view), `">`, html.escape(title), `</h1>
+      <noscript>Enable JavaScript to continue. Activa JavaScript para continuar.</noscript>`].join("");
+}
+
+export function signup_form(): string {
+    return `<form id="account">
+      <div class="switch" id="modes">
+        <button type="button" id="free" data-copy="free">Start Free Trial</button>
+        <button type="button" id="paid" data-copy="paid">Subscribe via Stripe</button>
+      </div>
+      <div class="columns">
+        <section>
+          <h2 data-copy="choose">Choose a plan</h2>
+          <label for="plan" data-copy="plan">Product or bundle</label>
+          <select id="plan" name="selection" required></select>
+          <p id="included"></p>
+          <div class="switch">
+            <button type="button" id="monthly" data-copy="monthly">Monthly</button>
+            <button type="button" id="annual">Annual · Save 20%</button>
+          </div>
+          <label for="promo" data-copy="promo">Promo code</label>
+          <div class="row"><input id="promo" name="promo_code" maxlength="60"><button id="apply" type="button" data-copy="apply">Apply</button></div>
+          <p id="discount" role="status"></p>
+          <div class="total" aria-live="polite"><strong id="price"></strong><p id="terms"></p></div>
+          <label id="upfront"><input type="checkbox" id="card"> <span data-copy="card">Add a card now and subscribe after the trial</span></label>
+        </section>
+        <section>
+          <h2 data-copy="account">Account and workspace</h2>
+          <label for="name" data-copy="name">Full name</label><input required id="name" name="name" autocomplete="name" maxlength="120">
+          <label for="email" data-copy="email">Work email</label><input required type="email" id="email" name="email" autocomplete="email" maxlength="254">
+          <label for="company" data-copy="company">Company or workspace name</label><input required id="company" name="company" autocomplete="organization" maxlength="120">
+          <button class="go" id="submit" disabled data-copy="next">Continue</button>
+          <p role="alert" id="message"></p>
+        </section>
+      </div>
+    </form>
+    <form id="billing">
+      <h2 data-copy="billing">Manage existing billing</h2>
+      <label for="customer" data-copy="email">Work email</label>
+      <div class="row"><input id="customer" type="email" name="email" required autocomplete="email"><button data-copy="portal">Manage billing</button></div>
+      <p role="status" id="notice"></p>
+    </form></section></main>`;
+}
+
+test(signup_form().includes("promo_code") === true);

@@ -15,6 +15,7 @@ export RUSTUP_TOOLCHAIN=1.88.0
 cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto
 node build-edge.mjs
 node test-edge.mjs
+node test-signup.mjs
 node build-demos.mjs
 node test-demos.mjs
 node build-docs.mjs
@@ -28,3 +29,7 @@ To reuse a checkout, set `BLASTO_TOOLCHAIN` to its path and optionally set `BLAS
 Preview with `npx --yes wrangler@4.176.0 dev --local`. Check the video on the homepage, the seat selector and live programs on `/blasto/`, the Vibe task selector and the greeting on `/cloudflare/`. For the cart, change quantity to zero and confirm the displayed total changes to zero.
 
 Pushes and pull requests run the same checks in GitHub Actions. Keep authored assets in `public/` and commit the Blasto sources for generated pages.
+
+## Self-service billing
+
+Start a no-card trial at `/trial/` or subscribe at `/signup/`. Checkout returns to `/signup/success/` or `/signup/cancel/`. See [Stripe signup](docs/STRIPE_SIGNUP.md) for the billing, signup and webhook APIs, preview modes and production configuration.

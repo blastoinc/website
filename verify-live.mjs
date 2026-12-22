@@ -12,6 +12,7 @@ const assets = [
   "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "walkthrough.css", "walkthrough.js",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
   "contact/index.html", "contact/contact.css",
+  "signup/index.html", "trial/index.html", "signup/success/index.html", "signup/cancel/index.html", "signup/signup.css", "signup/signup.js",
   "docs/index.html", "docs/docs.js", "docs/docs.css", "llms.txt", "llms-full.txt", "llms-short.txt",
   "llms-text.txt", "llms-read.txt", "llms-examples.txt",
   "docs/language.md", "docs/quickstart.md", "docs/syntax.md", "docs/cli.md", "docs/repair.md",

@@ -1,3 +1,4 @@
+import { handleBillingApi } from "./billing-api.mjs";
 import { handle } from "./generated/greeting/worker.mjs";
 
 function json(status, body) {
@@ -9,6 +10,9 @@ function json(status, body) {
 export default {
   async fetch(request, env) {
     const { pathname, search } = new URL(request.url);
+    if (pathname.startsWith("/api/billing/") || pathname.startsWith("/api/signup/") || pathname === "/api/webhooks/stripe") {
+      return handleBillingApi(request, env);
+    }
     if (pathname !== "/api/greeting") return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json(405, { error: "method_not_allowed" });
     if (search || request.body) return json(400, { error: "invalid_request" });

@@ -24,6 +24,7 @@ runs:
         git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check
         node build-edge.mjs
         node test-edge.mjs
+        node test-signup.mjs
         node build-demos.mjs
         node test-demos.mjs
         node build-docs.mjs

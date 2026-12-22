@@ -19,5 +19,9 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 
 - `paths.mjs` keeps site outputs separate from the public compiler checkout. `build-docs.mjs` writes route indexes, the RSS feed, reference chapters and agent guides. The optional `--blog-stdin` mode requires bytes matching the reviewed export.
 - `build-demos.mjs` compiles hello, gate and cart to WebAssembly and records the native answers. The browser uses `app.js` and `runner.js` to launch dedicated workers. Keep the restrictive worker policy in `public/_headers`.
-- `build-edge.mjs` checks the generated greeting route and keeps the Worker module under `generated/`, outside the static directory. The adapter in `edge.mjs` supplies server time and forwards other paths to the ASSETS binding.
+- `build-edge.mjs` checks the generated greeting route and keeps the Worker module under `generated/`, outside the static directory. The adapter in `edge.mjs` supplies server time and delegates billing to billing-api.mjs. It forwards remaining paths to the ASSETS binding.
 - When adding a page, add its Blasto tests, include it in the renderer and site checks, then update the shared navigation and live verification list. Store prices in the pricing page only once approved.
+
+## Signup
+
+The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` use signup-form.blasto and external bilingual assets. The Worker serves `/api/billing/plans`, `/api/billing/portal` and `/api/signup/{trial,checkout,status}`. No-card trials provision directly with Blasto Admin. Stripe fulfillment requires signed events at `/api/webhooks/stripe`. See [configuration and state boundaries](docs/STRIPE_SIGNUP.md).

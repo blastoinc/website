@@ -8,7 +8,7 @@ import { prepareUpdates } from "./updates.mjs";
 
 const pages = ["home", "pulse", "vibe", "bots", "core", "blasto", "pricing", "docs", "blog", "updates"];
 const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
-for (const name of [...pages, "post", "cloudflare", "contact", "missing"]) {
+for (const name of [...pages, "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
 }
 
@@ -21,7 +21,7 @@ for (const file of readdirSync(assets, { recursive: true })) {
 }
 const posts = readPosts(join(root, "blog/posts"));
 const updates = prepareUpdates(readFileSync(join(root, "updates.json"), "utf8"));
-for (const path of [...paths, "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
+for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signup/cancel/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
   ...posts.map(p => "/blog/" + p.slug + "/"), ...updates.map(u => "/updates/" + u.day + "/")]) {
   assert.ok(html.has(path), "Missing page " + path);
 }
@@ -38,7 +38,8 @@ for (const [path, page] of html) {
   assert.ok(footer.includes("Blasto Inc"), path);
   for (const [, href] of page.matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
     const url = new URL(href, origin + path);
-    if (url.origin !== origin || url.pathname === "/api/greeting") continue;
+    if (url.origin !== origin || url.pathname === "/api/greeting" || url.pathname.startsWith("/api/billing/") ||
+        url.pathname.startsWith("/api/signup/") || url.pathname === "/api/webhooks/stripe") continue;
     const target = html.get(url.pathname);
     const message = path + " → " + href;
     if (target !== undefined) {
@@ -49,4 +50,11 @@ for (const [path, page] of html) {
   }
 }
 assert.match(html.get("/"), /<video[^>]+poster="\/blasto-film.jpg"[\s\S]*?<source src="\/blasto.mp4"/);
+
+for (const path of ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"]) {
+  const page = html.get(path);
+  assert.match(page, /<script type="module" src="\/signup\/signup\.js"><\/script>/);
+  assert.ok(page.includes('href="/signup/signup.css"'));
+  assert.doesNotMatch(page, /<style\b|\s(?:style|on\w+)\s*=|<script\b(?![^>]*\bsrc=)/i);
+}
 console.log("Checked " + html.size + " pages and their internal links.");

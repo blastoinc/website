@@ -1,0 +1,209 @@
+export const copy = {
+  en: {
+    signup: "Set up your subscription", trial: "Start your {days}-day free trial", success: "Your Blasto workspace",
+    cancel: "Checkout canceled", canceled: "You can retry checkout or try Blasto without a card.",
+    retry: "Retry Stripe Checkout", switchTrial: "Start a 14-day free trial", free: "Start Free Trial",
+    paid: "Subscribe via Stripe", choose: "Choose a plan", plan: "Product or bundle",
+    products: "Individual products", bundles: "Bundles", monthly: "Monthly", annual: "Annual · Save {pct}%",
+    promo: "Promo code", apply: "Apply", applied: "{pct}% off the subscription", card: "Add a card now and subscribe after the trial",
+    account: "Account and workspace", name: "Full name", email: "Work email", company: "Company or workspace name",
+    next: "Continue", billing: "Manage existing billing", portal: "Manage billing", steps: "Next steps",
+    web: "Open Blasto on the web", vibe: "Download the Blasto Vibe Flutter app", bots: "Download the Blasto Bots Flutter app",
+    setup: "Setup guide", month: "month", year: "year", noCard: "{days} days free. No card required. Pay only if you subscribe.",
+    withCard: "Free for {days} days, then billed automatically.", now: "Billing begins at checkout.",
+    invalid_promo: "Check the promo code and try again.", trial_already_started: "A trial already exists for this email and plan.",
+    rate_limited: "Too many attempts. Try again in 10 minutes.", error: "Unable to continue. Check your details and try again.",
+    portal_login_required: "Billing login is unavailable. Please contact Blasto Inc.",
+    preview: "Preview only. No live access or charges.", active: "Subscription active", trialing: "Trial active",
+    pending: "Awaiting confirmation", workspace: "Workspace", license: "License", start: "Started", end: "Period ends",
+    mail: "Check your email for access details.", wait: "Refresh to check provisioning or look for an email from Blasto Inc.",
+    home: "Home", pricing: "Pricing", docs: "Docs", updates: "Updates", contact: "Contact", sign: "Sign Up", startTrial: "Start Trial",
+  },
+  es: {
+    signup: "Configura tu suscripción", trial: "Empieza tu prueba gratuita de {days} días", success: "Tu espacio de Blasto",
+    cancel: "Pago cancelado", canceled: "Puedes volver a intentar el pago o probar Blasto sin tarjeta.",
+    retry: "Reintentar el pago con Stripe", switchTrial: "Empezar una prueba gratuita de 14 días", free: "Iniciar prueba gratuita",
+    paid: "Suscribirme con Stripe", choose: "Elige un plan", plan: "Producto o paquete",
+    products: "Productos individuales", bundles: "Paquetes", monthly: "Mensual", annual: "Anual · Ahorra un {pct} %",
+    promo: "Código promocional", apply: "Aplicar", applied: "{pct} % de descuento en la suscripción", card: "Añadir una tarjeta ahora y suscribirme después de la prueba",
+    account: "Cuenta y espacio de trabajo", name: "Nombre completo", email: "Correo de trabajo", company: "Empresa o espacio de trabajo",
+    next: "Continuar", billing: "Gestionar la facturación existente", portal: "Gestionar facturación", steps: "Próximos pasos",
+    web: "Abrir Blasto en la web", vibe: "Descargar la aplicación Flutter de Blasto Vibe", bots: "Descargar la aplicación Flutter de Blasto Bots",
+    setup: "Guía de configuración", month: "mes", year: "año", noCard: "{days} días gratis sin tarjeta. Solo pagas si te suscribes.",
+    withCard: "{days} días gratis y después cobro automático.", now: "La facturación comienza al pagar.",
+    invalid_promo: "Comprueba el código promocional e inténtalo de nuevo.", trial_already_started: "Ya existe una prueba para este correo y plan.",
+    rate_limited: "Demasiados intentos. Vuelve a intentarlo en 10 minutos.", error: "No se pudo continuar. Revisa los datos e inténtalo de nuevo.",
+    portal_login_required: "No se puede acceder a la facturación. Contacta con Blasto Inc.",
+    preview: "Vista previa sin acceso real ni cargos.", active: "Suscripción activa", trialing: "Prueba activa",
+    pending: "Pendiente de confirmación", workspace: "Espacio de trabajo", license: "Licencia", start: "Inicio", end: "Fin del período",
+    mail: "Consulta tu correo para obtener los datos de acceso.", wait: "Actualiza la página o busca un correo de Blasto Inc para confirmar el acceso.",
+    home: "Inicio", pricing: "Precios", docs: "Documentación", updates: "Novedades", contact: "Contacto", sign: "Registrarse", startTrial: "Probar gratis",
+  },
+};
+const region = lang => lang === "es" ? "es-ES" : "en-US";
+export function formatDate(value, lang) {
+  return new Intl.DateTimeFormat(region(lang), { dateStyle: "long", timeStyle: "short" }).format(new Date(value));
+}
+async function api(path, body) {
+  const response = await fetch("/api/" + path, body ? {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  } : {});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error?.code);
+  return data;
+}
+function init() {
+  const $ = id => document.getElementById(id);
+  const view = document.querySelector(".signup").dataset.view;
+  const query = new URLSearchParams(location.search);
+  const selection = query.get("plan") || "pulse";
+  let lang = localStorage.getItem("blasto-language") === "es" ? "es" : "en";
+  let catalog, deal, receipt, message, notice, discount;
+  let free = view === "trial", interval = "monthly";
+  const text = key => key ? copy[lang][key] || copy[lang].error : "";
+  const save = data => sessionStorage.setItem("blasto-signup", JSON.stringify(data));
+  const saved = JSON.parse(sessionStorage.getItem("blasto-signup") || "null");
+  const days = () => catalog?.trial.default_days || 14;
+  function render() {
+    document.documentElement.lang = lang;
+    $("language").value = lang;
+    for (const el of document.querySelectorAll("[data-copy]")) el.textContent = text(el.dataset.copy).replace("{days}", days());
+    document.title = document.querySelector("h1").textContent + " · Blasto Inc";
+    const links = { "/": "home", "/pricing/": "pricing", "/docs/": "docs", "/updates/": "updates",
+      "/contact/": "contact", "/signup/": "sign", "/trial/": "startTrial" };
+    for (const el of document.querySelectorAll("nav a,footer a:not(.wordmark)")) {
+      if (el.origin === location.origin && links[el.pathname]) el.textContent = text(links[el.pathname]);
+    }
+    $("message").textContent = text(message);
+    if (view === "success") return showReceipt();
+    if (!$("account")) return;
+    $("notice").textContent = text(notice);
+    $("discount").textContent = deal ? text("applied").replace("{pct}", deal.discount_pct) : text(discount);
+    if (!catalog) return;
+    for (const group of $("plan").children) group.label = text(group.dataset.group);
+    const plan = [...catalog.products, ...catalog.bundles].find(p => p.id === $("plan").value);
+    const cents = Math.round(plan[interval + "_cents"] * (100 - (deal?.discount_pct || 0)) / 100);
+    const cost = new Intl.NumberFormat(region(lang), { style: "currency", currency: "USD" }).format(cents / 100);
+    $("price").textContent = cost + " / " + text(interval === "annual" ? "year" : "month");
+    $("included").textContent = (plan.products || []).map(id => catalog.products.find(p => p.id === id)?.name || "Blasto Core").join(" + ");
+    $("annual").textContent = text("annual").replace("{pct}", catalog.policy.annual_discount_pct);
+    for (const id of ["free", "paid", "annual", "monthly"]) $(id).setAttribute("aria-pressed", String(id === interval || id === (free ? "free" : "paid")));
+    $("upfront").hidden = !free || !catalog.trial.card_upfront_supported;
+    $("terms").textContent = text(free ? $("card").checked ? "withCard" : "noCard" : "now").replace("{days}", days());
+    $("submit").textContent = text(free && !$("card").checked ? "free" : "paid");
+    const heading = text(free ? "trial" : "signup").replace("{days}", days());
+    document.querySelector("h1").textContent = heading;
+    document.title = heading + " · Blasto Inc";
+  }
+  function showReceipt() {
+    const info = receipt?.trial || receipt || {};
+    const preview = ["mock", "sandbox"].includes(receipt?.mode);
+    const status = receipt?.trial || receipt?.trial_days || info.status === "trialing" ? "trialing" : info.status === "active" ? "active" : "pending";
+    $("status").textContent = preview ? text("preview") : text(status);
+    $("message").textContent = preview ? text(receipt.trial || receipt.trial_days ? "free" : "paid") : text(info.license_id ? "mail" : "wait");
+    $("details").replaceChildren();
+    for (const [key, value] of [["plan", info.selection], ["company", receipt?.company], ["workspace", info.tenant_id],
+      ["license", info.license_id], ["start", info.started_at], ["end", info.expires_at]]) {
+      if (!value) continue;
+      const label = document.createElement("dt"), item = document.createElement("dd");
+      label.textContent = text(key);
+      item.textContent = ["start", "end"].includes(key) ? formatDate(value, lang) : value;
+      $("details").append(label, item);
+    }
+    for (const id of ["web", "vibe", "bots"]) {
+      const link = id === "web" ? receipt?.onboarding?.web_url : receipt?.onboarding?.mobile_apps[id];
+      if (link) $(id).href = link;
+      if ($(id).pathname === "/docs/") $(id).textContent = text("setup") + " · " + (id === "web" ? "Blasto" : id === "vibe" ? "Blasto Vibe" : "Blasto Bots");
+    }
+  }
+  $("language").onchange = () => {
+    lang = $("language").value;
+    localStorage.setItem("blasto-language", lang);
+    render();
+  };
+  async function checkout(body) {
+    const result = await api("signup/checkout", body);
+    const savedCheckout = { ...result, company: body.company, selection: body.selection };
+    if (result.mode === "stripe") savedCheckout.body = body;
+    else {
+      savedCheckout.started_at = Date.now();
+      if (result.trial_days) savedCheckout.expires_at = savedCheckout.started_at + result.trial_days * 86400000;
+    }
+    save(savedCheckout);
+    location.assign(result.checkout_url);
+  }
+  if (view === "success") {
+    const session = query.get("session_id");
+    if (session && query.get("mode") === "stripe") {
+      api("signup/status?session_id=" + encodeURIComponent(session)).then(data => {
+        receipt = data;
+        sessionStorage.removeItem("blasto-signup");
+        render();
+      }).catch(render);
+    } else if (saved && (saved.trial?.id === query.get("trial_id") || saved.session_id === session)) receipt = saved;
+  } else if (view === "cancel") {
+    const suffix = "?plan=" + encodeURIComponent(selection);
+    $("switch").href = "/trial/" + suffix;
+    $("retry").onclick = async () => {
+      if (saved?.body?.selection !== selection) return location.assign("/signup/" + suffix);
+      $("retry").disabled = true;
+      try { await checkout({ ...saved.body, locale: lang }); }
+      catch (error) { message = error.message; $("retry").disabled = false; render(); }
+    };
+  } else {
+    if (query.get("portal") === "mock") notice = "preview";
+    $("upfront").hidden = true;
+    $("free").onclick = () => { free = true; render(); };
+    $("paid").onclick = () => { free = false; render(); };
+    for (const id of ["monthly", "annual"]) $(id).onclick = () => { interval = id; render(); };
+    $("card").onchange = $("plan").onchange = render;
+    $("promo").oninput = () => { deal = discount = null; render(); };
+    async function apply() {
+      const code = $("promo").value.trim();
+      if (!code) return;
+      try {
+        const result = await api("billing/plans?promo=" + encodeURIComponent(code));
+        if ($("promo").value.trim() === code) deal = result.promo;
+      } catch (error) { discount = error.message; }
+      render();
+    }
+    $("apply").onclick = apply;
+    $("account").onsubmit = async event => {
+      event.preventDefault();
+      if (!catalog || $("submit").disabled) return;
+      $("submit").disabled = true;
+      try {
+        if ($("promo").value.trim() && !deal) { await apply(); return; }
+        const body = { ...Object.fromEntries(new FormData($("account"))), promo_code: deal?.code || "", locale: lang };
+        if (!free || $("card").checked) await checkout({ ...body, interval, include_trial: free });
+        else {
+          const result = await api("signup/trial", body);
+          save({ ...result, company: body.company });
+          location.assign("/signup/success/?trial_id=" + encodeURIComponent(result.trial.id));
+        }
+      } catch (error) { message = error.message; render(); }
+      finally { $("submit").disabled = false; }
+    };
+    $("billing").onsubmit = async event => {
+      event.preventDefault();
+      try {
+        const result = await api("billing/portal", { email: $("customer").value });
+        if (result.mode === "mock") { notice = "preview"; render(); }
+        else location.assign(result.portal_url);
+      } catch (error) { notice = error.message; render(); }
+    };
+    api("billing/plans").then(data => {
+      catalog = data;
+      for (const key of ["products", "bundles"]) {
+        const group = document.createElement("optgroup");
+        group.dataset.group = key;
+        for (const plan of data[key]) group.append(new Option(plan.name, plan.id, false, plan.id === selection));
+        $("plan").append(group);
+      }
+      $("submit").disabled = false;
+      render();
+    }).catch(() => { message = "error"; render(); });
+  }
+  render();
+}
+if (typeof document !== "undefined") init();
