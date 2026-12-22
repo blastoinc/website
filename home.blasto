@@ -40,6 +40,7 @@ function content(): string {
 }
 
 test(content().includes("/blasto/#projects") === true);
+test(content().includes("/api/v1/waitlist") === true);
 
 function main(): void {
     console.log(page_start("home", "/", "Blasto · Blasto Inc", "Discover real problems with Pulse, ship software with Vibe and run it with people and bots."));

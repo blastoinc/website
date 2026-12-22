@@ -91,5 +91,3 @@ export function waitlist(): string {
     </section>
     <script type="module" src="/waitlist.js"></script>`;
 }
-
-test(waitlist().includes("/api/v1/waitlist") === true);
