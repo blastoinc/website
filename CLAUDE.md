@@ -1,17 +1,17 @@
-# CLAUDE.md — blastoinc/website
+# CLAUDE.md · blastoinc/website
 
 ## Purpose
 Unified private marketing website for **Blasto Inc** (`https://blasto.dev`), written in the **Blasto programming language** and served via **Cloudflare Workers** (`edge.mjs` + `wrangler.jsonc`).
 
 ## Architecture & Routes
 Single domain `blasto.dev` with clean path-based routes (no separate marketing subdomains per product):
-- `/` (`home.blasto`) — Flagship Blasto Inc ecosystem home (Pulse -> Vibe -> Bots -> Core -> Blasto language)
-- `/pulse/` (`pulse.blasto`) — Blasto Pulse & `pulse-mobile`
-- `/vibe/` (`vibe.blasto`) — Blasto Vibe & `vibe-app`
-- `/bots/` (`bots.blasto`) — Blasto Bots & `bots-app`
-- `/core/` (`core.blasto`) — Blasto Core orchestration, worker fleet, storage, Cloudflare Email
-- `/blasto/` (`blasto.blasto`) — Blasto programming language, specs, benchmarks & live WASM demos
-- `/pricing/` (`pricing.blasto`) — 3-product plans, bundles, and trials
+- `/` (`home.blasto`) · Flagship Blasto Inc ecosystem home (Pulse -> Vibe -> Bots -> Core -> Blasto language)
+- `/pulse/` (`pulse.blasto`) · Blasto Pulse & `pulse-mobile`
+- `/vibe/` (`vibe.blasto`) · Blasto Vibe & `vibe-app`
+- `/bots/` (`bots.blasto`) · Blasto Bots & `bots-app`
+- `/core/` (`core.blasto`) · Blasto Core orchestration, worker fleet, storage, Cloudflare Email
+- `/blasto/` (`blasto.blasto`) · Blasto programming language, specs, benchmarks & live WASM demos
+- `/pricing/` (`pricing.blasto`) · 3-product plans, bundles, and trials
 - `/blog/`, `/updates/`, `/cloudflare/`, `/contact/`, `/404.html`, and `/api/greeting`
 
 ## Hard Rules
@@ -29,3 +29,12 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 ## Signup and billing
 
 Keep `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` synchronized with the bilingual signup module. Keep credentials and prices server-side in the billing integration. Verify `/api/billing/*`, `/api/signup/*` and `/api/webhooks/stripe` with `node test-signup.mjs`. Follow [Stripe signup](docs/STRIPE_SIGNUP.md) for direct trial provisioning and signed Checkout fulfillment.
+
+## Deployment and licensing
+
+Keep deployment.blasto and both catalogs aligned with spec/deployment.json
+for Cloudflare Workers, Cloudflare-independent self-hosted Docker or Node.js
+on a VPS, AWS or Kubernetes, and one-click local install. Preserve strict
+Ed25519 license enforcement in all product runtimes. Never present
+`--no-worker` as a licensing exception. Keep Worker source map uploads
+disabled and signing keys outside the repository. Follow LICENSE.

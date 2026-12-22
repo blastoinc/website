@@ -48,7 +48,7 @@ function resources(slug: string): string {
 function opening(cover: PostRow, slug: string, day: string): string {
     const title = cover.title;
     const summary = cover.story;
-    const page = title + " — Blasto";
+    const page = title + " · Blasto";
     const url = "https://blasto.dev/blog/" + html.escape(slug) + "/";
     return [`<!doctype html>
 <html lang="en" dir="ltr">

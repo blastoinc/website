@@ -1,0 +1,15 @@
+{
+  "version": 5,
+  "operation": "website.deployment.comparison.v1",
+  "comparison": ["/", "/core/", "/node/", "/cloudflare/"],
+  "summary": ["/pricing/", "/pulse/", "/vibe/", "/bots/"],
+  "invariants": [
+    "Offer Cloudflare Workers for global edge deployment.",
+    "Self-hosted Docker or Node.js on a VPS, AWS or Kubernetes requires no Cloudflare services. Support private Docker Hub images, native SQLite or Postgres, S3 or MinIO or local disk, SMTP and automatic Let's Encrypt HTTPS.",
+    "One-click local install supports http://localhost without SSL and bundled Caddy at https://*.localhost with one-command certificate trust.",
+    "Register a local Blasto worker by default. Support Claude, Codex, Grok, OpenAI, Anthropic and Gemini via API keys or host-native CLI logins. Skip registration with --no-worker.",
+    "Require strict Ed25519 verification with a trusted public key in every commercial runtime. Deny access for missing, invalid, expired or out-of-scope licenses even with --no-worker.",
+    "Disable Worker source map uploads. Publish no signing keys or source maps.",
+    "Provide English and formal Spanish copy and self-hosted and local preview slots without broken asset references."
+  ]
+}

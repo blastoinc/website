@@ -11,3 +11,24 @@ The manual **Publish blasto.dev** workflow runs the same build and Wrangler 4.17
 The Worker is `blasto-dev`. The custom domain is the apex only. Worker previews and workers.dev are disabled. The script checks for conflicting routes, DNS records and domain bindings before uploading. Wrangler uploads the assets and Worker without changing routes. The Cloudflare API then binds the domain if necessary.
 
 If the initial upload succeeds but binding fails, inspect the existing Worker and DNS ownership before retrying. For a regression, revert the site change on main and run the workflow again. Record the public compiler revision from the checkout log when comparing builds because the toolchain tracks main.
+
+## Product deployment options
+
+The workflow above publishes the marketing site only. The comparison at
+`/cloudflare/#deployment` describes three ways to run Blasto products.
+Use the installed version's Help & Docs for commands and credentials.
+
+| Path | Setup | Acceptance check |
+| --- | --- | --- |
+| Cloudflare Workers | Deploy to Cloudflare's global edge with the product's configured bindings. | Confirm a request reaches the intended Worker. Keep `upload_source_maps` false for blasto.dev and exclude maps from public assets. |
+| Self-hosted | Run Node.js or pull private Docker Hub images for Docker on a VPS, AWS or Kubernetes. Configure native SQLite or Postgres, S3, MinIO or local disk, SMTP and automatic Let's Encrypt HTTPS. | Without Cloudflare credentials or services, verify HTTPS, mail delivery and persistence of records and files after restart. |
+| One-click local install | Use http://localhost without SSL or bundled Caddy for https://*.localhost with one-command local CA trust. | Confirm the local Blasto worker registers automatically. Repeat on a fresh install with `--no-worker` and confirm no registration. |
+
+The local worker supports Claude, Codex, Grok, OpenAI, Anthropic and Gemini
+through API keys or host-native CLI logins. Keep credentials out of screenshots.
+
+All three product paths require strict Ed25519 license verification before
+granting commercial access. Verify the signed entitlement with a trusted
+public key and enforce scope and validity. Reject missing, malformed,
+altered, expired or out-of-scope licenses. Keep signing keys off the site
+and out of distributed packages. The worker opt-out only skips registration.

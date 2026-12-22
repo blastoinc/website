@@ -1,3 +1,4 @@
+import { deployment_link } from "./deployment.blasto";
 import { page_start, site_footer } from "./navigation.blasto";
 
 function plan(id: string, title: string, detail: string): string {
@@ -28,6 +29,7 @@ function content(): string {
       <a class="button outline" href="/signup/">Subscribe via Stripe</a>
       <a href="/contact/">Ask about enterprise options →</a></div>
     </section>
+`, deployment_link(), `
   </main>`].join("");
 }
 

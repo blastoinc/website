@@ -63,6 +63,27 @@ for (const [path, page] of html) {
   }
 }
 const mainContent = path => html.get(path).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.json"), "utf8"));
+assert.equal(deployment.version, 5);
+assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
+for (const path of deployment.comparison) {
+  const content = mainContent(path);
+  assert.ok(content.includes('id="deployment"'), path);
+  for (const slot of ["local", "self-hosted"]) {
+    assert.ok(content.includes('data-preview="' + slot + '"'), path);
+  }
+  for (const page of [content, spanishPage(content)]) {
+    for (const term of ["Cloudflare Workers", "Docker Hub", "SQLite", "Postgres", "MinIO", "SMTP",
+      "http://localhost", "https://*.localhost", "Caddy", "--no-worker"]) {
+      assert.ok(page.includes(term), path + " missing " + term);
+    }
+  }
+  assert.ok(spanishPage(content).includes("Instalación local con un clic"), path);
+}
+for (const path of deployment.summary) {
+  assert.ok(mainContent(path).includes('href="/cloudflare/#deployment"'), path);
+}
+
 const coreContent = mainContent("/core/");
 assert.ok(coreContent.includes('href="/node/"'));
 assert.ok(coreContent.includes("<small>Included free with Blasto Core</small>"));

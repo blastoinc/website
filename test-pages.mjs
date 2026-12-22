@@ -322,7 +322,7 @@ try {
   const sampleUpdate = [{ ...entries[0], title: "Tea & Cake", summary: "<b>Tea & Cake</b>" }];
   assert.ok(renderDaily("html", sampleUpdate).includes("<p>&lt;b&gt;Tea &amp; Cake&lt;/b&gt;</p>"));
   const note = renderDaily("note", sampleUpdate);
-  assert.ok(note.includes('property="og:title" content="Tea &amp; Cake — Blasto"'));
+  assert.ok(note.includes('property="og:title" content="Tea &amp; Cake · Blasto"'));
   assert.ok(note.includes('property="og:description" content="&lt;b&gt;Tea &amp; Cake&lt;/b&gt;"'));
   const sampleXml = renderDaily("rss", sampleUpdate);
   assert.ok(sampleXml.includes("<title>Tea &amp; Cake</title>"));
