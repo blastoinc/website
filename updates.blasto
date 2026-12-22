@@ -23,7 +23,7 @@ function page_head(url: string, heading: string, blurb: string): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f4">
+  <meta name="theme-color" content="#f7f6f2">
   <title>`, title, `</title>
   <meta name="description" content="`, description, `">
   <meta property="og:site_name" content="Blasto">

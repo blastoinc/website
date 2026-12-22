@@ -27,7 +27,7 @@ runs:
         node test-signup.mjs
         node build-demos.mjs
         node test-demos.mjs
-        node build-docs.mjs
+        node build-site.mjs
         node test-site.mjs
-        node test-docs.mjs
+        node test-pages.mjs
         npx --yes wrangler@4.176.0 deploy --dry-run --config wrangler.jsonc

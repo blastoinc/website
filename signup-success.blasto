@@ -7,9 +7,10 @@ function content(): string {
       <dl id="details"></dl>
       <p id="message"></p>
       <h2 data-copy="steps">Next steps</h2>
-      <a id="web" href="/docs/" data-copy="web">Open Blasto on the web</a>
-      <a id="vibe" href="/docs/#setup-vibe" data-copy="vibe">Download Blasto Vibe for mobile</a>
-      <a id="bots" href="/docs/#setup-bots" data-copy="bots">Download Blasto Bots for mobile</a>
+      <p data-copy="help">For setup instructions, open Help &amp; Docs in the app.</p>
+      <a id="web" href="/pulse/">Blasto Pulse</a>
+      <a id="vibe" href="/vibe/">Blasto Vibe</a>
+      <a id="bots" href="/bots/">Blasto Bots</a>
       <a href="/signup/#billing" data-copy="portal">Manage billing</a>
     </section></section></main>`].join("");
 }

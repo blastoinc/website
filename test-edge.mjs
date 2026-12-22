@@ -75,4 +75,18 @@ for (const [path, status] of [["/", 200], ["/missing", 404]]) {
   const ASSETS = { fetch(input) { assert.equal(input, request); return asset; } };
   assert.equal(await edge.fetch(request, { ASSETS }), asset);
 }
+// Retired paths use the same ASSETS 404 and language negotiation as any missing page.
+for (const path of ["/docs", "/docs/", "/docs/language.md", "/docs/setup/core", "/es/docs", "/es/docs/", "/es/docs/setup/core", "/llms.txt"]) {
+  for (const [lang, heading] of [["en", "Page not found"], ["es", "Página no encontrada"]]) {
+    const request = new Request(new URL(path, url), { headers: { "Accept-Language": lang } });
+    const ASSETS = { fetch(input) {
+      assert.equal(input, request);
+      return new Response("<h1>Page not found</h1>", { status: 404, headers: { "Content-Type": "text/html" } });
+    } };
+    const response = await edge.fetch(request, { ASSETS });
+    assert.equal(response.status, 404, path);
+    assert.equal(response.headers.get("content-language"), lang);
+    assert.equal(await response.text(), "<h1>" + heading + "</h1>");
+  }
+}
 console.log("Checked all 24 Blasto greetings, the public endpoint and static file fallback.");

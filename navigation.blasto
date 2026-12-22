@@ -12,7 +12,6 @@ export function menu(current: string): string {
         menu_link(current, "core", "/core/", "Core"),
         menu_link(current, "blasto", "/blasto/", "Blasto"),
         menu_link(current, "pricing", "/pricing/", "Pricing"),
-        menu_link(current, "docs", "/docs/", "Docs"),
         menu_link(current, "blog", "/blog/", "Blog"),
         menu_link(current, "updates", "/updates/", "Updates")
     ].join("\n");

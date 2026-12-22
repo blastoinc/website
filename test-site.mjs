@@ -8,17 +8,19 @@ import { spanishPage } from "./i18n/site.mjs";
 import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 
-const pages = ["home", "pulse", "vibe", "bots", "core", "blasto", "pricing", "docs", "blog", "updates"];
+const pages = ["home", "pulse", "vibe", "bots", "core", "blasto", "pricing", "blog", "updates"];
 const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
 for (const name of [...pages, "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
 }
 
 const assets = join(root, "public");
+const retired = /^\/(?:es\/)?(?:docs(?:\/|$)|llms(?:-[\w-]+)?\.txt$)/i;
 const html = new Map();
 for (const file of readdirSync(assets, { recursive: true })) {
-  if (!file.endsWith(".html")) continue;
   const path = "/" + file.replaceAll("\\", "/").replace(/index\.html$/, "");
+  assert.doesNotMatch(path, retired, "Unexpected documentation asset " + file);
+  if (!file.endsWith(".html")) continue;
   html.set(path, readFileSync(join(assets, file), "utf8"));
 }
 const posts = readPosts(join(root, "blog/posts"));
@@ -31,8 +33,8 @@ for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signu
 const origin = "https://blasto.dev";
 for (const [path, page] of html) {
   assert.match(page, /^<!doctype html>[\s\S]*<\/html>\s*$/i, path);
-  assert.doesNotMatch(page, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|agent[ -]foreman|foreman\.blasto\.dev|\bBlasto AI\b/i, path);
   const spanish = spanishPage(page);
+  assert.doesNotMatch(page + spanish, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|foreman|\bBlasto AI\b/i, path);
   assert.ok(spanish.includes('<html lang="es" dir="ltr">'), path);
   assert.ok(spanish.includes('href="?lang=en"') && spanish.includes('href="?lang=es"'), path);
   assert.ok(spanish.includes('>Inicio</a>') && spanish.includes('>Precios</a>'), path);
@@ -46,10 +48,11 @@ for (const [path, page] of html) {
     assert.ok(header.includes('href="' + link + '"') && footer.includes('href="' + link + '"'), path + " missing " + link);
   }
   assert.ok(footer.includes("Blasto Inc"), path);
-  for (const [, href] of page.matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
+  for (const [, href] of (page + spanish).matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
     const url = new URL(href, origin + path);
     if (url.origin !== origin || url.pathname === "/api/greeting" || url.pathname.startsWith("/api/billing/") ||
         url.pathname.startsWith("/api/signup/") || url.pathname === "/api/webhooks/stripe") continue;
+    assert.doesNotMatch(url.pathname, retired, path + " → " + href);
     const target = html.get(url.pathname);
     const message = path + " → " + href;
     if (target !== undefined) {

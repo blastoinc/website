@@ -14,9 +14,9 @@ cli=.blasto/target/release/blasto
 "$cli" d1 pull blasto-blog menu-v1 --local > ../review.json
 cmp ../draft.json ../review.json
 cp ../review.json blog/posts/2026-12-21-menu.json
-node build-docs.mjs
+node build-site.mjs
 node test-site.mjs
-node test-docs.mjs
+node test-pages.mjs
 ```
 
 Use UTF-8, LF endings, a final newline and at most 32 KiB. A filename like `2026-12-21-menu.json` creates `/blog/menu/`. Use one unique lowercase name of up to 70 letters, digits and single hyphens. Use the publication day, not a future date. The filename doesn't schedule a release. Save revisions under new D1 keys and keep the same filename.

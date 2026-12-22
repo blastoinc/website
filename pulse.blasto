@@ -5,7 +5,8 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Pulse</div>
       <h1>Find problems <em>worth solving.</em></h1>
       <p>Blasto Core powers AI discovery across real-world signals. Find out who feels the pain and whether they would pay for a fix.</p>
-      <div class="actions"><a class="button primary" href="/trial/?plan=pulse">Start free trial</a><a class="button outline" href="/signup/?plan=pulse">Subscribe</a><a class="button outline" href="/docs/#setup-pulse">Set up Pulse →</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <div class="actions"><a class="button primary" href="/trial/?plan=pulse">Start free trial</a><a class="button outline" href="/signup/?plan=pulse">Subscribe</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
     <div class="products">
       <section class="product"><h2>Read the Pulse Score</h2><p>Compare pain intensity, willingness to pay and the market gap. A frequent complaint with a good free workaround may be a poor bet.</p></section>

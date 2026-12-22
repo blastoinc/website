@@ -8,7 +8,7 @@
 - Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for production deploys via `deploy.mjs`
 
 ## Local Build & Verification
-1. Clone `blastoinc/blasto` (the public Blasto compiler and language docs repo):
+1. Clone `blastoinc/blasto` (the public Blasto compiler repository):
    ```sh
    git clone --depth 1 --branch main https://github.com/blastoinc/blasto.git .blasto
    rustup toolchain install 1.88.0 --target wasm32-wasip1
@@ -22,9 +22,9 @@
    node test-edge.mjs
    node build-demos.mjs
    node test-demos.mjs
-   node build-docs.mjs
+   node build-site.mjs
    node test-site.mjs
-   node test-docs.mjs
+   node test-pages.mjs
    ```
 3. Dry-run Cloudflare Workers packaging:
    ```sh

@@ -11,4 +11,5 @@ jobs:
           persist-credentials: false
       - name: Check English and Spanish localization
         run: node test-i18n.mjs
-      - uses: ./.github/actions/build
+      - name: Build and verify public pages, links, 404s and demos
+        uses: ./.github/actions/build

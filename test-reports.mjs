@@ -1,4 +1,4 @@
-// The docs suite checks the save path even without a local WebAssembly build.
+// The page suite checks the save path even without a local WebAssembly build.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from "node:fs";
@@ -34,7 +34,7 @@ try {
   assert.equal(readFileSync(join(output, "cart-results.json"), "utf8"), cart);
   assert.equal(readFileSync(join(output, "greeting-results.json"), "utf8"), greeting);
 
-  // The full site build has both local programs. Running docs alone needs neither.
+  // The full site build has both local programs. Running this file alone needs neither.
   if (existsSync(new URL("./generated/greeting/program.wasm", import.meta.url)) &&
       existsSync(new URL("./public/demos/cart.wasm", import.meta.url))) {
     const fresh = join(dir, "fresh");
