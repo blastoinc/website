@@ -241,3 +241,7 @@ Leave off `--restaurant` on replay to see what the cart and greeting cover alone
 ## What still needs review?
 
 Keep the expected answers separate from the implementation. If the rules change, review the old and new decisions before updating the revision and tests. A passing test does not approve a change. The next candidate is the video player. Should leaving the film section always pause playback? That question is open.
+
+## Signup and billing
+
+[signup-billing.json](signup-billing.json) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).

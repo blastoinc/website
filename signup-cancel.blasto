@@ -1,0 +1,19 @@
+import { page_start, site_footer } from "./navigation.blasto";
+import { heading } from "./signup-form.blasto";
+
+function content(): string {
+    return [heading("cancel", "Checkout canceled"), `<section class="receipt">
+      <p data-copy="canceled">You can retry checkout or try Blasto without a card.</p>
+      <button id="retry" class="go" data-copy="retry">Retry Stripe Checkout</button>
+      <a id="switch" href="/trial/" data-copy="switchTrial">Start a 14-day free trial</a>
+      <p id="message" role="alert"></p>
+    </section></section></main>`].join("");
+}
+
+test(content().includes("Retry Stripe Checkout") === true);
+
+function main(): void {
+    console.log(page_start("signup", "/signup/cancel/", "Checkout canceled · Blasto Inc", "Resume checkout or start a free trial."));
+    console.log(content());
+    console.log(site_footer());
+}

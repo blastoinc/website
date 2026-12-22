@@ -34,6 +34,10 @@ for (const [file, destination] of [
   ["core.blasto", "core/index.html"],
   ["blasto.blasto", "blasto/index.html"],
   ["pricing.blasto", "pricing/index.html"],
+  ["signup.blasto", "signup/index.html"],
+  ["trial.blasto", "trial/index.html"],
+  ["signup-success.blasto", "signup/success/index.html"],
+  ["signup-cancel.blasto", "signup/cancel/index.html"],
   ["contact.blasto", "contact/index.html"],
   ["missing.blasto", "404.html"],
   ["cloudflare.blasto", "cloudflare/index.html"],
@@ -157,7 +161,11 @@ for (const [name, flag] of [["short", "--agent"], ["text", "--agent=text"], ["re
   publish("llms-" + name + ".txt", execFileSync(compiler, ["doc", flag],
     { cwd: root, encoding: "utf8" }).replaceAll("\r\n", "\n"));
 }
-const markdown = reference.join("\n\n") + "\n";
+const markdown = (reference.join("\n\n") + "\n")
+  .replaceAll("https://github.com/blasto333/agent-foreman", "https://github.com/blastoinc/core")
+  .replaceAll("https://github.com/blasto333/blasto", "https://github.com/blastoinc/blasto")
+  .replaceAll("`blasto333`", "`blastoinc`")
+  .replaceAll("blasto333", "blastoinc");
 publish("llms-full.txt", markdown);
 publish("docs/language.md", markdown);
 // Blasto builds the reference and its table of contents before it ships.

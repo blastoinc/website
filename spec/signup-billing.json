@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "operation": "website.signup.status.v1",
+  "revision": 1,
+  "purpose": "Serve self-service billing API 2026-12-01 with identical English and Spanish controls and locale-specific dates.",
+  "inputs": {
+    "request": { "min": 1, "max": 10, "unit": "request_id" }
+  },
+  "output": { "min": 100, "max": 599, "unit": "http_status" },
+  "examples": [
+    { "id": "plans", "rule": "GET /api/billing/plans returns USD prices and trial policy even if Blasto Admin is offline.", "inputs": { "request": 1 }, "expected": 200 },
+    { "id": "trial", "rule": "POST /api/signup/trial provisions a workspace and license for 14 days by default without a card.", "inputs": { "request": 2 }, "expected": 201 },
+    { "id": "duplicate", "rule": "Reject a repeated trial for the same normalized email and selection.", "inputs": { "request": 3 }, "expected": 409 },
+    { "id": "limit", "rule": "Reject attempts beyond the IP or email window.", "inputs": { "request": 4 }, "expected": 429 },
+    { "id": "checkout", "rule": "POST /api/signup/checkout returns a subscription session using server prices and optional card trial.", "inputs": { "request": 5 }, "expected": 200 },
+    { "id": "redirect", "rule": "Reject a checkout return URL outside the site and https://blasto.dev.", "inputs": { "request": 6 }, "expected": 400 },
+    { "id": "webhook", "rule": "POST /api/webhooks/stripe verifies HMAC-SHA256 over timestamp and raw body and acknowledges duplicate events once processed.", "inputs": { "request": 7 }, "expected": 200 },
+    { "id": "expired", "rule": "Reject a Stripe signature more than 300 seconds from server time.", "inputs": { "request": 8 }, "expected": 400 },
+    { "id": "portal", "rule": "POST /api/billing/portal returns a hosted login or an authorized customer session.", "inputs": { "request": 9 }, "expected": 200 },
+    { "id": "status", "rule": "GET /api/signup/status verifies completed Checkout and reports subscription dates for en-US and es-ES display.", "inputs": { "request": 10 }, "expected": 200 }
+  ]
+}

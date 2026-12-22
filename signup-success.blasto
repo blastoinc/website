@@ -1,0 +1,23 @@
+import { page_start, site_footer } from "./navigation.blasto";
+import { heading } from "./signup-form.blasto";
+
+function content(): string {
+    return [heading("success", "Your Blasto workspace"), `<section class="receipt">
+      <h2 id="status" role="status"></h2>
+      <dl id="details"></dl>
+      <p id="message"></p>
+      <h2 data-copy="steps">Next steps</h2>
+      <a id="web" href="/docs/" data-copy="web">Open Blasto on the web</a>
+      <a id="vibe" href="/docs/#setup-vibe" data-copy="vibe">Download Blasto Vibe for mobile</a>
+      <a id="bots" href="/docs/#setup-bots" data-copy="bots">Download Blasto Bots for mobile</a>
+      <a href="/signup/#billing" data-copy="portal">Manage billing</a>
+    </section></section></main>`].join("");
+}
+
+test(content().includes("Manage billing") === true);
+
+function main(): void {
+    console.log(page_start("signup", "/signup/success/", "Workspace · Blasto Inc", "Review your plan and get started with Blasto."));
+    console.log(content());
+    console.log(site_footer());
+}
