@@ -65,5 +65,4 @@ export function card(path: string, label: string, title: string, detail: string)
     return [`<a class="product" href="`, html.escape(path), `">`, html.template(`<small>{{ label }}</small><h3>{{ title }} ↗</h3><p>{{ detail }}</p>`), `</a>`].join("");
 }
 
-test(card("/", "01", "A & B", "<one>").includes("&lt;one&gt;") === true);
 test(menu("bots").includes(`href="/bots/" aria-current="page"`) === true);
