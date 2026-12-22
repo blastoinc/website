@@ -1,0 +1,77 @@
+import { page_header, site_footer } from "./navigation.blasto";
+import { Reference, reference } from "./reference.blasto";
+
+function main(@stdin markdown: string): void {
+    const guide = reference(markdown);
+    console.log(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f4">
+  <title>Blasto ecosystem and language reference</title>
+  <meta name="description" content="Learn TypeScript-style Blasto syntax, checked types and compiler commands. Copy examples or get the full reference in Markdown for your coding agent.">
+  <meta property="og:site_name" content="Blasto">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blasto.dev/docs/">
+  <meta property="og:title" content="Blasto language reference">
+  <meta property="og:description" content="Learn TypeScript-style Blasto syntax, checked types and compiler commands. Copy examples or get the full reference in Markdown for your coding agent.">
+  <meta property="og:image" content="https://blasto.dev/blasto-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Blasto — Build with AI. Run fast. Try it in your browser.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://blasto.dev/docs/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Blasto agent index">
+  <link rel="alternate" type="text/markdown" href="/docs/language.md">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs/docs.css">
+  <script type="module" src="/docs/docs.js"></script>
+</head>
+<body>`);
+    console.log(page_header("docs"));
+    console.log(`
+  <main class="wrap">
+    <section class="quickstart">
+      <div class="eyebrow"><i></i>Documentation</div>
+      <h2>Blasto Ecosystem Architecture &amp; Quickstart</h2>
+      <p>Pulse hands a problem to Vibe. Bots work alongside people in the project. Core routes model calls, isolates worker sessions and stores checkpoints for all three.</p>
+      <div class="actions">
+        <a href="#setup-core">Core</a><a href="#setup-pulse">Pulse</a><a href="#setup-vibe">Vibe</a><a href="#setup-bots">Bots</a><a href="#setup-language">Blasto Language</a>
+      </div>
+      <ol>
+        <li id="setup-core"><a href="/core/">Core</a> · Create a tenant, choose a database and object store, then configure a primary model and fallback. Check worker health before sending a job.</li>
+        <li id="setup-pulse"><a href="/pulse/">Pulse</a> · Describe a recurring customer complaint. Review the score and challenge the strongest assumption in the worksheet.</li>
+        <li id="setup-vibe"><a href="/vibe/">Vibe</a> · Send the worksheet to a shared project. Connect a repository, apply the plan and build a preview.</li>
+        <li id="setup-bots"><a href="/bots/">Bots</a> · Invite a teammate and a bot to a space. Ask the bot to check the preview, watch its browser and verify its activity in Vibe.</li>
+        <li id="setup-language"><a href="/blasto/#install">Blasto Language</a> · Install the CLI, save the <a href="/blasto/#examples">hello example</a> as hello.blasto and run <code>blasto run hello.blasto</code>. Continue to the <a href="#reference">language reference</a>.</li>
+      </ol>
+    </section>
+    <div class="reader">
+    <aside>
+      <details id="contents" open>
+        <summary class="eyebrow">On this page</summary>
+        <div id="toc" role="navigation" aria-label="Sections">`, guide.toc, `</div>
+      </details>
+      <div class="agents">
+        <div class="eyebrow">For agents</div>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/llms-full.txt">llms-full.txt</a>
+      </div>
+    </aside>
+    <article>
+      <div class="tools">
+        <div class="eyebrow"><i></i>Documentation</div>
+        <a href="/docs/language.md">Raw Markdown</a>
+        <button class="button outline" id="copy-doc" disabled>Copy Markdown</button>
+      </div>
+      <div id="reference">`, guide.article, `</div>
+    </article>
+    </div>
+  </main>`);
+    console.log(site_footer());
+}
+
+test(page_header("docs").includes(`href="/docs/"`) === true);

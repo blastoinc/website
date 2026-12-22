@@ -1,0 +1,47 @@
+import { page_start, site_footer, card } from "./navigation.blasto";
+
+function content(): string {
+    return [`    <section class="hero">
+      <div>
+        <div class="eyebrow"><i></i> Blasto Inc</div>
+        <h1>Find the problem.<br><em>Ship the fix.</em></h1>
+        <p>Blasto Pulse finds problems worth solving. Build and ship a solution with Blasto Vibe, then put people and Blasto Bots to work together.</p>
+        <div class="actions">
+          <a class="button primary" href="/pulse/">Start with Pulse →</a>
+          <a class="button outline" href="/pricing/">Compare plans</a>
+        </div>
+      </div>
+      <figure class="film" id="film">
+        <video width="1280" height="720" preload="none" controls playsinline poster="/blasto-film.jpg" aria-label="The Blasto vision" aria-describedby="film-description">
+          <source src="/blasto.mp4" type="video/mp4">
+          <a href="/blasto.mp4">Download the video</a>
+        </video>
+        <figcaption><span>Our vision · 32 sec</span><a href="#projects">Follow one business rule <span aria-hidden="true">↓</span></a></figcaption>
+        <span id="film-description" hidden>A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto Pulse asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.</span>
+      </figure>
+    </section>
+    <section class="block" id="projects">
+      <div class="eyebrow"><i></i> How it works</div>
+      <h2>Three tickets. Four riders.</h2>
+      <div class="products flow">`,
+        card("/pulse/", "01 / Discover", "Blasto Pulse", "Tour operators keep reporting full buses with stranded guides. Check how often it happens and what a fix is worth."),
+        card("/vibe/", "02 / Build", "Blasto Vibe", "Turn the finding into a booking rule. Count every rider, including guides who travel free. Test it and ship the change."),
+        card("/bots/", "03 / Run", "Blasto Bots", "Have a bot replay the booking in a live browser. A dispatcher can take over and confirm the seat count."),
+        card("/core/", "04 / Power", "Blasto Core", "Route work across AI models, keep worker fleets updated automatically, control live browsers and plug in your cloud storage."),
+        `</div>
+      <div class="products">`,
+        card("/blasto/", "Built with", "Blasto programming language", "Compile checked rules to native code and WebAssembly. This site runs on Blasto too."),
+        card("/docs/", "Get started", "Architecture & quickstart", "Connect the products or try one small program."),
+        `</div>
+      <div class="actions"><a class="button primary" href="/blasto/#projects">Try the seat rule →</a><a class="button outline" href="/blasto/#examples">Run live demos</a></div>
+    </section>
+  </main>`].join("");
+}
+
+test(content().includes("/blasto/#projects") === true);
+
+function main(): void {
+    console.log(page_start("home", "/", "Blasto · Blasto Inc", "Discover real problems with Pulse, ship software with Vibe and run it with people and bots."));
+    console.log(content());
+    console.log(site_footer());
+}

@@ -1,0 +1,23 @@
+# Site architecture
+
+Each request for a page resolves to a static asset. The build runs Blasto ahead of time, including the examples that depend on the seat calculation. Shared navigation, page framing and cards live in [navigation.blasto](navigation.blasto). [sample.blasto](sample.blasto) renders the restaurant task selector. The radio controls use CSS.
+
+| URL | Blasto source | Input |
+| --- | --- | --- |
+| `/` | home.blasto | Ecosystem overview and local film |
+| `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/pricing/` | Matching root filename | Product details and plan coverage |
+| `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
+| `/docs/` | docs.blasto, reference.blasto | Setup guides and the assembled language Markdown |
+| `/blog/`, `/blog/the-last-table/` | blog.blasto | Post summaries and reviewed D1 export |
+| `/blog/<slug>/` | post.blasto | Dated JSON in blog/posts |
+| `/updates/`, `/updates/YYYY-MM-DD/`, `/updates/feed.xml` | updates.blasto | updates.json |
+| `/cloudflare/`, `/contact/` | cloudflare.blasto, contact.blasto | Static guides |
+| Unknown paths | missing.blasto | public/404.html |
+| `/api/greeting` | greeting.blasto | Worker UTC hour |
+
+## Build boundaries
+
+- `paths.mjs` keeps site outputs separate from the public compiler checkout. `build-docs.mjs` writes route indexes, the RSS feed, reference chapters and agent guides. The optional `--blog-stdin` mode requires bytes matching the reviewed export.
+- `build-demos.mjs` compiles hello, gate and cart to WebAssembly and records the native answers. The browser uses `app.js` and `runner.js` to launch dedicated workers. Keep the restrictive worker policy in `public/_headers`.
+- `build-edge.mjs` checks the generated greeting route and keeps the Worker module under `generated/`, outside the static directory. The adapter in `edge.mjs` supplies server time and forwards other paths to the ASSETS binding.
+- When adding a page, add its Blasto tests, include it in the renderer and site checks, then update the shared navigation and live verification list. Store prices in the pricing page only once approved.

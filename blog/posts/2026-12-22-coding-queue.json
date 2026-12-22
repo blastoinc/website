@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Which carton of milk did you buy?",
+    "story": "Imagine a grocery list with milk, bread and milk. You tick the last item. When you open the list again, only the last milk should be marked bought. That little detail is part of a job in Blasto’s coding queue.",
+    "pr": 255
+  },
+  {
+    "title": "Who starts the next job?",
+    "story": "While one agent works on the grocery list, another can check how many seats are left in a pottery class. We use a shared queue to queue up work like this in Blasto or across several repositories and leave it running without keeping a chat tab open for each job.",
+    "pr": 255
+  },
+  {
+    "title": "Watch the grocery list change",
+    "story": "Each job gets its own copy of the code in a separate Git worktree. Open the grocery job’s live diff and you can see whether the agent looks for the word “milk” or uses the position you picked. If a decision needs you, the job pauses and the question appears under Needs Your Input.",
+    "pr": 255
+  },
+  {
+    "title": "How much can run at once?",
+    "story": "Set a limit on simultaneous jobs so that a busy project leaves room for other work. Check remaining model capacity before starting another batch.",
+    "pr": 255
+  },
+  {
+    "title": "Preview the queue",
+    "story": "Before assigning a batch, check which repository and branch each job will use. Give each job a concrete example to test, such as picking the last carton of milk.",
+    "pr": 255
+  },
+  {
+    "title": "Open the list again",
+    "story": "A bot can save a patch and open a pull request. Blasto leaves merging to a person. A count of one bought item would pass even if the wrong carton got ticked. Before you ship the change, tick the last milk, reopen the list and check both entries.",
+    "pr": 255
+  }
+]

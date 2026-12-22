@@ -1,0 +1,32 @@
+name: Build and check blasto.dev
+description: Compile the public toolchain and validate the private site
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: blastoinc/blasto
+        ref: main
+        path: .blasto
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - uses: dtolnay/rust-toolchain@1.88.0
+      with:
+        targets: wasm32-wasip1
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: .blasto
+    - shell: bash
+      run: |
+        cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto
+        git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check
+        node build-edge.mjs
+        node test-edge.mjs
+        node build-demos.mjs
+        node test-demos.mjs
+        node build-docs.mjs
+        node test-site.mjs
+        node test-docs.mjs
+        npx --yes wrangler@4.176.0 deploy --dry-run --config wrangler.jsonc

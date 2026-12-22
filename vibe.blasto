@@ -1,0 +1,31 @@
+import { sample } from "./sample.blasto";
+import { page_start, site_footer, card } from "./navigation.blasto";
+
+function content(): string {
+    return [`    <section class="intro">
+      <div class="eyebrow"><i></i>Blasto Vibe</div>
+      <h1>Turn an idea into <em>working software.</em></h1>
+      <p>Start with a Pulse finding or explore alternatives in the interactive Idea Generator. Plan a release, develop it and decide what ships.</p>
+      <div class="actions"><a class="button primary" href="/docs/#setup-vibe">Set up Vibe →</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+    </section>
+    <div class="products">
+      <section class="product"><h2>Planning Worksheets</h2><p>Use jump links to move between requirements, screens and tests. Answer clarifying prompts with dropdowns and checkboxes, then apply the plan in one click.</p></section>
+      <section class="product"><h2>Shared projects</h2><p>Separate customers in multi-tenant workspaces. Give each team shared access to its projects and keep decisions with the code.</p></section>
+      <section class="product"><h2>One workflow for three hosts</h2><p>Connect Bitbucket, GitHub or Origin for the same version control workflow. Review attributed bot activity and see which items each bot marked complete.</p></section>
+    </div>
+    <section id="vibe">
+      <div><div class="eyebrow">Interactive example</div><h2>Ship a restaurant app</h2><p>Choose a task to see which service and permissions it needs.</p></div>
+      `, sample(), `
+    </section>
+    <p class="mobile-note">Check a build on the go with the Blasto Vibe Flutter app for iOS and Android.</p>
+    `, card("/bots/", "Next step", "Bots", "Bring Blasto Bots into a project to test the next change with your team."), `
+  </main>`].join("");
+}
+
+test(content().includes("Planning Worksheets") === true);
+
+function main(): void {
+    console.log(page_start("vibe", "/vibe/", "Blasto Vibe · Blasto Inc", "Start with a Pulse finding or explore alternatives in the interactive Idea Generator. Plan a release, develop it and decide what ships."));
+    console.log(content());
+    console.log(site_footer());
+}

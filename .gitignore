@@ -1,0 +1,15 @@
+/.blasto/
+/target/
+/generated/
+/.wrangler/
+/.deploy-*.json
+node_modules/
+.env*
+.dev.vars*
+/public/**/*.html
+/public/demos/
+/public/docs/*.md
+/public/docs/*.json
+/public/docs/*.ebnf
+/public/llms*.txt
+/public/updates/feed.xml

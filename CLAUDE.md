@@ -1,0 +1,22 @@
+# CLAUDE.md — blastoinc/website
+
+## Purpose
+Unified private marketing website for **Blasto Inc** (`https://blasto.dev`), written in the **Blasto programming language** and served via **Cloudflare Workers** (`edge.mjs` + `wrangler.jsonc`).
+
+## Architecture & Routes
+Single domain `blasto.dev` with clean path-based routes (no separate marketing subdomains per product):
+- `/` (`home.blasto`) — Flagship Blasto Inc ecosystem home (Pulse -> Vibe -> Bots -> Core -> Blasto language)
+- `/pulse/` (`pulse.blasto`) — Blasto Pulse & `pulse-mobile`
+- `/vibe/` (`vibe.blasto`) — Blasto Vibe & `vibe-app`
+- `/bots/` (`bots.blasto`) — Blasto Bots & `bots-app`
+- `/core/` (`core.blasto`) — Blasto Core orchestration, worker fleet, storage, Cloudflare Email
+- `/blasto/` (`blasto.blasto`) — Blasto programming language, specs, benchmarks & live WASM demos
+- `/pricing/` (`pricing.blasto`) — 3-product plans, bundles, and trials
+- `/docs/` (`docs.blasto`) — Ecosystem quickstart & Blasto language reference
+- `/blog/`, `/updates/`, `/cloudflare/`, `/contact/`, `/404.html`, and `/api/greeting`
+
+## Hard Rules
+- **Blasto Language:** Keep all pages written in `.blasto` importing shared chrome from `navigation.blasto` with inline `test(...)` checks.
+- **Branding:** Use consistent Blasto Inc branding (`Blasto`, `Blasto Core`, `Blasto Pulse`, `Blasto Vibe`, `Blasto Bots`, `Blasto Inc`, `blastoinc`, `blasto.dev`). Warm Blasto palette (`#f7f6f2` / `#fffefa` / `#ad4828` light, `#1f1e1d` / `#282725` / `#f29a75` dark). Never include `blasto333` or legacy `foreman` branding in user-facing surfaces.
+- **Videos:** Never embed YouTube iframes. All videos must be self-hosted ad-free MP4 files (e.g. `/blasto.mp4`).
+- **CI First:** Run full Blasto builds and test suites in GitHub Actions (`.github/workflows/ci.yml`). Keep PRs ready for review and wait for bot reviews before merging.

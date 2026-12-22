@@ -1,0 +1,69 @@
+function menu_link(current: string, section: string, path: string, label: string): string {
+    const active = current === section ? ` aria-current="page"` : "";
+    return [`<a href="`, html.escape(path), `"`, active, ">", html.escape(label), "</a>"].join("");
+}
+
+function menu(current: string): string {
+    return [
+        menu_link(current, "home", "/", "Home"),
+        menu_link(current, "pulse", "/pulse/", "Pulse"),
+        menu_link(current, "vibe", "/vibe/", "Vibe"),
+        menu_link(current, "bots", "/bots/", "Bots"),
+        menu_link(current, "core", "/core/", "Core"),
+        menu_link(current, "blasto", "/blasto/", "Blasto"),
+        menu_link(current, "pricing", "/pricing/", "Pricing"),
+        menu_link(current, "docs", "/docs/", "Docs"),
+        menu_link(current, "blog", "/blog/", "Blog"),
+        menu_link(current, "updates", "/updates/", "Updates")
+    ].join("\n");
+}
+
+export function page_header(current: string): string {
+    return [`  <header class="wrap">
+    <a class="wordmark" href="/"><img src="/mark.svg" width="39" height="35" alt="">Blasto Inc</a>
+    <nav aria-label="Main">`, menu(current), `</nav>
+    <a class="git" href="https://github.com/blastoinc/blasto">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.1c-3.17.67-3.84-1.34-3.84-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.17 1.75 1.17 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.53-2.53-.29-5.2-1.27-5.2-5.64 0-1.24.45-2.26 1.18-3.06-.12-.28-.51-1.45.11-3.02 0 0 .96-.3 3.14 1.17a10.92 10.92 0 0 1 5.72 0c2.18-1.47 3.13-1.17 3.13-1.17.62 1.57.23 2.74.11 3.02.73.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.34-5.22 5.62.41.36.78 1.06.78 2.14v3.1c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"/></svg>
+      GitHub <span aria-hidden="true"><svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
+    </a>
+  </header>`].join("");
+}
+
+export function site_footer(): string {
+    return [`  <footer class="wrap">
+    <a class="wordmark" href="/">Blasto Inc</a>
+    `, menu(""), `
+    <a href="/cloudflare/">Cloudflare</a>
+    <a href="/contact/">Contact</a>
+    <a href="https://github.com/blastoinc/blasto">GitHub</a>
+  </footer>
+</body>
+</html>`].join("");
+}
+
+export function page_start(current: string, path: string, title: string, summary: string): string {
+    return [`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>`, html.escape(title), `</title>
+  <meta name="description" content="`, html.escape(summary), `">
+  <meta property="og:title" content="`, html.escape(title), `">
+  <meta property="og:image" content="https://blasto.dev/blasto-social.png">
+  <link rel="canonical" href="https://blasto.dev`, html.escape(path), `">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml">
+</head>
+<body>
+`, page_header(current), `
+  <main class="wrap ecosystem">`].join("");
+}
+
+export function card(path: string, label: string, title: string, detail: string): string {
+    return [`<a class="product" href="`, html.escape(path), `">`, html.template(`<small>{{ label }}</small><h3>{{ title }} ↗</h3><p>{{ detail }}</p></a>`)].join("");
+}
+
+test(card("/", "01", "A & B", "<one>").includes("&lt;one&gt;") === true);
+test(menu("bots").includes(`href="/bots/" aria-current="page"`) === true);

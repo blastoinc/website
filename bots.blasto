@@ -1,0 +1,26 @@
+import { page_start, site_footer, card } from "./navigation.blasto";
+
+function content(): string {
+    return [`    <section class="intro">
+      <div class="eyebrow"><i></i>Blasto Bots</div>
+      <h1>Work alongside <em>your bots.</em></h1>
+      <p>Keep private tasks in a personal space. Invite people and bots to a shared space for work that needs a second pair of eyes.</p>
+      <div class="actions"><a class="button primary" href="/docs/#setup-bots">Set up Bots →</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+    </section>
+    <div class="products">
+      <section class="product"><h2>See who did what</h2><p>Bots post attributed activity in Vibe and mark individual items. Switch on the optional system-wide bot view to see work across spaces.</p></section>
+      <section class="product"><h2>Take the controls</h2><p>Watch a live browser as a bot tests a booking. Take over to choose a departure, then hand the task back.</p></section>
+      <section class="product"><h2>Stay in the conversation</h2><p>Use voice mode to talk through a task. Cloudflare Email notifications let you know when a decision needs your attention.</p></section>
+    </div>
+    <p class="mobile-note">Join a voice conversation on the go with the Blasto Bots Flutter app for iOS and Android.</p>
+    `, card("/core/", "Next step", "Core", "See how Blasto Core keeps worker sessions separate."), `
+  </main>`].join("");
+}
+
+test(content().includes("See who did what") === true);
+
+function main(): void {
+    console.log(page_start("bots", "/bots/", "Blasto Bots · Blasto Inc", "Keep private tasks in a personal space. Invite people and bots to a shared space for work that needs a second pair of eyes."));
+    console.log(content());
+    console.log(site_footer());
+}

@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { root, compiler } from "./paths.mjs";
+import { readPosts } from "./posts.mjs";
+import { prepareUpdates } from "./updates.mjs";
+
+const pages = ["home", "pulse", "vibe", "bots", "core", "blasto", "pricing", "docs", "blog", "updates"];
+const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
+for (const name of [...pages, "post", "cloudflare", "contact", "missing"]) {
+  execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
+}
+
+const assets = join(root, "public");
+const html = new Map();
+for (const file of readdirSync(assets, { recursive: true })) {
+  if (!file.endsWith(".html")) continue;
+  const path = "/" + file.replaceAll("\\", "/").replace(/index\.html$/, "");
+  html.set(path, readFileSync(join(assets, file), "utf8"));
+}
+const posts = readPosts(join(root, "blog/posts"));
+const updates = prepareUpdates(readFileSync(join(root, "updates.json"), "utf8"));
+for (const path of [...paths, "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
+  ...posts.map(p => "/blog/" + p.slug + "/"), ...updates.map(u => "/updates/" + u.day + "/")]) {
+  assert.ok(html.has(path), "Missing page " + path);
+}
+
+const origin = "https://blasto.dev";
+for (const [path, page] of html) {
+  assert.match(page, /^<!doctype html>[\s\S]*<\/html>\s*$/i, path);
+  assert.doesNotMatch(page, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|agent[ -]foreman|foreman\.blasto\.dev|\bBlasto AI\b/i, path);
+  const header = page.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+  const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
+  for (const link of paths) {
+    assert.ok(header.includes('href="' + link + '"') && footer.includes('href="' + link + '"'), path + " missing " + link);
+  }
+  assert.ok(footer.includes("Blasto Inc"), path);
+  for (const [, href] of page.matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
+    const url = new URL(href, origin + path);
+    if (url.origin !== origin || url.pathname === "/api/greeting") continue;
+    const target = html.get(url.pathname);
+    const message = path + " → " + href;
+    if (target !== undefined) {
+      if (url.hash) assert.ok(target.includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'), message);
+    } else {
+      assert.ok(statSync(join(assets, url.pathname), { throwIfNoEntry: false })?.isFile(), message);
+    }
+  }
+}
+assert.match(html.get("/"), /<video[^>]+poster="\/blasto-film.jpg"[\s\S]*?<source src="\/blasto.mp4"/);
+console.log("Checked " + html.size + " pages and their internal links.");

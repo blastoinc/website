@@ -1,0 +1,35 @@
+import { page_start, site_footer, card } from "./navigation.blasto";
+
+function content(): string {
+    return [`    <section class="intro">
+      <div class="eyebrow"><i></i> Pricing</div>
+      <h1>Choose your <em>starting point.</em></h1>
+      <p>Try a plan free for 14 days. Rates and savings are available by quote. Ask for monthly and annual totals for your team before you commit.</p>
+    </section>
+    <h2>Individual plans</h2>
+    <div class="products">`,
+        card("/pulse/", "Discovery", "Blasto Pulse", "Score problems and test assumptions before you invest."),
+        card("/vibe/", "Development", "Blasto Vibe", "Plan, build and deploy shared projects."),
+        card("/bots/", "Operations", "Blasto Bots", "Run personal and shared spaces with live browser takeover."),
+        `</div>
+    <h2>Bundles</h2>
+    <div class="products">`,
+        card("/contact/", "Pulse + Vibe", "Builder Bundle", "Take an idea from discovery to its first release."),
+        card("/contact/", "Vibe + Bots", "Ops Bundle", "Ship changes and coordinate day-to-day work."),
+        card("/contact/", "Pulse + Vibe + Bots + Core", "Blasto Complete", "Include the full workflow and manage your own worker fleet."),
+        `</div>
+    <section class="block">
+      <h2>Compare costs</h2>
+      <p>Ask Blasto Inc to compare bundle savings against separate plans and annual savings against monthly billing. Mention any promo or complimentary grants, or request self-hosted and enterprise options.</p>
+      <div class="actions"><a class="button primary" href="/contact/">Request pricing →</a></div>
+    </section>
+  </main>`].join("");
+}
+
+test(content().includes("Blasto Complete") === true);
+
+function main(): void {
+    console.log(page_start("pricing", "/pricing/", "Pricing · Blasto Inc", "Compare individual products and bundles with a 14-day free trial."));
+    console.log(content());
+    console.log(site_footer());
+}
