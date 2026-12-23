@@ -16,7 +16,9 @@ Copy [the template](../.dev.vars.example) to an ignored .dev.vars for developmen
 | BLASTO_ADMIN_URL, BLASTO_ADMIN_API_KEY | HTTPS origin of Blasto Admin and its server bearer token. The catalog only requires the URL. Both are required to issue licenses. |
 | BLASTO_SITE_URL | Canonical origin for returns, normally https://blasto.dev. Blank uses the request origin. |
 | BLASTO_TRIAL_CARD_UPFRONT | Set false to disable optional Stripe trials. The trial page always starts without a card. |
-| BLASTO_WEB_URL, BLASTO_VIBE_APP_URL, BLASTO_BOTS_APP_URL | HTTPS web launch and Flutter app download destinations. Until configured the receipt links to the product pages. |
+| BLASTO_WEB_URL | HTTPS web launch URL. Defaults to `/pulse/`. |
+| BLASTO_VIBE_MOBILE_URL | HTTPS download URL for Blasto Vibe. Falls back to `BLASTO_VIBE_APP_URL`, then `/vibe/`. |
+| BLASTO_BOTS_MOBILE_URL | HTTPS download URL for Blasto Bots. Falls back to `BLASTO_BOTS_APP_URL`, then `/bots/`. |
 | STRIPE_PRICE_&lt;ID&gt;_&lt;INTERVAL&gt; | Optional existing recurring price, for example STRIPE_PRICE_BUILDER_ANNUAL. Keep each price aligned with the USD catalog. |
 | BLASTO_PROMOS | JSON array of public recurring discounts, e.g. [{"code":"DEMO","discount_pct":10}]. Empty by default. |
 

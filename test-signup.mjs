@@ -68,6 +68,15 @@ test("sandbox trial, normalized duplicate protection and separate plan", async (
   const second = await call("signup/trial", { ...account, selection:"builder" }, {}, 201);
   assert.deepEqual(second.trial.products, ["pulse","vibe"]);
 });
+test("trial links prefer mobile URLs and fall back to legacy app URLs", async () => {
+  const legacy = { BLASTO_VIBE_APP_URL: "https://example.org/vibe", BLASTO_BOTS_APP_URL: "https://example.org/bots" };
+  const mobile = { BLASTO_VIBE_MOBILE_URL: "https://example.org/vibe-mobile", BLASTO_BOTS_MOBILE_URL: "https://example.org/bots-mobile" };
+  const trial = env => call("signup/trial", { ...account, email: randomUUID() + "@example.org" }, env, 201);
+  const old = await trial(legacy);
+  assert.deepEqual(old.onboarding.mobile_apps, { vibe: legacy.BLASTO_VIBE_APP_URL, bots: legacy.BLASTO_BOTS_APP_URL });
+  const current = await trial({ ...legacy, ...mobile });
+  assert.deepEqual(current.onboarding.mobile_apps, { vibe: mobile.BLASTO_VIBE_MOBILE_URL, bots: mobile.BLASTO_BOTS_MOBILE_URL });
+});
 test("admin trial sends entitlements and never exposes license key", async t => {
   const calls = mock(t, () => license);
   const result = await call("signup/trial", { ...account, selection:"complete", trial_days:7 }, admin, 201);
