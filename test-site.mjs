@@ -8,7 +8,7 @@ import { localizedPage, spanishPage } from "./i18n/site.mjs";
 import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 
-const pages = ["home", "pulse", "vibe", "bots", "core", "node", "blasto", "pricing", "blog", "updates"];
+const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "blasto", "pricing", "blog", "updates"];
 const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
 for (const name of [...pages, "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
@@ -110,6 +110,19 @@ for (const path of deployment.summary) {
 }
 
 const coreContent = mainContent("/core/");
+const safetyContent = mainContent("/core-safety/");
+const safetyRepo = "https://github.com/blastoinc/core-safety";
+for (const [prefix, core, safety] of [
+  ["", coreContent, safetyContent],
+  ["/es", localizedPage(coreContent, "/core/", "es"), localizedPage(safetyContent, "/core-safety/", "es")],
+]) {
+  assert.ok(core.includes(`href="${prefix}/core-safety/"`));
+  for (const content of [core, safety]) assert.ok(content.includes(`href="${safetyRepo}"`));
+  assert.ok(safety.includes(`href="${safetyRepo}/tree/main/docs"`));
+  assert.doesNotMatch(core + safety, /\u2014/u);
+}
+assert.ok(spanishPage(coreContent).includes("Controles de seguridad en cada solicitud"));
+assert.ok(spanishPage(safetyContent).includes("Apoyo en momentos de crisis"));
 assert.ok(coreContent.includes('href="/node/"'));
 assert.ok(coreContent.includes("<small>Included free with Blasto Core</small>"));
 assert.ok(spanishPage(coreContent).includes("<small>Incluido gratis con Blasto Core</small>"));

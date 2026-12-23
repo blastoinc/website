@@ -11,7 +11,7 @@ const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
 const screenshots = (await readdir(new URL("public/screenshots/", import.meta.url))).map(file => "screenshots/" + file);
 const assets = [
   ...videos, ...screenshots,
-  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "node/index.html", "blasto/index.html", "pricing/index.html",
+  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "core-safety/index.html", "node/index.html", "blasto/index.html", "pricing/index.html",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
   "cloudflare/index.html", "cloudflare/guide.css", "cloudflare/guide.js",

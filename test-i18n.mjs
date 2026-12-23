@@ -88,7 +88,13 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
     assert.ok(Object.hasOwn(en, key) && Object.hasOwn(es, key), file + " references " + key);
   }
   assert.doesNotMatch(source, /(?:toLocale(?:Date|Time)?String|Intl\.DateTimeFormat)\s*\(\s*["'`]en(?:-[a-z]+)?["'`]/i, file);
-  assert.doesNotMatch(source, /\b\d{1,2}:\d{2}\s*[ap]m\b/i, file);
+  // After a build, generated HTML already contains localized clock times.
+  const unformatted = file.endsWith(".html") ? source.replace(/<time datetime="(\d{2}:\d{2})">([^<]*)<\/time>/g,
+    (_, time, label) => {
+      assert.equal(label, formatTime(time, "en"), file);
+      return "";
+    }) : source;
+  assert.doesNotMatch(unformatted, /\b\d{1,2}:\d{2}\s*[ap]m\b/i, file);
   assert.doesNotMatch(source, /["'`](?:Sun|Mon)(?:day)?["'`]\s*,\s*["'`](?:Mon|Tue)(?:day|sday)?["'`]/i, file);
   assert.doesNotMatch(source, /["'`]Jan(?:uary)?["'`]\s*,\s*["'`]Feb(?:ruary)?["'`]/i, file);
 }
@@ -96,7 +102,7 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
 // Every translatable text node and card argument on the product pages must
 // resolve, even when a contributor changes the English fallback in Blasto.
 const known = new Set(Object.values(en));
-for (const file of ["home", "pulse", "vibe", "bots", "core", "node", "pricing", "deployment", "videos"]) {
+for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "pricing", "deployment", "videos"]) {
   const source = read(file + ".blasto");
   const check = text => {
     text = text.trim().replaceAll("&amp;", "&");
