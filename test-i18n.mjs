@@ -96,7 +96,7 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
 // Every translatable text node and card argument on the product pages must
 // resolve, even when a contributor changes the English fallback in Blasto.
 const known = new Set(Object.values(en));
-for (const file of ["home", "pulse", "vibe", "bots", "core", "node", "pricing", "deployment"]) {
+for (const file of ["home", "pulse", "vibe", "bots", "core", "node", "pricing", "deployment", "videos"]) {
   const source = read(file + ".blasto");
   const check = text => {
     text = text.trim().replaceAll("&amp;", "&");
@@ -160,6 +160,23 @@ for (const [lang, catalog] of Object.entries({ en, es })) {
 const negotiated = await localizedAsset(request("", "", "es-419"), assets);
 assert.equal(await negotiated.text(), page);
 assert.equal(negotiated.headers.get("set-cookie"), null);
+
+// Spanish visitors get the Spanish cuts everywhere except the bilingual library.
+const player = name => '<video poster="/videos/' + name + '.jpg"><source src="https://videos.blasto.dev/' + name +
+  '.mp4"><track srclang="en" label="English" src="/videos/' + name + '.vtt" default></video>';
+const visit = async (path, body) => (await localizedAsset(new Request("https://blasto.dev" + path + "?lang=es"),
+  { fetch: () => new Response(body, { headers: { "Content-Type": "text/html" } }) })).text();
+for (const [path, name] of [["/", "inc-short"], ["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", "pulse"], ["/node/", "node"]]) {
+  const english = player("blasto-" + name + "-20261222");
+  const spanish = player("blasto-" + name + "-es-20261222").replace('srclang="en" label="English"', 'srclang="es" label="Español"');
+  assert.equal(await visit(path, english), spanish);
+  assert.equal(await visit(path, spanish), spanish);
+  assert.equal(await visit("/videos/", english), english);
+}
+for (const other of ['<video poster="/blasto-film.jpg"><source src="/blasto.mp4"></video>',
+  '<track srclang="en" label="English" src="/other.vtt">', "<p>/videos/blasto-vibe-20261222.mp4</p>"]) {
+  assert.equal(await visit("/", other), other);
+}
 const binary = new Response("video", { headers: { "Content-Type": "video/mp4" } });
 assert.equal(await localizedAsset(request("?lang=es", "", ""), { fetch: () => binary }), binary);
 const original = await localizedAsset(request("", "", "en"), assets);

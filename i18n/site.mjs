@@ -31,6 +31,17 @@ export function spanishPage(html) {
     });
 }
 
+// Point the promo and product players at the Spanish cuts. Only these asset
+// URLs change, plus the language of a caption track whose file was swapped.
+const englishCut = /(="(?:https:\/\/videos\.blasto\.dev|\/videos)\/blasto-(?:inc-short|vibe|bots|pulse|node))(-20261222\.(?:mp4|jpg|vtt)")/g;
+
+export function spanishVideos(html) {
+  return html.replace(/<(?:video|source|track|a)\b[^>]*>/g, tag => {
+    const swapped = tag.replace(englishCut, "$1-es$2");
+    return swapped === tag ? tag : swapped.replace('srclang="en" label="English"', 'srclang="es" label="Español"');
+  });
+}
+
 export async function localizedAsset(request, assets) {
   const response = await assets.fetch(request);
   if (!/^text\/html\b/i.test(response.headers.get("Content-Type")) ||
@@ -45,7 +56,11 @@ export async function localizedAsset(request, assets) {
   let body = response.body;
   if (lang === "es") {
     for (const key of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified"]) headers.delete(key);
-    if (body) body = spanishPage(await response.text());
+    if (body) {
+      body = spanishPage(await response.text());
+      // The video library intentionally lists both languages.
+      if (!/^\/videos(?:\/|$)/.test(new URL(request.url).pathname)) body = spanishVideos(body);
+    }
   }
   return new Response(body, { status: response.status, headers });
 }

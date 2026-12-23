@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:03.500 --> 00:00:08.988
+Meet Blasto Node, the setup tool included
+with Blasto Core. It makes it easy to add
+
+00:00:08.988 --> 00:00:11.302
+your own computer as a Core worker.
+
+00:00:11.652 --> 00:00:17.838
+Download the installer for Mac, Windows,
+or Linux, and open it. No command line
+
+00:00:17.838 --> 00:00:18.386
+needed.
+
+00:00:18.736 --> 00:00:23.850
+Choose how this computer should help. AI
+Worker mode runs AI work. A regular
+
+00:00:23.850 --> 00:00:26.677
+Compute Node adds general computing power.
+
+00:00:27.027 --> 00:00:32.610
+Connect to your Blasto Core account. Sign
+in, or paste the node token from Core, and
+
+00:00:32.610 --> 00:00:34.272
+give this machine a name.
+
+00:00:34.622 --> 00:00:38.197
+Blasto Node checks the connection and sets
+everything up for you.
+
+00:00:38.547 --> 00:00:42.634
+When it says connected, your machine shows
+up in Blasto Core under Machines.
+
+00:00:42.984 --> 00:00:48.139
+Come back any time to see status, switch
+modes, pause, or disconnect this computer.
+
+00:00:48.489 --> 00:00:52.808
+Check on your machines from the Core
+dashboard on the web or on your phone.
+
+00:00:53.308 --> 00:00:59.531
+Blasto Node. Easy Core setup for your
+computers. Learn more at blasto.dev/node.

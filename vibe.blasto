@@ -1,6 +1,6 @@
 import { deployment_link } from "./deployment.blasto";
 import { sample } from "./sample.blasto";
-import { page_start, site_footer, card } from "./navigation.blasto";
+import { page_start, site_footer, card, video_player } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="intro">
@@ -10,6 +10,9 @@ function content(): string {
       <div class="actions"><a class="button primary" href="/#waitlist">Request early access</a><a class="button outline" href="/signup/?plan=vibe">Have an invite code? Sign up</a><a href="/pricing/">Compare plans</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
+    <figure class="film">
+        `, video_player("blasto-vibe-20261222", "Blasto Vibe", "en"), `
+    </figure>
     <div class="products">
       <section class="product"><h2>Planning Worksheets</h2><p>Use jump links to move between requirements, screens and tests. Answer clarifying prompts with dropdowns and checkboxes, then apply the plan in one click.</p></section>
       <section class="product"><h2>Shared projects</h2><p>Separate customers in multi-tenant workspaces. Give each team shared access to its projects and keep decisions with the code.</p></section>
@@ -26,6 +29,7 @@ function content(): string {
 }
 
 test(content().includes("Planning Worksheets") === true);
+test(content().includes("https://videos.blasto.dev/blasto-vibe-20261222.mp4") === true);
 
 function main(): void {
     console.log(page_start("vibe", "/vibe/", "Blasto Vibe · Blasto Inc", "Start with a Pulse finding or explore alternatives in the interactive Idea Generator. Plan a release, develop it and decide what ships."));

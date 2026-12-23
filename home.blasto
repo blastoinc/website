@@ -1,8 +1,12 @@
 import { deployment_options } from "./deployment.blasto";
-import { page_start, site_footer, card, waitlist } from "./navigation.blasto";
+import { page_start, site_footer, card, waitlist, video_player } from "./navigation.blasto";
 
 function content(): string {
-    return [`    <section class="hero">
+    return [`    <section class="hero film-first">
+      <figure class="film" id="film">
+        `, video_player("blasto-inc-short-20261222", "Meet Blasto Inc", "en"), `
+        <figcaption><span>Meet Blasto Inc</span><a href="#projects">Follow one business rule <span aria-hidden="true">↓</span></a></figcaption>
+      </figure>
       <div>
         <div class="eyebrow"><i></i> Blasto Inc</div>
         <h1>Find the problem.<br><em>Ship the fix.</em></h1>
@@ -13,14 +17,6 @@ function content(): string {
           <a href="/pricing/">Compare plans</a>
         </div>
       </div>
-      <figure class="film" id="film">
-        <video width="1280" height="720" preload="none" controls playsinline poster="/blasto-film.jpg" aria-label="The Blasto vision" aria-describedby="film-description">
-          <source src="/blasto.mp4" type="video/mp4">
-          <a href="/blasto.mp4">Download the video</a>
-        </video>
-        <figcaption><span>Our vision · 32 sec</span><a href="#projects">Follow one business rule <span aria-hidden="true">↓</span></a></figcaption>
-        <span id="film-description" hidden>A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto Pulse asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.</span>
-      </figure>
     </section>
     <section class="block" id="projects">
       <div class="eyebrow"><i></i> How it works</div>
@@ -44,6 +40,7 @@ function content(): string {
 
 test(content().includes("/blasto/#projects") === true);
 test(content().includes("/api/v1/waitlist") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-short-20261222.mp4") === true);
 
 function main(): void {
     console.log(page_start("home", "/", "Blasto · Blasto Inc", "Discover real problems with Pulse, ship software with Vibe and run it with people and bots."));

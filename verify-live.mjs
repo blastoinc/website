@@ -4,7 +4,11 @@ import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 
 const origin = "https://blasto.dev/";
+const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
+  .flatMap(name => [name, name + "-es"])
+  .flatMap(name => ["jpg", "vtt"].map(type => "videos/blasto-" + name + "-20261222." + type));
 const assets = [
+  "videos/index.html", ...videos,
   "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "node/index.html", "blasto/index.html", "pricing/index.html",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
@@ -23,7 +27,7 @@ async function verify(file, path = file.replace(/index\.html$/, "")) {
   const policy = result.headers.get("content-security-policy") || "";
   if (!path) {
     assert.match(policy, /worker-src 'self'/);
-    assert.match(policy, /media-src 'self'/);
+    assert.match(policy, /media-src 'self' https:\/\/videos\.blasto\.dev/);
     assert.doesNotMatch(policy, /wasm-unsafe-eval/);
   }
   if (file.startsWith("demos/workers/")) {
@@ -33,6 +37,7 @@ async function verify(file, path = file.replace(/index\.html$/, "")) {
   }
   if (file.endsWith(".mp4")) assert.match(result.headers.get("content-type") || "", /^video\/mp4/);
   if (file.endsWith(".jpg")) assert.match(result.headers.get("content-type") || "", /^image\/jpeg/);
+  if (file.endsWith(".vtt")) assert.match(result.headers.get("content-type") || "", /^text\/vtt/);
   if (file.endsWith(".wasm")) assert.match(result.headers.get("content-type") || "", /^application\/wasm/);
   const bytes = await readFile(new URL("public/" + file, import.meta.url));
   assert.ok(bytes.equals(Buffer.from(await result.arrayBuffer())), path + " differs from the tested build");
