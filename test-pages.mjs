@@ -33,8 +33,8 @@ assert.ok(asset("index.html").includes('href="/blasto/"'));
 const pdf = readFileSync(join(root, "public", handout));
 assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
 assert.ok(pdf.subarray(-32).toString().trimEnd().endsWith("%%EOF"));
-assert.equal(asset("blasto/index.html").match(/<video\b/g)?.length, 1);
-assert.ok(asset("blasto/index.html").includes('preload="none" controls playsinline'));
+assert.doesNotMatch(asset("blasto/index.html"), /<video\b|blasto\.mp4|#film/);
+assert.doesNotMatch(asset("walkthrough.js"), /#film/);
 assert.ok(asset("blasto/index.html").includes('data-copy="winget"'));
 assert.ok(asset("blasto/index.html").includes('winget install --id BlastoInc.Blasto --exact --source winget'));
 for (const id of ["seat-count", "seat-request", "seat-check", "seat-pr", "seat-review"]) {
@@ -100,19 +100,12 @@ try {
     assert.ok(doc.includes("[Serhii Antifieiev](" + profile + ")"));
   }
   assert.ok(readme.includes("GOALS.md#how-blasto-started") && read("GOALS.md").includes("## How Blasto started"));
-  const film = rendered.match(/<figure [^>]*id="film"[\s\S]*?<\/figure>/)[0];
-  assert.ok(film.includes('src="/blasto.mp4"') && film.includes('poster="/blasto-film.jpg"'));
-  assert.ok(film.includes("32 sec") && readme.includes("32 seconds"));
-  assert.ok(film.includes('aria-describedby="film-description"'));
-  const description = film.match(/<span id="film-description" hidden>([^<]+)<\/span>/)[1];
-  assert.ok(description.includes("WebAssembly"));
   assert.ok(readme.includes('href="public/blasto.mp4"') || readme.includes('href="website/public/blasto.mp4"') || readme.includes('https://blasto.dev'));
   assert.ok(readme.includes('src="docs/blasto-demo.webp"') && readme.includes("prefers-reduced-motion"));
   assert.ok(rendered.includes('href="#projects"'));
   const projects = rendered.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)[0];
   const names = [...projects.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]);
   assert.deepEqual(names, ["Blasto Pulse", "Blasto Spec", "Blasto"]);
-  for (const name of names) assert.ok(description.includes(name));
   assert.equal(projects.match(/· Prototype/g)?.length, 2);
   assert.ok(projects.includes("Start with one rule.") && projects.includes("rebuild a feature or the whole app"));
   assert.ok(projects.includes("test the result"));

@@ -6,9 +6,6 @@ const position = document.getElementById("step-count");
 let current = 0;
 
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#projects" || location.hash === "#walkthrough") {
-    document.querySelector("#film video").pause();
-  }
   if (location.hash === "#walkthrough") show(0);
 });
 

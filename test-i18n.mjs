@@ -190,7 +190,7 @@ assert.equal((await localizedAsset(request("", "", "", "/estimate/"), assets)).h
 
 // Internal page links stay in Spanish. Files, APIs, fragments and other hosts do not move.
 for (const [from, to] of [["/", "/es/"], ["/#waitlist", "/es/#waitlist"], ["/signup/?plan=vibe", "/es/signup/?plan=vibe"],
-  ["/videos/", "/es/videos/"], ["https://blasto.dev", "https://blasto.dev/es/"], ["https://blasto.dev/blog/", "https://blasto.dev/es/blog/"]]) {
+  ["/pricing/", "/es/pricing/"], ["https://blasto.dev", "https://blasto.dev/es/"], ["https://blasto.dev/blog/", "https://blasto.dev/es/blog/"]]) {
   assert.equal(localizedPage('<a class="x" href="' + from + '">', "/", "es"), '<a class="x" href="' + to + '">');
   assert.equal(localizedPage('<a class="x" href="' + from + '">', "/", "en"), '<a class="x" href="' + from + '">');
 }

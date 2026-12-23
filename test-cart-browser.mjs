@@ -17,7 +17,7 @@ const worker = "demos/workers/cart.js";
 const asset = path => readFileSync(new URL("./public/" + path, import.meta.url));
 const files = new Map([
   "blasto/index.html", "app.js", "runner.js", "walkthrough.js", "styles.css", "walkthrough.css",
-  "mark.svg", "fonts/space-grotesk.woff2", "fonts/inter.woff2", "blasto-film.jpg",
+  "mark.svg", "fonts/space-grotesk.woff2", "fonts/inter.woff2",
   "vibe/dinner.jpg", "demos/index.json", "demos/hashes.js", worker,
 ].map(path => [origin + "/" + (path === "blasto/index.html" ? "blasto/" : path), asset(path)]));
 

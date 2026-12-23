@@ -10,7 +10,7 @@ const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
   .flatMap(name => ["jpg", "vtt"].map(type => "videos/blasto-" + name + "-20261222." + type));
 const screenshots = (await readdir(new URL("public/screenshots/", import.meta.url))).map(file => "screenshots/" + file);
 const assets = [
-  "videos/index.html", ...videos, ...screenshots,
+  ...videos, ...screenshots,
   "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "node/index.html", "blasto/index.html", "pricing/index.html",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
@@ -82,7 +82,7 @@ for (let attempt = 1; ; attempt++) {
     await Promise.all(pages.map(file => verify(file, "es/" + file.replace(/index\.html$/, ""))));
     await Promise.all([["?lang=es", "es/"], ["vibe/?lang=es", "es/vibe/"], ["es/vibe/?lang=en", "vibe/"], ["es", "es/"]]
       .map(([path, target]) => verifyRedirect(path, target)));
-    await Promise.all(["missing-page", "es/missing-page", "docs", "docs/", "docs/language.md", "es/docs/", "llms.txt"]
+    await Promise.all(["missing-page", "es/missing-page", "videos/", "es/videos/", "docs", "docs/", "docs/language.md", "es/docs/", "llms.txt"]
       .map(path => verify("404.html", path)));
     console.log("Verified the greeting, HTTPS, CSP, 404, " + pages.length + " Spanish pages and " + assets.length + " assets at " + origin);
     break;
