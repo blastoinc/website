@@ -35,18 +35,16 @@ Keep complete Blasto text nodes in sync with the unique English values in `i18n/
 
 The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` use signup-form.blasto and external bilingual assets. The Worker serves `/api/billing/plans`, `/api/billing/portal` and `/api/signup/{trial,checkout,status}`. No-card trials provision directly with Blasto Admin. Stripe fulfillment requires signed events at `/api/webhooks/stripe`. [database.mjs](database.mjs) stores billing records in Hyperdrive with MySQL or D1, selected by `BLASTO_DATABASE`, and falls back to `BILLING_KV` when it is unset. The MySQL driver loads only through the `hyperdrive/index.mjs` entry. See [database setup](docs/SETUP.md#database) and [configuration and state boundaries](docs/STRIPE_SIGNUP.md).
 
-## Deployment comparison
+## Install note
 
-[deployment.blasto](deployment.blasto) renders the install steps and comparison
-on Home, Core, Node and the Cloudflare guide. Pricing, Pulse, Vibe and Bots use
-its summary link. Replace the decorative self-hosted and node preview contents
-with reviewed assets under public. Remove aria-hidden and localize alt text
-if the screenshots convey additional information.
+[deployment.blasto](deployment.blasto) renders a short install note on Home,
+Core and Node. Public pages leave out platform architecture. The
+[deployment contract](spec/deployment.json) lists the terms the site tests reject.
 
-The section describes the separate installer in `blastoinc/stack-installer`,
+The note describes the separate installer in `blastoinc/stack-installer`,
 which runs on the customer's computer as a GUI or a CLI. This site neither hosts
-nor embeds it. The [customer install guide](docs/INSTALL.md) follows the same
-steps. [Deployment](DEPLOYMENT.md#product-deployment-options) lists the runtime
+nor embeds it. The [customer install guide](docs/INSTALL.md) has the
+full steps. [Deployment](DEPLOYMENT.md#product-deployment-options) lists the runtime
 checks underneath the installer.
 
 Each product runtime enforces strict Ed25519 verification of signed commercial

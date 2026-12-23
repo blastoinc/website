@@ -195,15 +195,14 @@ try {
   assert.ok(projects.includes("Blasto Vibe") && projects.includes('href="/vibe/"'));
   assert.match(projects, /bring your own AI/i);
   const vibe = projects.slice(projects.indexOf('id="vibe"'));
-  for (const phrase of ["your own account", "Deploy to Cloudflare", "Docker"]) {
-    assert.ok(vibe.includes(phrase) && read("GOALS.md").includes(phrase), phrase);
-  }
+  assert.ok(vibe.includes("your own account") && read("GOALS.md").includes("your own account"));
+  assert.doesNotMatch(vibe, /Cloudflare|Codemagic|Docker/, "The Vibe example names no providers");
   // The selector uses the same invented restaurant tasks as the offline rehearsal.
   const tasks = [...vibe.matchAll(/<div class="vibe-task"><strong>([^<]+)<\/strong><span>([^<]+)<\/span>/g)];
   const { rehearse } = await import(pathToFileURL(join(toolchain, "ai/vibe.mjs")));
   const { dependencies } = rehearse("steakhouse").view;
-  assert.deepEqual(tasks.map(row => row.slice(1)), dependencies.map(row =>
-    [row.task, row.service + " · " + (row.status === "connected" ? "Connected" : "Suggested")]));
+  assert.deepEqual(tasks.map(([, task, service]) => [task, service.split(" · ")[1]]), dependencies.map(row =>
+    [row.task, row.status === "connected" ? "Connected" : "Suggested"]));
   for (const { secretReferences } of dependencies) {
     for (const { label } of secretReferences) assert.ok(vibe.includes(label));
   }

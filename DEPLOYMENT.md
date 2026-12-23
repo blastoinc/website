@@ -27,9 +27,9 @@ runs as a GUI or a CLI, for Cloudflare and on-premise. See the
 | Database | Keeps Hyperdrive with MySQL (recommended), or chooses D1 or their own MySQL server | Creates and connects it, or connects to the customer's server |
 | Compute | Runs Blasto Node as a GUI or a CLI on each computer | Blasto Node installs compute and the AI worker |
 
-The comparison at `/cloudflare/#deployment` describes this flow. The public site
-never hosts the installer GUI. Before publishing changes to that section,
-confirm that a released installer and Blasto Node do what it says.
+The public site shows only a short install note and never hosts the installer
+GUI. Keep the details below out of public pages. Before changing the note,
+confirm that a released installer does what it says.
 
 Hyperdrive runs only on Cloudflare. On-premise, the same choice means the
 products connect to MySQL directly, and D1 covers Core only while the other apps

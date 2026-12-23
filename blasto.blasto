@@ -162,7 +162,7 @@ function projects(): string {
         <div>
           <div class="eyebrow"><i></i> Blasto Vibe <span>/</span> Example</div>
           <h2 id="vibe-title">One place for your rules, code and AI.</h2>
-          <p class="vibe-hosts">Explore a restaurant project in <a href="/vibe/">Blasto Vibe</a>. The example shows how your own account could support Deploy to Cloudflare or Docker Compose.</p>
+          <p class="vibe-hosts">Explore a restaurant project in <a href="/vibe/">Blasto Vibe</a>. The example shows how you could publish from your own account.</p>
           <a class="vibe-story" href="/blog/the-last-table/">
             <img loading="lazy" src="/vibe/dinner.jpg" width="1122" height="1402" alt="">
             <span>From the blog</span>

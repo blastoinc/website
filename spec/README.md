@@ -247,9 +247,9 @@ Keep the expected answers separate from the implementation. If the rules change,
 
 [signup-billing.json](signup-billing.json) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
 
-## Deployment comparison
+## Deployment copy
 
-[BlastoSpec v5 deployment contract](deployment.json) records the comparison
-and summary routes plus commercial runtime requirements. Site checks cover
-the rendered comparison and links. Product release checks for installation
+[BlastoSpec v6 deployment contract](deployment.json) records where the install
+note appears, which platform terms stay off the public pages and the commercial
+runtime requirements. Site checks cover the rendered copy in both languages. Product release checks for installation
 and Ed25519 enforcement belong to the respective runtimes.

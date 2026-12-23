@@ -1,4 +1,4 @@
-import { deployment_options } from "./deployment.blasto";
+import { install_note } from "./deployment.blasto";
 import { page_start, site_footer, card, screenshot, waitlist, video_player } from "./navigation.blasto";
 
 function content(): string {
@@ -41,12 +41,12 @@ function content(): string {
         screenshot("08-pulse-web-opportunities", "1440", "900", "Blasto Pulse opportunity scored 91 out of 100, with ratings for urgency and willingness to pay", "Opportunities ranked by Pulse Score"),
         `</div>
       <div class="shots">`,
-        card("/core/", "04 / Power", "Blasto Core", "Route work across AI models, keep worker fleets updated automatically, control live browsers and plug in your cloud storage."),
+        card("/core/", "04 / Power", "Blasto Core", "Work with the AI models you choose. Your work stays safe and up to date, and you step in when a decision needs you."),
         screenshot("12-command-center-desktop-calm-home", "1280", "820", "Command Center home with a message box, product status and two bots that need attention", "Command Center"),
         screenshot("13-command-center-desktop-attention", "1280", "820", "Command Center details for a blocked inventory bot, with buttons to direct, redirect, resolve or pause it", "Attention Queue"),
         `</div>
       <div class="shots">`,
-        card("/node/", "Included free with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or isolated jobs on your computer."),
+        card("/node/", "Included free with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or Blasto programs on your computer."),
         screenshot("17-node-macos-mode-choice", "1080", "840", "Blasto Node setup on macOS with a choice between AI Worker Mode and Regular Compute Node", "Pick your mode"),
         screenshot("19-node-macos-status", "1080", "840", "Blasto Node dashboard on macOS showing a connected AI worker, hardware use and available models", "Node status"),
         `</div>
@@ -56,7 +56,7 @@ function content(): string {
         `</div>
       <div class="actions"><a class="button primary" href="/blasto/#projects">Try the seat rule →</a><a class="button outline" href="/blasto/#examples">Run live demos</a></div>
     </section>
-`, deployment_options(), `
+`, install_note(), `
 `, waitlist(), `
   </main>`].join("");
 }
