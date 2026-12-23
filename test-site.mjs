@@ -25,10 +25,13 @@ for (const file of readdirSync(assets, { recursive: true })) {
 }
 const posts = readPosts(join(root, "blog/posts"));
 const updates = prepareUpdates(readFileSync(join(root, "updates.json"), "utf8"));
-for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signup/cancel/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/videos/", "/404.html",
+for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signup/cancel/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
   ...posts.map(p => "/blog/" + p.slug + "/"), ...updates.map(u => "/updates/" + u.day + "/")]) {
   assert.ok(html.has(path), "Missing page " + path);
 }
+
+// videos.blasto stays in the repository, but its page is no longer published.
+assert.ok(!html.has("/videos/"), "Remove the stale public/videos/index.html left by an earlier build");
 
 const origin = "https://blasto.dev";
 for (const [path, page] of html) {
@@ -66,7 +69,8 @@ for (const [path, page] of html) {
   for (const link of paths) {
     assert.ok(header.includes('href="' + link + '"') && footer.includes('href="' + link + '"'), path + " missing " + link);
   }
-  assert.ok(footer.includes("Blasto Inc") && footer.includes('href="/videos/"'), path);
+  assert.ok(footer.includes("Blasto Inc"), path);
+  assert.doesNotMatch(english + spanish, /href="(?:https:\/\/blasto\.dev)?(?:\/es)?\/videos(?:\/?["?#])/, path + " links to /videos/");
   for (const [, href] of (english + spanish).matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
     const url = new URL(href, origin + path);
     if (url.origin !== origin || url.pathname === "/api/greeting" || url.pathname.startsWith("/api/billing/") ||
@@ -131,9 +135,10 @@ function checkVideos(page, names) {
     }
   });
 }
-for (const [path, name] of [["/", "inc-short"], ["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", "pulse"], ["/node/", "node"]]) {
-  checkVideos(html.get(path), [name]);
-  checkVideos(localizedPage(html.get(path), path, "es"), [name + "-es"]);
+// Only the homepage has a video, with a Spanish cut on /es/.
+for (const [path, page] of html) {
+  checkVideos(localizedPage(page, path, "en"), path === "/" ? ["inc-short"] : []);
+  checkVideos(localizedPage(page, path, "es"), path === "/" ? ["inc-short-es"] : []);
 }
 assert.ok(html.get("/").indexOf("<video") < html.get("/").indexOf("<h1>"), "The promo leads the homepage");
 
@@ -150,9 +155,6 @@ for (const suffix of ["", "-es"]) {
   // Customers connect Blasto Node through the browser, never with a token.
   assert.doesNotMatch(readFileSync(join(root, "public/videos/blasto-node" + suffix + "-20261222.vtt"), "utf8"), /\btokens?\b/i);
 }
-const cuts = ["inc-short", "pulse", "vibe", "bots", "node", "command-center"];
-checkVideos(localizedPage(html.get("/videos/"), "/videos/", "es"), [...cuts, ...cuts.map(name => name + "-es")]);
-assert.match(html.get("/blasto/"), /<video[^>]+poster="\/blasto-film.jpg"[\s\S]*?<source src="\/blasto.mp4"/);
 
 for (const path of ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"]) {
   const page = html.get(path);

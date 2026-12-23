@@ -73,9 +73,10 @@ function link(destination: string, label: string, show_arrow: boolean): string {
 
 test(link("/?a=1&b=2", "Q&A", false) === "<a href=\"/?a=1&amp;b=2\">Q&amp;A</a>");
 test(html.escape("<b>") === "&lt;b&gt;");
+test(hero().includes("<video") === false);
 
 function hero(): string {
-    return `    <section class="wrap hero" aria-labelledby="title">
+    return `    <section class="wrap hero hero-solo" aria-labelledby="title">
       <div>
         <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
         <h1 id="title">Change the code.<br><em>Keep your rules.</em></h1>
@@ -87,14 +88,6 @@ function hero(): string {
           <a class="textlink" href="/blasto-vision.pdf">One-page PDF <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <figure class="film" id="film">
-        <video width="1280" height="720" preload="none" controls playsinline poster="/blasto-film.jpg" aria-label="The Blasto vision" aria-describedby="film-description">
-          <source src="/blasto.mp4" type="video/mp4">
-          <a href="/blasto.mp4">Download the video</a>
-        </video>
-        <figcaption><span>Our vision · 32 sec</span><a href="#projects">Follow one business rule <span aria-hidden="true">↓</span></a></figcaption>
-        <span id="film-description" hidden>A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto Pulse asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.</span>
-      </figure>
     </section>`;
 }
 
@@ -206,7 +199,6 @@ function walkthrough(): string {
     return [
         `    <section class="wrap block tour" id="walkthrough" aria-labelledby="tour-title">
       <div class="tour-intro">
-        <a class="textlink" href="#film">↑ Back to the video</a>
         <h2 id="tour-title">Fix the booking app.</h2>
         <p>The app counts tickets. Your rule counts riders. See how a saved AI suggestion can fix the count on a copy of the code.</p>
         <div class="tour-steps" role="group" aria-label="Choose a step">
