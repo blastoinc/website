@@ -2,6 +2,8 @@
 
 `blastoinc/website` builds and deploys the unified **Blasto Inc** marketing site at `https://blasto.dev`, written in the **Blasto programming language** and deployed on **Cloudflare Workers** with static assets.
 
+This guide is for people who build and deploy blasto.dev. Customers installing Blasto products use the stack installer. See [Install Blasto](INSTALL.md).
+
 ## Prerequisites
 - Node.js 24+ (or 22+)
 - Git and Rust 1.88.0 via `rustup` with the `wasm32-wasip1` target
@@ -32,6 +34,8 @@
    ```
 
 ## Database
+
+These steps configure this website only. The stack installer sets up the database for customers, with the same two choices.
 
 Signup and billing keep three kinds of records: subscription to license links, processed Stripe event IDs and redeemed invites. Run setup to choose where they live:
 

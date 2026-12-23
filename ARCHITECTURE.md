@@ -37,16 +37,17 @@ The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/
 
 ## Deployment comparison
 
-[deployment.blasto](deployment.blasto) renders the full comparison on Home,
-Core, Node and the Cloudflare guide. Pricing, Pulse, Vibe and Bots use its
-summary link. Replace the decorative self-hosted and local preview contents
+[deployment.blasto](deployment.blasto) renders the install steps and comparison
+on Home, Core, Node and the Cloudflare guide. Pricing, Pulse, Vibe and Bots use
+its summary link. Replace the decorative self-hosted and node preview contents
 with reviewed assets under public. Remove aria-hidden and localize alt text
 if the screenshots convey additional information.
 
-Cloudflare Workers serve the global edge path. Self-hosted Docker or Node.js
-on a VPS, AWS or Kubernetes uses independent database, file and SMTP adapters
-without Cloudflare. One-click local install uses loopback HTTP or Caddy HTTPS
-and registers a local worker unless given `--no-worker`.
+The section describes the separate installer in `blastoinc/stack-installer`,
+which runs on the customer's computer as a GUI or a CLI. This site neither hosts
+nor embeds it. The [customer install guide](docs/INSTALL.md) follows the same
+steps. [Deployment](DEPLOYMENT.md#product-deployment-options) lists the runtime
+checks underneath the installer.
 
 Each product runtime enforces strict Ed25519 verification of signed commercial
 entitlements before enabling licensed operations. Fail closed on verification

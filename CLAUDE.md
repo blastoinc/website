@@ -31,6 +31,10 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 
 Keep `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` synchronized with the bilingual signup module. Keep credentials and prices server-side in the billing integration. Verify `/api/billing/*`, `/api/signup/*` and `/api/webhooks/stripe` with `node test-signup.mjs`. Follow [Stripe signup](docs/STRIPE_SIGNUP.md) for direct trial provisioning and signed Checkout fulfillment.
 
+## Customer installation
+
+Customers install the whole stack with the separate installer in `blastoinc/stack-installer`, as a GUI or a CLI, on Cloudflare or on-premise. They sign in through the browser and need to know at most their domain. The installer handles licenses, keys and the database. Blasto Node installs compute and the AI worker, also as a GUI or a CLI. Never ask customers to paste keys, and never host the installer GUI on this website. Keep [docs/INSTALL.md](docs/INSTALL.md), deployment.blasto and both catalogs aligned.
+
 ## Deployment and licensing
 
 Keep deployment.blasto and both catalogs aligned with spec/deployment.json

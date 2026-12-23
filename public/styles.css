@@ -342,7 +342,7 @@ html:lang(en) .languages [lang=en],html:lang(es) .languages [lang=es]{color:var(
   background:linear-gradient(135deg,#ff976a24,transparent),var(--surface);
   font:600 14px/1.5 var(--mono)
 }
-.deployment-preview[data-preview="local"]{background:linear-gradient(135deg,#46b79b24,transparent),var(--surface)}
+.deployment-preview[data-preview="node"]{background:linear-gradient(135deg,#46b79b24,transparent),var(--surface)}
 
 #waitlist{grid-column:1/-1;background:var(--code);color:#fffefa;border-radius:14px;padding:clamp(22px,4vw,52px);margin-bottom:40px;scroll-margin-top:20px}
 #waitlist p{color:#dcddd5;margin-top:12px}
