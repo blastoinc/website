@@ -9,6 +9,11 @@ function content(): string {
       <div class="actions"><a class="button primary" href="/#waitlist">Request early access</a><a class="button outline" href="/signup/?plan=complete">Have an invite code? Sign up</a><a href="/pricing/">Compare plans</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
+    <section class="product">
+      <h2>Safety checks on every request</h2>
+      <p>Every request to Blasto Core passes through core-safety, an open-source safety layer. It lets everyday work through and blocks requests that could seriously harm people, including child exploitation, dangerous weapons, violence, instructions for self-harm, cyberattacks on others and serious fraud.</p>
+      <div class="actions"><a class="textlink" href="/core-safety/">How core-safety works</a><a class="textlink" href="https://github.com/blastoinc/core-safety">View core-safety on GitHub</a></div>
+    </section>
     <div class="products">
       <section class="product"><h2>Route each job</h2><p>Choose Claude, Codex or Grok for a task. Configure model failover and use live browser control when a person needs to intervene.</p></section>
       <section class="product"><h2>Recover interrupted work</h2><p>Sync state checkpoints for recovery. Automatic rolling updates refresh workers in batches, including regular tools and AI CLIs.</p></section>
