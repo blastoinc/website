@@ -11,3 +11,5 @@ node_modules/
 /public/updates/feed.xml
 /public/i18n/
 !.dev.vars.example
+
+docs/blastospec-drift.md

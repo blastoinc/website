@@ -2,6 +2,8 @@
 
 **Draft for review.** A spec describes what people should be able to count on. The [language page](../blasto.blasto) shows how a tour operator can catch a missing seat. You can also check the cart and greeting on [this website](../). The [Alder & Ember walkthrough](https://github.com/blastoinc/blasto/blob/main/docs/showcases/steakhouse.md) adds three rules for a fictional steakhouse. You can test each rule independently.
 
+BlastoSpec files here use the `.blastospec` extension. Their content is JSON.
+
 [Full Blasto project](https://github.com/blastoinc/blasto/blob/main/README.md) · [Three projects, one vision](https://github.com/blastoinc/blasto/blob/main/GOALS.md) · [Language page source](../blasto.blasto) · [Blasto Spec PR](https://github.com/blastoinc/blasto/pull/137)
 
 ## What should a visitor be able to do?
@@ -21,7 +23,7 @@ Understand the three projects, try a real program without an account, see what g
 
 ## Check the tour booking
 
-Three people buy tickets. One guide rides free. The booking app reserves three seats and leaves the guide behind. **Reserve one seat for everyone who rides.** The [spec](tour.json) records that business rule in examples. The [Blasto code](../tour.blasto) calculates the number of seats.
+Three people buy tickets. One guide rides free. The booking app reserves three seats and leaves the guide behind. **Reserve one seat for everyone who rides.** The [spec](tour.blastospec) records that business rule in examples. The [Blasto code](../tour.blasto) calculates the number of seats.
 
 | Riders | App counting tickets | Seats required |
 | --- | --- | --- |
@@ -67,7 +69,7 @@ Try `node .blasto/ai/tour.mjs round one open`. The [offline exercise](https://gi
 
 ## Check the Reserve link and a private build
 
-In [the story](https://blasto.dev/blog/the-last-table/), Jo adds **Reserve** to the restaurant’s website, then to both mobile apps. The [first rule](growth-reserve.json) hides the link until Jo checks that it opens Alder & Ember on OpenTable. A replacement link needs a fresh check. OpenTable handles the reservation and confirmation.
+In [the story](https://blasto.dev/blog/the-last-table/), Jo adds **Reserve** to the restaurant’s website, then to both mobile apps. The [first rule](growth-reserve.blastospec) hides the link until Jo checks that it opens Alder & Ember on OpenTable. A replacement link needs a fresh check. OpenTable handles the reservation and confirmation.
 
 | Link present? | Verified? | Show Reserve? |
 | --- | --- | --- |
@@ -76,7 +78,7 @@ In [the story](https://blasto.dev/blog/the-last-table/), Jo adds **Reserve** to 
 | Yes | No | No |
 | Yes | Yes | Yes |
 
-Blasto Vibe could suggest Codemagic for the mobile apps. The [second rule](growth-build.json) allows a private test build only when the selected account is connected and Jo has approved that build. A public release needs separate approval.
+Blasto Vibe could suggest Codemagic for the mobile apps. The [second rule](growth-build.blastospec) allows a private test build only when the selected account is connected and Jo has approved that build. A public release needs separate approval.
 
 | Selected account connected? | Owner approved this build? | Allow private build? |
 | --- | --- | --- |
@@ -111,13 +113,13 @@ cargo build --release --locked --manifest-path .blasto/Cargo.toml
 node test-steakhouse.mjs
 ```
 
-Expect `Blasto Spec checked 3 steakhouse examples on native and WASI.` The test measures both programs and checks the two reports against [one draft](steakhouse.json). These three examples are separate from the eight cart and greeting examples.
+Expect `Blasto Spec checked 3 steakhouse examples on native and WASI.` The test measures both programs and checks the two reports against [one draft](steakhouse.blastospec). These three examples are separate from the eight cart and greeting examples.
 
 Two separate calls with one request each would both return one. The helper cannot reserve a table or prevent double booking. See the [plan](https://github.com/blastoinc/blasto/blob/main/PLAN.md#test-the-last-table) for proposed tests of simultaneous requests and retries. The [two menu previews](../dining.blasto) need a separate browser check.
 
 ## The cart runs in your browser
 
-Open the [examples](https://blasto.dev/#examples), choose **cart.blasto** and press **Run**. Change the inputs and run again. The [cart rules](cart.json) use whole dollars, just like the form.
+Open the [examples](https://blasto.dev/#examples), choose **cart.blasto** and press **Run**. Change the inputs and run again. The [cart rules](cart.blastospec) use whole dollars, just like the form.
 
 | Price | Quantity | Expected total |
 | --- | --- | --- |
@@ -130,7 +132,7 @@ Open the [examples](https://blasto.dev/#examples), choose **cart.blasto** and pr
 
 ## The server chooses the time
 
-Try [the Cloudflare greeting](https://blasto.dev/cloudflare/). The [greeting rules](greeting.json) check how the [Worker](../edge.mjs) responds to each kind of request. Request numbers below identify fixed examples in [the local test](../test-edge.mjs).
+Try [the Cloudflare greeting](https://blasto.dev/cloudflare/). The [greeting rules](greeting.blastospec) check how the [Worker](../edge.mjs) responds to each kind of request. Request numbers below identify fixed examples in [the local test](../test-edge.mjs).
 
 | ID | Request to `/api/greeting` | Expected response |
 | --- | --- | --- |
@@ -147,7 +149,7 @@ The draft checks response codes. The existing [greeting tests](../greeting.blast
 
 ```sh
 cargo build --release --locked --manifest-path .blasto/Cargo.toml
-.blasto/target/release/blasto spec check spec/cart.json --also spec/greeting.json
+.blasto/target/release/blasto spec check spec/cart.blastospec --also spec/greeting.blastospec
 ```
 
 Both files are valid. All eight examples are skipped because the command has no measurements. [Try the two sample reports](https://github.com/blastoinc/blasto/blob/main/spec/README.md#check-both-website-rules-together) to see all eight pass. Supply just the matching cart report and four greeting examples stay skipped (exit 2). Use the tests below to measure the programs yourself.
@@ -166,7 +168,7 @@ node test-edge.mjs
 
 Both pairs run in the existing website checks. The tests choose fixed inputs independently. The [comparison](check.mjs) requires the native [Blasto Spec checker](https://github.com/blastoinc/blasto/blob/main/spec/). It checks a fresh report for each target, including IDs, inputs, units and answers. Neither draft chooses code, commands or network destinations.
 
-To check only the files, use `.blasto/target/release/blasto spec check spec/cart.json` or `.blasto/target/release/blasto spec check spec/greeting.json`. Each should report four valid examples. The checker is built into the source preview after 0.5.0.
+To check only the files, use `.blasto/target/release/blasto spec check spec/cart.blastospec` or `.blasto/target/release/blasto spec check spec/greeting.blastospec`. Each should report four valid examples. The checker is built into the source preview after 0.5.0.
 
 ## Save and replay eight results
 
@@ -176,9 +178,9 @@ To check only the files, use `.blasto/target/release/blasto spec check spec/cart
 parent=$(mktemp -d) || exit 1
 reports="$parent/results"
 node test-feature.mjs --save "$reports"
-.blasto/target/release/blasto spec check spec/cart.json \
+.blasto/target/release/blasto spec check spec/cart.blastospec \
   --results "$reports/cart-results.json" --target blasto-browser \
-  --also spec/greeting.json \
+  --also spec/greeting.blastospec \
   --results "$reports/greeting-results.json" --target blasto-worker
 ```
 
@@ -194,9 +196,9 @@ Leave off `--save "$reports"` to check without keeping files. Saving requires a 
 parent=$(mktemp -d) || exit 1
 reports="$parent/results"
 node test-feature.mjs --tour --save "$reports"
-.blasto/target/release/blasto spec check spec/tour.json \
+.blasto/target/release/blasto spec check spec/tour.blastospec \
   --results "$reports/tour-blasto-native.json" --target blasto-native
-.blasto/target/release/blasto spec check spec/tour.json \
+.blasto/target/release/blasto spec check spec/tour.blastospec \
   --results "$reports/tour-blasto-wasi.json" --target blasto-wasi
 ```
 
@@ -245,11 +247,11 @@ Keep the expected answers separate from the implementation. If the rules change,
 
 ## Signup and billing
 
-[signup-billing.json](signup-billing.json) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
+[signup-billing.blastospec](signup-billing.blastospec) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
 
 ## Deployment comparison
 
-[BlastoSpec v5 deployment contract](deployment.json) records the comparison
+[BlastoSpec v5 deployment contract](deployment.blastospec) records the comparison
 and summary routes plus commercial runtime requirements. Site checks cover
 the rendered comparison and links. Product release checks for installation
 and Ed25519 enforcement belong to the respective runtimes.
