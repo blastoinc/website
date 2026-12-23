@@ -289,13 +289,21 @@ header.wrap [aria-current],.product small,.quickstart a{color:#ad330c}
 footer.wrap{gap:12px 20px}
 .ecosystem{padding-bottom:64px}
 .ecosystem .hero{gap:4%}
-.ecosystem .film-first{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:32px}
+.ecosystem .film-first{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:32px}
 .film-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 24px;margin-top:24px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
+.shots .product{display:grid;align-content:center}
+.shots figure{margin:0;min-width:0}
+.shots img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+.shots figcaption{margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
+.shots.lead{margin:0 0 32px}
+.shots.lead{grid-template-columns:7fr 3fr}
+.lead figure:first-child{grid-row:span 2}
+@media(max-width:760px){.shots,.shots.lead{grid-template-columns:minmax(0,1fr)}}
 .ecosystem h1{font-size:clamp(42px,5.4vw,76px);text-wrap:balance}
 .intro,.quickstart{padding-block:clamp(40px,6vw,80px);max-width:880px}
 .intro p,.mobile-note,.quickstart>p,.ecosystem .block>p{font-size:clamp(17px,1.5vw,20px);max-width:68ch;margin-top:18px}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:24px 0}
-.flow{grid-template-columns:repeat(4,1fr)}
 .product{display:block;border:1px solid var(--line);border-radius:14px;padding:clamp(20px,2vw,32px);background:var(--surface)}
 a.product:hover{border-color:var(--accent)}
 .product small{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
@@ -308,12 +316,10 @@ a.product:hover{border-color:var(--accent)}
 .quickstart a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:1150px){
  header.wrap nav{order:3;width:100%;justify-content:space-between;gap:6px 16px}
- .flow{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:680px){
  header.wrap nav{display:grid;grid-template-columns:repeat(5,auto);gap:4px}
  header.wrap nav a{font-size:13px;padding:6px 0}
- .flow{grid-template-columns:1fr}
  .ecosystem .hero{display:grid;grid-template-columns:1fr;gap:32px}
 }
 @media(prefers-color-scheme:dark){

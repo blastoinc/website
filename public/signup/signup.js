@@ -27,7 +27,6 @@ export const copy = {
     preview: "Preview only. No live access or charges.", active: "Subscription active", trialing: "Trial active",
     pending: "Awaiting confirmation", workspace: "Workspace", license: "License", start: "Started", end: "Period ends",
     mail: "Check your email for access details.", wait: "Refresh to check provisioning or look for an email from Blasto Inc.",
-    home: "Home", pricing: "Pricing", updates: "Updates", contact: "Contact", sign: "Sign Up", startTrial: "Start Trial",
   },
   es: {
     invite: "Código de invitación",
@@ -57,7 +56,6 @@ export const copy = {
     preview: "Vista previa sin acceso real ni cargos.", active: "Suscripción activa", trialing: "Prueba activa",
     pending: "Pendiente de confirmación", workspace: "Espacio de trabajo", license: "Licencia", start: "Inicio", end: "Fin del período",
     mail: "Consulte su correo para obtener los datos de acceso.", wait: "Actualice la página o busque un correo de Blasto Inc para confirmar el acceso.",
-    home: "Inicio", pricing: "Precios", updates: "Novedades", contact: "Contacto", sign: "Registrarse", startTrial: "Iniciar prueba",
   },
 };
 const region = lang => lang === "es" ? "es-ES" : "en-US";
@@ -77,7 +75,8 @@ function init() {
   const view = document.querySelector(".signup").dataset.view;
   const query = new URLSearchParams(location.search);
   const selection = query.get("plan") || "pulse";
-  let lang = document.documentElement.lang === "es" ? "es" : "en";
+  const lang = document.documentElement.lang === "es" ? "es" : "en";
+  const base = lang === "es" ? "/es" : "";
   let catalog, deal, receipt, message, notice, discount;
   let free = view === "trial", interval = "monthly";
   const text = key => key ? copy[lang][key] || copy[lang].error : "";
@@ -85,15 +84,9 @@ function init() {
   const saved = JSON.parse(sessionStorage.getItem("blasto-signup") || "null");
   const days = () => catalog?.trial.default_days || 14;
   function render() {
-    document.documentElement.lang = lang;
     $("language").value = lang;
     for (const el of document.querySelectorAll("[data-copy]")) el.textContent = text(el.dataset.copy).replace("{days}", days());
     document.title = document.querySelector("h1").textContent + " · Blasto Inc";
-    const links = { "/": "home", "/pricing/": "pricing", "/updates/": "updates",
-      "/contact/": "contact", "/signup/": "sign", "/trial/": "startTrial" };
-    for (const el of document.querySelectorAll("nav a,footer a:not(.wordmark)")) {
-      if (el.origin === location.origin && links[el.pathname]) el.textContent = text(links[el.pathname]);
-    }
     $("message").textContent = text(message);
     if (view === "success") return showReceipt();
     if (!$("account")) return;
@@ -143,10 +136,8 @@ function init() {
     }
   }
   $("language").onchange = () => {
-    lang = $("language").value;
-    // Save the choice through the same Worker cookie as the site language links.
-    fetch("?lang=" + lang, { method: "HEAD" }).catch(() => {});
-    render();
+    // The URL selects the language. Follow the matching site language link.
+    location.assign(document.querySelector(".languages a[lang=" + $("language").value + "]").href);
   };
   async function checkout(body) {
     const result = await api("signup/checkout", body);
@@ -170,9 +161,9 @@ function init() {
     } else if (saved && (saved.trial?.id === query.get("trial_id") || saved.session_id === session)) receipt = saved;
   } else if (view === "cancel") {
     const suffix = "?plan=" + encodeURIComponent(selection);
-    $("switch").href = "/trial/" + suffix;
+    $("switch").href = base + "/trial/" + suffix;
     $("retry").onclick = async () => {
-      if (saved?.body?.selection !== selection) return location.assign("/signup/" + suffix);
+      if (saved?.body?.selection !== selection) return location.assign(base + "/signup/" + suffix);
       $("retry").disabled = true;
       try { await checkout({ ...saved.body, locale: lang }); }
       catch (error) { message = error.message; $("retry").disabled = false; render(); }
@@ -206,7 +197,7 @@ function init() {
         else {
           const result = await api("signup/trial", body);
           save({ ...result, company: body.company });
-          location.assign("/signup/success/?trial_id=" + encodeURIComponent(result.trial.id));
+          location.assign(base + "/signup/success/?trial_id=" + encodeURIComponent(result.trial.id));
         }
       } catch (error) { message = error.message; render(); }
       finally { $("submit").disabled = false; }
@@ -214,7 +205,7 @@ function init() {
     $("billing").onsubmit = async event => {
       event.preventDefault();
       try {
-        const result = await api("billing/portal", { email: $("customer").value });
+        const result = await api("billing/portal", { email: $("customer").value, return_url: base + "/signup/" });
         if (result.mode === "mock") { notice = "preview"; render(); }
         else location.assign(result.portal_url);
       } catch (error) { notice = error.message; render(); }

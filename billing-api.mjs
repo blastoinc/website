@@ -192,8 +192,9 @@ async function checkout(env, body, account, plan, data, deal, origin, code) {
   if (typeof include_trial !== "boolean" || (include_trial && !data.trial.card_upfront_supported)) fail("invalid_trial");
   const amount = Math.round(plan[interval + "_cents"] * (100 - (deal?.discount_pct ?? 0)) / 100);
   const duration = include_trial ? data.trial.default_days : 0;
-  const success = body.success_url === undefined ? origin + "/signup/success/?session_id={CHECKOUT_SESSION_ID}&mode=stripe&plan=" + plan.id : redirect(body.success_url, origin);
-  const cancel = body.cancel_url === undefined ? origin + "/signup/cancel/?plan=" + plan.id : redirect(body.cancel_url, origin);
+  const site = origin + (account.locale === "es" ? "/es" : "");
+  const success = body.success_url === undefined ? site + "/signup/success/?session_id={CHECKOUT_SESSION_ID}&mode=stripe&plan=" + plan.id : redirect(body.success_url, origin);
+  const cancel = body.cancel_url === undefined ? site + "/signup/cancel/?plan=" + plan.id : redirect(body.cancel_url, origin);
   await checkInvite(env, code);
   const ref = crypto.randomUUID();
   const summary = { ok: true, amount_cents: amount, currency: "usd", trial_days: duration, onboarding: onboarding(env) };
@@ -201,7 +202,7 @@ async function checkout(env, body, account, plan, data, deal, origin, code) {
     await checkInvite(env, code, account.email);
     const session_id = "cs_test_" + ref;
     return json(200, { ...summary, mode: "mock", session_id,
-      checkout_url: origin + "/signup/success/?session_id=" + session_id + "&mode=mock&plan=" + plan.id + "&interval=" + interval });
+      checkout_url: site + "/signup/success/?session_id=" + session_id + "&mode=mock&plan=" + plan.id + "&interval=" + interval });
   }
   const params = { mode: "subscription", customer_email: account.email, client_reference_id: ref,
     success_url: success, cancel_url: cancel, locale: account.locale, "line_items[0][quantity]": 1 };

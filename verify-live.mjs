@@ -1,14 +1,16 @@
 // Check the deployed bytes against this build without executing remote scripts.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
+import { localizedPage } from "./i18n/site.mjs";
 
 const origin = "https://blasto.dev/";
 const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
   .flatMap(name => [name, name + "-es"])
   .flatMap(name => ["jpg", "vtt"].map(type => "videos/blasto-" + name + "-20261222." + type));
+const screenshots = (await readdir(new URL("public/screenshots/", import.meta.url))).map(file => "screenshots/" + file);
 const assets = [
-  "videos/index.html", ...videos,
+  "videos/index.html", ...videos, ...screenshots,
   "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "node/index.html", "blasto/index.html", "pricing/index.html",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
@@ -21,6 +23,7 @@ const assets = [
   "demos/workers/hello.js", "demos/workers/gate.js", "demos/workers/cart.js",
   "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm"
 ];
+const pages = assets.filter(file => file.endsWith(".html"));
 async function verify(file, path = file.replace(/index\.html$/, "")) {
   const result = await fetch(origin + path, { redirect: "error", signal: AbortSignal.timeout(12000) });
   assert.equal(result.status, file === "404.html" ? 404 : 200, path + " status");
@@ -37,10 +40,23 @@ async function verify(file, path = file.replace(/index\.html$/, "")) {
   }
   if (file.endsWith(".mp4")) assert.match(result.headers.get("content-type") || "", /^video\/mp4/);
   if (file.endsWith(".jpg")) assert.match(result.headers.get("content-type") || "", /^image\/jpeg/);
+  if (file.endsWith(".webp")) assert.match(result.headers.get("content-type") || "", /^image\/webp/);
   if (file.endsWith(".vtt")) assert.match(result.headers.get("content-type") || "", /^text\/vtt/);
   if (file.endsWith(".wasm")) assert.match(result.headers.get("content-type") || "", /^application\/wasm/);
-  const bytes = await readFile(new URL("public/" + file, import.meta.url));
+  let bytes = await readFile(new URL("public/" + file, import.meta.url));
+  if (file.endsWith(".html")) {
+    const lang = path.startsWith("es/") ? "es" : "en";
+    assert.equal(result.headers.get("content-language"), lang, path + " language");
+    bytes = Buffer.from(localizedPage(bytes.toString("utf8"), "/" + path.replace(/^es\//, ""), lang));
+  }
   assert.ok(bytes.equals(Buffer.from(await result.arrayBuffer())), path + " differs from the tested build");
+}
+
+// Old language links must reach the matching path.
+async function verifyRedirect(path, target) {
+  const result = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(12000) });
+  assert.equal(result.status, 302, path + " status");
+  assert.equal(result.headers.get("location"), origin + target, path + " redirect");
 }
 
 async function verifyGreeting() {
@@ -63,9 +79,12 @@ for (let attempt = 1; ; attempt++) {
   try {
     await verifyGreeting();
     await Promise.all(assets.map(file => verify(file)));
-    await Promise.all(["missing-page", "docs", "docs/", "docs/language.md", "es/docs/", "llms.txt"]
+    await Promise.all(pages.map(file => verify(file, "es/" + file.replace(/index\.html$/, ""))));
+    await Promise.all([["?lang=es", "es/"], ["vibe/?lang=es", "es/vibe/"], ["es/vibe/?lang=en", "vibe/"], ["es", "es/"]]
+      .map(([path, target]) => verifyRedirect(path, target)));
+    await Promise.all(["missing-page", "es/missing-page", "docs", "docs/", "docs/language.md", "es/docs/", "llms.txt"]
       .map(path => verify("404.html", path)));
-    console.log("Verified the greeting, HTTPS, CSP, 404 and " + assets.length + " assets at " + origin);
+    console.log("Verified the greeting, HTTPS, CSP, 404, " + pages.length + " Spanish pages and " + assets.length + " assets at " + origin);
     break;
   } catch (error) {
     if (attempt >= 20) throw error;

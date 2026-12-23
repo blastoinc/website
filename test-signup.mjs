@@ -94,6 +94,9 @@ test("mock checkout prices, bundle rounding and promo", async () => {
   }
   const deal = await call("signup/checkout", { ...account, selection:"operations", interval:"annual", promo_code:"TEST" }, promos);
   assert.equal(deal.amount_cents, 49939);
+  assert.ok(deal.checkout_url.startsWith("https://blasto.dev/signup/success/?"));
+  const spanish = await call("signup/checkout", { ...account, interval:"annual", locale:"es" });
+  assert.ok(spanish.checkout_url.startsWith("https://blasto.dev/es/signup/success/?"));
 });
 test("Stripe subscription payload, card trial, override and status lookup", async t => {
   const calls = mock(t, url => url.includes("?expand") ? { status:"complete", subscription:{ id:"sub_a", status:"active", start_date:123 },
@@ -109,7 +112,8 @@ test("Stripe subscription payload, card trial, override and status lookup", asyn
     "line_items[0][price_data][product_data][name]":"Blasto Bots", "subscription_data[trial_period_days]":"14",
     "metadata[invite_code]":account.invite_code, "subscription_data[metadata][invite_required]":"true",
     "metadata[workspace_name]":"Studio", "subscription_data[metadata][selection]":"bots", "metadata[locale]":"es" })) assert.equal(form[key], value);
-  assert.ok(form.success_url.includes("{CHECKOUT_SESSION_ID}"));
+  assert.ok(form.success_url.startsWith("https://blasto.dev/es/signup/success/?session_id={CHECKOUT_SESSION_ID}"));
+  assert.equal(form.cancel_url, "https://blasto.dev/es/signup/cancel/?plan=bots");
   await call("signup/checkout", body, { ...stripe, STRIPE_PRICE_BOTS_ANNUAL:"price_example" });
   assert.equal(calls[1].body.get("line_items[0][price]"), "price_example");
   assert.equal((await call("signup/status?session_id="+result.session_id, undefined, stripe)).status, "active");

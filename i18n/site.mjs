@@ -1,7 +1,7 @@
 import en from "./locales/en.json" with { type: "json" };
 import es from "./locales/es.json" with { type: "json" };
 import { formatPublicationTimes } from "./datetime.mjs";
-import { requestLanguage } from "./languages.mjs";
+import { normalizeLanguage } from "./languages.mjs";
 
 const escape = text => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -20,6 +20,9 @@ function translate(text) {
   return translated ? text.replace(value, () => translated) : text;
 }
 
+// Screenshots carry their language in the file name.
+const englishShot = /( src="\/screenshots\/[\w-]+-)en(\.webp")/;
+
 export function spanishPage(html) {
   return formatPublicationTimes(html, "es").replace(/<(script|style|code|pre)\b[^>]*>[\s\S]*?<\/\1>|<[^>]+>|[^<]+/gi,
     (part, verbatim) => {
@@ -27,7 +30,8 @@ export function spanishPage(html) {
       if (!part.startsWith("<")) return translate(part);
       if (part.startsWith("<html ")) return part.replace('lang="en"', 'lang="es"');
       return part.replace(/ (aria-label|alt|content|title)="([^"]*)"/g,
-        (_, name, value) => ' ' + name + '="' + translate(value) + '"');
+        (_, name, value) => ' ' + name + '="' + translate(value) + '"')
+        .replace(englishShot, "$1es$2");
     });
 }
 
@@ -42,25 +46,73 @@ export function spanishVideos(html) {
   });
 }
 
+const origin = "https://blasto.dev";
+
+// Keep Spanish visitors on /es/. Files with an extension, API routes and other
+// hosts have no Spanish path.
+function spanishLinks(html) {
+  return html.replace(/<a\b[^>]*>/g, tag => tag.replace(/( href=")((?:https:\/\/blasto\.dev)?)(\/(?!\/)[^"]*|)"/,
+    (link, start, host, path) => (!host && !path) || /^\/(?:api|es)(?:[/?#]|$)|^[^?#]*\.\w+(?:[?#]|$)/.test(path)
+      ? link : start + host + "/es" + (path || "/") + '"'));
+}
+
+// Render the built English HTML for one language. The path has no /es prefix.
+// Live verification uses the same function to predict the deployed bytes.
+export function localizedPage(html, path, lang, search = "") {
+  if (lang === "es") {
+    html = spanishPage(html);
+    // The video library intentionally lists both languages.
+    if (!/^\/videos(?:\/|$)/.test(path)) html = spanishVideos(html);
+    html = spanishLinks(html);
+  }
+  return html
+    .replace(/<a lang="(en|es)" href="\?lang=\1">/g, (_, code) =>
+      '<a lang="' + code + '" href="' + escape((code === "es" ? "/es" : "") + path + search) + '"' +
+      (code === lang ? ' aria-current="true"' : "") + ">")
+    .replace(/<link rel="canonical" href="https:\/\/blasto\.dev(\/[^"]*)">/, (_, page) => {
+      const link = (attributes, prefix) => "<link " + attributes + ' href="' + origin + prefix + page + '">';
+      return [link('rel="canonical"', lang === "es" ? "/es" : ""), link('rel="alternate" hreflang="en"', ""),
+        link('rel="alternate" hreflang="es"', "/es"), link('rel="alternate" hreflang="x-default"', "")].join("\n  ");
+    })
+    .replace(/(<meta property="og:url" content="https:\/\/blasto\.dev)(\/[^"]*">)/, (_, start, page) =>
+      start + (lang === "es" ? "/es" : "") + page);
+}
+
+// The path alone selects the language. Every /es/ page renders the English
+// asset at the same path without the prefix.
 export async function localizedAsset(request, assets) {
+  const url = new URL(request.url);
+  const lang = /^\/es(?:\/|$)/.test(url.pathname) ? "es" : "en";
+  // Collapse leading slashes so a switcher link can never name another host.
+  const path = (lang === "es" ? url.pathname.slice(3) : url.pathname).replace(/^\/*/, "/");
+  const selected = normalizeLanguage(url.searchParams.get("lang"));
+  if (url.pathname === "/es" || (selected && selected !== lang)) {
+    url.searchParams.delete("lang");
+    url.pathname = ((selected ?? lang) === "es" ? "/es" : "") + path;
+    return Response.redirect(url.href, 302);
+  }
+
+  if (lang === "es") {
+    url.pathname = path;
+    request = new Request(url, request);
+  }
   const response = await assets.fetch(request);
+  const headers = new Headers(response.headers);
+  // Asset redirects, such as adding a trailing slash, must stay in Spanish.
+  if (lang === "es" && headers.has("Location")) {
+    const target = new URL(headers.get("Location"), url);
+    if (target.origin === url.origin) {
+      headers.set("Location", "/es" + target.pathname + target.search + target.hash);
+      return new Response(response.body, { status: response.status, headers });
+    }
+  }
   if (!/^text\/html\b/i.test(response.headers.get("Content-Type")) ||
       ![200, 404].includes(response.status)) return response;
 
-  const { lang, selected } = requestLanguage(request);
-  const headers = new Headers(response.headers);
-  headers.append("Vary", "Accept-Language, Cookie");
   headers.set("Content-Language", lang);
   headers.set("Cache-Control", "private, no-store");
-  if (selected) headers.append("Set-Cookie", `lang=${selected}; Path=/; Max-Age=31536000; SameSite=Lax; Secure; HttpOnly`);
-  let body = response.body;
-  if (lang === "es") {
-    for (const key of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified"]) headers.delete(key);
-    if (body) {
-      body = spanishPage(await response.text());
-      // The video library intentionally lists both languages.
-      if (!/^\/videos(?:\/|$)/.test(new URL(request.url).pathname)) body = spanishVideos(body);
-    }
-  }
+  for (const key of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified"]) headers.delete(key);
+  url.searchParams.delete("lang");
+  const body = response.body && localizedPage(await response.text(), path, lang, url.search);
   return new Response(body, { status: response.status, headers });
 }

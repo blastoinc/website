@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { DEFAULT_LANGUAGE, INTL_LOCALES, SUPPORTED_LANGUAGES, atTimeWord, languageFromAcceptLanguage,
   normalizeLanguage, requestLanguage } from "./i18n/languages.mjs";
 import { formatPublicationTimes, formatDate, formatTime, formatDateTime, formatRelativeTime } from "./i18n/datetime.mjs";
-import { localizedAsset, spanishPage } from "./i18n/site.mjs";
+import { localizedAsset, localizedPage, spanishPage } from "./i18n/site.mjs";
 import { prepareUpdates } from "./updates.mjs";
 import { copy as signup } from "./public/signup/signup.js";
 
@@ -105,6 +105,7 @@ for (const file of ["home", "pulse", "vibe", "bots", "core", "node", "pricing", 
   };
   for (const [, text] of source.matchAll(/>([^<`]+)</g)) check(text);
   for (const match of source.matchAll(/card\("[^"]+", "([^"]+)", "([^"]+)", "([^"]+)"\)/g)) match.slice(1).forEach(check);
+  for (const match of source.matchAll(/screenshot\("[^"]+", "\d+", "\d+", "([^"]+)", "([^"]+)"\)/g)) match.slice(1).forEach(check);
 }
 for (const item of JSON.parse(read("updates.json"))) {
   for (const field of ["title", "summary"]) assert.equal(en["updates." + item.pr + "." + field], item[field]);
@@ -129,7 +130,8 @@ assert.equal(formatRelativeTime(stamp, "es", Date.parse(stamp) + 86400000), "aye
 const updates = JSON.stringify([{ through: "2024-03-01T04:59:59Z", topic: "A", title: "T", summary: "S", pr: 1 }]);
 assert.equal(prepareUpdates(updates, "es")[0].label, formatDate(day, "es"));
 
-const request = (query, cookie, accept) => new Request("https://blasto.dev/blog/" + query,
+// Only the waitlist API negotiates, when a request names no language.
+const request = (query, cookie, accept, path = "/blog/") => new Request("https://blasto.dev" + path + query,
   { headers: { cookie, "accept-language": accept } });
 assert.equal(requestLanguage(request("", "", "fr")).lang, "en");
 assert.equal(requestLanguage(request("", "x=y; lang=en", "es")).lang, "en");
@@ -140,8 +142,8 @@ const html = formatPublicationTimes(`<html lang="en" dir="ltr"><nav aria-label="
 <time datetime="${day}"></time><time datetime="19:30"></time><a>See the work on GitHub #42</a></html>`);
 assert.ok(html.includes(formatDate(day, "en")));
 const assets = { fetch: () => new Response(html, { headers: { "Content-Type": "text/html", ETag: "original" } }) };
-const result = await localizedAsset(request("?lang=es", "lang=en", "en"), assets);
-assert.match(result.headers.get("set-cookie"), /^lang=es;/);
+const result = await localizedAsset(request("", "lang=en", "en", "/es/blog/"), assets);
+assert.equal(result.headers.get("set-cookie"), null);
 assert.equal(result.headers.get("etag"), null);
 assert.equal(result.headers.get("content-language"), "es");
 const page = await result.text();
@@ -157,14 +159,72 @@ for (const [lang, catalog] of Object.entries({ en, es })) {
   assert.ok(!Object.keys(catalog).some(key => key === "nav.docs" || key.startsWith("docs.")));
   assert.equal(signup[lang].help, catalog["signup.help"]);
 }
-const negotiated = await localizedAsset(request("", "", "es-419"), assets);
-assert.equal(await negotiated.text(), page);
-assert.equal(negotiated.headers.get("set-cookie"), null);
+// The path is the language. A saved cookie or browser preference cannot change an English URL.
+for (const query of ["", "?lang=en", "?lang=xx"]) {
+  const english = await localizedAsset(request(query, "lang=es", "es-419"), assets);
+  assert.equal(english.status, 200);
+  assert.equal(english.headers.get("content-language"), "en");
+  assert.equal(await english.text(), html);
+}
+// Old ?lang= links move to the matching path and keep the rest of the query.
+const unreachable = { fetch: () => assert.fail("Redirects must not fetch an asset") };
+for (const [from, to] of [
+  ["/?lang=es", "/es/"], ["/vibe/?lang=es", "/es/vibe/"], ["/signup/?plan=pulse&lang=es-MX", "/es/signup/?plan=pulse"],
+  ["/es/?lang=en", "/"], ["/es/vibe/?lang=en&a=1", "/vibe/?a=1"], ["/es", "/es/"], ["/es?lang=es", "/es/"], ["/es?lang=en", "/"],
+]) {
+  const moved = await localizedAsset(new Request("https://blasto.dev" + from), unreachable);
+  assert.equal(moved.status, 302, from);
+  assert.equal(moved.headers.get("location"), "https://blasto.dev" + to, from);
+}
+// The asset host adds trailing slashes. Those redirects stay in Spanish.
+for (const [from, to] of [["/es/vibe?a=1", "/es/vibe/?a=1"], ["/vibe?a=1", "/vibe/?a=1"]]) {
+  const slash = await localizedAsset(new Request("https://blasto.dev" + from), { fetch(input) {
+    assert.equal(new URL(input.url).pathname, "/vibe");
+    return new Response(null, { status: 307, headers: { Location: "/vibe/?a=1" } });
+  } });
+  assert.equal(slash.status, 307);
+  assert.equal(slash.headers.get("location"), to);
+}
+// /estimate/ is an English path, not a Spanish one.
+assert.equal((await localizedAsset(request("", "", "", "/estimate/"), assets)).headers.get("content-language"), "en");
+
+// Internal page links stay in Spanish. Files, APIs, fragments and other hosts do not move.
+for (const [from, to] of [["/", "/es/"], ["/#waitlist", "/es/#waitlist"], ["/signup/?plan=vibe", "/es/signup/?plan=vibe"],
+  ["/videos/", "/es/videos/"], ["https://blasto.dev", "https://blasto.dev/es/"], ["https://blasto.dev/blog/", "https://blasto.dev/es/blog/"]]) {
+  assert.equal(localizedPage('<a class="x" href="' + from + '">', "/", "es"), '<a class="x" href="' + to + '">');
+  assert.equal(localizedPage('<a class="x" href="' + from + '">', "/", "en"), '<a class="x" href="' + from + '">');
+}
+for (const same of ["/api/greeting", "/blasto.mp4", "/blasto-vision.pdf", "/updates/feed.xml", "/es/vibe/", "#projects", "//example.org/",
+  "mailto:hi@example.org", "https://github.com/blastoinc/blasto", "https://videos.blasto.dev/other.mp4"]) {
+  assert.equal(localizedPage('<a href="' + same + '">', "/", "es"), '<a href="' + same + '">');
+}
+for (const tag of ['<link rel="stylesheet" href="/styles.css">', '<script src="/waitlist.js"></script>', '<img src="/mark.svg">',
+  '<form method="post" action="/api/v1/waitlist">']) assert.equal(localizedPage(tag, "/", "es"), tag);
+
+const switcher = '<a lang="en" href="?lang=en">English</a> / <a lang="es" href="?lang=es">Español</a>';
+assert.ok(read("navigation.blasto").includes(switcher));
+assert.equal(localizedPage(switcher, "/vibe/", "en"),
+  '<a lang="en" href="/vibe/" aria-current="true">English</a> / <a lang="es" href="/es/vibe/">Español</a>');
+assert.equal(localizedPage(switcher, "/signup/", "es", "?plan=a&b=$&"),
+  '<a lang="en" href="/signup/?plan=a&amp;b=$&amp;">English</a> / <a lang="es" href="/es/signup/?plan=a&amp;b=$&amp;" aria-current="true">Español</a>');
+const hostile = await localizedAsset(request("?lang=en", "", "", "//example.org/"),
+  { fetch: () => new Response(switcher, { status: 404, headers: { "Content-Type": "text/html" } }) });
+assert.match(await hostile.text(), /href="\/example\.org\/".*href="\/es\/example\.org\/"/);
+
+const canonical = '<link rel="canonical" href="https://blasto.dev/vibe/">';
+for (const [lang, own] of [["en", "/vibe/"], ["es", "/es/vibe/"]]) {
+  const head = localizedPage(canonical + '<meta property="og:url" content="https://blasto.dev/vibe/">', "/vibe/", lang);
+  for (const text of ['<link rel="canonical" href="https://blasto.dev' + own + '">',
+    '<link rel="alternate" hreflang="en" href="https://blasto.dev/vibe/">',
+    '<link rel="alternate" hreflang="es" href="https://blasto.dev/es/vibe/">',
+    '<link rel="alternate" hreflang="x-default" href="https://blasto.dev/vibe/">',
+    '<meta property="og:url" content="https://blasto.dev' + own + '">']) assert.ok(head.includes(text), text);
+}
 
 // Spanish visitors get the Spanish cuts everywhere except the bilingual library.
 const player = name => '<video poster="/videos/' + name + '.jpg"><source src="https://videos.blasto.dev/' + name +
   '.mp4"><track srclang="en" label="English" src="/videos/' + name + '.vtt" default></video>';
-const visit = async (path, body) => (await localizedAsset(new Request("https://blasto.dev" + path + "?lang=es"),
+const visit = async (path, body) => (await localizedAsset(new Request("https://blasto.dev/es" + path),
   { fetch: () => new Response(body, { headers: { "Content-Type": "text/html" } }) })).text();
 for (const [path, name] of [["/", "inc-short"], ["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", "pulse"], ["/node/", "node"]]) {
   const english = player("blasto-" + name + "-20261222");
@@ -177,12 +237,17 @@ for (const other of ['<video poster="/blasto-film.jpg"><source src="/blasto.mp4"
   '<track srclang="en" label="English" src="/other.vtt">', "<p>/videos/blasto-vibe-20261222.mp4</p>"]) {
   assert.equal(await visit("/", other), other);
 }
+// Screenshots follow the page language. Other images and plain text stay put.
+const shot = lang => '<img src="/screenshots/01-vibe-web-idea-generator-' + lang + '.webp" alt="">';
+assert.equal(await visit("/", shot("en")), shot("es"));
+assert.equal(await visit("/", shot("es")), shot("es"));
+for (const other of ['<img src="/other-en.webp">', "<p>/screenshots/01-en.webp</p>"]) assert.equal(await visit("/", other), other);
 const binary = new Response("video", { headers: { "Content-Type": "video/mp4" } });
-assert.equal(await localizedAsset(request("?lang=es", "", ""), { fetch: () => binary }), binary);
+assert.equal(await localizedAsset(request("", "", "", "/es/blog/"), { fetch: () => binary }), binary);
 const original = await localizedAsset(request("", "", "en"), assets);
 assert.equal(original.headers.get("set-cookie"), null);
 assert.equal(await original.text(), html);
-console.log("Checked " + Object.keys(en).length + " bilingual messages, negotiation and localized dates and times.");
+console.log("Checked " + Object.keys(en).length + " bilingual messages, language paths and localized dates and times.");
 
 const navigation = read("navigation.blasto");
 for (const [key, fallback] of Object.entries(en)) {

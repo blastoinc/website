@@ -5,13 +5,14 @@ Unified private marketing website for **Blasto Inc** (`https://blasto.dev`), wri
 
 ## Architecture & Routes
 Single domain `blasto.dev` with clean path-based routes (no separate marketing subdomains per product):
-- `/` (`home.blasto`) · Flagship Blasto Inc ecosystem home (Pulse -> Vibe -> Bots -> Core -> Blasto language)
+- `/` (`home.blasto`) · Flagship Blasto Inc ecosystem home (Vibe -> Bots -> Pulse -> Core -> Node -> Blasto language)
 - `/pulse/` (`pulse.blasto`) · Blasto Pulse & `pulse-mobile`
 - `/vibe/` (`vibe.blasto`) · Blasto Vibe & `vibe-app`
 - `/bots/` (`bots.blasto`) · Blasto Bots & `bots-app`
 - `/core/` (`core.blasto`) · Blasto Core orchestration, worker fleet, storage, Cloudflare Email
 - `/blasto/` (`blasto.blasto`) · Blasto programming language, specs, benchmarks & live WASM demos
 - `/pricing/` (`pricing.blasto`) · 3-product plans, bundles, and trials
+- `/es/...` · Spanish version of every page. `i18n/site.mjs` renders it from the English asset. The path alone selects the language, and `?lang=` redirects to the matching path. Write internal links without `/es`. The Worker adds it.
 - `/blog/`, `/updates/`, `/cloudflare/`, `/contact/`, `/404.html`, and `/api/greeting`
 
 ## Hard Rules
