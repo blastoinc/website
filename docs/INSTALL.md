@@ -1,21 +1,57 @@
 # Install Blasto
 
-The Blasto stack installer sets up every Blasto product together, on Cloudflare or on your own server. The most you need to know is your domain, such as `example.com`. You never copy or paste a key.
+The Blasto stack installer sets up every Blasto product together, on Cloudflare or on your own computer or server. The most you need to know is your domain, such as `example.com`. You never need to paste a key.
 
 The installer is a separate app that runs on your computer. Use its window, or run it from the command line if you prefer. Both follow the same steps.
 
+## Before you start
+
+- **A Blasto account.** [Request early access](https://blasto.dev/#waitlist), or [sign up](https://blasto.dev/signup/) with your invite code.
+- **For Cloudflare:** your domain must already be active in your Cloudflare account.
+- **For your own computer or server (on-premise):** install [Docker Desktop](https://www.docker.com/products/docker-desktop/) first and open it once.
+
 ## Install the stack
 
-1. **Open the installer and sign in.** Your browser opens so you can sign in to your account. The installer then takes care of your licenses and keys.
-2. **Choose where Blasto runs.** Pick Cloudflare or on-premise.
-   - **Cloudflare** runs Blasto on Cloudflare's network. You have no servers to manage.
-   - **On-premise** runs Blasto on a computer or server you control.
-3. **Enter your domain.**
-4. **Choose a database.** If you aren't sure, keep the recommendation. The installer creates the database and connects it.
-   - **Hyperdrive with MySQL (recommended)** is the more reliable choice.
-   - **D1** is supported and fine for many cases.
+### 1. Sign in
 
-The installer does the rest and tells you when Blasto is ready.
+Open the installer and choose **Sign in and start**. Your browser opens. Check that the page shows the same code as the installer, then enter the email of your Blasto account. We email you a second code to enter on that page. The installer then takes care of your licenses and keys.
+
+### 2. Choose where Blasto runs
+
+- **Cloudflare** is the easiest. You have no servers to manage.
+- **This computer or server** keeps your data on a machine you control. It must stay switched on.
+
+### 3. Choose your domain
+
+On Cloudflare, sign in to Cloudflare in your browser and pick your domain from the list.
+
+On-premise, type your domain. If it does not point to your server yet, the installer shows you what to add where you bought the domain. The server must accept web traffic on ports 80 and 443. If only this computer will use Blasto, you don't need a domain.
+
+Your website does not change. Blasto adds its own addresses, such as `core.example.com`.
+
+### 4. Choose a database
+
+If you aren't sure, keep the recommended choice.
+
+| Choice | On Cloudflare | On-premise |
+| --- | --- | --- |
+| **MySQL (recommended)**, more reliable | Provided by PlanetScale, connected with Hyperdrive. Has a monthly price. | Runs on your server. |
+| **D1**, fine for many cases | Used by every app. No separate database to pay for. | Covers Blasto Core only and needs a Cloudflare account. The other apps use MySQL on your server. |
+| **Your own MySQL server** | Connects to a server you already have. | Connects to a server you already have. |
+
+**What MySQL needs on Cloudflare.** You sign in to PlanetScale in your browser. If you are new there, create a free login on the same page.
+
+**What MySQL costs on Cloudflare.** Cloudflare adds the price to your bill every month until you delete the database, even if nobody uses it. The installer shows the price and asks before it creates anything.
+
+**Using your own MySQL server.** The installer asks for the server address, port, database name, username and password. If someone else runs the server, ask them for these. You need MySQL 8 or newer and an empty database only for Blasto. MariaDB does not work. For Cloudflare, the server also needs a public address and encrypted connections (TLS). The installer tests the connection and tells you what to correct.
+
+### 5. Install
+
+Choose **Install** and keep the window open. At the end you see the address of each app and one sign-in for them. Save the password in your password manager.
+
+**Command Center** is installed too, but you cannot sign in to it yet.
+
+If something stops, read the message and choose **Try again**. The installer continues where it stopped.
 
 ## Add computers with Blasto Node
 
