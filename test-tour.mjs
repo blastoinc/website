@@ -74,7 +74,7 @@ function checkRiders() {
     }
     assert.equal(run("4", "2", "0"), "4\n");
   }
-  const checked = blasto("spec", "check", join(toolchain, "spec/tour-riders.json"),
+  const checked = blasto("spec", "check", join(toolchain, "spec/tour-riders.blastospec"),
     "--compare", "blasto-native", "riders-blasto-native.json", "blasto-wasi", "riders-blasto-wasi.json");
   assert.deepEqual(JSON.parse(checked), {
     state: "examples-match", examples: 3, sourceTarget: "blasto-native", candidateTarget: "blasto-wasi",
@@ -105,7 +105,7 @@ function main(guests: u32, staff: u32): void {
   measure("blasto-native", args => execFileSync(native, args, options));
   measure("blasto-wasi", args => execFileSync(process.execPath,
     ["--no-warnings", join(toolchain, "tests/wasi.mjs"), "tour.wasm", ...args], options));
-  const checked = blasto("spec", "check", join(root, "spec/tour.json"),
+  const checked = blasto("spec", "check", join(root, "spec/tour.blastospec"),
     "--compare", "blasto-native", "blasto-native.json", "blasto-wasi", "blasto-wasi.json");
   assert.deepEqual(JSON.parse(checked), {
     state: "examples-match", examples: 3, sourceTarget: "blasto-native", candidateTarget: "blasto-wasi",

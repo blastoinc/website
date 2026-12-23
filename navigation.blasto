@@ -11,6 +11,7 @@ export function menu(current: string): string {
         menu_link(current, "vibe", "/vibe/", "Vibe"),
         menu_link(current, "bots", "/bots/", "Bots"),
         menu_link(current, "core", "/core/", "Core"),
+        menu_link(current, "core-safety", "/core-safety/", "Safety"),
         menu_link(current, "node", "/node/", "Node"),
         menu_link(current, "blasto", "/blasto/", "Blasto"),
         menu_link(current, "pricing", "/pricing/", "Pricing"),

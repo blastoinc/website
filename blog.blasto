@@ -123,7 +123,7 @@ function sources(): string {
     <section class="story-notes">
       <div class="story-mark">Try it today</div>
       <h2>What would you keep if you rebuilt the app?</h2>
-      <p>Jo’s rules for the <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/growth-reserve.json">Reserve button</a> and the <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/growth-build.json">private build</a> are written in Blasto Spec. The examples above use the same Blasto functions tested against those rules. They use sample answers and never contact a service.</p>
+      <p>Jo’s rules for the <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/growth-reserve.blastospec">Reserve button</a> and the <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/growth-build.blastospec">private build</a> are written in Blasto Spec. The examples above use the same Blasto functions tested against those rules. They use sample answers and never contact a service.</p>
       <p>Switch between <a href="/vibe/#vibe">develop, build and deploy</a> to see what Blasto Vibe could learn from a saved list of connections.</p>
       <p>This page is written in <a href="https://github.com/blastoinc/blasto">Blasto</a>. We built it from a reviewed copy of the story.</p>
       <a class="story-go" href="https://github.com/blastoinc/blasto">Explore the project on GitHub →</a>

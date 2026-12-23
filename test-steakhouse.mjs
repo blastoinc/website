@@ -42,7 +42,7 @@ function main(requests: u32): void {
   measure("blasto-native", input => execFileSync(native, [input], options));
   measure("blasto-wasi", input => execFileSync(process.execPath,
     ["--no-warnings", join(toolchain, "tests/wasi.mjs"), "count.wasm", input], options));
-  const checked = blasto("spec", "check", join(root, "spec/steakhouse.json"),
+  const checked = blasto("spec", "check", join(root, "spec/steakhouse.blastospec"),
     "--compare", "blasto-native", "blasto-native.json", "blasto-wasi", "blasto-wasi.json");
   assert.deepEqual(JSON.parse(checked), {
     state: "examples-match", examples: 3, sourceTarget: "blasto-native", candidateTarget: "blasto-wasi",

@@ -25,7 +25,7 @@ const interfaces = {
 
 export function checkSiteSpec(name, results) {
   assert.ok(Object.hasOwn(interfaces, name));
-  const file = fileURLToPath(new URL(name + ".json", import.meta.url));
+  const file = fileURLToPath(new URL(name + ".blastospec", import.meta.url));
   const { target, ...signature } = interfaces[name];
   const header = { version: 2, revision: 1, ...signature };
   const dir = mkdtempSync(join(tmpdir(), "blasto-site-"));

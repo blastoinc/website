@@ -145,7 +145,7 @@ function guide(): string {
         place("02", "On a server", "A Cloudflare Worker reads the current hour in UTC. Blasto runs there as WebAssembly and chooses a greeting. JavaScript puts the reply on this page without reloading it."),
         `
           <a href="https://github.com/blastoinc/blasto">Browse the Blasto source code</a>
-          <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/greeting.json">See the rules for greeting requests</a>
+          <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/greeting.blastospec">See the rules for greeting requests</a>
         </article>
         <article>`,
         place("03", "In your browser", "Try the cart on our homepage. Your browser runs a prebuilt WebAssembly program in a Web Worker. Change the quantity and your device calculates the new total."),
