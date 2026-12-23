@@ -40,6 +40,10 @@ Ed25519 license enforcement in all product runtimes. Never present
 `--no-worker` as a licensing exception. Keep Worker source map uploads
 disabled and signing keys outside the repository. Follow LICENSE.
 
+## Database
+
+`node setup.mjs` sets `BLASTO_DATABASE` to `hyperdrive` (MySQL, recommended) or `d1` in `wrangler.jsonc`. Keep both backends in `database.mjs` and both schemas under `migrations/` equivalent, and check them with `node test-database.mjs` in CI. Leave `BLASTO_DATABASE` unset for existing `BILLING_KV` installs. Keep `mysql2` out of `edge.mjs`.
+
 ## Invite-only access
 
 Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holders use `/signup/` with an optional plan query. Existing trial and Stripe routes remain available. Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries.

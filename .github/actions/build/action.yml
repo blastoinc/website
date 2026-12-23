@@ -20,6 +20,7 @@ runs:
         workspaces: .blasto
     - shell: bash
       run: |
+        npm ci --ignore-scripts --prefix hyperdrive
         cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto
         git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check
         node build-edge.mjs

@@ -31,6 +31,50 @@
    npx --yes wrangler@4.176.0 deploy --dry-run --config wrangler.jsonc
    ```
 
+## Database
+
+Signup and billing keep three kinds of records: subscription to license links, processed Stripe event IDs and redeemed invites. Run setup to choose where they live:
+
+```sh
+node setup.mjs
+```
+
+| `BLASTO_DATABASE` | Backend | Binding | Worker entry |
+| --- | --- | --- | --- |
+| `hyperdrive` | Hyperdrive with MySQL. **Recommended** because it is more reliable than D1. | `HYPERDRIVE` | `hyperdrive/index.mjs` |
+| `d1` | Cloudflare D1. Supported and fine for many cases. | `DB` | `edge.mjs` |
+| Unset | Existing installs. Uses the optional `BILLING_KV` binding, or memory in each isolate without it. | `BILLING_KV` | `edge.mjs` |
+
+Setup asks for the choice and the resource ID, prints the command that creates the resource, and updates `wrangler.jsonc`. It creates nothing in Cloudflare. If Wrangler offers to add the new binding to your config, decline and let setup do it. For automation, pass both answers:
+
+```sh
+node setup.mjs --database hyperdrive --id <hyperdrive-id>
+node setup.mjs --database d1 --id <database-id>
+```
+
+Then create the table before deploying.
+
+For Hyperdrive with MySQL, install the driver and apply the MySQL schema:
+
+```sh
+npm ci --prefix hyperdrive
+mysql --host HOST --user USER --password DATABASE < migrations/mysql/0001_billing_records.sql
+```
+
+Create the Hyperdrive configuration with `--caching-disabled`, as printed by setup. Hyperdrive otherwise caches reads for 60 seconds, so a repeated Stripe event could look new.
+
+For D1, apply the D1 schema:
+
+```sh
+npx --yes wrangler@4.176.0 d1 migrations apply blasto-website --remote
+```
+
+Commit `wrangler.jsonc` after setup. The IDs are not credentials. The MySQL password stays in Hyperdrive. A selected database with a missing binding or table makes webhooks return an error so Stripe retries them.
+
+**Moving from `BILLING_KV`:** keep its binding in `wrangler.jsonc`. New records go to the selected database, and links that exist only in KV are still read from there. Moving between D1 and MySQL needs a copy of the `billing_records` table, which has the same columns in both.
+
+For local development, `wrangler dev` provides D1 after `d1 migrations apply blasto-website --local`. For Hyperdrive, set `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in your shell to a local MySQL URL.
+
 ## Production Deployment
 Trigger the **Deploy blasto.dev** workflow (`.github/workflows/deploy.yml`) via `workflow_dispatch` with `publish: true` once `CLOUDFLARE_API_TOKEN` is configured in repository secrets.
 

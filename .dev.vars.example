@@ -1,4 +1,5 @@
 # Copy to .dev.vars for local configuration. Preview signup still requires an invite.
+# Run node setup.mjs to choose hyperdrive (recommended) or d1. It saves BLASTO_DATABASE in wrangler.jsonc.
 STRIPE_SECRET_KEY=
 STRIPE_PUBLISHABLE_KEY=
 STRIPE_WEBHOOK_SECRET=

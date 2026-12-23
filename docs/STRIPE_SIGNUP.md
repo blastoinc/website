@@ -14,6 +14,7 @@ Copy [the template](../.dev.vars.example) to an ignored .dev.vars for developmen
 | STRIPE_PORTAL_LOGIN_URL | Activate and copy the [Stripe hosted portal login](https://docs.stripe.com/customer-management/activate-no-code-customer-portal). Public callers verify ownership there. |
 | BLASTO_PORTAL_API_KEY | Separate bearer credential for trusted servers that already verified customer ownership. Never expose it to a browser. |
 | BLASTO_ADMIN_URL, BLASTO_ADMIN_API_KEY | HTTPS origin of Blasto Admin and its server bearer token. The catalog only requires the URL. Both are required to issue licenses. |
+| BLASTO_DATABASE | `hyperdrive` (recommended) or `d1`. Set it with `node setup.mjs`. See [Database](SETUP.md#database). Unset uses BILLING_KV if bound. |
 | BLASTO_SITE_URL | Canonical origin for returns, normally https://blasto.dev. Blank uses the request origin. |
 | BLASTO_TRIAL_CARD_UPFRONT | Set false to disable optional Stripe trials. The trial page always starts without a card. |
 | BLASTO_WEB_URL | HTTPS web launch URL. Defaults to `/pulse/`. |
@@ -38,7 +39,7 @@ Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems 
 
 See [setup](SETUP.md#invite-only-signup) for secrets and offline codes. POST `/api/v1/invites/validate` sends only the code. POST `/api/v1/invites/redeem` sends code, normalized email and product `website` with the server-only `X-Blasto-Service-Secret` header. Neither request follows redirects. Missing codes return 400, invalid codes 404, expired, revoked or exhausted codes 410, throttling 429 and unavailable checks 503.
 
-Only the Checkout session carries the code. Subscriptions marked `invite_required` wait for Checkout fulfillment. Older subscriptions retain first-event provisioning. Status polling only reads the license link. Unlinked Checkout sessions require a code. Redemption failures log the subscription ID and error code and return a non-2xx response so Stripe can retry. BILLING_KV stores redemption markers for seven days so provisioning retries can reuse a successful redemption across restarts.
+Only the Checkout session carries the code. Subscriptions marked `invite_required` wait for Checkout fulfillment. Older subscriptions retain first-event provisioning. Status polling only reads the license link. Unlinked Checkout sessions require a code. Redemption failures log the subscription ID and error code and return a non-2xx response so Stripe can retry. The [selected database](SETUP.md#database), or BILLING_KV, stores redemption markers for seven days so provisioning retries can reuse a successful redemption across restarts.
 
 ## Fulfillment and operations
 
@@ -48,4 +49,4 @@ Checkout and subscription metadata carry the selection and workspace. The first 
 
 The status API has no expiration extension operation. Initial paid licenses use 31 or 366 days. Confirm renewal and grace handling in Blasto Admin before launch. The public policy includes seven offline days, period-end cancellation and a 14-day new annual refund window. Configure cancellation and refunds separately in billing operations.
 
-Rate limits (20 per IP and 8 per signup email per endpoint in ten minutes), duplicate trial records and event and subscription caches are bounded to 5,000 entries per store per isolate. Restarts and other isolates can bypass them. A Worker KV binding named BILLING_KV persists subscription links and seven days of event IDs across restarts. KV is eventually consistent. Before production use durable atomic deduplication or enforce uniqueness in Blasto Admin, reconcile missed events and configure edge rate limits. Avoid mixing live Stripe with sandbox provisioning.
+Rate limits (20 per IP and 8 per signup email per endpoint in ten minutes), duplicate trial records and event and subscription caches are bounded to 5,000 entries per store per isolate. Restarts and other isolates can bypass them. The [selected database](SETUP.md#database) persists subscription links and seven days of event IDs across restarts. Without one, a Worker KV binding named BILLING_KV does the same but is eventually consistent. No backend claims an event atomically, so two isolates can process simultaneous deliveries. Before production enforce uniqueness in Blasto Admin, reconcile missed events and configure edge rate limits. Avoid mixing live Stripe with sandbox provisioning.

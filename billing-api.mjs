@@ -1,3 +1,5 @@
+import { billingStore } from "./database.mjs";
+
 const policy = {
   default_trial_days: 14, annual_discount_pct: 20, payment_offline_grace_days: 7,
   cancel_at_period_end: true, new_annual_refund_days: 14,
@@ -285,11 +287,11 @@ async function redeemCheckout(env, sub, code, email) {
   const key = "invite-redeemed:" + sub;
   try {
     if (typeof code !== "string" || !code.trim()) fail("INVITE_REQUIRED");
-    if (redeemed.has(key) || await env.BILLING_KV?.get(key)) return;
+    if (redeemed.has(key) || await billingStore(env)?.get(key)) return;
     await checkInvite(env, code.trim().toUpperCase(), email);
     redeemed.add(key);
     bound(redeemed);
-    await env.BILLING_KV?.put(key, "1", { expirationTtl: 604800 });
+    await billingStore(env)?.put(key, "1", { expirationTtl: 604800 });
   } catch (error) {
     const reason = error instanceof Response ? (await error.clone().json()).error.code : "INVITE_SERVICE_UNAVAILABLE";
     console.error("Stripe invite redemption failed", sub, reason);
@@ -311,7 +313,7 @@ async function sync(env, event, sub) {
   }
   if (!env.BLASTO_ADMIN_URL || !env.BLASTO_ADMIN_API_KEY) return action;
   const key = "subscription:" + sub;
-  const store = env.BILLING_KV;
+  const store = billingStore(env);
   const stored = store && await store.get(key);
   const id = licenses.get(key) || stored || meta.license_id;
   if (id && store && !stored && sub) await store.put(key, String(id));
@@ -346,14 +348,15 @@ async function webhook(request, env, seen) {
   const ref = event.type.startsWith("customer.subscription.") ? obj.id : obj.subscription ?? obj.parent?.subscription_details?.subscription;
   const sub = ref?.id || ref;
   const key = "event:" + event.id;
-  const persisted = env.BILLING_KV && await env.BILLING_KV.get(key);
+  const store = billingStore(env);
+  const persisted = await store?.get(key);
   if (seen.has(event.id) || persisted) return json(200, { received: true, duplicate: true });
   const lock = sub || event.id;
   if (syncing.has(lock)) fail("sync_in_progress", 503);
   syncing.add(lock);
   try {
     const action = actions.has(event.type) ? await sync(env, event, sub) : "ignored";
-    if (env.BILLING_KV) await env.BILLING_KV.put(key, "1", { expirationTtl: 604800 });
+    await store?.put(key, "1", { expirationTtl: 604800 });
     seen.add(event.id);
     bound(seen);
     return json(200, { received: true, action });
@@ -366,7 +369,7 @@ async function status(env, id) {
   const sub = session.subscription;
   if (session.status !== "complete" || !sub?.id || !session.metadata?.selection) fail("pending", 409);
   const key = "subscription:" + sub.id;
-  const license_id = licenses.get(key) || await env.BILLING_KV?.get(key);
+  const license_id = licenses.get(key) || await billingStore(env)?.get(key);
   const end = sub.trial_end && sub.status === "trialing" ? sub.trial_end : sub.items?.data?.[0]?.current_period_end;
   return json(200, { mode: "stripe", session_id: id, status: sub.status, license_id,
     selection: session.metadata.selection, company: session.metadata.workspace_name,
