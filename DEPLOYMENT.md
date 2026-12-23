@@ -23,8 +23,8 @@ runs as a GUI or a CLI, for Cloudflare and on-premise. See the
 | Part | Customer | Installer |
 | --- | --- | --- |
 | Account | Signs in through the browser | Handles licenses and keys |
-| Location | Chooses Cloudflare or on-premise and enters a domain | Sets up every product there |
-| Database | Keeps Hyperdrive with MySQL (recommended) or chooses D1 | Creates and connects it |
+| Location | Chooses Cloudflare, with a domain already active there, or on-premise, with Docker Desktop installed first | Sets up every product there |
+| Database | Keeps Hyperdrive with MySQL (recommended), or chooses D1 or their own MySQL server | Creates and connects it, or connects to the customer's server |
 | Compute | Runs Blasto Node as a GUI or a CLI on each computer | Blasto Node installs compute and the AI worker |
 
 The comparison at `/cloudflare/#deployment` describes this flow. The public site
@@ -32,7 +32,11 @@ never hosts the installer GUI. Before publishing changes to that section,
 confirm that a released installer and Blasto Node do what it says.
 
 Hyperdrive runs only on Cloudflare. On-premise, the same choice means the
-products connect to MySQL directly.
+products connect to MySQL directly, and D1 covers Core only while the other apps
+use MySQL on the server. On Cloudflare, PlanetScale provides MySQL and Cloudflare
+bills it monthly until the customer deletes the database.
+
+Command Center installs, but customers cannot sign in to it yet.
 
 ### Runtime checks for operators
 

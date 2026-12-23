@@ -93,11 +93,11 @@ for (const path of deployment.comparison) {
   }
   for (const page of [content, spanishPage(content)]) {
     const section = page.match(/<section class="deployment[\s\S]*?<\/section>/)[0];
-    for (const term of ["Cloudflare Workers", "Hyperdrive", "MySQL", "D1", "HTTPS", "Blasto Node"]) {
+    for (const term of ["Cloudflare Workers", "Hyperdrive", "MySQL", "D1", "HTTPS", "Blasto Node", "PlanetScale", "Docker Desktop", "Command Center"]) {
       assert.ok(section.includes(term), path + " missing " + term);
     }
-    // Customers sign in and enter a domain. Keep operator settings in the repository docs.
-    assert.doesNotMatch(section, /--\w|\bAPI\b|\btokens?\b|Docker|localhost/i, path);
+    // Customers sign in, enter a domain and may need Docker Desktop. Keep other operator settings in the repository docs.
+    assert.doesNotMatch(section, /--\w|\bAPI\b|\btokens?\b|Docker(?! Desktop)|localhost/i, path);
   }
   assert.ok(spanishPage(content).includes("Inicie sesión en el navegador"), path);
 }
@@ -145,6 +145,10 @@ for (const [lang, page] of [["en", mainContent("/")], ["es", localizedPage(mainC
   assert.deepEqual(shots.map(match => match[1]), ["01", "03", "04", "02", "05", "06", "07", "08", "12", "13", "17", "19"]);
   assert.ok(shots.every(match => match[2] === lang), lang);
   assert.ok(page.indexOf("<video") < shots[0].index && shots[2].index < page.indexOf('id="projects"'));
+}
+for (const suffix of ["", "-es"]) {
+  // Customers connect Blasto Node through the browser, never with a token.
+  assert.doesNotMatch(readFileSync(join(root, "public/videos/blasto-node" + suffix + "-20261222.vtt"), "utf8"), /\btokens?\b/i);
 }
 const cuts = ["inc-short", "pulse", "vibe", "bots", "node", "command-center"];
 checkVideos(localizedPage(html.get("/videos/"), "/videos/", "es"), [...cuts, ...cuts.map(name => name + "-es")]);

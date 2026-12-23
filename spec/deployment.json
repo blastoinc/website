@@ -5,8 +5,10 @@
   "summary": ["/pricing/", "/pulse/", "/vibe/", "/bots/"],
   "invariants": [
     "Describe one customer path: the separate stack installer sets up every product on Cloudflare or on-premise, in a GUI or from the CLI.",
-    "Ask customers for at most their domain. They sign in through the browser. The installer handles licenses, keys and the database. Never ask customers to copy or paste a key.",
-    "Offer Hyperdrive with MySQL (recommended) and D1 as the database choices.",
+    "Ask customers for at most their domain. They sign in through the browser. The installer handles licenses, keys and the database. Only customers who choose their own MySQL server enter its sign-in details. Never ask customers to copy or paste a key or a node token.",
+    "Offer Hyperdrive with MySQL (recommended), D1 and the customer's own MySQL server as the database choices.",
+    "State that MySQL on Cloudflare is provided by PlanetScale and billed monthly through Cloudflare until the database is deleted. State that on-premise D1 covers Core only and the other apps use MySQL on the server.",
+    "State that Cloudflare needs a domain already active in the customer's account and that on-premise needs Docker Desktop first. State that Command Center installs without a customer sign-in until it has one.",
     "Describe Blasto Node as the installer for compute and the AI worker, in a GUI or from the CLI.",
     "Never host or embed the installer GUI on the public website.",
     "Offer Cloudflare Workers for global edge deployment.",

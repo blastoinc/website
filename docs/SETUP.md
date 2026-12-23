@@ -35,7 +35,7 @@ This guide is for people who build and deploy blasto.dev. Customers installing B
 
 ## Database
 
-These steps configure this website only. The stack installer sets up the database for customers, with the same two choices.
+These steps configure this website only. The stack installer sets up the database for customers. See [Install Blasto](INSTALL.md#4-choose-a-database).
 
 Signup and billing keep three kinds of records: subscription to license links, processed Stripe event IDs and redeemed invites. Run setup to choose where they live:
 
