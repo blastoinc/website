@@ -105,9 +105,9 @@ for (const path of new Set([...deployment.products, ...deployment.note, "/cloudf
     assert.doesNotMatch(text, platformTerm, path + " " + lang);
     const notes = [...text.matchAll(installNote)].map(match => match[1]);
     assert.deepEqual(notes, !deployment.note.includes(path) ? [] : [lang === "en"
-      ? "Install Blasto on Cloudflare or on a computer you control. Sign in with your browser and the installer takes care of the rest."
-      : "Instale Blasto en Cloudflare o en un equipo que usted controle. Inicie sesión en el navegador y el instalador se encarga del resto."], path + " " + lang);
-    if (path !== "/cloudflare/") assert.doesNotMatch(text.replace(installNote, ""), /Cloudflare/i, path + " " + lang);
+      ? "Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest."
+      : "Instale Blasto donde usted quiera. Inicie sesión en el navegador y el instalador se encarga del resto."], path + " " + lang);
+    if (path !== "/cloudflare/") assert.doesNotMatch(text, /Cloudflare/i, path + " " + lang);
   }
 }
 assert.doesNotMatch(JSON.stringify(signup), platformTerm);
