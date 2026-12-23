@@ -114,7 +114,10 @@ function redirect(value, origin) {
 }
 function onboarding(env) {
   return { web_url: env.BLASTO_WEB_URL || "/pulse/",
-    mobile_apps: { vibe: env.BLASTO_VIBE_APP_URL || "/vibe/", bots: env.BLASTO_BOTS_APP_URL || "/bots/" },
+    mobile_apps: {
+      vibe: env.BLASTO_VIBE_MOBILE_URL || env.BLASTO_VIBE_APP_URL || "/vibe/",
+      bots: env.BLASTO_BOTS_MOBILE_URL || env.BLASTO_BOTS_APP_URL || "/bots/",
+    },
     next_steps: ["open_web", "install_vibe", "install_bots"] };
 }
 function provision(env, account, plan, duration_days) {

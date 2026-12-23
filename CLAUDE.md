@@ -7,8 +7,8 @@ Unified private marketing website for **Blasto Inc** (`https://blasto.dev`), wri
 Single domain `blasto.dev` with clean path-based routes (no separate marketing subdomains per product):
 - `/` (`home.blasto`) · Flagship Blasto Inc ecosystem home (Vibe -> Bots -> Pulse -> Core -> Node -> Blasto language)
 - `/pulse/` (`pulse.blasto`) · Blasto Pulse & `pulse-mobile`
-- `/vibe/` (`vibe.blasto`) · Blasto Vibe & `vibe-app`
-- `/bots/` (`bots.blasto`) · Blasto Bots & `bots-app`
+- `/vibe/` (`vibe.blasto`) · Blasto Vibe & `vibe-mobile`
+- `/bots/` (`bots.blasto`) · Blasto Bots & `bots-mobile`
 - `/core/` (`core.blasto`) · Blasto Core orchestration, worker fleet, storage, Cloudflare Email
 - `/blasto/` (`blasto.blasto`) · Blasto programming language, specs, benchmarks & live WASM demos
 - `/pricing/` (`pricing.blasto`) · 3-product plans, bundles, and trials
