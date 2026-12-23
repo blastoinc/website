@@ -16,7 +16,7 @@ function opening(cover: Chapter, single: boolean): string {
     const intro = cover.story;
     const restaurant = cover.tech;
     const series = cover.when;
-    const page = single ? title + " — Blasto" : "Blasto Blog";
+    const page = single ? title + " · Blasto" : "Blasto Blog";
     const address = single ? "https://blasto.dev/blog/the-last-table/" : "https://blasto.dev/blog/";
     const kind = single ? "article" : "website";
     return [`<!doctype html>

@@ -15,8 +15,8 @@ button.addEventListener("click", async () => {
   button.disabled = true;
   label.textContent = t("cloud.running");
   greeting.textContent = t("cloud.waiting");
-  time.textContent = "—";
-  center.textContent = "—";
+  time.textContent = "·";
+  center.textContent = "·";
   status.textContent = t("cloud.connecting");
 
   const controller = new AbortController();

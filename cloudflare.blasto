@@ -16,7 +16,7 @@ function cloudflare_page_start(): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f2">
-  <title>Where does Blasto run? — Blasto on Cloudflare</title>
+  <title>Where does Blasto run? · Blasto on Cloudflare</title>
   <meta name="description" content="Run Blasto on a Cloudflare server, see where the reply came from and compare it with a browser demo and a static page.">
   <link rel="canonical" href="https://blasto.dev/cloudflare/">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
@@ -61,8 +61,8 @@ function live_demo(): string {
           <div id="reply" role="status" aria-atomic="true">
             <strong id="greeting">Ready to run</strong>
             <dl>
-              <div><dt>Server time</dt><dd id="utc">—</dd></div>
-              <div><dt>Data center</dt><dd id="colo">—</dd></div>
+              <div><dt>Server time</dt><dd id="utc">·</dd></div>
+              <div><dt>Data center</dt><dd id="colo">·</dd></div>
             </dl>
             <p id="status">Run the example to see a live reply.</p>
           </div>

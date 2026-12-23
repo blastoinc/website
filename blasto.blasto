@@ -34,17 +34,17 @@ function page_head(): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f2">
-  <title>Blasto — Keep your rules when code changes</title>
+  <title>Blasto · Keep your rules when code changes</title>
   <meta name="description" content="Build fast apps in Blasto. See how a business rule becomes a test that catches mistakes when you or an AI change the code.">
   <meta property="og:site_name" content="Blasto">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://blasto.dev/blasto/">
-  <meta property="og:title" content="Blasto — Keep your rules when code changes">
+  <meta property="og:title" content="Blasto · Keep your rules when code changes">
   <meta property="og:description" content="Build fast apps in Blasto. See how a business rule becomes a test that catches mistakes when you or an AI change the code.">
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Blasto — Build with AI. Run fast. Try it in your browser.">
+  <meta property="og:image:alt" content="Blasto · Build with AI. Run fast. Try it in your browser.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml" title="Blasto daily updates">
   <link rel="canonical" href="https://blasto.dev/blasto/">
@@ -101,7 +101,7 @@ function hero(): string {
 function story(): string {
     return `    <section class="wrap" id="story" aria-labelledby="story-title">
       <h2 id="story-title">How Blasto started</h2>
-      <p>Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with <a href="https://github.com/serhii-antifieiev">Serhii Antifieiev</a> got me asking a bigger question. How do we know AI built what we meant? <span>— Chris Muench</span></p>
+      <p>Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with <a href="https://github.com/serhii-antifieiev">Serhii Antifieiev</a> got me asking a bigger question. How do we know AI built what we meant? <span>· Chris Muench</span></p>
       <a href="https://github.com/blastoinc/blasto/blob/main/GOALS.md#how-blasto-started">Read the full story →</a>
     </section>`;
 }

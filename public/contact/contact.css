@@ -1,5 +1,5 @@
 body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
-main{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:8%;align-items:center;padding-block:clamp(64px,9vw,128px)}
+main{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:40px 8%;align-items:center;padding-block:clamp(64px,9vw,128px)}
 h1{font-size:clamp(42px,5.45vw,74px);text-wrap:balance}
 main>div p{max-width:465px;font-size:clamp(17px,1.45vw,20px)}
 strong{font-weight:620;color:var(--ink)}
