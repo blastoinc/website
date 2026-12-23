@@ -14,6 +14,10 @@ Follow `CLAUDE.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, and `docs/SETUP.md`.
 - Use i18n/datetime.mjs for all displayed dates and times. Never hardcode English formats or show raw ISO values. Preserve machine timestamps and additive-only APIs.
 - Follow spec/i18n.json and run `node test-i18n.mjs` before review.
 
+## Customer installation
+
+Customers install the whole stack with the separate installer in `blastoinc/stack-installer`, as a GUI or a CLI, on Cloudflare or on-premise. They sign in through the browser and need to know at most their domain. The installer handles licenses, keys and the database. Blasto Node installs compute and the AI worker, also as a GUI or a CLI. Never ask customers to paste keys, and never host the installer GUI on this website. Keep [docs/INSTALL.md](docs/INSTALL.md), deployment.blasto and both catalogs aligned.
+
 ## Deployment and licensing
 
 Keep deployment.blasto and both catalogs aligned with spec/deployment.json

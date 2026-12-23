@@ -6,7 +6,7 @@ function content(): string {
       <div>
         <div class="eyebrow"><i></i>macOS · Windows · Linux</div>
         <h1>Blasto Node</h1>
-        <p>Blasto Node is a free desktop app included with Blasto Core. Run AI models or jobs on your computer. The installer guides you through setup without a terminal.</p>
+        <p>Blasto Node is included free with Blasto Core. It installs compute and the AI worker on your computer. Use the desktop app or the command line.</p>
         <div class="actions">
           <a class="button primary" href="/#waitlist">Request early access</a>
           <a class="button outline" href="/signup/?plan=complete">Have an invite code? Sign up</a>
@@ -64,7 +64,7 @@ function content(): string {
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15L15 9M8 10L5 13A4 4 0 0 0 11 19L14 16M16 14L19 11A4 4 0 0 0 13 5L10 8"/></svg>
           </div>
           <h3>Connect your account</h3>
-          <p>Sign in to Blasto Core through your browser or paste a token into the app.</p>
+          <p>Sign in to Blasto Core through your browser.</p>
         </li>
         <li>
           <div class="eyebrow">
@@ -91,7 +91,7 @@ test(content().includes("/signup/?plan=complete") === true);
 test(content().includes("https://videos.blasto.dev/blasto-node-20261222.mp4") === true);
 
 function main(): void {
-    console.log(page_start("node", "/node/", "Blasto Node · Included free with Blasto Core", "Blasto Node is a free desktop app included with Blasto Core. Run AI models or jobs on your computer. The installer guides you through setup without a terminal."));
+    console.log(page_start("node", "/node/", "Blasto Node · Included free with Blasto Core", "Blasto Node is included free with Blasto Core. It installs compute and the AI worker on your computer. Use the desktop app or the command line."));
     console.log(content());
     console.log(site_footer());
 }

@@ -1,30 +1,46 @@
 export function deployment_link(): string {
     return `    <section class="product">
       <h2>Where will you run Blasto?</h2>
-      <p>Deploy to Cloudflare Workers, host Blasto on your own infrastructure or install it locally with one click.</p>
+      <p>Install the whole Blasto stack on Cloudflare or your own server. The most you need to know is your domain.</p>
       <a class="textlink" href="/cloudflare/#deployment">Compare deployment options</a>
     </section>`;
 }
 
 export function deployment_options(): string {
-    return `    <section class="deployment" id="deployment">
+    return `    <section class="deployment projects" id="deployment">
       <h2>Where will you run Blasto?</h2>
+      <p>The Blasto stack installer sets up every Blasto product together. It runs on your computer, in its own window or from the command line. The most you need to know is your domain.</p>
+      <ol>
+        <li>
+          <div class="eyebrow"><small>01</small></div>
+          <h3>Sign in with your browser</h3>
+          <p>The installer takes care of your licenses and keys. There is nothing to copy or paste.</p>
+        </li>
+        <li>
+          <div class="eyebrow"><small>02</small></div>
+          <h3>Choose where Blasto runs</h3>
+          <p>Pick Cloudflare or your own server, then enter your domain.</p>
+        </li>
+        <li>
+          <div class="eyebrow"><small>03</small></div>
+          <h3>Keep the recommended database</h3>
+          <p>We recommend Hyperdrive with MySQL because it is more reliable. D1 is also available. The installer sets up the one you choose.</p>
+        </li>
+      </ol>
       <div class="product">
         <h3>Cloudflare Workers</h3>
         <p>Serve teams around the world from Cloudflare’s global edge network. Run requests close to users without managing servers.</p>
       </div>
       <div class="products">
         <article class="product">
-          <h3>Self-hosted</h3>
-          <div class="deployment-preview" data-preview="self-hosted" aria-hidden="true">Docker Hub → VPS → HTTPS</div>
-          <p>Run Docker or Node.js on a VPS or AWS, or deploy to Kubernetes. Pull private images from Docker Hub. No Cloudflare services are required.</p>
-          <p>Choose native SQLite or Postgres for data and S3, MinIO or local disk for files. Send email via SMTP. Let’s Encrypt provides automatic HTTPS.</p>
+          <h3>On-premise</h3>
+          <div class="deployment-preview" data-preview="self-hosted" aria-hidden="true">Your server → Your domain → HTTPS</div>
+          <p>Run Blasto on a computer or server you control. The installer sets up the database and HTTPS for you.</p>
         </article>
         <article class="product">
-          <h3>One-click local machine install</h3>
-          <div class="deployment-preview" data-preview="local" aria-hidden="true">localhost + Blasto worker</div>
-          <p>Open http://localhost without setting up SSL. For HTTPS, use the bundled Caddy server at https://*.localhost and trust its local certificate authority with one command.</p>
-          <p>The installer registers a local Blasto worker by default. Use API keys or existing CLI logins on your machine for Claude, Codex, Grok, OpenAI, Anthropic or Gemini. Pass --no-worker to skip registration.</p>
+          <h3>Add computers with Blasto Node</h3>
+          <div class="deployment-preview" data-preview="node" aria-hidden="true">Compute + AI worker</div>
+          <p>Blasto Node installs compute and the AI worker on each computer you want to use. Run it as a desktop app or from the command line.</p>
         </article>
       </div>
     </section>`;

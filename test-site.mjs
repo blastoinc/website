@@ -88,16 +88,18 @@ assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).uplo
 for (const path of deployment.comparison) {
   const content = mainContent(path);
   assert.ok(content.includes('id="deployment"'), path);
-  for (const slot of ["local", "self-hosted"]) {
+  for (const slot of ["node", "self-hosted"]) {
     assert.ok(content.includes('data-preview="' + slot + '"'), path);
   }
   for (const page of [content, spanishPage(content)]) {
-    for (const term of ["Cloudflare Workers", "Docker Hub", "SQLite", "Postgres", "MinIO", "SMTP",
-      "http://localhost", "https://*.localhost", "Caddy", "--no-worker"]) {
-      assert.ok(page.includes(term), path + " missing " + term);
+    const section = page.match(/<section class="deployment[\s\S]*?<\/section>/)[0];
+    for (const term of ["Cloudflare Workers", "Hyperdrive", "MySQL", "D1", "HTTPS", "Blasto Node"]) {
+      assert.ok(section.includes(term), path + " missing " + term);
     }
+    // Customers sign in and enter a domain. Keep operator settings in the repository docs.
+    assert.doesNotMatch(section, /--\w|\bAPI\b|\btokens?\b|Docker|localhost/i, path);
   }
-  assert.ok(spanishPage(content).includes("Instalación local con un clic"), path);
+  assert.ok(spanishPage(content).includes("Inicie sesión en el navegador"), path);
 }
 for (const path of deployment.summary) {
   assert.ok(mainContent(path).includes('href="/cloudflare/#deployment"'), path);

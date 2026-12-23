@@ -4,12 +4,17 @@
   "comparison": ["/", "/core/", "/node/", "/cloudflare/"],
   "summary": ["/pricing/", "/pulse/", "/vibe/", "/bots/"],
   "invariants": [
+    "Describe one customer path: the separate stack installer sets up every product on Cloudflare or on-premise, in a GUI or from the CLI.",
+    "Ask customers for at most their domain. They sign in through the browser. The installer handles licenses, keys and the database. Never ask customers to copy or paste a key.",
+    "Offer Hyperdrive with MySQL (recommended) and D1 as the database choices.",
+    "Describe Blasto Node as the installer for compute and the AI worker, in a GUI or from the CLI.",
+    "Never host or embed the installer GUI on the public website.",
     "Offer Cloudflare Workers for global edge deployment.",
-    "Self-hosted Docker or Node.js on a VPS, AWS or Kubernetes requires no Cloudflare services. Support private Docker Hub images, native SQLite or Postgres, S3 or MinIO or local disk, SMTP and automatic Let's Encrypt HTTPS.",
-    "One-click local install supports http://localhost without SSL and bundled Caddy at https://*.localhost with one-command certificate trust.",
-    "Register a local Blasto worker by default. Support Claude, Codex, Grok, OpenAI, Anthropic and Gemini via API keys or host-native CLI logins. Skip registration with --no-worker.",
+    "Product runtimes: self-hosted Docker or Node.js on a VPS, AWS or Kubernetes requires no Cloudflare services. Support private Docker Hub images, native SQLite or Postgres, S3 or MinIO or local disk, SMTP and automatic Let's Encrypt HTTPS.",
+    "Product runtimes: one-click local install supports http://localhost without SSL and bundled Caddy at https://*.localhost with one-command certificate trust.",
+    "Register a local Blasto worker by default. Skip registration with --no-worker.",
     "Require strict Ed25519 verification with a trusted public key in every commercial runtime. Deny access for missing, invalid, expired or out-of-scope licenses even with --no-worker.",
     "Disable Worker source map uploads. Publish no signing keys or source maps.",
-    "Provide English and formal Spanish copy and self-hosted and local preview slots without broken asset references."
+    "Provide English and formal Spanish copy and self-hosted and node preview slots without broken asset references."
   ]
 }

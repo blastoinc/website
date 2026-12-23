@@ -15,18 +15,37 @@ If the initial upload succeeds but binding fails, inspect the existing Worker an
 
 ## Product deployment options
 
-The workflow above publishes the marketing site only. The comparison at
-`/cloudflare/#deployment` describes three ways to run Blasto products.
-Use the installed version's Help & Docs for commands and credentials.
+The workflow above publishes the marketing site only. Customers install Blasto
+products with the separate stack installer in `blastoinc/stack-installer`. It
+runs as a GUI or a CLI, for Cloudflare and on-premise. See the
+[customer install guide](docs/INSTALL.md).
+
+| Part | Customer | Installer |
+| --- | --- | --- |
+| Account | Signs in through the browser | Handles licenses and keys |
+| Location | Chooses Cloudflare or on-premise and enters a domain | Sets up every product there |
+| Database | Keeps Hyperdrive with MySQL (recommended) or chooses D1 | Creates and connects it |
+| Compute | Runs Blasto Node as a GUI or a CLI on each computer | Blasto Node installs compute and the AI worker |
+
+The comparison at `/cloudflare/#deployment` describes this flow. The public site
+never hosts the installer GUI. Before publishing changes to that section,
+confirm that a released installer and Blasto Node do what it says.
+
+Hyperdrive runs only on Cloudflare. On-premise, the same choice means the
+products connect to MySQL directly.
+
+### Runtime checks for operators
+
+These checks cover the runtimes underneath the installer. They are not customer
+instructions. Use the installed version's Help & Docs for commands.
 
 | Path | Setup | Acceptance check |
 | --- | --- | --- |
 | Cloudflare Workers | Deploy to Cloudflare's global edge with the product's configured bindings. | Confirm a request reaches the intended Worker. Keep `upload_source_maps` false for blasto.dev and exclude maps from public assets. |
-| Self-hosted | Run Node.js or pull private Docker Hub images for Docker on a VPS, AWS or Kubernetes. Configure native SQLite or Postgres, S3, MinIO or local disk, SMTP and automatic Let's Encrypt HTTPS. | Without Cloudflare credentials or services, verify HTTPS, mail delivery and persistence of records and files after restart. |
+| Self-hosted | Run Node.js or pull private Docker Hub images for Docker on a VPS, AWS or Kubernetes. Configure the database, S3, MinIO or local disk, SMTP and automatic Let's Encrypt HTTPS. Existing SQLite and Postgres installs remain supported. | Without Cloudflare credentials or services, verify HTTPS, mail delivery and persistence of records and files after restart. |
 | One-click local install | Use http://localhost without SSL or bundled Caddy for https://*.localhost with one-command local CA trust. | Confirm the local Blasto worker registers automatically. Repeat on a fresh install with `--no-worker` and confirm no registration. |
 
-The local worker supports Claude, Codex, Grok, OpenAI, Anthropic and Gemini
-through API keys or host-native CLI logins. Keep credentials out of screenshots.
+Keep worker credentials out of screenshots.
 
 All three product paths require strict Ed25519 license verification before
 granting commercial access. Verify the signed entitlement with a trusted
