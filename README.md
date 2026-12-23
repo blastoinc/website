@@ -34,6 +34,8 @@ Pushes and pull requests run the same checks in GitHub Actions. Keep authored as
 
 Start a no-card trial at `/trial/` or subscribe at `/signup/`. Checkout returns to `/signup/success/` or `/signup/cancel/`. See [Stripe signup](docs/STRIPE_SIGNUP.md) for the billing, signup and webhook APIs, preview modes and production configuration.
 
+Run `node setup.mjs` to choose where billing records live. It recommends Hyperdrive with MySQL and also supports D1. See [Database](docs/SETUP.md#database).
+
 ## Where Blasto runs
 
 Compare Cloudflare Workers at the global edge, self-hosted Docker or Node.js
