@@ -102,7 +102,7 @@ test(greet(9) === "Good morning");
       <pre><code>{{ example }}</code></pre>
       <p>Blasto prints <code>{{ result }}</code>.</p>
 `),
-        `      <p><a href="https://github.com/blastoinc/blasto/blob/main/website/greeting.blasto">Full program and tests</a> · <a href="https://github.com/blastoinc/blasto/blob/main/website/public/cloudflare/guide.js">How JavaScript updates the page</a></p>
+        `      <p><a href="https://github.com/blastoinc/blasto">Full program and tests</a> · <a href="https://github.com/blastoinc/blasto">How JavaScript updates the page</a></p>
     </details>`
     ].join("");
 }
@@ -139,13 +139,13 @@ function guide(): string {
         <article>`,
         place("01", "At build time", "GitHub Actions runs a Blasto program that writes this page as HTML. Cloudflare sends you the finished page when you visit."),
         `
-          <a href="https://github.com/blastoinc/blasto/blob/main/website/cloudflare.blasto">See this page in Blasto</a>
+          <a href="https://github.com/blastoinc/blasto">See this page in Blasto</a>
         </article>
         <article>`,
         place("02", "On a server", "A Cloudflare Worker reads the current hour in UTC. Blasto runs there as WebAssembly and chooses a greeting. JavaScript puts the reply on this page without reloading it."),
         `
-          <a href="https://github.com/blastoinc/blasto/blob/main/website/greeting.blasto">Read the greeting function</a>
-          <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/greeting.json">See the rules for greeting requests</a>
+          <a href="https://github.com/blastoinc/blasto">Read the greeting function</a>
+          <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/greeting.json">See the rules for greeting requests</a>
         </article>
         <article>`,
         place("03", "In your browser", "Try the cart on our homepage. Your browser runs a prebuilt WebAssembly program in a Web Worker. Change the quantity and your device calculates the new total."),

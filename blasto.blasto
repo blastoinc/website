@@ -153,7 +153,7 @@ function projects(): string {
       `,
         html.template(`<p class="vision-close"><strong>How many of the two guides ride on the bus?</strong> Say you assign two guides to four guests. Book {{ neither }} seats if both guides meet them there, {{ one }} if one rides and {{ both }} if both ride.</p>`),
         `
-      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blastoinc/blasto/blob/main/ai/README.md#ask-about-a-tour">offline exercise</a>, the assistant uses handwritten suggestions. It asks for a count if you’ve only said yes and stays quiet once you give one. No model runs. We use <a href="https://github.com/blastoinc/blasto/blob/main/website/tour.blasto">Blasto</a> to count riders and Blasto Spec to check all three groups against <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/tour.json">the saved rule</a>.</p>
+      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blastoinc/blasto/blob/main/ai/README.md#ask-about-a-tour">offline exercise</a>, the assistant uses handwritten suggestions. It asks for a count if you’ve only said yes and stays quiet once you give one. No model runs. We use <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/tour.blasto">Blasto</a> to count riders and Blasto Spec to check all three groups against <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/tour.json">the saved rule</a>.</p>
       <div class="vision-links">
         <a class="textlink" href="#walkthrough">See how to fix the booking app <span aria-hidden="true">→</span></a>
         <a class="textlink" href="#site-spec">See what else we test <span aria-hidden="true">↓</span></a>
@@ -317,8 +317,7 @@ function examples(): string {
         <p>We check the cart, the tour and the <a href="/cloudflare/">Cloudflare greeting</a> before publishing the site. Each check covers only the examples we recorded.</p>
         <p>Building from source? Try <code>blasto spec check</code> in the preview after 0.5.0.</p>
         <div class="vision-links">
-          <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/website/spec">Read the site spec <span aria-hidden="true">→</span></a>
-          <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/website">Original site example <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/spec/website">Read the site spec <span aria-hidden="true">→</span></a>
           <a class="textlink" href="https://github.com/blastoinc/blasto">Full project on GitHub <span aria-hidden="true">→</span></a>
         </div>
       </aside>
