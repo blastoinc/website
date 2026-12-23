@@ -4,7 +4,7 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 
 | URL | Blasto source | Input |
 | --- | --- | --- |
-| `/` | home.blasto | Ecosystem overview and short promo |
+| `/` | home.blasto | Short promo, then Vibe, Bots and the rest of the ecosystem. Screenshots in public/screenshots |
 | `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/pricing/` | Matching root filename | Product details and plan coverage |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
 | `/blog/`, `/blog/the-last-table/` | blog.blasto | Post summaries and reviewed D1 export |
@@ -12,6 +12,7 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 | `/updates/`, `/updates/YYYY-MM-DD/`, `/updates/feed.xml` | updates.blasto | updates.json |
 | `/cloudflare/`, `/contact/` | cloudflare.blasto, contact.blasto | Static guides |
 | `/videos/` | videos.blasto | English and Spanish cuts. MP4s on videos.blasto.dev, posters and captions in public/videos |
+| `/es/<path>` | Same source as `/<path>` | Spanish version of every page above, rendered by i18n/site.mjs |
 | Unknown paths | missing.blasto | public/404.html |
 | `/api/greeting` | greeting.blasto | Worker UTC hour |
 
@@ -26,7 +27,7 @@ Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specifi
 
 ## Languages and publication dates
 
-Blasto renders the English fallback. The Worker selects a language from `?lang=`, the saved `lang` cookie or the browser's weighted `Accept-Language` header, in that order. Header links reload the current path with the selected language. The Worker varies HTML by language and passes other assets through unchanged.
+Blasto renders the English fallback. The path selects the language. Unprefixed paths are always English and `/es/` paths are always Spanish, whatever the visitor's cookies or `Accept-Language` say. For `/es/<path>` the Worker fetches the English asset at `/<path>`, translates it, swaps in Spanish videos and screenshots, and prefixes internal page links with `/es`. It points the header language links at the matching path and adds canonical and hreflang links in both languages. Old `?lang=es` and `?lang=en` links redirect (302) to the matching path. Other assets pass through unchanged. `localizedPage` in `i18n/site.mjs` does the rewriting, and `verify-live.mjs` uses it to predict the deployed bytes.
 
 Keep complete Blasto text nodes in sync with the unique English values in `i18n/locales/en.json`. The Worker looks up their Spanish equivalents by key. Keep markup outside translations. Use `<time datetime="…"></time>` for blog dates and wall times. The build and Worker fill labels using `i18n/datetime.mjs`. Updates retain their New York publication day and RFC feed date. Run `node test-i18n.mjs` without the compiler.
 

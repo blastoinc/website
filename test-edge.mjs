@@ -77,12 +77,13 @@ for (const [path, status] of [["/", 200], ["/missing", 404]]) {
   const ASSETS = { fetch(input) { assert.equal(input, request); return asset; } };
   assert.equal(await edge.fetch(request, { ASSETS }), asset);
 }
-// Retired paths use the same ASSETS 404 and language negotiation as any missing page.
-for (const path of ["/docs", "/docs/", "/docs/language.md", "/docs/setup/core", "/es/docs", "/es/docs/", "/es/docs/setup/core", "/llms.txt"]) {
-  for (const [lang, heading] of [["en", "Page not found"], ["es", "Página no encontrada"]]) {
-    const request = new Request(new URL(path, url), { headers: { "Accept-Language": lang } });
+// Retired paths use the same ASSETS 404 as any missing page. Only the path selects the language.
+for (const path of ["/docs", "/docs/", "/docs/language.md", "/docs/setup/core", "/es/docs", "/es/docs/", "/es/docs/setup/core", "/llms.txt", "/missing", "/es/missing", "/es/api/greeting"]) {
+  const [lang, heading] = path.startsWith("/es/") ? ["es", "Página no encontrada"] : ["en", "Page not found"];
+  for (const preference of ["en", "es"]) {
+    const request = new Request(new URL(path, url), { headers: { "Accept-Language": preference, Cookie: "lang=" + preference } });
     const ASSETS = { fetch(input) {
-      assert.equal(input, request);
+      assert.equal(new URL(input.url).pathname, path.replace(/^\/es/, ""));
       return new Response("<h1>Page not found</h1>", { status: 404, headers: { "Content-Type": "text/html" } });
     } };
     const response = await edge.fetch(request, { ASSETS });
@@ -98,7 +99,7 @@ for (const [lang, ai, compute, intro] of [
   ["en", "AI Worker Mode", "Regular Compute Node", "Blasto Node is a free desktop app included with Blasto Core."],
   ["es", "Modo de trabajo con IA", "Nodo de cómputo estándar", "Blasto Node es una aplicación de escritorio gratuita incluida con Blasto Core."],
 ]) {
-  const request = new Request(new URL("/node/?lang=" + lang, url));
+  const request = new Request(new URL((lang === "es" ? "/es" : "") + "/node/", url));
   const ASSETS = { fetch(input) {
     assert.equal(new URL(input.url).pathname, "/node/");
     return new Response(nodePage, { headers: { "Content-Type": "text/html" } });
@@ -108,6 +109,7 @@ for (const [lang, ai, compute, intro] of [
   const page = await response.text();
   assert.ok(page.includes('<html lang="' + lang + '" dir="ltr">'));
   assert.ok(page.includes("<p>" + intro));
+  assert.ok(page.includes('href="' + (lang === "es" ? "/es" : "") + '/#waitlist"'));
   assert.ok(page.includes("<h2>" + ai + "</h2>") && page.includes("<h2>" + compute + "</h2>"));
 }
 console.log("Checked all 24 Blasto greetings, the public endpoint, static file fallback and bilingual Node page.");

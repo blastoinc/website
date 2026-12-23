@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { root, compiler } from "./paths.mjs";
 import { readPosts } from "./posts.mjs";
-import { spanishPage, spanishVideos } from "./i18n/site.mjs";
+import { localizedPage, spanishPage } from "./i18n/site.mjs";
 import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 
@@ -33,10 +33,29 @@ for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signu
 const origin = "https://blasto.dev";
 for (const [path, page] of html) {
   assert.match(page, /^<!doctype html>[\s\S]*<\/html>\s*$/i, path);
-  const spanish = path === "/videos/" ? spanishPage(page) : spanishVideos(spanishPage(page));
+  const english = localizedPage(page, path, "en");
+  const spanish = localizedPage(page, path, "es");
   assert.doesNotMatch(page + spanish, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|foreman|\bBlasto AI\b/i, path);
   assert.ok(spanish.includes('<html lang="es" dir="ltr">'), path);
-  assert.ok(spanish.includes('href="?lang=en"') && spanish.includes('href="?lang=es"'), path);
+  for (const [lang, view] of [["en", english], ["es", spanish]]) {
+    for (const [code, prefix] of [["en", ""], ["es", "/es"]]) {
+      assert.ok(view.includes('<a lang="' + code + '" href="' + prefix + path + '"' + (code === lang ? ' aria-current="true">' : ">")), path);
+      if (path !== "/404.html") {
+        assert.ok(view.includes('<link rel="alternate" hreflang="' + code + '" href="' + origin + prefix + path + '">'), path);
+      }
+    }
+    if (path !== "/404.html") {
+      assert.ok(view.includes('<link rel="canonical" href="' + origin + (lang === "es" ? "/es" : "") + path + '">'), path);
+    }
+  }
+  for (const link of paths) assert.ok(spanish.includes('<a href="/es' + link + '"'), path + " missing /es" + link);
+  assert.ok(spanish.includes('<a href="/es/#waitlist">') && spanish.includes('action="/api/v1/waitlist"') === page.includes('action="/api/v1/waitlist"'), path);
+  // Every link to a page keeps Spanish visitors on /es/, except the switcher's English link.
+  for (const [tag, href] of spanish.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>/g)) {
+    const url = new URL(href, origin + "/es" + path);
+    if (url.origin !== origin || tag.startsWith('<a lang="en"')) continue;
+    if (html.has(url.pathname)) assert.fail(path + " leaves Spanish through " + href);
+  }
   assert.ok(spanish.includes('>Inicio</a>') && spanish.includes('>Precios</a>'), path);
   for (const [, day, label] of page.matchAll(/<time[^>]*datetime="(\d{4}-\d{2}-\d{2})">([^<]*)<\/time>/g)) {
     assert.equal(label, formatDate(day, "en"), path);
@@ -48,12 +67,12 @@ for (const [path, page] of html) {
     assert.ok(header.includes('href="' + link + '"') && footer.includes('href="' + link + '"'), path + " missing " + link);
   }
   assert.ok(footer.includes("Blasto Inc") && footer.includes('href="/videos/"'), path);
-  for (const [, href] of (page + spanish).matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
+  for (const [, href] of (english + spanish).matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
     const url = new URL(href, origin + path);
     if (url.origin !== origin || url.pathname === "/api/greeting" || url.pathname.startsWith("/api/billing/") ||
         url.pathname.startsWith("/api/signup/") || url.pathname === "/api/webhooks/stripe") continue;
     assert.doesNotMatch(url.pathname, retired, path + " → " + href);
-    const target = html.get(url.pathname);
+    const target = html.get(url.pathname.replace(/^\/es\//, "/"));
     const message = path + " → " + href;
     if (target !== undefined) {
       if (url.hash) assert.ok(target.includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'), message);
@@ -112,11 +131,21 @@ function checkVideos(page, names) {
 }
 for (const [path, name] of [["/", "inc-short"], ["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", "pulse"], ["/node/", "node"]]) {
   checkVideos(html.get(path), [name]);
-  checkVideos(spanishVideos(spanishPage(html.get(path))), [name + "-es"]);
+  checkVideos(localizedPage(html.get(path), path, "es"), [name + "-es"]);
 }
 assert.ok(html.get("/").indexOf("<video") < html.get("/").indexOf("<h1>"), "The promo leads the homepage");
+
+// Vibe and Bots lead the homepage in both languages, straight after the promo.
+for (const [lang, page] of [["en", mainContent("/")], ["es", localizedPage(mainContent("/"), "/", "es")]]) {
+  const cards = [...page.matchAll(/<a class="product" href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(cards.slice(0, 6), ["/vibe/", "/bots/", "/pulse/", "/core/", "/node/", "/blasto/"].map(link => (lang === "es" ? "/es" : "") + link));
+  const shots = [...page.matchAll(/<img src="\/screenshots\/(\d\d)-[\w-]+-(en|es)\.webp" width="\d+" height="\d+" loading="lazy" alt="[^"]+">/g)];
+  assert.deepEqual(shots.map(match => match[1]), ["01", "03", "04", "02", "05", "06", "07", "08", "12", "13", "17", "19"]);
+  assert.ok(shots.every(match => match[2] === lang), lang);
+  assert.ok(page.indexOf("<video") < shots[0].index && shots[2].index < page.indexOf('id="projects"'));
+}
 const cuts = ["inc-short", "pulse", "vibe", "bots", "node", "command-center"];
-checkVideos(spanishPage(html.get("/videos/")), [...cuts, ...cuts.map(name => name + "-es")]);
+checkVideos(localizedPage(html.get("/videos/"), "/videos/", "es"), [...cuts, ...cuts.map(name => name + "-es")]);
 assert.match(html.get("/blasto/"), /<video[^>]+poster="\/blasto-film.jpg"[\s\S]*?<source src="\/blasto.mp4"/);
 
 for (const path of ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"]) {

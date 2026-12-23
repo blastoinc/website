@@ -83,6 +83,11 @@ export function video_player(name: string, label: string, lang: string): string 
         </video>`].join("");
 }
 
+// The Worker also swaps these English captures for the -es files.
+export function screenshot(name: string, width: string, height: string, alt: string, caption: string): string {
+    return [`<figure><img src="/screenshots/`, html.escape(name), `-en.webp" width="`, width, `" height="`, height, `" loading="lazy" alt="`, html.escape(alt), `"><figcaption>`, html.escape(caption), `</figcaption></figure>`].join("");
+}
+
 export function waitlist(): string {
     return `<section id="waitlist" aria-labelledby="waitlist-title">
       <h2 id="waitlist-title">Join the waitlist</h2>

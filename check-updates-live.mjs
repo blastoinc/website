@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { prepareUpdates } from "./updates.mjs";
+import { localizedPage } from "./i18n/site.mjs";
 
 const read = name => readFile(new URL(name, import.meta.url));
 const [latest] = prepareUpdates((await read("updates.json")).toString("utf8"));
@@ -11,7 +12,8 @@ for (const file of ["blasto-vision.pdf", "updates/index.html", "updates/updates.
   const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(12000) });
   assert.equal(response.status, 200, url);
   if (file.endsWith(".pdf")) assert.match(response.headers.get("content-type") || "", /^application\/pdf\b/i);
-  const bytes = await read("public/" + file);
+  let bytes = await read("public/" + file);
+  if (file.endsWith(".html")) bytes = Buffer.from(localizedPage(bytes.toString("utf8"), new URL(url).pathname, "en"));
   assert.ok(bytes.equals(Buffer.from(await response.arrayBuffer())), url + " differs from this build");
   console.log("Verified", url);
 }

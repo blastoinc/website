@@ -1,5 +1,5 @@
 import { deployment_options } from "./deployment.blasto";
-import { page_start, site_footer, card, waitlist, video_player } from "./navigation.blasto";
+import { page_start, site_footer, card, screenshot, waitlist, video_player } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="hero film-first">
@@ -10,7 +10,7 @@ function content(): string {
       <div>
         <div class="eyebrow"><i></i> Blasto Inc</div>
         <h1>Find the problem.<br><em>Ship the fix.</em></h1>
-        <p>Blasto Pulse finds problems worth solving. Build and ship a solution with Blasto Vibe, then put people and Blasto Bots to work together.</p>
+        <p>Build and ship software with Blasto Vibe, then put people and Blasto Bots to work together. Find the next problem worth solving with Blasto Pulse.</p>
         <div class="actions">
           <a class="button primary" href="#waitlist">Request early access</a>
           <a class="button outline" href="/signup/">Have an invite code? Sign up</a>
@@ -18,14 +18,37 @@ function content(): string {
         </div>
       </div>
     </section>
+    <div class="shots lead">`,
+        screenshot("01-vibe-web-idea-generator", "1440", "844", "Blasto Vibe Idea Generator asking which field or community you know from the inside, with a checklist of answers", "Blasto Vibe · Idea Generator"),
+        screenshot("03-bots-web-rooms", "1440", "900", "Blasto Bots launch room where people and bots discuss an inventory sync and a checkout review", "Blasto Bots · Shared rooms"),
+        screenshot("04-bots-web-live-browser", "1440", "900", "Blasto Bots chat beside a live browser testing a store checkout, with a button to take control", "Blasto Bots · Live browser"),
+        `</div>
     <section class="block" id="projects">
       <div class="eyebrow"><i></i> How it works</div>
       <h2>Three tickets. Four riders.</h2>
-      <div class="products flow">`,
-        card("/pulse/", "01 / Discover", "Blasto Pulse", "Tour operators keep reporting full buses with stranded guides. Check how often it happens and what a fix is worth."),
-        card("/vibe/", "02 / Build", "Blasto Vibe", "Turn the finding into a booking rule. Count every rider, including guides who travel free. Test it and ship the change."),
-        card("/bots/", "03 / Run", "Blasto Bots", "Have a bot replay the booking in a live browser. A dispatcher can take over and confirm the seat count."),
+      <div class="shots">`,
+        card("/vibe/", "01 / Build", "Blasto Vibe", "Turn an idea into a booking rule. Count every rider, including guides who travel free. Test it and ship the change."),
+        screenshot("02-vibe-web-worksheet", "1440", "844", "Blasto Vibe worksheet planning the first release of online ordering for a neighborhood bakery", "Planning Worksheets"),
+        `</div>
+      <div class="shots">`,
+        card("/bots/", "02 / Run", "Blasto Bots", "Have a bot replay the booking in a live browser. A dispatcher can take over and confirm the seat count."),
+        screenshot("05-bots-web-approvals", "1440", "900", "Blasto Bots release room where a bot reports passing checks and waits for approval to publish", "You approve each release"),
+        screenshot("06-bots-desktop-rooms", "1280", "820", "Blasto Bots desktop app showing a shared launch room and the list of pinned bots and groups", "Rooms on the desktop"),
+        `</div>
+      <div class="shots">`,
+        card("/pulse/", "03 / Discover", "Blasto Pulse", "Tour operators keep reporting full buses with stranded guides. Check how often it happens and what a fix is worth."),
+        screenshot("07-pulse-web-discover", "1440", "900", "Blasto Pulse research form for a retail workflow beside a list of recent research runs", "Problem discovery"),
+        screenshot("08-pulse-web-opportunities", "1440", "900", "Blasto Pulse opportunity scored 91 out of 100, with ratings for urgency and willingness to pay", "Opportunities ranked by Pulse Score"),
+        `</div>
+      <div class="shots">`,
         card("/core/", "04 / Power", "Blasto Core", "Route work across AI models, keep worker fleets updated automatically, control live browsers and plug in your cloud storage."),
+        screenshot("12-command-center-desktop-calm-home", "1280", "820", "Command Center home with a message box, product status and two bots that need attention", "Command Center"),
+        screenshot("13-command-center-desktop-attention", "1280", "820", "Command Center details for a blocked inventory bot, with buttons to direct, redirect, resolve or pause it", "Attention Queue"),
+        `</div>
+      <div class="shots">`,
+        card("/node/", "Included free with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or isolated jobs on your computer."),
+        screenshot("17-node-macos-mode-choice", "1080", "840", "Blasto Node setup on macOS with a choice between AI Worker Mode and Regular Compute Node", "Pick your mode"),
+        screenshot("19-node-macos-status", "1080", "840", "Blasto Node dashboard on macOS showing a connected AI worker, hardware use and available models", "Node status"),
         `</div>
       <div class="products">`,
         card("/blasto/", "Built with", "Blasto programming language", "Compile checked rules to native code and WebAssembly. This site runs on Blasto too."),
@@ -41,9 +64,10 @@ function content(): string {
 test(content().includes("/blasto/#projects") === true);
 test(content().includes("/api/v1/waitlist") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-short-20261222.mp4") === true);
+test(content().includes("/screenshots/01-vibe-web-idea-generator-en.webp") === true);
 
 function main(): void {
-    console.log(page_start("home", "/", "Blasto · Blasto Inc", "Discover real problems with Pulse, ship software with Vibe and run it with people and bots."));
+    console.log(page_start("home", "/", "Blasto · Blasto Inc", "Build and ship software with Vibe, run it with people and bots and find the next problem with Pulse."));
     console.log(content());
     console.log(site_footer());
 }
