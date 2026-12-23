@@ -148,6 +148,7 @@ console.log("Checked all 24 Blasto greetings, the public endpoint, static file f
     assert.deepEqual(await response.json(), success);
     assert.equal(calls[0].url, "https://admin.test/api/v1/waitlist");
     assert.equal(calls[0].method, "POST");
+    assert.equal(calls[0].redirect, "manual");
     assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://blasto.dev");
     assert.equal(calls[0].headers.get("Origin"), null);
     assert.equal(calls[0].headers.get("Cookie"), null);
@@ -163,6 +164,10 @@ console.log("Checked all 24 Blasto greetings, the public endpoint, static file f
     const rejected = await send(valid);
     assert.equal(rejected.status, 400);
     assert.deepEqual(await rejected.json(), failure);
+    globalThis.fetch = async () => Response.json(failure, { status: 307, headers: { Location: "/other" } });
+    const redirect = await send(valid);
+    assert.equal(redirect.status, 502);
+    assert.equal((await redirect.json()).error, "WAITLIST_UNAVAILABLE");
     globalThis.fetch = async () => { throw new Error("offline"); };
     const offline = await send({ ...valid, language: "es" });
     assert.equal(offline.status, 502);

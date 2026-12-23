@@ -76,10 +76,11 @@ async function waitlist(request, env) {
   const origin = env.ADMIN_API_URL || env.BLASTO_ADMIN_URL || "https://admin.blasto.dev";
   try {
     const response = await fetch(origin.replace(/\/+$/, "") + "/api/v1/waitlist", {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(10000),
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
-    const result = await response.json();
+    const isRedirect = (response.status >= 300 && response.status < 400) || response.type === "opaqueredirect";
+    const result = isRedirect ? null : await response.json();
     if (result?.api_version === "1") {
       if (response.status === 200 && result.ok === true && result.data?.request?.status === "pending" &&
           result.data.request.id != null) return Response.json(result, { headers });
