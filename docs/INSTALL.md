@@ -39,6 +39,8 @@ If you aren't sure, keep the recommended choice.
 | **D1**, fine for many cases | Used by every app. No separate database to pay for. | Covers Blasto Core only and needs a Cloudflare account. The other apps use MySQL on your server. |
 | **Your own MySQL server** | Connects to a server you already have. | Connects to a server you already have. |
 
+**What MySQL needs on Cloudflare.** You sign in to PlanetScale in your browser. If you are new there, create a free login on the same page.
+
 **What MySQL costs on Cloudflare.** Cloudflare adds the price to your bill every month until you delete the database, even if nobody uses it. The installer shows the price and asks before it creates anything.
 
 **Using your own MySQL server.** The installer asks for the server address, port, database name, username and password. If someone else runs the server, ask them for these. You need MySQL 8 or newer and an empty database only for Blasto. MariaDB does not work. For Cloudflare, the server also needs a public address and encrypted connections (TLS). The installer tests the connection and tells you what to correct.
