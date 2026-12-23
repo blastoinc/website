@@ -6,7 +6,7 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Core</div>
       <h1>Run the fleet <em>behind your team.</em></h1>
       <p>Blasto Core coordinates AI work across tenants. Each worker gets an isolated workspace, with a shared view of fleet health.</p>
-      <div class="actions"><a class="button primary" href="/trial/?plan=complete">Start free trial</a><a class="button outline" href="/signup/?plan=complete">Subscribe</a><a class="button outline" href="/pricing/">Compare plans</a></div>
+      <div class="actions"><a class="button primary" href="/#waitlist">Request early access</a><a class="button outline" href="/signup/?plan=complete">Have an invite code? Sign up</a><a href="/pricing/">Compare plans</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
     <div class="products">

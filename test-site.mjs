@@ -90,7 +90,7 @@ assert.ok(coreContent.includes("<small>Included free with Blasto Core</small>"))
 assert.ok(spanishPage(coreContent).includes("<small>Incluido gratis con Blasto Core</small>"));
 assert.doesNotMatch(html.get("/node/"), /href="\/docs/);
 const nodeContent = mainContent("/node/");
-for (const href of ["/core/", "/trial/?plan=complete", "/pricing/"]) {
+for (const href of ["/core/", "/#waitlist", "/signup/?plan=complete", "/pricing/"]) {
   assert.ok(nodeContent.includes('href="' + href + '"'), href);
 }
 assert.match(html.get("/"), /<video[^>]+poster="\/blasto-film.jpg"[\s\S]*?<source src="\/blasto.mp4"/);
@@ -102,3 +102,13 @@ for (const path of ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"
   assert.doesNotMatch(page, /<style\b|\s(?:style|on\w+)\s*=|<script\b(?![^>]*\bsrc=)/i);
 }
 console.log("Checked " + html.size + " pages and their internal links.");
+
+for (const path of ["/", "/contact/"]) {
+  const content = mainContent(path);
+  assert.ok(content.includes('id="waitlist"'));
+  assert.ok(content.includes('action="/api/v1/waitlist"'));
+  assert.ok(content.includes('src="/waitlist.js"'));
+  for (const field of ["name", "email", "company", "use_case"]) {
+    assert.ok(content.includes('name="' + field + '"'));
+  }
+}

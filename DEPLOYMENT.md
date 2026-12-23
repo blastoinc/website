@@ -32,3 +32,5 @@ granting commercial access. Verify the signed entitlement with a trusted
 public key and enforce scope and validity. Reject missing, malformed,
 altered, expired or out-of-scope licenses. Keep signing keys off the site
 and out of distributed packages. The worker opt-out only skips registration.
+
+Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries. See [invite configuration](docs/SETUP.md#invite-only-signup).

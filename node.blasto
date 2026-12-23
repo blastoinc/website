@@ -8,8 +8,9 @@ function content(): string {
         <h1>Blasto Node</h1>
         <p>Blasto Node is a free desktop app included with Blasto Core. Run AI models or jobs on your computer. The installer guides you through setup without a terminal.</p>
         <div class="actions">
-          <a class="button primary" href="/core/">Explore Blasto Core</a>
-          <a class="button outline" href="/trial/?plan=complete">Try Blasto Complete for free</a>
+          <a class="button primary" href="/#waitlist">Request early access</a>
+          <a class="button outline" href="/signup/?plan=complete">Have an invite code? Sign up</a>
+          <a href="/core/">Explore Blasto Core</a>
         </div>
       </div>
       <div class="product" aria-hidden="true">
@@ -83,7 +84,7 @@ function content(): string {
 
 test(content().includes("AI Worker Mode") === true);
 test(content().includes("Regular Compute Node") === true);
-test(content().includes("/trial/?plan=complete") === true);
+test(content().includes("/signup/?plan=complete") === true);
 
 function main(): void {
     console.log(page_start("node", "/node/", "Blasto Node · Included free with Blasto Core", "Blasto Node is a free desktop app included with Blasto Core. Run AI models or jobs on your computer. The installer guides you through setup without a terminal."));

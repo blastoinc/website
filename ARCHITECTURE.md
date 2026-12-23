@@ -50,3 +50,5 @@ Each product runtime enforces strict Ed25519 verification of signed commercial
 entitlements before enabling licensed operations. Fail closed on verification
 or entitlement errors. The marketing pages and checkout redirects cannot
 authorize product access. See [deployment checks](DEPLOYMENT.md).
+
+Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries. See [invite configuration](docs/SETUP.md#invite-only-signup).

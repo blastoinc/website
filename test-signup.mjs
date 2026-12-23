@@ -4,7 +4,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { handleBillingApi } from "./billing-api.mjs";
 import { copy, formatDate } from "./public/signup/signup.js";
 
-const account = { name: "Ana Ruiz", email: "ana@example.org", company: "Studio", selection: "pulse" };
+const account = { invite_code: "CI-TEST", name: "Ana Ruiz", email: "ana@example.org", company: "Studio", selection: "pulse" };
 const admin = { BLASTO_ADMIN_URL: "https://admin.example.org", BLASTO_ADMIN_API_KEY: randomUUID() };
 const stripe = { STRIPE_SECRET_KEY: randomUUID(), STRIPE_WEBHOOK_SECRET: randomUUID() };
 const promos = { BLASTO_PROMOS: JSON.stringify([{ code: "TEST", discount_pct: 10 }]) };
@@ -14,7 +14,7 @@ async function call(path, body, env = {}, status = 200, headers = {}, seen) {
     method: "POST", headers: { "Content-Type": "application/json", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  const response = await handleBillingApi(req, env, seen);
+  const response = await handleBillingApi(req, { BLASTO_INVITE_CODES: "CI-TEST, SECOND", ...env }, seen);
   const data = await response.json();
   assert.equal(response.status, status, JSON.stringify(data));
   assert.equal(data.api_version, "2026-12-01");
@@ -25,6 +25,7 @@ async function call(path, body, env = {}, status = 200, headers = {}, seen) {
 function mock(t, handler) {
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
+    url = String(url);
     calls.push({ url, ...options });
     return Response.json(handler(url, options));
   });
@@ -106,6 +107,7 @@ test("Stripe subscription payload, card trial, override and status lookup", asyn
   for (const [key, value] of Object.entries({ mode:"subscription", customer_email:account.email, allow_promotion_codes:"true",
     "line_items[0][price_data][unit_amount]":"37440", "line_items[0][price_data][recurring][interval]":"year",
     "line_items[0][price_data][product_data][name]":"Blasto Bots", "subscription_data[trial_period_days]":"14",
+    "metadata[invite_code]":account.invite_code, "subscription_data[metadata][invite_required]":"true",
     "metadata[workspace_name]":"Studio", "subscription_data[metadata][selection]":"bots", "metadata[locale]":"es" })) assert.equal(form[key], value);
   assert.ok(form.success_url.includes("{CHECKOUT_SESSION_ID}"));
   await call("signup/checkout", body, { ...stripe, STRIPE_PRICE_BOTS_ANNUAL:"price_example" });
@@ -129,7 +131,7 @@ test("webhooks reject missing, invalid and expired signatures and deduplicate va
 test("Admin sync retries failed provisioning, links subscription once and applies statuses", async t => {
   const env = { ...stripe, ...admin };
   const metadata = { email:account.email, workspace_name:"Studio", selection:"builder" };
-  const session = { subscription:"sub_1", metadata };
+  const session = { subscription:"sub_1", metadata:{ ...metadata, invite_code:account.invite_code } };
   const sub = { id:"sub_1", metadata };
   let fail = true;
   const calls = mock(t, () => { if (fail) throw Error(); return license; });
@@ -193,4 +195,129 @@ test("subscription-first delivery and persistent event records", async t => {
   await webhook("checkout.session.completed", { subscription:sub.id, metadata }, "evt_checkout", env);
   assert.equal(records.get("subscription:sub_first"), "lic_1");
   assert.equal(calls.length, 1);
+});
+
+const inviteEnv = { BLASTO_INVITE_CODES: "", BLASTO_INVITE_SERVICE_SECRET: randomUUID(), ADMIN_API_URL: "https://invites.test/" };
+test("trial and checkout fail closed before creating access or a session", async t => {
+  let error, status;
+  t.mock.method(globalThis, "fetch", async () => {
+    if (!error) throw Error("offline");
+    return Response.json({ ok:false, error }, { status });
+  });
+  for (const path of ["signup/trial", "signup/checkout"]) {
+    const body = { ...account, interval:"monthly", email:randomUUID()+"@example.org" };
+    for (const invite_code of [undefined, " "]) {
+      assert.equal((await call(path, { ...body, invite_code }, {}, 400)).error.code, "INVITE_REQUIRED");
+    }
+    assert.equal((await call(path, { ...body, invite_code:"UNKNOWN" }, {}, 404)).error.code, "INVITE_INVALID");
+    assert.equal((await call(path, body, { BLASTO_INVITE_CODES:"" }, 503)).error.code, "INVITE_SERVICE_UNAVAILABLE");
+    error = null;
+    assert.equal((await call(path, body, inviteEnv, 503)).error.code, "INVITE_SERVICE_UNAVAILABLE");
+    for ([error, status] of [["INVITE_INVALID",404], ["INVITE_EXPIRED",410], ["INVITE_REVOKED",410],
+      ["INVITE_EXHAUSTED",410], ["RATE_LIMITED",429]]) {
+      assert.equal((await call(path, body, inviteEnv, status)).error.code, error);
+    }
+  }
+});
+
+test("mock Checkout validates and redeems once before returning success", async t => {
+  const calls = mock(t, () => ({ ok:true, data:{ valid:true } }));
+  const result = await call("signup/checkout", { ...account, interval:"monthly" }, inviteEnv);
+  assert.equal(result.mode, "mock");
+  assert.deepEqual(calls.map(request => request.url), [
+    "https://invites.test/api/v1/invites/validate",
+    "https://invites.test/api/v1/invites/redeem",
+  ]);
+  assert.deepEqual(JSON.parse(calls[1].body), { code:"CI-TEST", email:account.email, product:"website" });
+});
+
+test("trial redeems directly and Checkout redeems only once on fulfillment", async t => {
+  const calls = mock(t, url => {
+    if (url.endsWith("/checkout/sessions")) return { id:"cs_example", url:"https://checkout.stripe.com/test" };
+    return url.endsWith("/licenses") ? license : { ok:true, data:{ valid:true } };
+  });
+  const body = { ...account, invite_code:undefined, inviteCode:" ci-test ", email:"invite@example.org", interval:"monthly" };
+  await call("signup/trial", body, inviteEnv, 201);
+  await call("signup/checkout", body, { ...stripe, ...inviteEnv });
+  const env = { ...stripe, ...admin, ...inviteEnv };
+  const subscription = "sub_invited";
+  await webhook("customer.subscription.created", { id:subscription, metadata:{ invite_required:"true" } }, "evt_invited", env);
+  const session = { subscription, metadata:{ invite_code:"CI-TEST", email:body.email, workspace_name:"Studio", selection:"pulse" } };
+  await webhook("checkout.session.completed", session, "evt_paid", env);
+  await webhook("checkout.session.completed", session, "evt_again", env);
+  assert.equal(calls.length, 5);
+  for (const request of [calls[0], calls[3]]) {
+    assert.equal(request.url, "https://invites.test/api/v1/invites/redeem");
+    assert.equal(request.redirect, "manual");
+    assert.equal(request.headers["X-Blasto-Service-Secret"], inviteEnv.BLASTO_INVITE_SERVICE_SECRET);
+    assert.deepEqual(JSON.parse(request.body), { code:"CI-TEST", email:body.email, product:"website" });
+  }
+  assert.equal(calls[1].url, "https://invites.test/api/v1/invites/validate");
+  assert.deepEqual(JSON.parse(calls[1].body), { code:"CI-TEST" });
+  assert.equal(calls[1].headers["X-Blasto-Service-Secret"], undefined);
+});
+
+test("failed redemption after delayed payment logs once and blocks provisioning", async t => {
+  const log = t.mock.method(console, "error", () => {});
+  const calls = mock(t, url => url.endsWith("/licenses") ? license : { ok:false });
+  const env = { ...stripe, ...admin, ...inviteEnv };
+  const session = { subscription:"sub_delayed", payment_status:"unpaid",
+    metadata:{ invite_code:"CI-TEST", email:account.email, workspace_name:"Studio", selection:"pulse" } };
+  await webhook("checkout.session.completed", session, "evt_unpaid", env);
+  assert.equal(calls.length, 0);
+  session.payment_status = "paid";
+  await webhook("checkout.session.async_payment_succeeded", session, "evt_delayed", env, 503);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].url.endsWith("/redeem"));
+  assert.equal(log.mock.callCount(), 1);
+  assert.equal(seen.has("evt_delayed"), false);
+});
+
+function checkoutFixture() {
+  const records = new Map();
+  const env = { ...stripe, ...admin, ...inviteEnv, BILLING_KV:{
+    get: key => records.get(key), put: (key, value) => records.set(key, value),
+  } };
+  const session = { subscription:"sub_" + randomUUID(), payment_status:"paid",
+    metadata:{ invite_required:"true", invite_code:account.invite_code, email:account.email,
+      workspace_name:"Studio", selection:"pulse" } };
+  return { records, env, session };
+}
+
+for (const type of ["checkout.session.completed", "checkout.session.async_payment_succeeded"]) {
+  for (const [code, status] of [["INVITE_EXHAUSTED", 410], ["INVITE_REVOKED", 410],
+    ["INVITE_SERVICE_UNAVAILABLE", 503], ["INVITE_REQUIRED", 400]]) {
+    test(type + " blocks provisioning on " + code, async t => {
+      const { records, env, session } = checkoutFixture();
+      const missing = code === "INVITE_REQUIRED";
+      if (missing) delete session.metadata.invite_code;
+      const log = t.mock.method(console, "error", () => {});
+      const fetchMock = t.mock.method(globalThis, "fetch", async () =>
+        Response.json({ ok:false, error:{ code } }, { status }));
+      const id = randomUUID();
+      assert.equal((await webhook(type, session, id, env, status)).error.code, code);
+      assert.deepEqual(fetchMock.mock.calls.map(c => c.arguments[0]),
+        missing ? [] : ["https://invites.test/api/v1/invites/redeem"]);
+      assert.equal(records.size, 0);
+      assert.equal(seen.has(id), false);
+      assert.deepEqual(log.mock.calls[0].arguments.slice(1), [session.subscription, code]);
+    });
+  }
+}
+
+test("provisioning retry reuses successful Checkout redemption", async t => {
+  const { records, env, session } = checkoutFixture();
+  let attempts = 0;
+  const calls = mock(t, url => {
+    if (url.endsWith("/redeem")) return { ok:true };
+    if (++attempts === 1) throw Error();
+    return license;
+  });
+  const id = randomUUID();
+  await webhook("checkout.session.completed", session, id, env, 502);
+  assert.equal(records.get("invite-redeemed:" + session.subscription), "1");
+  assert.equal(records.has("subscription:" + session.subscription), false);
+  assert.equal((await webhook("checkout.session.completed", session, id, env)).action, "provision");
+  assert.equal(records.get("subscription:" + session.subscription), "lic_1");
+  assert.deepEqual(calls.map(c => c.url.split("/").pop()), ["redeem", "licenses", "licenses"]);
 });

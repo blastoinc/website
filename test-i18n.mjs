@@ -55,7 +55,7 @@ function checkSpanish(key, text) {
   const value = text.normalize("NFC");
   assert.doesNotMatch(value, informalWord, key + " must use usted");
   assert.doesNotMatch(value, command, key + " must use formal commands");
-  assert.doesNotMatch(value, /\u2014/u, key + " contains an em dash");
+  assert.doesNotMatch(value, /[\u2013\u2014]/u, key + " contains an em dash");
   // The object of "Try" is in a separate <strong> element.
   if (key === "language.tryExample") assert.doesNotMatch(value, /^prueba$/iu, key);
 }
@@ -166,3 +166,10 @@ const original = await localizedAsset(request("", "", "en"), assets);
 assert.equal(original.headers.get("set-cookie"), null);
 assert.equal(await original.text(), html);
 console.log("Checked " + Object.keys(en).length + " bilingual messages, negotiation and localized dates and times.");
+
+const navigation = read("navigation.blasto");
+for (const [key, fallback] of Object.entries(en)) {
+  if (!key.startsWith("waitlist.") || key === "waitlist.method") continue;
+  assert.ok(navigation.includes(">" + fallback + "<"), key);
+  assert.ok(spanishPage(navigation).includes(">" + es[key] + "<"), key);
+}
