@@ -25,7 +25,7 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 ## Internationalization
 - Every PR must localize all new user-facing copy in both en and es under i18n/locales. Keep Blasto fallback text aligned with en.json and maintain 100% key and placeholder parity.
 - Use i18n/datetime.mjs for all displayed dates and times. Never hardcode English formats or show raw ISO values. Preserve machine timestamps and additive-only APIs.
-- Follow spec/i18n.json and run `node test-i18n.mjs` before review.
+- Follow spec/i18n.blastospec and run `node test-i18n.mjs` before review.
 
 ## Signup and billing
 
@@ -37,12 +37,14 @@ Customers install the whole stack with the separate installer in `blastoinc/stac
 
 ## Deployment and licensing
 
-Keep deployment.blasto and both catalogs aligned with spec/deployment.json
+Keep deployment.blasto and both catalogs aligned with spec/deployment.blastospec
 for Cloudflare Workers, Cloudflare-independent self-hosted Docker or Node.js
 on a VPS, AWS or Kubernetes, and one-click local install. Preserve strict
 Ed25519 license enforcement in all product runtimes. Never present
 `--no-worker` as a licensing exception. Keep Worker source map uploads
 disabled and signing keys outside the repository. Follow LICENSE.
+Follow the compiled-only distribution invariant in spec/deployment.blastospec
+for every deploy. See [spec/README.md](spec/README.md) for the other rule files.
 
 ## Database
 

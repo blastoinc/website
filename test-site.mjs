@@ -82,7 +82,7 @@ for (const [path, page] of html) {
   }
 }
 const mainContent = path => html.get(path).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
-const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.json"), "utf8"));
+const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
 assert.equal(deployment.version, 5);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
 for (const path of deployment.comparison) {

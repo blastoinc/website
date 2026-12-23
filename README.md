@@ -42,7 +42,7 @@ Customers install the whole stack on Cloudflare or on-premise with the separate
 stack installer. They sign in through the browser and need to know at most their
 domain. See the [customer install guide](docs/INSTALL.md),
 [deployment options](DEPLOYMENT.md#product-deployment-options) and the
-[BlastoSpec v5 contract](spec/deployment.json). All three product
+[BlastoSpec v5 contract](spec/deployment.blastospec). All three product
 paths require strict Ed25519 license verification. This private website is
 covered by the [commercial license](LICENSE).
 

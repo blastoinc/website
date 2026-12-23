@@ -17,6 +17,7 @@
     "Register a local Blasto worker by default. Skip registration with --no-worker.",
     "Require strict Ed25519 verification with a trusted public key in every commercial runtime. Deny access for missing, invalid, expired or out-of-scope licenses even with --no-worker.",
     "Disable Worker source map uploads. Publish no signing keys or source maps.",
+    "Compiled-only distribution: deploy the Worker and browser assets as minified production output. Include no raw source, source maps, tests, specs or repository checkouts. A release must not ship if its artifact includes source files or source maps.",
     "Provide English and formal Spanish copy and self-hosted and node preview slots without broken asset references."
   ]
 }

@@ -8,7 +8,7 @@ import { prepareUpdates } from "./updates.mjs";
 import { copy as signup } from "./public/signup/signup.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
-const spec = JSON.parse(read("spec/i18n.json"));
+const spec = JSON.parse(read("spec/i18n.blastospec"));
 assert.equal(spec.version, 5);
 assert.deepEqual(SUPPORTED_LANGUAGES, ["en", "es"]);
 assert.deepEqual(INTL_LOCALES, { en: "en-US", es: "es-ES" });

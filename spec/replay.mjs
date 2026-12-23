@@ -72,7 +72,7 @@ export function replay(cart, greeting, output, extra) {
       const args = ["spec", "check"];
       function add(spec, file, platform) {
         if (args.length > 2) args.push("--also");
-        args.push(join(specs, spec + ".json"), "--results", join(dir, file), "--target", platform);
+        args.push(join(specs, spec + ".blastospec"), "--results", join(dir, file), "--target", platform);
       }
       add("cart", "cart-results.json", "blasto-browser");
       add("greeting", "greeting-results.json", "blasto-worker");

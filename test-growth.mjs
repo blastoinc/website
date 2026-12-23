@@ -42,9 +42,9 @@ function check(target, run) {
     writeFileSync(join(cwd, target + "-" + name + ".json"), data, { flag: "wx" });
     growthReports[target][name] = data;
   }
-  const checked = JSON.parse(blasto("spec", "check", join(root, "spec/growth-reserve.json"),
+  const checked = JSON.parse(blasto("spec", "check", join(root, "spec/growth-reserve.blastospec"),
     "--results", target + "-reserve.json", "--target", target,
-    "--also", join(root, "spec/growth-build.json"),
+    "--also", join(root, "spec/growth-build.blastospec"),
     "--results", target + "-build.json", "--target", target));
   assert.equal(checked.state, "examples-match");
   assert.deepEqual(checked.checks.map(item => item.passed.length), [4, 4]);

@@ -123,14 +123,14 @@ try {
     assert.ok(siteSpec.includes('href="https://github.com/blastoinc/blasto' + path + '"'));
   }
   assert.ok(asset("cloudflare/index.html").includes('href="https://github.com/blastoinc/blasto/blob/main/website/spec/greeting.json"'));
-  assert.ok(readSite("spec/README.md").includes("cart.json"));
-  const cartSpec = blasto("spec", "check", join(root, "spec/cart.json")).trim();
+  assert.ok(readSite("spec/README.md").includes("cart.blastospec"));
+  const cartSpec = blasto("spec", "check", join(root, "spec/cart.blastospec")).trim();
   assert.deepEqual(JSON.parse(cartSpec), { state: "valid", examples: 4 });
   assert.deepEqual(JSON.parse(blasto("spec", "check", join(toolchain, "spec/room.json"),
     "--results", join(toolchain, "spec/room-results-v2.json"), "--target", "python")),
     { state: "examples-match", target: "python", examples: 2 });
   assert.ok(read("GOALS.md").includes("After Undo there should be four seats left."));
-  const trip = JSON.parse(readSite("spec/tour.json"));
+  const trip = JSON.parse(readSite("spec/tour.blastospec"));
   assert.ok(projects.includes("Three tickets. Four seats."));
   assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/website/spec/tour.json"'));
   assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/website/tour.blasto"'));
