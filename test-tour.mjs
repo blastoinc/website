@@ -74,7 +74,7 @@ function checkRiders() {
     }
     assert.equal(run("4", "2", "0"), "4\n");
   }
-  const checked = blasto("spec", "check", join(toolchain, "spec/tour-riders.json"),
+  const checked = blasto("spec", "check", join(toolchain, "spec/tour-riders.blastospec"),
     "--compare", "blasto-native", "riders-blasto-native.json", "blasto-wasi", "riders-blasto-wasi.json");
   assert.deepEqual(JSON.parse(checked), {
     state: "examples-match", examples: 3, sourceTarget: "blasto-native", candidateTarget: "blasto-wasi",

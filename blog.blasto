@@ -95,13 +95,13 @@ function chapter(item: Chapter): string {
 }
 
 function connection_demo(reserve: boolean): string {
-    const group = reserve ? "opentable" : "codemagic";
+    const group = reserve ? "opentable" : "testbuild";
     const legend = reserve ? "Would you show Reserve?" : "Can the staff try the app?";
     const first = reserve ? "No link" : "Suggested";
     const second = reserve ? "Link added" : "Connected";
     const third = reserve ? "Link verified" : "Build approved";
     const ready = reserve ? "Show Reserve. Guests can continue to OpenTable." : "Allow this private test build. Public release still needs approval.";
-    const missing = reserve ? "Keep the phone number. Jo hasn’t added a booking link." : "Wait for Jo to connect a Codemagic account.";
+    const missing = reserve ? "Keep the phone number. Jo hasn’t added a booking link." : "Wait for Jo to connect a build service account.";
     const pending = reserve ? "Keep the phone number until Jo checks the link." : "The account is ready. Wait for Jo to approve this build.";
     let choices = "";
     for (let step = 0; step < 3; step++) {
@@ -123,10 +123,10 @@ function sources(): string {
     <section class="story-notes">
       <div class="story-mark">Try it today</div>
       <h2>What would you keep if you rebuilt the app?</h2>
-      <p>Jo’s rules for the <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/growth-reserve.json">Reserve button</a> and the <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/growth-build.json">private build</a> are written in Blasto Spec. The examples above use the <a href="https://github.com/blastoinc/blasto/blob/main/website/growth.blasto">same Blasto functions</a> tested against those rules. They use sample answers and never contact a service.</p>
+      <p>Jo’s rules for the <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/growth-reserve.blastospec">Reserve button</a> and the <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/growth-build.blastospec">private build</a> are written in Blasto Spec. The examples above use the same Blasto functions tested against those rules. They use sample answers and never contact a service.</p>
       <p>Switch between <a href="/vibe/#vibe">develop, build and deploy</a> to see what Blasto Vibe could learn from a saved list of connections.</p>
-      <p>This page is written in <a href="https://github.com/blastoinc/blasto/blob/main/website/blog.blasto">Blasto</a>. We built it from a reviewed copy of the story pulled from a local Cloudflare D1 database. Reading it needs no database call.</p>
-      <a class="story-go" href="https://github.com/blastoinc/blasto/blob/main/website/steakhouse.blasto">Explore the project on GitHub →</a>
+      <p>This page is written in <a href="https://github.com/blastoinc/blasto">Blasto</a>. We built it from a reviewed copy of the story.</p>
+      <a class="story-go" href="https://github.com/blastoinc/blasto">Explore the project on GitHub →</a>
     </section>`;
 }
 

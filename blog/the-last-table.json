@@ -20,8 +20,8 @@
   {
     "when": "Week one",
     "title": "A home for the menu.",
-    "story": "The preview looks right. Jo asks, “How do people get to it?” Blasto Vibe suggests Cloudflare and explains it in one sentence. “It’s where your website lives so people can open it, even when your laptop is closed.” Jo reviews the cost, signs in and approves the site. Maya edits the Facebook post. Now it has a link.",
-    "tech": "Blasto Vibe would check for an existing account first, then guide Jo through setup if needed. Cloudflare Workers could serve the site, D1 could hold the menu and R2 could store photos. The owner would control the domain, account and each release."
+    "story": "The preview looks right. Jo asks, “How do people get to it?” Blasto Vibe suggests a hosting service and explains it in one sentence. “It’s where your website lives so people can open it, even when your laptop is closed.” Jo reviews the cost, signs in and approves the site. Maya edits the Facebook post. Now it has a link.",
+    "tech": "Blasto Vibe would check for an existing account first, then guide Jo through setup if needed. The website could stay online for guests, keep the menu in one place and store the photos. The owner would control the domain, account and each release."
   },
   {
     "when": "Week two",
@@ -38,14 +38,14 @@
   {
     "when": "Month three",
     "title": "“Can our regulars have this on their phones?”",
-    "story": "Guests keep asking when the next Wagyu tasting is. Maya opens the original project. “Make us an iPhone and Android app. Show the next tasting, tonight’s menu and the same Reserve button.” Blasto Vibe already knows where the menu lives and which OpenTable link Jo checked. On the project screen, Maya sees Cloudflare, OpenTable and the Google listing together. They vibe code the app without typing the menu a second time.",
-    "tech": "A Flutter app could use the same menu served by a Cloudflare Worker. Blasto Spec could carry the team’s rule about the Reserve button into both apps. Blasto Vibe would show what the new app shares with the website and what it still needs."
+    "story": "Guests keep asking when the next Wagyu tasting is. Maya opens the original project. “Make us an iPhone and Android app. Show the next tasting, tonight’s menu and the same Reserve button.” Blasto Vibe already knows where the menu lives and which OpenTable link Jo checked. On the project screen, Maya sees the website, OpenTable and the Google listing together. They vibe code the app without typing the menu a second time.",
+    "tech": "The iPhone and Android apps could use the same menu as the website. Blasto Spec could carry the team’s rule about the Reserve button into both apps. Blasto Vibe would show what the new app shares with the website and what it still needs."
   },
   {
     "when": "Month four",
     "title": "Two phones. One test run.",
-    "story": "Jo likes the preview. “Can the staff try it before guests do?” Blasto Vibe suggests Codemagic, a service that builds iOS and Android apps in the cloud. It asks whether the restaurant already has an account. It offers to help her sign up. Jo reviews the cost and terms, then connects the account. She approves a private build. Maya tries it on an iPhone. The chef tries it on Android.",
-    "tech": "With signing and store accounts set up, Codemagic could build from GitHub and send test versions to TestFlight and Google Play internal testing. The restaurant would approve public releases separately. Blasto Vibe would show the names of the credentials each job needs. The AI would never see their values."
+    "story": "Jo likes the preview. “Can the staff try it before guests do?” Blasto Vibe suggests a build service that can turn the project into test apps for iPhone and Android. It asks whether the restaurant already has an account. It offers to help her sign up. Jo reviews the cost and terms, then connects the account. She approves a private build. Maya tries it on an iPhone. The chef tries it on Android.",
+    "tech": "With signing and store accounts set up, the build service could use the code in GitHub and send test versions to TestFlight and Google Play internal testing. The restaurant would approve public releases separately. Blasto Vibe would show the names of the credentials each job needs. The AI would never see their values."
   },
   {
     "when": "One year later",

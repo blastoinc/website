@@ -9,7 +9,7 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 - `/pulse/` (`pulse.blasto`) · Blasto Pulse & `pulse-mobile`
 - `/vibe/` (`vibe.blasto`) · Blasto Vibe & `vibe-mobile`
 - `/bots/` (`bots.blasto`) · Blasto Bots & `bots-mobile`
-- `/core/` (`core.blasto`) · Blasto Core orchestration, worker fleet, storage, Cloudflare Email
+- `/core/` (`core.blasto`) · Blasto Core model choice, recovery and account email
 - `/blasto/` (`blasto.blasto`) · Blasto programming language, specs, benchmarks & live WASM demos
 - `/pricing/` (`pricing.blasto`) · 3-product plans, bundles, and trials
 - `/es/...` · Spanish version of every page. `i18n/site.mjs` renders it from the English asset. The path alone selects the language, and `?lang=` redirects to the matching path. Write internal links without `/es`. The Worker adds it.
@@ -33,13 +33,15 @@ Keep `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` synchronize
 
 ## Customer installation
 
-Customers install the whole stack with the separate installer in `blastoinc/stack-installer`, as a GUI or a CLI, on Cloudflare or on-premise. They sign in through the browser and need to know at most their domain. The installer handles licenses, keys and the database. Blasto Node installs compute and the AI worker, also as a GUI or a CLI. Never ask customers to paste keys, and never host the installer GUI on this website. Keep [docs/INSTALL.md](docs/INSTALL.md), deployment.blasto and both catalogs aligned.
+Customers install the whole stack with the separate installer in `blastoinc/stack-installer`, as a GUI or a CLI, on Cloudflare or on-premise. They sign in through the browser and need to know at most their domain. The installer handles licenses, keys and the database. Blasto Node installs compute and the AI worker, also as a GUI or a CLI. Never ask customers to paste keys, and never host the installer GUI on this website. Keep [docs/INSTALL.md](docs/INSTALL.md) in step with the installer. The website shows only the short note in deployment.blasto.
 
 ## Deployment and licensing
 
-Keep deployment.blasto and both catalogs aligned with spec/deployment.blastospec
-for Cloudflare Workers, Cloudflare-independent self-hosted Docker or Node.js
-on a VPS, AWS or Kubernetes, and one-click local install. Preserve strict
+Public pages describe what Blasto does for customers, never how the platform
+is built or hosted. Keep deployment.blasto and both catalogs aligned with
+spec/deployment.blastospec, which lists the terms to leave out. The open-source
+Blasto language may be discussed and linked anywhere. DEPLOYMENT.md lists the
+runtime checks for operators. Preserve strict
 Ed25519 license enforcement in all product runtimes. Never present
 `--no-worker` as a licensing exception. Keep Worker source map uploads
 disabled and signing keys outside the repository. Follow LICENSE.

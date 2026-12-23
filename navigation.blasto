@@ -36,7 +36,6 @@ export function site_footer(): string {
     return [`  <footer class="wrap">
     <a class="wordmark" href="/">Blasto Inc</a>
     `, menu(""), `
-    <a href="/cloudflare/">Cloudflare</a>
     <a href="/#waitlist">Request early access</a>
     <a href="/signup/">Have an invite code? Sign up</a>
     <a href="/contact/">Contact</a>

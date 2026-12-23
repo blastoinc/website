@@ -112,21 +112,21 @@ try {
   assert.ok(projects.includes('href="#walkthrough"'));
   assert.ok(projects.includes('href="#site-spec"'));
   const siteSpec = rendered.match(/<aside id="site-spec"[\s\S]*?<\/aside>/)[0];
-  for (const path of ["", "/tree/main/website", "/tree/main/website/spec"]) {
+  for (const path of ["", "/tree/main/spec/website"]) {
     assert.ok(siteSpec.includes('href="https://github.com/blastoinc/blasto' + path + '"'));
   }
-  assert.ok(asset("cloudflare/index.html").includes('href="https://github.com/blastoinc/blasto/blob/main/website/spec/greeting.json"'));
+  assert.ok(asset("cloudflare/index.html").includes('href="https://github.com/blastoinc/blasto/blob/main/spec/website/greeting.blastospec"'));
   assert.ok(readSite("spec/README.md").includes("cart.blastospec"));
   const cartSpec = blasto("spec", "check", join(root, "spec/cart.blastospec")).trim();
   assert.deepEqual(JSON.parse(cartSpec), { state: "valid", examples: 4 });
-  assert.deepEqual(JSON.parse(blasto("spec", "check", join(toolchain, "spec/room.json"),
+  assert.deepEqual(JSON.parse(blasto("spec", "check", join(toolchain, "spec/room.blastospec"),
     "--results", join(toolchain, "spec/room-results-v2.json"), "--target", "python")),
     { state: "examples-match", target: "python", examples: 2 });
   assert.ok(read("GOALS.md").includes("After Undo there should be four seats left."));
   const trip = JSON.parse(readSite("spec/tour.blastospec"));
   assert.ok(projects.includes("Three tickets. Four seats."));
-  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/website/spec/tour.json"'));
-  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/website/tour.blasto"'));
+  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/spec/website/tour.blastospec"'));
+  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/spec/website/tour.blasto"'));
   assert.ok(projects.includes("<legend>How many seats should the app reserve?</legend>"));
   assert.ok(projects.includes("The app counts paid tickets. Guides ride free. Pick a group to see who gets a seat."));
   assert.deepEqual([...projects.matchAll(/name="party" id="party-([a-z]+)"( checked)?>/g)]
@@ -195,15 +195,14 @@ try {
   assert.ok(projects.includes("Blasto Vibe") && projects.includes('href="/vibe/"'));
   assert.match(projects, /bring your own AI/i);
   const vibe = projects.slice(projects.indexOf('id="vibe"'));
-  for (const phrase of ["your own account", "Deploy to Cloudflare", "Docker"]) {
-    assert.ok(vibe.includes(phrase) && read("GOALS.md").includes(phrase), phrase);
-  }
+  assert.ok(vibe.includes("your own account") && read("GOALS.md").includes("your own account"));
+  assert.doesNotMatch(vibe, /Cloudflare|Codemagic|Docker/, "The Vibe example names no providers");
   // The selector uses the same invented restaurant tasks as the offline rehearsal.
   const tasks = [...vibe.matchAll(/<div class="vibe-task"><strong>([^<]+)<\/strong><span>([^<]+)<\/span>/g)];
   const { rehearse } = await import(pathToFileURL(join(toolchain, "ai/vibe.mjs")));
   const { dependencies } = rehearse("steakhouse").view;
-  assert.deepEqual(tasks.map(row => row.slice(1)), dependencies.map(row =>
-    [row.task, row.service + " · " + (row.status === "connected" ? "Connected" : "Suggested")]));
+  assert.deepEqual(tasks.map(([, task, service]) => [task, service.split(" · ")[1]]), dependencies.map(row =>
+    [row.task, row.status === "connected" ? "Connected" : "Suggested"]));
   for (const { secretReferences } of dependencies) {
     for (const { label } of secretReferences) assert.ok(vibe.includes(label));
   }
@@ -256,7 +255,7 @@ try {
     assert.equal(header(html), header(rendered));
     assert.ok(html.includes('datetime="' + day + '"') && archive.includes('href="/blog/' + slug + '/"'));
   }
-  for (const text of ["Facebook group", "Cloudflare", "OpenTable", "Google Business Profile", "Flutter", "Codemagic", "TestFlight", "Google Play"]) {
+  for (const text of ["Facebook group", "OpenTable", "Google Business Profile", "TestFlight", "Google Play"]) {
     assert.ok(article.includes(text), "Missing service or milestone " + text);
   }
   assert.equal(article.match(/class="connection-demo"/g).length, 2);

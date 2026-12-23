@@ -1,53 +1,6 @@
-export function deployment_link(): string {
+export function install_note(): string {
     return `    <section class="product">
-      <h2>Where will you run Blasto?</h2>
-      <p>Install the whole Blasto stack on Cloudflare or your own server. The most you need to know is your domain.</p>
-      <a class="textlink" href="/cloudflare/#deployment">Compare deployment options</a>
-    </section>`;
-}
-
-export function deployment_options(): string {
-    return `    <section class="deployment projects" id="deployment">
-      <h2>Where will you run Blasto?</h2>
-      <p>The Blasto stack installer sets up every Blasto product together. It runs on your computer, in its own window or from the command line. The most you need to know is your domain.</p>
-      <p>Command Center is installed too, but you cannot sign in to it yet.</p>
-      <ol>
-        <li>
-          <div class="eyebrow"><small>01</small></div>
-          <h3>Sign in with your browser</h3>
-          <p>The installer takes care of your licenses and keys. You never need to paste a key.</p>
-        </li>
-        <li>
-          <div class="eyebrow"><small>02</small></div>
-          <h3>Choose where Blasto runs</h3>
-          <p>Pick Cloudflare or your own server, then enter your domain.</p>
-        </li>
-        <li>
-          <div class="eyebrow"><small>03</small></div>
-          <h3>Choose a database</h3>
-          <p>We recommend Hyperdrive with MySQL because it is more reliable. D1 is fine for many cases. If you are not sure, keep the recommended choice.</p>
-          <p>You can also use your own MySQL server. The installer asks for its address and sign-in details.</p>
-        </li>
-      </ol>
-      <div class="product">
-        <h3>Cloudflare Workers</h3>
-        <p>Serve teams around the world from Cloudflare’s global edge network. Run requests close to users without managing servers.</p>
-        <p>Your domain must already be active in your Cloudflare account.</p>
-        <p>On Cloudflare, PlanetScale provides the MySQL database that the installer creates. Cloudflare bills you for it every month until you delete the database.</p>
-      </div>
-      <div class="products">
-        <article class="product">
-          <h3>On-premise</h3>
-          <div class="deployment-preview" data-preview="self-hosted" aria-hidden="true">Your server → Your domain → HTTPS</div>
-          <p>Run Blasto on a computer or server you control. The installer sets up the database and HTTPS for you.</p>
-          <p>Install Docker Desktop first and open it once.</p>
-          <p>On your own server, D1 covers Blasto Core only. The other apps use MySQL on the server.</p>
-        </article>
-        <article class="product">
-          <h3>Add computers with Blasto Node</h3>
-          <div class="deployment-preview" data-preview="node" aria-hidden="true">Compute + AI worker</div>
-          <p>Blasto Node installs compute and the AI worker on each computer you want to use. Run it as a desktop app or from the command line.</p>
-        </article>
-      </div>
+      <h2>Install Blasto your way</h2>
+      <p>Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest.</p>
     </section>`;
 }

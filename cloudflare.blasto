@@ -1,11 +1,9 @@
-import { deployment_options } from "./deployment.blasto";
 import { page_header, site_footer } from "./navigation.blasto";
 
 // The build prints this page. Only the button asks a Cloudflare Worker for a greeting.
 function main(): void {
     console.log(cloudflare_page_start());
     console.log(live_demo());
-    console.log(deployment_options());
     console.log(greeting_source());
     console.log(guide());
     console.log(page_end());
@@ -104,7 +102,7 @@ test(greet(9) === "Good morning");
       <pre><code>{{ example }}</code></pre>
       <p>Blasto prints <code>{{ result }}</code>.</p>
 `),
-        `      <p><a href="https://github.com/blastoinc/blasto/blob/main/website/greeting.blasto">Full program and tests</a> · <a href="https://github.com/blastoinc/blasto/blob/main/website/public/cloudflare/guide.js">How JavaScript updates the page</a></p>
+        `      <p><a href="https://github.com/blastoinc/blasto">See the Blasto repository on GitHub</a></p>
     </details>`
     ].join("");
 }
@@ -141,13 +139,13 @@ function guide(): string {
         <article>`,
         place("01", "At build time", "GitHub Actions runs a Blasto program that writes this page as HTML. Cloudflare sends you the finished page when you visit."),
         `
-          <a href="https://github.com/blastoinc/blasto/blob/main/website/cloudflare.blasto">See this page in Blasto</a>
+          <a href="https://github.com/blastoinc/blasto">Explore Blasto on GitHub</a>
         </article>
         <article>`,
         place("02", "On a server", "A Cloudflare Worker reads the current hour in UTC. Blasto runs there as WebAssembly and chooses a greeting. JavaScript puts the reply on this page without reloading it."),
         `
-          <a href="https://github.com/blastoinc/blasto/blob/main/website/greeting.blasto">Read the greeting function</a>
-          <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/greeting.json">See the rules for greeting requests</a>
+          <a href="https://github.com/blastoinc/blasto">Browse the Blasto source code</a>
+          <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/greeting.blastospec">See the rules for greeting requests</a>
         </article>
         <article>`,
         place("03", "In your browser", "Try the cart on our homepage. Your browser runs a prebuilt WebAssembly program in a Web Worker. Change the quantity and your device calculates the new total."),

@@ -7,6 +7,7 @@ import { readPosts } from "./posts.mjs";
 import { localizedPage, spanishPage } from "./i18n/site.mjs";
 import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
+import { copy as signup } from "./public/signup/signup.js";
 
 const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "blasto", "pricing", "blog", "updates"];
 const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
@@ -87,27 +88,37 @@ for (const [path, page] of html) {
 }
 const mainContent = path => html.get(path).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
-assert.equal(deployment.version, 5);
+assert.equal(deployment.version, 6);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
-for (const path of deployment.comparison) {
+// Product pages say what Blasto does for customers, not how the platform is built.
+const platformTerm = new RegExp("(?<![\\p{L}\\p{N}])(?:" + deployment.platform_terms.map(term => term.replaceAll(".", "\\.")).join("|") +
+  ")(?![\\p{L}\\p{N}])", "iu");
+for (const [term, clean] of [["Install Docker Desktop first", "Install Blasto"], ["R2, S3 or GCS", "Three steps"], ["skip with --no-worker", "AI Worker Mode"]]) {
+  assert.match(term, platformTerm);
+  assert.doesNotMatch(clean, platformTerm);
+}
+const installNote = /<section class="product">\s*<h2>(?:Install Blasto your way|Instale Blasto a su manera)<\/h2>\s*<p>([^<]+)<\/p>\s*<\/section>/g;
+for (const path of new Set([...deployment.products, ...deployment.note, "/cloudflare/"])) {
   const content = mainContent(path);
-  assert.ok(content.includes('id="deployment"'), path);
-  for (const slot of ["node", "self-hosted"]) {
-    assert.ok(content.includes('data-preview="' + slot + '"'), path);
+  for (const [lang, view] of [["en", content], ["es", spanishPage(content)]]) {
+    const text = view.replace(/<svg\b[\s\S]*?<\/svg>/g, "");
+    assert.doesNotMatch(text, platformTerm, path + " " + lang);
+    const notes = [...text.matchAll(installNote)].map(match => match[1]);
+    assert.deepEqual(notes, !deployment.note.includes(path) ? [] : [lang === "en"
+      ? "Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest."
+      : "Instale Blasto donde usted quiera. Inicie sesión en el navegador y el instalador se encarga del resto."], path + " " + lang);
+    if (path !== "/cloudflare/") assert.doesNotMatch(text, /Cloudflare/i, path + " " + lang);
   }
-  for (const page of [content, spanishPage(content)]) {
-    const section = page.match(/<section class="deployment[\s\S]*?<\/section>/)[0];
-    for (const term of ["Cloudflare Workers", "Hyperdrive", "MySQL", "D1", "HTTPS", "Blasto Node", "PlanetScale", "Docker Desktop", "Command Center"]) {
-      assert.ok(section.includes(term), path + " missing " + term);
-    }
-    // Customers sign in, enter a domain and may need Docker Desktop. Keep other operator settings in the repository docs.
-    assert.doesNotMatch(section, /--\w|\bAPI\b|\btokens?\b|Docker(?! Desktop)|localhost/i, path);
-  }
-  assert.ok(spanishPage(content).includes("Inicie sesión en el navegador"), path);
 }
-for (const path of deployment.summary) {
-  assert.ok(mainContent(path).includes('href="/cloudflare/#deployment"'), path);
+assert.doesNotMatch(JSON.stringify(signup), platformTerm);
+for (const [path, page] of html) {
+  assert.doesNotMatch(page, /id="deployment"|#deployment|href="[^"]*\/command-center\//, path);
+  assert.doesNotMatch(page.match(/<footer\b[\s\S]*?<\/footer>/)[0], /\/cloudflare\//, path);
 }
+// The language demo and the open-source project stay public.
+assert.ok(mainContent("/blasto/").includes('href="/cloudflare/"'));
+assert.ok(mainContent("/cloudflare/").includes('id="greet"'));
+for (const [path, page] of html) assert.ok(page.includes('href="https://github.com/blastoinc/blasto"'), path);
 
 const coreContent = mainContent("/core/");
 const safetyContent = mainContent("/core-safety/");
