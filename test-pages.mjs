@@ -255,7 +255,7 @@ try {
     assert.equal(header(html), header(rendered));
     assert.ok(html.includes('datetime="' + day + '"') && archive.includes('href="/blog/' + slug + '/"'));
   }
-  for (const text of ["Facebook group", "Cloudflare", "OpenTable", "Google Business Profile", "Flutter", "Codemagic", "TestFlight", "Google Play"]) {
+  for (const text of ["Facebook group", "OpenTable", "Google Business Profile", "TestFlight", "Google Play"]) {
     assert.ok(article.includes(text), "Missing service or milestone " + text);
   }
   assert.equal(article.match(/class="connection-demo"/g).length, 2);

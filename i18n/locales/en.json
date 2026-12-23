@@ -592,7 +592,7 @@
   "blog.ready": "Show Reserve. Guests can continue to OpenTable.",
   "blog.allow": "Allow this private test build. Public release still needs approval.",
   "blog.missing": "Keep the phone number. Jo hasn’t added a booking link.",
-  "blog.wait": "Wait for Jo to connect a Codemagic account.",
+  "blog.wait": "Wait for Jo to connect a build service account.",
   "blog.pending": "Keep the phone number until Jo checks the link.",
   "blog.approval": "The account is ready. Wait for Jo to approve this build.",
   "waitlist.request": "Request early access",

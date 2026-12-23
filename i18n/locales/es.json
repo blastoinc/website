@@ -592,7 +592,7 @@
   "blog.ready": "Muestre el botón Reservar. Los clientes pueden continuar en OpenTable.",
   "blog.allow": "Permita esta compilación de prueba privada. La publicación aún requiere aprobación.",
   "blog.missing": "Mantenga el número de teléfono. Jo aún no ha añadido un enlace de reserva.",
-  "blog.wait": "Espere a que Jo conecte una cuenta de Codemagic.",
+  "blog.wait": "Espere a que Jo conecte una cuenta del servicio de compilación.",
   "blog.pending": "Mantenga el número de teléfono hasta que Jo compruebe el enlace.",
   "blog.approval": "La cuenta está lista. Espere a que Jo apruebe esta compilación.",
   "waitlist.request": "Solicite acceso anticipado",
