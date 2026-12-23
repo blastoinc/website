@@ -30,6 +30,15 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 
 Keep `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` synchronized with the bilingual signup module. Keep credentials and prices server-side in the billing integration. Verify `/api/billing/*`, `/api/signup/*` and `/api/webhooks/stripe` with `node test-signup.mjs`. Follow [Stripe signup](docs/STRIPE_SIGNUP.md) for direct trial provisioning and signed Checkout fulfillment.
 
+## Deployment and licensing
+
+Keep deployment.blasto and both catalogs aligned with spec/deployment.json
+for Cloudflare Workers, Cloudflare-independent self-hosted Docker or Node.js
+on a VPS, AWS or Kubernetes, and one-click local install. Preserve strict
+Ed25519 license enforcement in all product runtimes. Never present
+`--no-worker` as a licensing exception. Keep Worker source map uploads
+disabled and signing keys outside the repository. Follow LICENSE.
+
 ## Invite-only access
 
 Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holders use `/signup/` with an optional plan query. Existing trial and Stripe routes remain available. Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries.

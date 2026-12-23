@@ -1,9 +1,11 @@
+import { deployment_options } from "./deployment.blasto";
 import { page_header, site_footer } from "./navigation.blasto";
 
 // The build prints this page. Only the button asks a Cloudflare Worker for a greeting.
 function main(): void {
     console.log(cloudflare_page_start());
     console.log(live_demo());
+    console.log(deployment_options());
     console.log(greeting_source());
     console.log(guide());
     console.log(page_end());

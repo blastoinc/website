@@ -1,3 +1,4 @@
+import { deployment_options } from "./deployment.blasto";
 import { page_start, site_footer, card, waitlist } from "./navigation.blasto";
 
 function content(): string {
@@ -36,7 +37,9 @@ function content(): string {
         `</div>
       <div class="actions"><a class="button primary" href="/blasto/#projects">Try the seat rule →</a><a class="button outline" href="/blasto/#examples">Run live demos</a></div>
     </section>
-`, waitlist(), `  </main>`].join("");
+`, deployment_options(), `
+`, waitlist(), `
+  </main>`].join("");
 }
 
 test(content().includes("/blasto/#projects") === true);

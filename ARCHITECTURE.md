@@ -33,4 +33,22 @@ Keep complete Blasto text nodes in sync with the unique English values in `i18n/
 
 The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` use signup-form.blasto and external bilingual assets. The Worker serves `/api/billing/plans`, `/api/billing/portal` and `/api/signup/{trial,checkout,status}`. No-card trials provision directly with Blasto Admin. Stripe fulfillment requires signed events at `/api/webhooks/stripe`. See [configuration and state boundaries](docs/STRIPE_SIGNUP.md).
 
+## Deployment comparison
+
+[deployment.blasto](deployment.blasto) renders the full comparison on Home,
+Core, Node and the Cloudflare guide. Pricing, Pulse, Vibe and Bots use its
+summary link. Replace the decorative self-hosted and local preview contents
+with reviewed assets under public. Remove aria-hidden and localize alt text
+if the screenshots convey additional information.
+
+Cloudflare Workers serve the global edge path. Self-hosted Docker or Node.js
+on a VPS, AWS or Kubernetes uses independent database, file and SMTP adapters
+without Cloudflare. One-click local install uses loopback HTTP or Caddy HTTPS
+and registers a local worker unless given `--no-worker`.
+
+Each product runtime enforces strict Ed25519 verification of signed commercial
+entitlements before enabling licensed operations. Fail closed on verification
+or entitlement errors. The marketing pages and checkout redirects cannot
+authorize product access. See [deployment checks](DEPLOYMENT.md).
+
 Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries. See [invite configuration](docs/SETUP.md#invite-only-signup).

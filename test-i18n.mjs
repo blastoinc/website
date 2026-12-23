@@ -20,7 +20,10 @@ const [en, es] = SUPPORTED_LANGUAGES.map(lang => JSON.parse(read("i18n/locales/"
 assert.deepEqual(Object.keys(en).sort(), Object.keys(es).sort());
 const placeholders = text => (text.match(/{{\s*[\w.]+\s*}}|{\s*[\w.]+\s*}/g) ?? []).sort();
 for (const key of Object.keys(en)) {
-  for (const catalog of [en, es]) assert.ok(catalog[key].trim(), key);
+  for (const catalog of [en, es]) {
+    assert.ok(catalog[key].trim(), key);
+    assert.doesNotMatch(catalog[key], /\u2014/u, key);
+  }
   assert.deepEqual(placeholders(en[key]), placeholders(es[key]), key);
 }
 assert.equal(new Set(Object.values(en)).size, Object.keys(en).length, "Ambiguous Blasto fallback text");
@@ -93,7 +96,7 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
 // Every translatable text node and card argument on the product pages must
 // resolve, even when a contributor changes the English fallback in Blasto.
 const known = new Set(Object.values(en));
-for (const file of ["home", "pulse", "vibe", "bots", "core", "node", "pricing"]) {
+for (const file of ["home", "pulse", "vibe", "bots", "core", "node", "pricing", "deployment"]) {
   const source = read(file + ".blasto");
   const check = text => {
     text = text.trim().replaceAll("&amp;", "&");

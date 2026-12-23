@@ -34,6 +34,15 @@ Pushes and pull requests run the same checks in GitHub Actions. Keep authored as
 
 Start a no-card trial at `/trial/` or subscribe at `/signup/`. Checkout returns to `/signup/success/` or `/signup/cancel/`. See [Stripe signup](docs/STRIPE_SIGNUP.md) for the billing, signup and webhook APIs, preview modes and production configuration.
 
+## Where Blasto runs
+
+Compare Cloudflare Workers at the global edge, self-hosted Docker or Node.js
+on a VPS, AWS or Kubernetes without Cloudflare, and one-click local install
+with an optional worker. See [deployment options](DEPLOYMENT.md#product-deployment-options)
+and the [BlastoSpec v5 contract](spec/deployment.json). All three product
+paths require strict Ed25519 license verification. This private website is
+covered by the [commercial license](LICENSE).
+
 ## Invite-only access
 
 Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holders use `/signup/` with an optional plan query. Existing trial and Stripe routes remain available. Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries.

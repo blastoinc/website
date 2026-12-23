@@ -1,3 +1,4 @@
+import { deployment_link } from "./deployment.blasto";
 import { page_start, site_footer, card } from "./navigation.blasto";
 
 function content(): string {
@@ -15,6 +16,7 @@ function content(): string {
     </div>
     <p class="mobile-note">Review new signals on the go with the Blasto Pulse Flutter app for iOS and Android.</p>
     `, card("/vibe/", "Next step", "Vibe", "Send the worksheet to Blasto Vibe in one click to start a project with the evidence attached."), `
+`, deployment_link(), `
   </main>`].join("");
 }
 

@@ -1,3 +1,4 @@
+import { deployment_options } from "./deployment.blasto";
 import { page_start, site_footer, card } from "./navigation.blasto";
 
 function content(): string {
@@ -13,8 +14,9 @@ function content(): string {
       <section class="product"><h2>Recover interrupted work</h2><p>Sync state checkpoints for recovery. Automatic rolling updates refresh workers in batches, including regular tools and AI CLIs.</p></section>
       `, card("/node/", "Included free with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or isolated jobs on your computer."), `
       <section class="product"><h2>Choose your storage</h2><p>Use Durable Objects, D1 or Hyperdrive for data. Plug in R2, S3, Azure Blob, GCS or local object storage.</p></section>
-      <section class="product"><h2>Manage account email</h2><p>Use Cloudflare Email for welcome messages, verification, password resets, security alerts and invites.</p></section>
+      <section class="product"><h2>Manage account email</h2><p>Use Cloudflare Email or your own SMTP server for welcome messages, verification, password resets, security alerts and invites.</p></section>
     </div>
+`, deployment_options(), `
   </main>`].join("");
 }
 

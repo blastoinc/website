@@ -1,3 +1,4 @@
+import { deployment_link } from "./deployment.blasto";
 import { page_start, site_footer, card } from "./navigation.blasto";
 
 function content(): string {
@@ -11,10 +12,11 @@ function content(): string {
     <div class="products">
       <section class="product"><h2>See who did what</h2><p>Bots post attributed activity in Vibe and mark individual items. Switch on the optional system-wide bot view to see work across spaces.</p></section>
       <section class="product"><h2>Take the controls</h2><p>Watch a live browser as a bot tests a booking. Take over to choose a departure, then hand the task back.</p></section>
-      <section class="product"><h2>Stay in the conversation</h2><p>Use voice mode to talk through a task. Cloudflare Email notifications let you know when a decision needs your attention.</p></section>
+      <section class="product"><h2>Stay in the conversation</h2><p>Use voice mode to talk through a task. Email notifications let you know when a decision needs your attention.</p></section>
     </div>
     <p class="mobile-note">Join a voice conversation on the go with the Blasto Bots Flutter app for iOS and Android.</p>
     `, card("/core/", "Next step", "Core", "See how Blasto Core keeps worker sessions separate."), `
+`, deployment_link(), `
   </main>`].join("");
 }
 

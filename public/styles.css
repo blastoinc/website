@@ -325,6 +325,17 @@ a.product:hover{border-color:var(--accent)}
 .languages{font-size:14px;white-space:nowrap;color:var(--muted)}
 html:lang(en) .languages [lang=en],html:lang(es) .languages [lang=es]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}
 
+.deployment{margin:48px 0;scroll-margin-top:24px;overflow-wrap:anywhere}
+.deployment>h2{margin-bottom:20px}
+.deployment p+p{margin-top:1em}
+.deployment-preview{
+  display:grid;place-items:center;min-height:9rem;margin:20px 0;padding:16px;
+  border:1px solid var(--line);border-radius:10px;text-align:center;
+  background:linear-gradient(135deg,#ff976a24,transparent),var(--surface);
+  font:600 14px/1.5 var(--mono)
+}
+.deployment-preview[data-preview="local"]{background:linear-gradient(135deg,#46b79b24,transparent),var(--surface)}
+
 #waitlist{grid-column:1/-1;background:var(--code);color:#fffefa;border-radius:14px;padding:clamp(22px,4vw,52px);margin-bottom:40px;scroll-margin-top:20px}
 #waitlist p{color:#dcddd5;margin-top:12px}
 #waitlist form{display:grid;gap:18px;margin-top:24px;max-width:760px}
