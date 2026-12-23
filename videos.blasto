@@ -1,0 +1,44 @@
+import { page_start, site_footer, video_player } from "./navigation.blasto";
+
+function film(name: string, title: string, lang: string, language: string): string {
+    return [`      <figure class="film">
+        `, video_player(name, [title, " · ", language].join(""), lang), `
+        <figcaption><span>`, html.escape(title), `</span></figcaption>
+      </figure>
+`].join("");
+}
+
+// Each language keeps its own cuts here, whichever language the page is in.
+function group(lang: string, language: string, suffix: string): string {
+    return [`    <section class="block">
+      <h2 lang="`, lang, `">`, language, `</h2>
+      <div class="film-grid">
+`,
+        film(["blasto-inc-short", suffix].join(""), "Blasto Inc", lang, language),
+        film(["blasto-pulse", suffix].join(""), "Blasto Pulse", lang, language),
+        film(["blasto-vibe", suffix].join(""), "Blasto Vibe", lang, language),
+        film(["blasto-bots", suffix].join(""), "Blasto Bots", lang, language),
+        film(["blasto-node", suffix].join(""), "Blasto Node", lang, language),
+        film(["blasto-command-center", suffix].join(""), "Command Center", lang, language),
+        `      </div>
+    </section>
+`].join("");
+}
+
+function content(): string {
+    return [`    <section class="intro">
+      <h1>Videos</h1>
+      <p>Watch short videos about Blasto products in English and Spanish.</p>
+    </section>
+`, group("en", "English", "-20261222"), group("es", "Español", "-es-20261222"), `  </main>`].join("");
+}
+
+test(content().includes("https://videos.blasto.dev/blasto-command-center-20261222.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-command-center-es-20261222.mp4") === true);
+test(content().includes(`srclang="es" label="Español" src="/videos/blasto-vibe-es-20261222.vtt"`) === true);
+
+function main(): void {
+    console.log(page_start("videos", "/videos/", "Videos · Blasto Inc", "Watch short videos about Blasto products in English and Spanish."));
+    console.log(content());
+    console.log(site_footer());
+}

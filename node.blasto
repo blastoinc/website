@@ -1,5 +1,5 @@
 import { deployment_options } from "./deployment.blasto";
-import { page_start, site_footer } from "./navigation.blasto";
+import { page_start, site_footer, video_player } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="hero">
@@ -24,6 +24,9 @@ function content(): string {
         <small>Live activity preview</small>
       </div>
     </section>
+    <figure class="film">
+        `, video_player("blasto-node-20261222", "Blasto Node", "en"), `
+    </figure>
     <div class="products">
       <section class="product">
         <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
@@ -85,6 +88,7 @@ function content(): string {
 test(content().includes("AI Worker Mode") === true);
 test(content().includes("Regular Compute Node") === true);
 test(content().includes("/signup/?plan=complete") === true);
+test(content().includes("https://videos.blasto.dev/blasto-node-20261222.mp4") === true);
 
 function main(): void {
     console.log(page_start("node", "/node/", "Blasto Node · Included free with Blasto Core", "Blasto Node is a free desktop app included with Blasto Core. Run AI models or jobs on your computer. The installer guides you through setup without a terminal."));

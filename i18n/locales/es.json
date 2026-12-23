@@ -601,5 +601,10 @@
   "waitlist.error": "No pudimos confirmar su solicitud. Compruebe su conexión y vuelva a intentarlo.",
   "waitlist.invalid": "Revise su nombre y su dirección de correo electrónico.",
   "waitlist.method": "Envíe su solicitud mediante POST.",
-  "waitlist.js": "Active JavaScript para unirse a la lista de espera."
+  "waitlist.js": "Active JavaScript para unirse a la lista de espera.",
+  "videos.meet": "Conozca Blasto Inc",
+  "videos.nav": "Vídeos",
+  "videos.title": "Vídeos · Blasto Inc",
+  "videos.summary": "Vea vídeos breves sobre los productos de Blasto en inglés y español.",
+  "videos.commandCenter": "Command Center"
 }

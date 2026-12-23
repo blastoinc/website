@@ -4,13 +4,14 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 
 | URL | Blasto source | Input |
 | --- | --- | --- |
-| `/` | home.blasto | Ecosystem overview and local film |
+| `/` | home.blasto | Ecosystem overview and short promo |
 | `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/pricing/` | Matching root filename | Product details and plan coverage |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
 | `/blog/`, `/blog/the-last-table/` | blog.blasto | Post summaries and reviewed D1 export |
 | `/blog/<slug>/` | post.blasto | Dated JSON in blog/posts |
 | `/updates/`, `/updates/YYYY-MM-DD/`, `/updates/feed.xml` | updates.blasto | updates.json |
 | `/cloudflare/`, `/contact/` | cloudflare.blasto, contact.blasto | Static guides |
+| `/videos/` | videos.blasto | English and Spanish cuts. MP4s on videos.blasto.dev, posters and captions in public/videos |
 | Unknown paths | missing.blasto | public/404.html |
 | `/api/greeting` | greeting.blasto | Worker UTC hour |
 

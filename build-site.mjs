@@ -41,6 +41,7 @@ for (const [file, destination] of [
   ["contact.blasto", "contact/index.html"],
   ["missing.blasto", "404.html"],
   ["cloudflare.blasto", "cloudflare/index.html"],
+  ["videos.blasto", "videos/index.html"],
 ]) {
   const html = execFileSync(compiler, ["run", file], {
     cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 256 * 1024,

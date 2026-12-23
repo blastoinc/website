@@ -1,5 +1,5 @@
 import { deployment_link } from "./deployment.blasto";
-import { page_start, site_footer, card } from "./navigation.blasto";
+import { page_start, site_footer, card, video_player } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="intro">
@@ -9,6 +9,9 @@ function content(): string {
       <div class="actions"><a class="button primary" href="/#waitlist">Request early access</a><a class="button outline" href="/signup/?plan=bots">Have an invite code? Sign up</a><a href="/pricing/">Compare plans</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
+    <figure class="film">
+        `, video_player("blasto-bots-20261222", "Blasto Bots", "en"), `
+    </figure>
     <div class="products">
       <section class="product"><h2>See who did what</h2><p>Bots post attributed activity in Vibe and mark individual items. Switch on the optional system-wide bot view to see work across spaces.</p></section>
       <section class="product"><h2>Take the controls</h2><p>Watch a live browser as a bot tests a booking. Take over to choose a departure, then hand the task back.</p></section>
@@ -21,6 +24,7 @@ function content(): string {
 }
 
 test(content().includes("See who did what") === true);
+test(content().includes("https://videos.blasto.dev/blasto-bots-20261222.mp4") === true);
 
 function main(): void {
     console.log(page_start("bots", "/bots/", "Blasto Bots · Blasto Inc", "Keep private tasks in a personal space. Invite people and bots to a shared space for work that needs a second pair of eyes."));

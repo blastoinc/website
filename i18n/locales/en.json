@@ -601,5 +601,10 @@
   "waitlist.error": "We could not confirm your request. Check your connection and try again.",
   "waitlist.invalid": "Check your name and email address.",
   "waitlist.method": "Submit your request using POST.",
-  "waitlist.js": "Enable JavaScript to join the waitlist."
+  "waitlist.js": "Enable JavaScript to join the waitlist.",
+  "videos.meet": "Meet Blasto Inc",
+  "videos.nav": "Videos",
+  "videos.title": "Videos · Blasto Inc",
+  "videos.summary": "Watch short videos about Blasto products in English and Spanish.",
+  "videos.commandCenter": "Command Center"
 }
