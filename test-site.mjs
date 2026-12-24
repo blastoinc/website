@@ -148,7 +148,7 @@ for (const href of ["/core/", "/#waitlist", "/signup/?plan=complete", "/pricing/
   assert.ok(nodeContent.includes('href="' + href + '"'), href);
 }
 
-// Every player is click-to-play, with a local poster and matching captions.
+// Every player is click-to-play, with a poster and matching captions.
 function checkVideos(page, files) {
   const players = page.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
   assert.equal(players.length, files.length);
@@ -162,6 +162,21 @@ function checkVideos(page, files) {
     }
   });
 }
+function checkProductVideo(page, file) {
+  const players = page.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
+  const player = players.find(item => item.includes(file + ".mp4"));
+  assert.ok(player, file);
+  assert.match(player, /preload="metadata"/);
+  assert.match(player, /controls/);
+  assert.match(player, /playsinline/);
+  assert.match(player, /crossorigin="anonymous"/);
+  assert.doesNotMatch(player, /autoplay/);
+  for (const text of ['poster="https://videos.blasto.dev/' + file + '.jpg"',
+    '<source src="https://videos.blasto.dev/' + file + '.mp4" type="video/mp4">',
+    '<track kind="captions" src="https://videos.blasto.dev/' + file + '.vtt" srclang="en" label="English" default>']) {
+    assert.ok(player.includes(text), text);
+  }
+}
 const cuts = [
   { file: "blasto-inc-short-v2-20261223", hosted: false },
   { file: "blasto-inc-medium-v2-20261223", hosted: false },
@@ -172,8 +187,35 @@ for (const [path, page] of html) {
   const english = localizedPage(page, path, "en");
   const spanish = localizedPage(page, path, "es");
   const featured = path === "/" || path === "/videos/";
-  checkVideos(english, featured ? [cuts[0].file] : []);
-  checkVideos(spanish, featured ? [cuts[0].file] : []);
+  const productFilms = {
+    "/vibe/": "blasto-product-vibe-v3-20261223",
+    "/bots/": "blasto-product-bots-v3-20261223",
+    "/pulse/": "blasto-product-pulse-v3-20261223",
+    "/core/": "blasto-product-core-v3-20261223",
+    "/node/": "blasto-product-node-v3-20261223"
+  };
+  if (featured) {
+    for (const view of [english, spanish]) {
+      const featuredPlayer = (view.match(/<video\b[\s\S]*?<\/video>/g) ?? [])[0] ?? "";
+      checkVideos(featuredPlayer, [cuts[0].file]);
+    }
+  } else if (productFilms[path]) {
+    assert.equal((english.match(/<video\b/g) ?? []).length, 1, path);
+    checkProductVideo(english, productFilms[path]);
+    checkProductVideo(spanish, productFilms[path]);
+    assert.ok(english.includes('href="/videos/"'), path);
+    assert.ok(spanish.includes('href="/es/videos/"'), path);
+  } else {
+    checkVideos(english, []);
+    checkVideos(spanish, []);
+  }
+  if (path === "/") {
+    checkProductVideo(english, "blasto-product-command-center-v3-20261223");
+    checkProductVideo(spanish, "blasto-product-command-center-v3-20261223");
+    assert.ok(english.includes('id="command-center"'));
+    assert.ok(english.includes('href="/videos/"'));
+    assert.ok(spanish.includes('href="/es/videos/"'));
+  }
   if (!featured) continue;
   assert.match(english, /role="tablist"/);
   assert.equal((english.match(/role="tab"/g) ?? []).length, 4);
@@ -305,6 +347,29 @@ assert.equal((videosPage.match(/data-start="/g) ?? []).length, 8);
 for (const start of ["0", "80", "183", "290", "386", "472", "560", "670"]) {
   assert.ok(videosPage.includes('data-start="' + start + '"'), start);
 }
+assert.equal((videosPage.match(/class="film-card"/g) ?? []).length, 11);
+assert.ok(videosPage.includes('id="film-search"'));
+assert.ok(videosPage.includes('id="film-modal"'));
+assert.ok(videosPage.includes('id="film-modal-player"'));
+for (const topic of ["all", "start", "build", "operations", "infra"]) {
+  assert.ok(videosPage.includes('data-topic="' + topic + '"'), topic);
+}
+for (const file of [
+  "blasto-product-vibe-v3-20261223", "blasto-product-bots-v3-20261223", "blasto-product-pulse-v3-20261223",
+  "blasto-product-command-center-v3-20261223", "blasto-product-core-v3-20261223",
+  "blasto-product-node-v3-20261223", "blasto-product-admin-v3-20261223"
+]) {
+  assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".mp4"), file);
+  assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".jpg"), file);
+  assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".vtt"), file);
+}
+const catalogScript = readFileSync(join(root, "public/videos.js"), "utf8");
+for (const text of ["film-catalog", "film-search", "showModal", "crossorigin", "srclang"]) {
+  assert.ok(catalogScript.includes(text), text);
+}
+assert.doesNotMatch(localizedPage(videosPage, "/videos/", "es"), /\u2014/u);
+assert.ok(localizedPage(videosPage, "/videos/", "es").includes("Recorridos"));
+assert.ok(localizedPage(videosPage, "/videos/", "es").includes("Empiece aquí"));
 
 // Vibe and Bots lead the homepage in both languages, straight after the promo.
 for (const [lang, page] of [["en", mainContent("/")], ["es", localizedPage(mainContent("/"), "/", "es")]]) {

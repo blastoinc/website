@@ -1,10 +1,10 @@
 {
   "version": 1,
   "operation": "website.videos.player.v1",
-  "revision": 3,
-  "purpose": "Let visitors watch the four English Blasto Inc videos on the homepage and /videos/, with captions, a length switcher, shareable video hashes and chapter seeking on the deep dive.",
-  "routes": ["/", "/es/", "/videos/", "/es/videos/"],
-  "screens": ["index.html", "videos/index.html", "404.html"],
+  "revision": 4,
+  "purpose": "Let visitors watch the four English Blasto Inc videos on the homepage and /videos/, with captions, a length switcher, shareable video hashes, chapter seeking on the deep dive, per-product walkthroughs and a categorized catalog on /videos/.",
+  "routes": ["/", "/es/", "/vibe/", "/es/vibe/", "/bots/", "/es/bots/", "/pulse/", "/es/pulse/", "/core/", "/es/core/", "/node/", "/es/node/", "/videos/", "/es/videos/"],
+  "screens": ["index.html", "vibe/index.html", "bots/index.html", "pulse/index.html", "core/index.html", "node/index.html", "videos/index.html", "404.html"],
   "invariants": [
     "Show one HTML5 video player on / and /videos/. Default to the 58s Pitch. Never embed YouTube.",
     "Offer four length tabs: 58s Pitch, 2m 46s Overview, 5m 01s Walkthrough and 12m 09s Deep Dive.",
@@ -13,6 +13,9 @@
     "Open #short, #medium, #long or #extra-long, including the aliases #pitch, #overview, #walkthrough and #deep-dive, to select that tab and load its MP4, poster and captions. Matching is case-insensitive. Clicking a tab writes the canonical hash with history.replaceState. Listen for hashchange. On / and /es/, a recognized video hash scrolls to the player and respects prefers-reduced-motion.",
     "Place a waitlist button under the homepage player.",
     "On /videos/, list the eight deep-dive chapters. Choosing a chapter seeks that timestamp and plays.",
-    "Keep the length tabs keyboard accessible with tab roles. Localize the visible labels in English and formal Spanish."
+    "Keep the length tabs keyboard accessible with tab roles. Localize the visible labels in English and formal Spanish.",
+    "On /vibe/, /bots/, /pulse/, /core/, /node/ and the Command Center section on /, embed the matching product walkthrough with poster, MP4 and English captions from https://videos.blasto.dev/, preload metadata, controls, playsinline and crossorigin anonymous. Show a runtime badge, a section heading and a link to /videos/.",
+    "Keep the current Blasto Inc videos and product walkthroughs in English, including on Spanish pages.",
+    "Below the featured player on /videos/, show a categorized walkthrough catalog with topic filters, live search, poster cards and a modal player that keeps crossorigin anonymous and English captions."
   ]
 }

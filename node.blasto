@@ -1,5 +1,5 @@
 import { install_note, storage_note } from "./deployment.blasto";
-import { page_start, site_footer } from "./navigation.blasto";
+import { page_start, site_footer, product_film } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="hero">
@@ -24,6 +24,7 @@ function content(): string {
         <small>Live activity preview</small>
       </div>
     </section>
+`, product_film("blasto-product-node-v3-20261223", "See Blasto Node in action", "0:53", "Blasto Node walkthrough"), `
     <div class="products">
       <section class="product">
         <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
@@ -86,7 +87,9 @@ function content(): string {
 test(content().includes("AI Worker Mode") === true);
 test(content().includes("Regular Compute Node") === true);
 test(content().includes("/signup/?plan=complete") === true);
-test(content().includes("<video") === false);
+test(content().includes("https://videos.blasto.dev/blasto-product-node-v3-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-node-v3-20261223.vtt") === true);
+test(content().includes(`preload="metadata"`) === true);
 test(content().includes("Files can stay on your own computer out of the box") === true);
 
 function main(): void {

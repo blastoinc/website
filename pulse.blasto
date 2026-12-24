@@ -1,4 +1,4 @@
-import { page_start, site_footer, card } from "./navigation.blasto";
+import { page_start, site_footer, card, product_film } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="intro">
@@ -8,6 +8,7 @@ function content(): string {
       <div class="actions"><a class="button primary" href="/#waitlist">Request early access</a><a class="button outline" href="/signup/?plan=pulse">Have an invite code? Sign up</a><a href="/pricing/">Compare plans</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
+`, product_film("blasto-product-pulse-v3-20261223", "See Blasto Pulse in action", "1:36", "Blasto Pulse walkthrough"), `
     <div class="products">
       <section class="product"><h2>Read the Pulse Score</h2><p>Compare pain intensity, willingness to pay and the market gap. A frequent complaint with a good free workaround may be a poor bet.</p></section>
       <section class="product"><h2>Ask the Devil’s Advocate</h2><p>Stress-test the idea against competing explanations. Would clearer boarding instructions solve the problem without changing the app?</p></section>
@@ -19,7 +20,9 @@ function content(): string {
 }
 
 test(content().includes("Read the Pulse Score") === true);
-test(content().includes("<video") === false);
+test(content().includes("https://videos.blasto.dev/blasto-product-pulse-v3-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-pulse-v3-20261223.vtt") === true);
+test(content().includes(`preload="metadata"`) === true);
 
 function main(): void {
     console.log(page_start("pulse", "/pulse/", "Blasto Pulse · Blasto Inc", "Blasto Core powers AI discovery across real-world signals. Find out who feels the pain and whether they would pay for a fix."));

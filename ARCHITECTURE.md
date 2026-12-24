@@ -4,9 +4,9 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 
 | URL | Blasto source | Input |
 | --- | --- | --- |
-| `/` | home.blasto | Four-length Blasto Inc video player, then Vibe, Bots and the rest of the ecosystem. Screenshots in public/screenshots |
-| `/videos/` | videos.blasto | Same four-length player, plus chapter seeking on the 12m 09s deep dive |
-| `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/pricing/` | Matching root filename | Product details and plan coverage |
+| `/` | home.blasto | Four-length Blasto Inc video player, then Vibe, Bots and the rest of the ecosystem, plus the Command Center walkthrough. Screenshots in public/screenshots |
+| `/videos/` | videos.blasto | Same four-length player, chapter seeking on the 12m 09s deep dive, and a categorized walkthrough catalog |
+| `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/node/`, `/pricing/` | Matching root filename | Product details, plan coverage and the matching product walkthrough |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
 | `/blog/`, `/blog/the-last-table/` | blog.blasto | Post summaries and reviewed D1 export |
 | `/blog/<slug>/` | post.blasto | Dated JSON in blog/posts |
@@ -23,7 +23,7 @@ Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specifi
 - `paths.mjs` keeps site outputs separate from the public compiler checkout. `build-site.mjs` writes route indexes and the RSS feed. The optional `--blog-stdin` mode requires bytes matching the reviewed export.
 - `build-demos.mjs` compiles hello, gate and cart to WebAssembly and records the native answers. The browser uses `app.js` and `runner.js` to launch dedicated workers. Keep the restrictive worker policy in `public/_headers`.
 - `build-edge.mjs` checks the generated greeting route and keeps the Worker module under `generated/`, outside the static directory. The adapter in `edge.mjs` supplies server time and delegates billing to billing-api.mjs. It forwards remaining paths to the ASSETS binding.
-- `videos.blasto` builds `/videos/`. The four current MP4s stream from videos.blasto.dev. Short and Medium posters and English captions live in `public/videos`. Long and Extra Long posters and English captions load from videos.blasto.dev. The player uses `crossorigin="anonymous"` so those hosted caption tracks render. Hash links `#short`, `#medium`, `#long` and `#extra-long` select the matching tab.
+- `videos.blasto` builds `/videos/`. The four current MP4s stream from videos.blasto.dev. Short and Medium posters and English captions live in `public/videos`. Long and Extra Long posters and English captions load from videos.blasto.dev. The player uses `crossorigin="anonymous"` so those hosted caption tracks render. Hash links `#short`, `#medium`, `#long` and `#extra-long` select the matching tab. Product pages and the homepage Command Center section embed the matching walkthrough from videos.blasto.dev. `/videos/` also lists those walkthroughs in a categorized catalog.
 - When adding a page, add its Blasto tests, include it in the renderer and site checks, then update the shared navigation and live verification list. Store prices in the pricing page only once approved.
 
 ## Languages and publication dates

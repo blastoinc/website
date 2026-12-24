@@ -1,4 +1,71 @@
-import { page_start, site_footer, film_library, film_chapters } from "./navigation.blasto";
+import { page_start, site_footer, film_library, film_chapters, film_card } from "./navigation.blasto";
+
+function catalog(): string {
+    return [`    <section class="film-catalog" id="walkthroughs">
+      <h2>Walkthroughs</h2>
+      <p>Short videos grouped by topic. Filter by category or search by title.</p>
+      <div class="film-catalog-tools">
+        <label class="film-search">Search walkthroughs
+          <input type="search" id="film-search" autocomplete="off">
+        </label>
+        <div class="film-topics" role="group" aria-label="Browse by topic">
+          <button type="button" class="film-topic" data-topic="all" aria-pressed="true">All</button>
+          <button type="button" class="film-topic" data-topic="start" aria-pressed="false">Start Here</button>
+          <button type="button" class="film-topic" data-topic="build" aria-pressed="false">Build &amp; Ship</button>
+          <button type="button" class="film-topic" data-topic="operations" aria-pressed="false">AI Teammates &amp; Operations</button>
+          <button type="button" class="film-topic" data-topic="infra" aria-pressed="false">Infrastructure &amp; Deployment</button>
+        </div>
+      </div>
+      <div class="film-catalog-group" data-topic="start">
+        <h3>Start Here</h3>
+        <p>The fastest way to understand Blasto Inc.</p>
+        <div class="film-catalog-grid">
+        `, film_card("start", "0:58", "Start Here", "58s Pitch", "A short introduction to Blasto Inc, from finding a problem to shipping a fix with people and AI teammates.", "/videos/blasto-inc-short-v2-20261223.jpg", "https://videos.blasto.dev/blasto-inc-short-v2-20261223.mp4", "/videos/blasto-inc-short-v2-20261223.vtt"), `
+        `, film_card("start", "2:46", "Start Here", "2m 46s Overview", "A short overview of how Blasto Vibe, Blasto Bots, Blasto Pulse and Blasto Core work together.", "/videos/blasto-inc-medium-v2-20261223.jpg", "https://videos.blasto.dev/blasto-inc-medium-v2-20261223.mp4", "/videos/blasto-inc-medium-v2-20261223.vtt"), `
+        `, film_card("start", "5:01", "Start Here", "5m 01s Walkthrough", "A five-minute tour of the product flow, from finding a problem through daily work with people and bots.", "https://videos.blasto.dev/blasto-inc-long-v3-20261223.jpg", "https://videos.blasto.dev/blasto-inc-long-v3-20261223.mp4", "https://videos.blasto.dev/blasto-inc-long-v3-20261223.vtt"), `
+        `, film_card("start", "12:09", "Start Here", "12m 09s Deep Dive", "The full walkthrough, including Command Center, Blasto Node, Admin and how to join.", "https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.jpg", "https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.mp4", "https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.vtt"), `
+        </div>
+      </div>
+      <div class="film-catalog-group" data-topic="build">
+        <h3>Build &amp; Ship</h3>
+        <p>Plan, build and ship software with Blasto Vibe.</p>
+        <div class="film-catalog-grid">
+        `, film_card("build", "1:43", "Build & Ship", "Blasto Vibe", "Start from a Pulse finding or a new idea, plan the work, then build and review what ships.", "https://videos.blasto.dev/blasto-product-vibe-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-vibe-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-vibe-v3-20261223.vtt"), `
+        </div>
+      </div>
+      <div class="film-catalog-group" data-topic="operations">
+        <h3>AI Teammates &amp; Operations</h3>
+        <p>Work with AI teammates and keep daily operations moving.</p>
+        <div class="film-catalog-grid">
+        `, film_card("operations", "1:46", "AI Teammates & Operations", "Blasto Bots", "Give bots clear roles, work in private spaces or shared rooms, and take over a live browser when you need to.", "https://videos.blasto.dev/blasto-product-bots-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-bots-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-bots-v3-20261223.vtt"), `
+        `, film_card("operations", "1:36", "AI Teammates & Operations", "Blasto Pulse", "Describe a workflow pain point, review the evidence and Pulse Score, then decide whether the problem is worth solving.", "https://videos.blasto.dev/blasto-product-pulse-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-pulse-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-pulse-v3-20261223.vtt"), `
+        `, film_card("operations", "1:26", "AI Teammates & Operations", "Command Center", "See what needs you, ask in plain language and keep approvals and standards in one calm view.", "https://videos.blasto.dev/blasto-product-command-center-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-command-center-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-command-center-v3-20261223.vtt"), `
+        </div>
+      </div>
+      <div class="film-catalog-group" data-topic="infra">
+        <h3>Infrastructure &amp; Deployment</h3>
+        <p>Install Blasto and manage access for your team.</p>
+        <div class="film-catalog-grid">
+        `, film_card("infra", "0:34", "Infrastructure & Deployment", "Blasto Core", "Choose the models you want, keep work safe and up to date, and step in when a decision needs you.", "https://videos.blasto.dev/blasto-product-core-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-core-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-core-v3-20261223.vtt"), `
+        `, film_card("infra", "0:53", "Infrastructure & Deployment", "Blasto Node", "Included free with Blasto Core. Run AI models or Blasto programs on your own computer and sign in through the browser.", "https://videos.blasto.dev/blasto-product-node-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-node-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-node-v3-20261223.vtt"), `
+        `, film_card("infra", "1:50", "Infrastructure & Deployment", "Admin, Stack Installer & Hosting", "Install Blasto with the Stack Installer, sign in through the browser and manage access from Admin.", "https://videos.blasto.dev/blasto-product-admin-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-admin-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-admin-v3-20261223.vtt"), `
+        </div>
+      </div>
+      <p class="film-empty" hidden>Nothing matched that search. Try a broader word or show every topic.</p>
+      <dialog class="film-modal" id="film-modal" aria-labelledby="film-modal-title">
+        <div class="film-modal-bar">
+          <h2 id="film-modal-title">Walkthroughs</h2>
+          <button type="button" class="film-modal-close">Close video</button>
+        </div>
+        <figure class="film">
+          <video id="film-modal-player" controls playsinline preload="metadata" crossorigin="anonymous">
+            <track kind="captions" srclang="en" label="English" default>
+          </video>
+        </figure>
+      </dialog>
+    </section>
+`].join("");
+}
 
 function content(): string {
     return [`    <section class="intro">
@@ -8,7 +75,7 @@ function content(): string {
 `, film_library(film_chapters(), `
       <div class="actions">
         <a class="button primary" href="/#waitlist">Request early access</a>
-      </div>`), `
+      </div>`), catalog(), `
   </main>`].join("");
 }
 
@@ -25,6 +92,10 @@ test(content().includes(`data-captions="/videos/blasto-inc-medium-v2-20261223.vt
 test(content().includes(`data-start="670"`) === true);
 test(content().includes("12m 09s Deep Dive") === true);
 test(content().includes(`crossorigin="anonymous"`) === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-vibe-v3-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-admin-v3-20261223.mp4") === true);
+test(content().includes(`id="film-search"`) === true);
+test(content().includes("Infrastructure &amp; Deployment") === true);
 
 function main(): void {
     console.log(page_start("videos", "/videos/", "Videos · Blasto Inc", "Watch the Blasto Inc videos. Start with the short pitch, then open a longer overview, walkthrough or deep dive."));

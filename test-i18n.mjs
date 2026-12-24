@@ -106,12 +106,14 @@ for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "nod
   const source = read(file + ".blasto");
   const check = text => {
     text = text.trim().replaceAll("&amp;", "&");
-    if (!/[a-z]/i.test(text) || /^(?:Blasto(?: Inc| Pulse| Bots| Core| Vibe| Complete)?|(?:Pulse|Vibe|Bots|Core)(?: \+ (?:Vibe|Bots|Core))*)$/.test(text)) return;
+    if (!/[a-z]/i.test(text) || /^(?:Blasto(?: Inc| Pulse| Bots| Core| Vibe| Node| Complete)?|(?:Pulse|Vibe|Bots|Core|Node)(?: \+ (?:Vibe|Bots|Core))*)$/.test(text)) return;
     assert.ok(known.has(text), file + " missing translation for " + text);
   };
   for (const [, text] of source.matchAll(/>([^<`]+)</g)) check(text);
   for (const match of source.matchAll(/card\("[^"]+", "([^"]+)", "([^"]+)", "([^"]+)"\)/g)) match.slice(1).forEach(check);
   for (const match of source.matchAll(/screenshot\("[^"]+", "\d+", "\d+", "([^"]+)", "([^"]+)"\)/g)) match.slice(1).forEach(check);
+  for (const match of source.matchAll(/product_film\("[^"]+", "([^"]+)", "[^"]+", "([^"]+)"\)/g)) match.slice(1).forEach(check);
+  for (const match of source.matchAll(/film_card\("[^"]+", "[^"]+", "([^"]+)", "([^"]+)", "([^"]+)"/g)) match.slice(1).forEach(check);
 }
 for (const text of ["Video length", "58s Pitch", "2m 46s Overview", "5m 01s Walkthrough", "12m 09s Deep Dive", "Chapters",
   "The Big Picture: People and AI Teammates Across the Lifecycle",
@@ -121,7 +123,9 @@ for (const text of ["Video length", "58s Pitch", "2m 46s Overview", "5m 01s Walk
   "Command Center: Your Calm Chief of Staff",
   "Blasto Core & Blasto Node: The Engine & Your Worker Fleet",
   "Admin, Blasto Stack Installer & Flexible Hosting",
-  "Platforms, Localization & How to Join"]) {
+  "Platforms, Localization & How to Join",
+  "See all videos", "Walkthroughs", "Start Here", "Build & Ship",
+  "AI Teammates & Operations", "Infrastructure & Deployment"]) {
   assert.ok(known.has(text), "missing translation for " + text);
 }
 for (const item of JSON.parse(read("updates.json"))) {
@@ -254,6 +258,9 @@ for (const [path, name] of [["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", 
 const current = player("blasto-inc-short-v2-20261223");
 assert.equal(await visit("/", current), current);
 assert.equal(await visit("/videos/", current), current);
+const product = '<video controls playsinline preload="metadata" crossorigin="anonymous" poster="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.jpg"><source src="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.mp4" type="video/mp4"><track kind="captions" src="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.vtt" srclang="en" label="English" default></video>';
+assert.equal(await visit("/vibe/", product), product);
+assert.equal(await visit("/videos/", product), product);
 const hosted = '<button data-src="https://videos.blasto.dev/blasto-inc-long-v3-20261223.mp4" data-poster="https://videos.blasto.dev/blasto-inc-long-v3-20261223.jpg" data-captions="https://videos.blasto.dev/blasto-inc-long-v3-20261223.vtt"></button>';
 assert.equal(await visit("/", hosted), hosted);
 assert.equal(await visit("/videos/", hosted), hosted);
