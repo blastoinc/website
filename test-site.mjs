@@ -5,14 +5,14 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { root, compiler } from "./paths.mjs";
 import { readPosts } from "./posts.mjs";
-import { localizedPage, spanishPage } from "./i18n/site.mjs";
+import { localizedAsset, localizedPage, spanishPage } from "./i18n/site.mjs";
 import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 import { copy as signup } from "./public/signup/signup.js";
 
 const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "blasto", "pricing", "blog", "updates", "videos"];
 const paths = [...pages.map(name => name === "home" ? "/" : "/" + name + "/"), "/blasto/guide/"];
-for (const name of [...pages, "guide", "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
+for (const name of [...pages, "guide", "intake", "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
 }
 
@@ -35,7 +35,7 @@ for (const file of readdirSync(assets, { recursive: true })) {
 }
 const posts = readPosts(join(root, "blog/posts"));
 const updates = prepareUpdates(readFileSync(join(root, "updates.json"), "utf8"));
-for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signup/cancel/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
+for (const path of [...paths, "/blasto/intake/", "/signup/", "/trial/", "/signup/success/", "/signup/cancel/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
   ...posts.map(p => "/blog/" + p.slug + "/"), ...updates.map(u => "/updates/" + u.day + "/")]) {
   assert.ok(html.has(path), "Missing page " + path);
 }
@@ -143,6 +143,43 @@ for (const [path, page] of html) {
   }
 }
 const mainContent = path => html.get(path).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+const intakePath = "/blasto/intake/";
+const snippets = page => [...page.matchAll(/<pre id="(code-[\w-]+)" tabindex="0">([\s\S]*?)<\/pre>/g)].map(m => m.slice(1));
+assert.ok(readFileSync(join(assets, "llms.txt"), "utf8").includes(origin + intakePath));
+for (const lang of ["en", "es"]) {
+  const prefix = lang === "es" ? "/es" : "";
+  const url = origin + prefix + intakePath;
+  const response = await localizedAsset(new Request(url), {
+    fetch(request) {
+      assert.equal(request.url, origin + intakePath);
+      return new Response(html.get(intakePath), { headers: { "Content-Type": "text/html" } });
+    },
+  });
+  const page = await response.text();
+  assert.equal(response.status, 200);
+  assert.ok(page.includes('<link rel="canonical" href="' + url + '">'));
+  assert.doesNotMatch(page, /\u2014/u);
+  const catalog = JSON.parse(readFileSync(join(root, "i18n/locales", lang + ".json"), "utf8"));
+  for (const [key, text] of Object.entries(catalog)) {
+    if (key.startsWith("intake.")) assert.ok(page.includes(text), key);
+  }
+  const body = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  for (const path of ["/blasto/", "/blasto/guide/"]) {
+    assert.ok(body.includes('href="' + prefix + path + '"'));
+    assert.ok(localizedPage(mainContent(path), path, lang).includes('href="' + prefix + intakePath + '">' + catalog["intake.link"]));
+  }
+  for (const repo of ["blasto", "bugs", "integrations"]) {
+    assert.ok(body.includes('href="https://github.com/blastoinc/' + repo + '"'));
+  }
+  for (const text of ["scripts/oss_runner.mjs", "--issue", "--input", "--dry-run", "--force", "--open-pr",
+    "--agent-cmd", "--verify-cmd", "BLASTO_AGENT_CMD", "BLASTO_VERIFY_CMD", "uses: blastoinc/bugs@main",
+    "${{ secrets.AGENT_TOKEN }}", "agent-cmd:", "verify-cmd:", "open-pr:", "BLASTO_RECEIVER_URL",
+    "BLASTO_RECEIVER_TOKEN", "POST /api/intake/alerts", "POST /api/intake/bugs", "POST /api/intake/feature-requests"]) {
+    assert.ok(body.includes(text), text);
+  }
+  assert.deepEqual(snippets(body), snippets(html.get(intakePath)));
+  for (const [id] of snippets(body)) assert.ok(body.includes('data-copy="' + id + '"'));
+}
 const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
 assert.equal(deployment.version, 8);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);

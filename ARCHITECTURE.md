@@ -8,6 +8,7 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 | `/videos/` | videos.blasto | Same four-length player, chapter seeking on the 12m 09s deep dive, and a categorized walkthrough catalog |
 | `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/node/`, `/pricing/` | Matching root filename | Product details, plan coverage and the matching product walkthrough |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
+| `/blasto/intake/` | intake.blasto | Standalone bug and feature processing with open-source Blasto. |
 | `/blasto/guide/` | guide.blasto, guide-examples.blasto, data/blasto-reference.json | Language guide. `public/guide.js` runs the copy buttons and reference search. `scripts/sync-blasto-guide.mjs` refreshes the compiler catalog |
 | `/blasto/guide.md`, `/llms.txt` | Static Markdown and text in public | The same guide and a site index for AI agents |
 | `/blog/`, `/blog/the-last-table/` | blog.blasto | Post summaries and reviewed D1 export |

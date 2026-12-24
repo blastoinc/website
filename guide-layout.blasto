@@ -1,0 +1,26 @@
+import { site_footer } from "./navigation.blasto";
+
+// Each Copy button names the block it copies. public/guide.js shows the buttons.
+export function source_block(id: string, title: string, source: string): string {
+    const block = html.escape(id);
+    return [`<div class="pane-head">`, title, `<button type="button" data-copy="code-`, block, `" aria-live="polite" hidden>Copy</button></div>
+          <pre id="code-`, block, `" tabindex="0">`, html.escape(source), `</pre>`].join("");
+}
+
+export function terminal(id: string, source: string): string {
+    return [`        <div class="commands">
+          `, source_block(["run-", id].join(""), "<span>Terminal</span>", source), `
+        </div>
+`].join("");
+}
+
+// guide.js reads its two messages from the page so they follow the page language.
+export function guide_end(): string {
+    return [`      </div>
+    </div>
+    <span id="copy-done" hidden>Copied!</span>
+    <span id="copy-failed" hidden>Select and copy</span>
+    <script src="/guide.js" defer></script>
+  </main>
+`, site_footer()].join("");
+}

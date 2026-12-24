@@ -7,6 +7,7 @@ To write Blasto code, read the language guide in Markdown first. It has the synt
 ## Blasto language
 
 - [Language guide in Markdown](https://blasto.dev/blasto/guide.md): Types, functions, errors, tests, standard library, Workers, CLI and the complete compiler reference
+- [Open-source bug and feature processing](https://blasto.dev/blasto/intake/): Standalone CLI, GitHub Action and optional webhook forwarding without Blasto Core
 - [Language guide](https://blasto.dev/blasto/guide/): The same guide as a web page, with searchable CLI, standard library, builtins and error codes
 - [Blasto language](https://blasto.dev/blasto/): Overview, browser examples and installation
 - [Source code](https://github.com/blastoinc/blasto): Compiler, full documentation and examples
