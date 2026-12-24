@@ -86,7 +86,7 @@ for (const [path, page] of html) {
     assert.deepEqual(labels(menu.replace(panel, "")), top, path);
   }
   const productPage = /^\/(?:vibe|bots|pulse|core|core-safety|node|blasto|blasto\/guide)\/$/.test(path);
-  assert.ok(header.includes('<button type="button" aria-expanded="false" aria-controls="nav-products"' +
+  assert.ok(header.includes('<button type="button" aria-expanded="false" aria-haspopup="true" aria-controls="nav-products"' +
     (productPage ? ' aria-current="true">' : ">")), path);
   assert.equal(page.split('<script src="/nav.js" defer></script>').length, 2, path);
   for (const [, href] of (english + spanish).matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
