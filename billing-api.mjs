@@ -4,9 +4,10 @@ import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 
 // This file performs the I/O for billing: fetch, WebCrypto, storage and per-isolate maps.
 // Requests, validation, limits, state changes, error codes and replies come from
-// blasto/catalog.blasto, signup.blasto, invites.blasto, webhook.blasto, stripe.blasto
+// blasto/catalog.blasto, signup.blasto, invites.blasto, invoice.blasto, webhook.blasto, stripe.blasto
 // and replies.blasto.
 const trials = new Map(), limits = new Map(), events = new Set(), licenses = new Map();
+const tenants = new Map(), failureTimes = new Map();
 const syncing = new Set(), redeemed = new Set(), revocations = new Set(), renewals = new Map(), suspensions = new Map();
 const encoder = new TextEncoder();
 
@@ -43,12 +44,15 @@ async function upstream(url, options = {}, timeout = 8000) {
 function adminPayload(response) {
   return { ...response?.data, ...response };
 }
-async function admin(env, segments, body) {
-  const response = await upstream([services(env).licenses, ...segments.map(encodeURIComponent)].join("/"), {
+async function adminPost(env, url, body) {
+  const response = await upstream(url, {
     method: "POST", body: JSON.stringify(body),
     headers: { Authorization: "Bearer " + env.BLASTO_ADMIN_API_KEY, "Content-Type": "application/json" },
   });
   return facts(adminPayload(response), shapes.license);
+}
+function admin(env, segments, body) {
+  return adminPost(env, [services(env).licenses, ...segments.map(encodeURIComponent)].join("/"), body);
 }
 function address(base, query) {
   const url = new URL(base);
@@ -112,6 +116,11 @@ async function checkInvite(env, code, email = "") {
     result: facts(result, shapes.invite), retry: response?.headers.get("Retry-After") ?? "" });
 }
 
+async function digestHex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+}
+
 async function trial(env, quote) {
   const { key, days, account } = quote;
   const now = Date.now();
@@ -119,8 +128,7 @@ async function trial(env, quote) {
   bound(trials);
   try {
     await checkInvite(env, account.code, quote.redeem);
-    const digest = await crypto.subtle.digest("SHA-256", encoder.encode(key));
-    const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+    const hash = await digestHex(key);
     const { live } = services(env);
     const license = live ? await admin(env, [], decide("trialLicense", { quote })) : facts(null, []);
     return respond(ask("trialReply", { quote, live, now, hash, license, onboarding: onboarding(env) }));
@@ -137,6 +145,22 @@ async function checkout(env, quote) {
   if (quote.stripe) session = await stripe(env, decide("sessionForm", { quote, ref, price: env[quote.price_name] || "" }));
   if (quote.redeem) await checkInvite(env, code, quote.redeem);
   return respond(ask("sessionReply", { quote, ref, session: facts(session, shapes.session), onboarding: onboarding(env) }));
+}
+
+async function invoice(env, quote, body) {
+  const start = ask("invoiceStart", { quote, body });
+  if (start.invite) await checkInvite(env, start.invite);
+  if (start.redeem) await checkInvite(env, start.invite, start.redeem);
+  const hash = await digestHex(start.key);
+  const price = env[quote.price_name] || "";
+  let { contract } = start;
+  let step = "", result = facts(null, []);
+  for (;;) {
+    const next = ask("invoiceStep", { quote, contract, step, result, price, hash, now: Date.now() });
+    if (!next.call) return respond(next);
+    ({ contract, step } = next);
+    result = facts(await stripe(env, next.call), shapes.stripeInvoice);
+  }
 }
 
 async function portal(trusted, env, input, body, origin) {
@@ -177,7 +201,8 @@ async function redeemCheckout(env, { subscription, code, invite_key: key, ttl, b
 }
 
 async function sync(env, delivery) {
-  const { action, license_key: key, revocation_key: marker, renewal: { key: renewal, suspension_key: suspensionKey } } = delivery;
+  const { action, license_key: key, revocation_key: marker } = delivery;
+  const { key: renewal, suspension_key: suspensionKey, failed_key: failedKey, tenant_key: tenantKey } = delivery.renewal;
   if (!delivery.sync) return action;
   const store = billingStore(env);
   if (delivery.revoke) {
@@ -185,8 +210,9 @@ async function sync(env, delivery) {
     bound(revocations);
     await store?.put(marker, "1");
   }
-  const { step, outcome, license, save, redeem, segments, body, suspension } = ask("fulfill", { delivery,
+  const { step, outcome, license, save, redeem, segments, body, suspension, failed } = ask("fulfill", { delivery,
     revoked: revocations.has(marker) || Boolean(await store?.get(marker)),
+    failed: failedKey ? String(await store?.get(failedKey) ?? failureTimes.get(failedKey) ?? "") : "",
     suspension: suspensionKey ? String(await store?.get(suspensionKey) ?? suspensions.get(suspensionKey) ?? "") : "",
     cachedExpiry: renewals.get(renewal) ?? "",
     storedExpiry: renewal ? String(await store?.get(renewal) ?? "") : "",
@@ -195,18 +221,28 @@ async function sync(env, delivery) {
   if (step !== "done") {
     if (redeem) await redeemCheckout(env, delivery);
     const result = await admin(env, segments, body);
+    const { license: linked, tenant } = ask("linked", { result, step });
+    if (linked) {
+      licenses.set(key, linked);
+      bound(licenses);
+      await store?.put(key, linked);
+    }
+    if (tenant) {
+      tenants.set(tenantKey, tenant);
+      bound(tenants);
+      await store?.put(tenantKey, tenant);
+    }
     if (renewal && body.expires_at) {
       const expiry = body.expires_at;
       await store?.put(renewal, expiry);
       renewals.set(renewal, expiry);
       bound(renewals);
     }
-    if (step === "provision") {
-      const linked = ask("linked", { result }).license;
-      licenses.set(key, linked);
-      bound(licenses);
-      await store?.put(key, linked);
-    }
+  }
+  if (failed !== undefined) {
+    failureTimes.set(failedKey, failed);
+    bound(failureTimes);
+    await store?.put(failedKey, failed);
   }
   if (suspension !== undefined) {
     suspensions.set(suspensionKey, suspension);
@@ -220,7 +256,8 @@ async function webhook(request, env, seen) {
   const signed = await verify(raw, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET);
   let event;
   try { if (signed) event = JSON.parse(raw); } catch { /* Blasto refuses an event without fields. */ }
-  const delivery = ask("delivery", { signed, now: Date.now(), live: services(env).live, event: facts(event, shapes.event) });
+  const payload = facts(event, shapes.event);
+  const delivery = ask("delivery", { signed, now: Date.now(), live: services(env).live, event: payload });
   const { id, lock, event_key: key, ttl } = delivery;
   const store = billingStore(env);
   const persisted = await store?.get(key);
@@ -229,6 +266,13 @@ async function webhook(request, env, seen) {
   syncing.add(lock);
   try {
     const action = await sync(env, delivery);
+    if (delivery.renewal.report) {
+      const { license_key, subscription, renewal: { tenant_key } } = delivery;
+      const { body } = ask("invoiceSync", { event: payload, subscription,
+        tenant: String(tenants.get(tenant_key) || await store?.get(tenant_key) || ""),
+        license: String(licenses.get(license_key) || await store?.get(license_key) || "") });
+      if (body) await adminPost(env, services(env).invoices, body);
+    }
     await store?.put(key, "1", { expirationTtl: ttl });
     seen.add(id);
     bound(seen);
@@ -256,10 +300,11 @@ export async function handleBillingApi(request, env = {}, seen = events, action 
     if (action === "stripe") return await webhook(request, env, seen);
     const path = url.pathname;
     const ip = request.headers.get("CF-Connecting-IP");
-    // Compare the portal credential here. Secrets never cross into Blasto.
+    // Compare server credentials here. Secrets never cross into Blasto.
     const access = ask("access", { endpoint: action, path, ip: ip ?? "", own: url.origin,
       configured: env.BLASTO_SITE_URL ? new URL(env.BLASTO_SITE_URL).origin : "",
       origin: request.headers.get("Origin") || "", supplied: request.headers.has("Origin"),
+      invoiceKey: Boolean(env.BLASTO_INVOICE_API_KEY && request.headers.get("Authorization") === "Bearer " + env.BLASTO_INVOICE_API_KEY),
       trusted: Boolean(env.BLASTO_PORTAL_API_KEY && request.headers.get("Authorization") === "Bearer " + env.BLASTO_PORTAL_API_KEY),
     });
     const { site } = access;
@@ -272,11 +317,12 @@ export async function handleBillingApi(request, env = {}, seen = events, action 
       if (!challenge.ok) throw failure(challenge.error);
     }
     if (action === "portal") return await portal(access.trusted, env, input, body, site);
-    const { account, issue, limit_key } = ask("account", { body, path });
+    const { account, issue, limit_key } = ask("account", { body, path, endpoint: action, trusted: access.trusted });
     limit("email", limit_key);
     if (issue) throw failure(issue);
     const quote = ask("quote", { endpoint: action, account, source: await source(env), body, origin: site,
       success: link(input.success_url, site), cancel: link(input.cancel_url, site) });
+    if (action === "invoice") return await invoice(env, quote, body);
     return await (action === "trial" ? trial(env, quote) : checkout(env, quote));
   } catch (error) {
     return error instanceof Response ? error : failure();

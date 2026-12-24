@@ -21,6 +21,7 @@ export function route(path: string, method: string, extra: boolean): string {
     }
     let action = "";
     if (p === "/api/signup/trial") action = "trial";
+    if (p === "/api/signup/invoice") action = "invoice";
     if (p === "/api/signup/checkout") action = "checkout";
     if (p === "/api/billing/portal") action = "portal";
     if (p === "/api/webhooks/stripe") action = "stripe";
@@ -134,6 +135,7 @@ export function services(admin: string, api: string, key: boolean): string {
     if (admin !== "") public_api = admin;
     if (api !== "") public_api = api;
     return object([
+        text_pair("invoices", licenses + "/api/admin/invoices/sync-stripe"),
         text_pair("licenses", licenses + "/api/admin/licenses"), text_pair("catalog", admin === "" ? "" : licenses + "/api/billing/catalog"),
         pair("live", (key && admin !== "").toString()),
         text_pair("invites", public_api), text_pair("waitlist", trim_slashes(public_api) + "/api/v1/waitlist"),

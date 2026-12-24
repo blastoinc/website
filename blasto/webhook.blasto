@@ -1,3 +1,4 @@
+import { terms } from "./invoice.blasto";
 import { iso_time } from "./clock.blasto";
 import { included } from "./catalog.blasto";
 import { Facts, count, is_object, is_text, object, pair, parse_whole, present, problem, scalar, text, text_pair, whole } from "./facts.blasto";
@@ -6,8 +7,6 @@ import { billing_reply, first_of, license_request } from "./replies.blasto";
 import { digits, only, tidy } from "./text.blasto";
 
 // "prefix" goes before the raw body in the signed text.
-export interface SignatureParts { prefix: string; signatures: string[]; }
-
 // Accept Stripe timestamps within 300 seconds. The host checks the HMAC itself.
 export function signature(configured: boolean, header: string, now: i64): string {
     if (!configured || header === "" || header.length > 4096) return problem("invalid_signature");
@@ -34,15 +33,15 @@ export function signature(configured: boolean, header: string, now: i64): string
     }
     const sent = digits(time) ? parse_whole(time, -1) : -1;
     if (sent < 0 || sent > 9007199254740991 || Math.abs(now / 1000 - sent) > 300) return problem("invalid_signature");
-    const result: SignatureParts = { prefix: time + ".", signatures: signatures };
-    return JSON.stringify(result);
+    return object([text_pair("prefix", time + "."), pair("signatures", JSON.stringify(signatures))]);
 }
 
 export function action(kind: string, status: string, unpaid: boolean, invited: boolean): string {
     if (kind === "checkout.session.completed") return unpaid ? "pending" : "provision";
     if (kind === "checkout.session.async_payment_succeeded") return "provision";
     if (kind === "invoice.paid" || kind === "invoice.payment_succeeded") return "active";
-    if (kind === "invoice.payment_failed") return "suspended";
+    if (kind === "invoice.finalized" || kind === "invoice.sent") return "open";
+    if (kind === "invoice.payment_failed" || kind === "invoice.marked_uncollectible" || kind === "invoice.voided") return "suspended";
     if (kind === "customer.subscription.deleted") return "revoked";
     const created = kind === "customer.subscription.created";
     if (!created && kind !== "customer.subscription.updated") return "ignored";
@@ -56,7 +55,10 @@ export function action(kind: string, status: string, unpaid: boolean, invited: b
 export interface Buyer { email: string; valid: boolean; name: string; company: string; selection: string; interval: string; }
 
 export interface Invoice { id: string; end: i64; }
-export interface Renewal { suspension_key: string; invoice: Invoice; key: string; expiry: string; }
+export interface Renewal {
+    commercial: boolean; tenant_key: string; report: boolean; failed_key: string; created: i64;
+    kind: string; suspension_key: string; invoice: Invoice; key: string; expiry: string;
+}
 
 // One signed event, reduced to what fulfillment needs.
 export interface Delivery {
@@ -92,7 +94,9 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
     const kind = text(event, "/type");
     if (id === "" || !is_text(event, "/type") || !is_object(event, "/data/object")) return problem("invalid_event");
     const at = "/data/object";
-    const meta = at + "/metadata";
+    const meta = kind.startsWith("invoice.") ? metadata_path(event) : at + "/metadata";
+    const commercial = text(event, meta + "/payment_mode") === "invoice" ||
+        text(event, at + "/metadata/payment_mode") === "invoice" || text(event, at + "/collection_method") === "send_invoice";
     const invoice = present(event, at + "/subscription") ? at + "/subscription" : at + "/parent/subscription_details/subscription";
     const subscription = kind.startsWith("customer.subscription.") ? scalar(event, at + "/id") : reference(event, invoice);
     const unpaid = text(event, at + "/payment_status") === "unpaid";
@@ -100,6 +104,8 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
     const status = text(event, at + "/status");
     let result = action(kind, status, unpaid, invited);
     const isInvoice = kind.startsWith("invoice.");
+    // Stripe can mark a send_invoice subscription active before collecting anything.
+    if (commercial && kind.startsWith("customer.subscription.") && (result === "active" || result === "provision")) result = "pending";
     let end: i64 = 0;
     let invoiceId = "";
     if (isInvoice) {
@@ -128,25 +134,30 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
     if (text(event, at + "/customer_email") !== "") contact = at + "/customer_email";
     if (text(event, at + "/customer_details/email") !== "") contact = at + "/customer_details/email";
     const address = address_at(event, contact);
-    const company = text(event, meta + "/workspace_name");
+    const company = first_of(text(event, meta + "/workspace_name"), text(event, meta + "/company"), "");
+    const report = live && invoice_status(kind) !== "" && invoiceId !== "" && subscription !== "";
+    const track = subscription !== "" && (result === "active" || result === "suspended");
     const delivery: Delivery = {
-        id: id, action: result, sync: live && result !== "pending" && result !== "ignored",
+        id: id, action: result, sync: live && result !== "open" && result !== "pending" && result !== "ignored" && (!isInvoice || subscription !== ""),
         checkout: kind.startsWith("checkout.session."), subscription: subscription,
         lock: subscription !== "" ? subscription : id, code: text(event, meta + "/invite_code#upper"),
         renewal: {
-            suspension_key: subscription !== "" && (result === "active" || result === "suspended") ? "suspended:" + subscription : "",
+            commercial: commercial && !invited, tenant_key: "tenant:" + subscription, report: report,
+            failed_key: track ? "failed-at:" + subscription : "", created: whole(event, "/created", 0),
+            kind: kind,
+            suspension_key: track ? "suspended:" + subscription : "",
             invoice: { id: invoiceId, end: end },
-            key: expiry === "" ? "" : "renewed-until:" + subscription, expiry: expiry,
+            key: track ? "renewed-until:" + subscription : "", expiry: expiry,
         },
         revocation_key: "revoked:" + subscription, revoke: subscription !== "" && result === "revoked",
         event_key: "event:" + id, license_key: "subscription:" + subscription,
         invite_key: "invite-redeemed:" + subscription, ttl: 604800,
         // Renew only a known subscription link, never a license named by an invoice.
-        license: expiry === "" ? scalar(event, meta + "/license_id") : "",
+        license: !isInvoice ? scalar(event, meta + "/license_id") : "",
         buyer: {
             email: address.value, valid: email(address), company: company,
             name: first_of(text(event, meta + "/name"), text(event, at + "/customer_details/name"), company),
-            selection: text(event, meta + "/selection"), interval: text(event, meta + "/interval"),
+            selection: first_of(text(event, meta + "/selection"), text(event, meta + "/plan"), ""), interval: text(event, meta + "/interval"),
         },
     };
     return JSON.stringify(delivery);
@@ -211,7 +222,7 @@ export function update_suspension(marker: string, id: string, end: i64, paid: bo
 // Decide what a delivery does with the linked license. This isolate's link wins over the
 // stored one, then the event's own. "save" asks the host to store a link it was missing.
 // "segments" is the path below the license endpoint.
-export function fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean, cachedExpiry: string, storedExpiry: string, suspension: string): string {
+export function fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean, cachedExpiry: string, storedExpiry: string, suspension: string, failed: string): string {
     const d = delivery;
     if (blocked_by_revocation(d.action, revoked)) {
         return '{"step":"done","outcome":"ignored"}';
@@ -219,12 +230,17 @@ export function fulfill(delivery: Delivery, cached: string, stored: string, revo
     const license = first_of(cached, stored, d.license);
     const link = [text_pair("license", license), pair("save", (license !== "" && stored === "" && d.subscription !== "").toString())].join(",");
     if (d.action !== "provision") {
-        if (license === "") return problem("license_not_linked");
-        let fields = [text_pair("status", d.action)];
+        const unpaid = d.action === "suspended" && (d.renewal.kind.startsWith("invoice.") || d.renewal.commercial);
+        let fields = [text_pair("status", unpaid ? "suspended_unpaid" : d.action)];
         const expiry = d.renewal.expiry;
         let response = [text_pair("step", "status"), text_pair("outcome", d.action), link];
         if (d.renewal.suspension_key !== "") {
             const invoice = d.renewal.invoice;
+            const last = parse_whole(failed, 0);
+            const created = d.renewal.created;
+            if (expiry !== "" && created > 0 && created < last) return '{"step":"done","outcome":"ignored"}';
+            if (d.renewal.kind === "invoice.voided" && invoice.end > 0 && invoice.end <= 253402300799 &&
+                stale_renewal(iso_time(invoice.end * 1000), cachedExpiry, storedExpiry)) return '{"step":"done","outcome":"ignored"}';
             // An explicit subscription activation clears the suspension.
             const next = d.action === "active" && expiry === "" ? "" : update_suspension(suspension, invoice.id, invoice.end, expiry !== "");
             if (expiry !== "" && next !== "") {
@@ -234,7 +250,24 @@ export function fulfill(delivery: Delivery, cached: string, stored: string, revo
                 return object(ignored);
             }
             if (next !== suspension) response.push(text_pair("suspension", next));
+            if (next === "" && last > 0) response.push(text_pair("failed", ""));
+            if (d.action === "suspended" && created > last) response.push(text_pair("failed", created.toString()));
+            if (license === "" && d.action === "suspended" && d.renewal.commercial) {
+                response[0] = text_pair("step", "done");
+                return object(response);
+            }
+            if (license === "" && expiry !== "" && d.renewal.commercial) {
+                const products = included(d.buyer.selection);
+                if (products === "" || !d.buyer.valid || d.buyer.company === "") return problem("license_not_linked");
+                const body = license_request("pro", d.buyer.email, d.buyer.name, d.buyer.company, 366, products.split(","));
+                response[0] = text_pair("step", "provision");
+                response.push(pair("segments", "[]"));
+                response.push(pair("body", body.stripSuffix("}") + "," + text_pair("expires_at", expiry) + "}"));
+                return object(response);
+            }
         }
+        if (license === "" && d.renewal.commercial && d.revoke) return '{"step":"done","outcome":"revoked"}';
+        if (license === "") return problem("license_not_linked");
         if (expiry !== "" && !stale_renewal(expiry, cachedExpiry, storedExpiry)) fields.push(text_pair("expires_at", expiry));
         response.push(pair("segments", JSON.stringify([license, "status"])));
         response.push(pair("body", object(fields)));
@@ -251,11 +284,69 @@ export function fulfill(delivery: Delivery, cached: string, stored: string, revo
     ]);
 }
 
-export function linked_license(result: Facts): string {
+export function linked_license(result: Facts, step: string): string {
     const id = scalar(result, "/license/id");
-    return id === "" ? problem("provision_failed") : object([text_pair("license", id)]);
+    if (step === "provision" && id === "") return problem("provision_failed");
+    const tenant = first_of(scalar(result, "/tenant_id"), scalar(result, "/license/tenant_id"), "");
+    return object([text_pair("license", step === "provision" ? id : ""), text_pair("tenant", tenant)]);
 }
 
 export function receipt(result: string, duplicate: boolean): string {
     return billing_reply(200, pair("received", "true") + "," + (duplicate ? pair("duplicate", "true") : text_pair("action", result)));
+}
+
+// Subscription metadata is snapshotted on invoices. Accept older Stripe payloads too.
+export function metadata_path(event: Facts): string {
+    const base = "/data/object/";
+    for (const path of ["parent/subscription_details/metadata", "subscription_details/metadata", "subscription/metadata"]) {
+        const at = base + path;
+        if (present(event, at + "/payment_mode") || present(event, at + "/plan") ||
+            present(event, at + "/selection") || present(event, at + "/tenant_id")) return at;
+    }
+    return base + "metadata";
+}
+
+export function invoice_status(kind: string): string {
+    return match (kind) {
+        "invoice.finalized" | "invoice.sent" => "open",
+        "invoice.payment_succeeded" | "invoice.paid" => "paid",
+        "invoice.payment_failed" => "past_due",
+        "invoice.marked_uncollectible" => "uncollectible",
+        "invoice.voided" => "void",
+        _ => "",
+    };
+}
+
+export function stamp(seconds: i64): string {
+    return seconds > 0 && seconds <= 253402300799 ? JSON.stringify(iso_time(seconds * 1000)) : "null";
+}
+
+export function invoice_sync(event: Facts, tenant: string, license: string, subscription: string): string {
+    const at = "/data/object/";
+    const meta = metadata_path(event) + "/";
+    const direct = at + "metadata/";
+    const owner = first_of(tenant, scalar(event, meta + "tenant_id"), scalar(event, direct + "tenant_id"));
+    const linked = first_of(license, scalar(event, meta + "license_id"), scalar(event, direct + "license_id"));
+    if (owner === "") return "{}";
+    const status = invoice_status(text(event, "/type"));
+    const issued = whole(event, at + "status_transitions/finalized_at", whole(event, at + "created", 0));
+    const due = whole(event, at + "due_date", 0);
+    const paid = whole(event, at + "status_transitions/paid_at", status === "paid" ? whole(event, "/created", 0) : 0);
+    const named = first_of(text(event, meta + "net_terms"), text(event, direct + "net_terms"), "");
+    let days = parse_whole(named.stripPrefix("net_"), 0);
+    if (terms(days) === "") days = parse_whole(scalar(event, meta + "days_until_due"), 0);
+    if (terms(days) === "" && due > issued && issued > 0 && due <= 253402300799) days = (due - issued + 43200) / 86400;
+    if (terms(days) === "") days = 30;
+    let amount = whole(event, at + "amount_due", 0);
+    if (status === "paid") amount = whole(event, at + "amount_paid", amount);
+    const body = object([
+        text_pair("tenant_id", owner), pair("license_id", linked === "" ? "null" : JSON.stringify(linked)),
+        text_pair("stripe_invoice_id", text(event, at + "id")), text_pair("stripe_subscription_id", subscription),
+        text_pair("hosted_invoice_url", text(event, at + "hosted_invoice_url")), text_pair("invoice_number", text(event, at + "number")),
+        text_pair("po_number", first_of(text(event, direct + "po_number"), text(event, meta + "po_number"), "")),
+        pair("amount_cents", amount.toString()), text_pair("currency", first_of(text(event, at + "currency"), "usd", "")),
+        text_pair("net_terms", terms(days)), pair("days_until_due", days.toString()), pair("issued_at", stamp(issued)),
+        pair("due_at", stamp(due)), pair("paid_at", stamp(paid)), text_pair("status", status), text_pair("notes", text(event, at + "description")),
+    ]);
+    return object([pair("body", body)]);
 }
