@@ -10,7 +10,7 @@ import { Onboarding, billing_failure } from "./replies.blasto";
 import { Account, Address, Link, Quote, access, attempt, check_form, checkout, completed, destination, email, find_session, only_customer, plans, portal, portal_form, portal_reply, quote, read_account, reserve, session_form, session_reply, signup, status_reply, summary, trial_license, trial_reply, valid_session } from "./signup.blasto";
 import { challenge, challenge_token, verification } from "./turnstile.blasto";
 import { update, update_list } from "./updates.blasto";
-import { Delivery, action, admit, blocked_by_revocation, fulfill, linked_license, read_event, receipt, recovers, signature, stale_renewal } from "./webhook.blasto";
+import { Delivery, action, admit, blocked_by_revocation, fulfill, linked_license, read_event, receipt, signature, stale_renewal, update_suspension } from "./webhook.blasto";
 
 // Every Worker decision enters here as one operation name and one input. Modules hold
 // the rules. JavaScript performs the I/O that the answers ask for.
@@ -374,11 +374,13 @@ test(stale_renewal("2027-01-10", "2027-12-31", "") === true);
 test(stale_renewal("2027-01-10", "2027-01-01", "2027-01-10") === true);
 test(stale_renewal("2028-01-10", "2027-12-31", "2027-01-10") === false);
 test(stale_renewal("", "2027-12-31", "") === false);
-test(recovers("A", 10, '{"id":"B","end":20}') === false);
-test(recovers("A", 20, '{"id":"B","end":20}') === false);
-test(recovers("B", 20, '{"id":"B","end":20}') === true);
-test(recovers("C", 30, '{"id":"B","end":20}') === true);
-test(recovers("", 20, '{"id":"","end":0}') === false);
+test(update_suspension(update_suspension('{"id":"B","end":20}', "A", 10, false), "A", 10, true) === '{"id":"B","end":20}');
+test(update_suspension('{"id":"B","end":20}', "B", 10, false) === '{"id":"B","end":20}');
+test(update_suspension('{"id":"B","end":20}', "A", 10, true) === '{"id":"B","end":20}');
+test(update_suspension('{"id":"B","end":20}', "A", 20, true) === '{"id":"B","end":20}');
+test(update_suspension('{"id":"B","end":20}', "B", 20, true) === "");
+test(update_suspension('{"id":"B","end":20}', "C", 30, true) === "");
+test(update_suspension('{"id":"","end":0}', "", 20, true) === '{"id":"","end":0}');
 test(action("invoice.paid", "", false, false) === "active");
 test(action("invoice.payment_succeeded", "", false, false) === "active");
 test(included("core") === "");

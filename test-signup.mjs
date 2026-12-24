@@ -506,6 +506,39 @@ test("only the failed invoice or a later paid period can lift suspension across 
   assert.deepEqual(JSON.parse(calls.at(-1).body), { status:"active" });
 });
 
+test("an older failure and its payment cannot clear a newer failure across restarts", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_outstanding");
+  const calls = mock(t, () => ({ ok:true }));
+  const end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const a = { id:"in_A", subscription, period_end:end };
+  const b = { id:"in_B", subscription, period_end:end + 86400 };
+  await webhook("invoice.payment_failed", b, randomUUID(), env);
+  await webhook("invoice.payment_failed", a, randomUUID(), env);
+
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?outstanding");
+  assert.equal((await signedWebhook(restarted, "invoice.paid", a, randomUUID(), env)).action, "ignored");
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["suspended", "suspended"]);
+  assert.deepEqual(JSON.parse(records.get("suspended:" + subscription)), { id:b.id, end:b.period_end });
+  assert.equal((await webhook("invoice.paid", b, randomUUID(), env)).action, "active");
+});
+
+test("equal-period failures each require payment across restarts", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_equal");
+  const calls = mock(t, () => ({ ok:true }));
+  const period_end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const a = { id:"in_A", subscription, period_end };
+  const b = { id:"in_B", subscription, period_end };
+  await webhook("invoice.payment_failed", a, randomUUID(), env);
+  await webhook("customer.subscription.updated", { id:subscription, status:"past_due",
+    latest_invoice:b.id, current_period_end:period_end }, randomUUID(), env);
+  assert.equal((await webhook("invoice.paid", b, randomUUID(), env)).action, "ignored");
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?equal");
+  assert.equal((await signedWebhook(restarted, "invoice.payment_succeeded", a, randomUUID(), env)).action, "active");
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["suspended", "suspended", "active"]);
+});
+
 test("subscription suspensions block delayed payments in memory", async t => {
   const { records, env, session: { subscription } } = checkoutFixture();
   records.set("subscription:" + subscription, "lic_past_due");

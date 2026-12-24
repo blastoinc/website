@@ -169,14 +169,43 @@ export function stale_renewal(expiry: string, cached: string, stored: string): b
     return expiry !== "" && (expiry <= cached || expiry <= stored);
 }
 
-// Missing IDs never match. Without a known period, require the invoice itself.
-export function recovers(id: string, end: i64, marker: string): boolean {
-    if (marker === "") return true;
-    if (const failed: Invoice = JSON.parse(marker)) {
-        return (id !== "" && id === failed.id) || (failed.end > 0 && end > failed.end);
-    } else {
-        return false;
+// Keep the original single-invoice format for existing subscriptions.
+export function update_suspension(marker: string, id: string, end: i64, paid: boolean): string {
+    if (!paid && marker !== "" && id === "" && end <= 0) return marker;
+    let failures: Invoice[] = [];
+    if (marker !== "") {
+        if (const single: Invoice = JSON.parse(marker)) {
+            failures.push(single);
+        } else {
+            if (const many: Invoice[] = JSON.parse(marker)) {
+                failures = many;
+            } else {
+                // Only a subscription resumption can clear an unreadable marker.
+                return marker;
+            }
+        }
     }
+    let remaining: Invoice[] = [];
+    let until = end;
+    for (const failed of failures) {
+        // Missing IDs never match a payment. A strictly later period
+        // settles earlier failures only when their period is known.
+        if (paid) {
+            if (id !== "" && id === failed.id) continue;
+            if (failed.end > 0 && end > failed.end) continue;
+        } else if (id === failed.id) {
+            if (failed.end > until) until = failed.end;
+            continue;
+        }
+        remaining.push(failed);
+    }
+    if (!paid) {
+        const next: Invoice = { id: id, end: until };
+        remaining.push(next);
+    }
+    if (remaining.length === 0) return "";
+    if (remaining.length === 1) return JSON.stringify(remaining[0]);
+    return JSON.stringify(remaining);
 }
 
 // Decide what a delivery does with the linked license. This isolate's link wins over the
@@ -193,17 +222,18 @@ export function fulfill(delivery: Delivery, cached: string, stored: string, revo
         if (license === "") return problem("license_not_linked");
         let fields = [text_pair("status", d.action)];
         const expiry = d.renewal.expiry;
-        if (expiry !== "" && !recovers(d.renewal.invoice.id, d.renewal.invoice.end, suspension)) return '{"step":"done","outcome":"ignored"}';
-        // Apply the marker only after Admin accepts. An empty value clears it
-        // even for billing stores that fall back to a legacy KV record.
         let response = [text_pair("step", "status"), text_pair("outcome", d.action), link];
-        if (d.renewal.suspension_key !== "" && d.action === "suspended") {
-            // A sparse subscription update must not erase a known failure.
-            if (suspension === "" || d.renewal.invoice.id !== "" || d.renewal.invoice.end > 0) {
-                response.push(text_pair("suspension", JSON.stringify(d.renewal.invoice)));
+        if (d.renewal.suspension_key !== "") {
+            const invoice = d.renewal.invoice;
+            // An explicit subscription activation clears the suspension.
+            const next = d.action === "active" && expiry === "" ? "" : update_suspension(suspension, invoice.id, invoice.end, expiry !== "");
+            if (expiry !== "" && next !== "") {
+                // Persist partial settlement without activating the license.
+                let ignored = [text_pair("step", "done"), text_pair("outcome", "ignored")];
+                if (next !== suspension) ignored.push(text_pair("suspension", next));
+                return object(ignored);
             }
-        } else if (d.action === "active" && suspension !== "") {
-            response.push(text_pair("suspension", ""));
+            if (next !== suspension) response.push(text_pair("suspension", next));
         }
         if (expiry !== "" && !stale_renewal(expiry, cachedExpiry, storedExpiry)) fields.push(text_pair("expires_at", expiry));
         response.push(pair("segments", JSON.stringify([license, "status"])));

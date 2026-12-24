@@ -192,25 +192,26 @@ async function sync(env, delivery) {
     storedExpiry: renewal ? String(await store?.get(renewal) ?? "") : "",
     cached: licenses.get(key) ?? "", stored: String(await store?.get(key) ?? "") });
   if (save) await store?.put(key, license);
-  if (step === "done") return outcome;
-  if (redeem) await redeemCheckout(env, delivery);
-  const result = await admin(env, segments, body);
-  if (renewal && body.expires_at) {
-    const expiry = body.expires_at;
-    await store?.put(renewal, expiry);
-    renewals.set(renewal, expiry);
-    bound(renewals);
+  if (step !== "done") {
+    if (redeem) await redeemCheckout(env, delivery);
+    const result = await admin(env, segments, body);
+    if (renewal && body.expires_at) {
+      const expiry = body.expires_at;
+      await store?.put(renewal, expiry);
+      renewals.set(renewal, expiry);
+      bound(renewals);
+    }
+    if (step === "provision") {
+      const linked = ask("linked", { result }).license;
+      licenses.set(key, linked);
+      bound(licenses);
+      await store?.put(key, linked);
+    }
   }
   if (suspension !== undefined) {
     suspensions.set(suspensionKey, suspension);
     bound(suspensions);
     await store?.put(suspensionKey, suspension);
-  }
-  if (step === "provision") {
-    const linked = ask("linked", { result }).license;
-    licenses.set(key, linked);
-    bound(licenses);
-    await store?.put(key, linked);
   }
   return outcome;
 }
