@@ -66,10 +66,13 @@ export function localizedPage(html, path, lang, search = "") {
     if (!/^\/videos(?:\/|$)/.test(path)) html = spanishVideos(html);
     html = spanishLinks(html);
   }
+  // Write the alternate destination after spanishLinks so English stays unprefixed.
+  const alternate = lang === "es" ? "en" : "es";
+  const href = (alternate === "es" ? "/es" : "") + path + search;
+  const label = alternate === "es" ? en["nav.spanish"] : es["nav.english"];
   return html
-    .replace(/<a lang="(en|es)" href="\?lang=\1">/g, (_, code) =>
-      '<a lang="' + code + '" href="' + escape((code === "es" ? "/es" : "") + path + search) + '"' +
-      (code === lang ? ' aria-current="true"' : "") + ">")
+    .replace(/<a lang="es" href="\?lang=es">[^<]*<\/a>/, () =>
+      '<a lang="' + alternate + '" href="' + escape(href) + '">' + escape(label) + '</a>')
     .replace(/<link rel="canonical" href="https:\/\/blasto\.dev(\/[^"]*)">/, (_, page) => {
       const link = (attributes, prefix) => "<link " + attributes + ' href="' + origin + prefix + page + '">';
       return [link('rel="canonical"', lang === "es" ? "/es" : ""), link('rel="alternate" hreflang="en"', ""),

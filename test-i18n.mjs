@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { readFileSync, readdirSync } from "node:fs";
 import { DEFAULT_LANGUAGE, INTL_LOCALES, SUPPORTED_LANGUAGES, atTimeWord, languageFromAcceptLanguage,
   normalizeLanguage, requestLanguage } from "./i18n/languages.mjs";
@@ -9,7 +10,7 @@ import { copy as signup } from "./public/signup/signup.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const spec = JSON.parse(read("spec/i18n.blastospec"));
-assert.equal(spec.version, 5);
+assert.equal(spec.version, 6);
 assert.deepEqual(SUPPORTED_LANGUAGES, ["en", "es"]);
 assert.deepEqual(INTL_LOCALES, { en: "en-US", es: "es-ES" });
 assert.equal(DEFAULT_LANGUAGE, "en");
@@ -86,7 +87,7 @@ assert.equal(en["signup.language"], es["signup.language"].split(" / ").reverse()
 assert.equal(en["signup.noscript"], es["signup.noscript"].split(/(?<=\.) /).reverse().join(" "));
 
 const root = new URL(".", import.meta.url);
-const files = readdirSync(root).filter(file => !file.startsWith("test-"));
+const files = readdirSync(root, { withFileTypes: true }).filter(entry => entry.isFile() && !entry.name.startsWith("test-")).map(entry => entry.name);
 for (const dir of ["public", "i18n"]) {
   for (const file of readdirSync(new URL(dir, root), { recursive: true })) files.push(dir + "/" + file);
 }
@@ -232,15 +233,43 @@ for (const same of ["/api/greeting", "/blasto.mp4", "/blasto-vision.pdf", "/upda
 for (const tag of ['<link rel="stylesheet" href="/styles.css">', '<script src="/waitlist.js"></script>', '<img src="/mark.svg">',
   '<form method="post" action="/api/v1/waitlist">']) assert.equal(localizedPage(tag, "/", "es"), tag);
 
-const switcher = '<a lang="en" href="?lang=en">English</a> / <a lang="es" href="?lang=es">Español</a>';
+const switcher = '<a lang="es" href="?lang=es">Español</a>';
 assert.ok(read("navigation.blasto").includes(switcher));
-assert.equal(localizedPage(switcher, "/vibe/", "en"),
-  '<a lang="en" href="/vibe/" aria-current="true">English</a> / <a lang="es" href="/es/vibe/">Español</a>');
+assert.equal(localizedPage(switcher, "/vibe/", "en"), '<a lang="es" href="/es/vibe/">Español</a>');
 assert.equal(localizedPage(switcher, "/signup/", "es", "?plan=a&b=$&"),
-  '<a lang="en" href="/signup/?plan=a&amp;b=$&amp;">English</a> / <a lang="es" href="/es/signup/?plan=a&amp;b=$&amp;" aria-current="true">Español</a>');
-const hostile = await localizedAsset(request("?lang=en", "", "", "//example.org/"),
-  { fetch: () => new Response(switcher, { status: 404, headers: { "Content-Type": "text/html" } }) });
-assert.match(await hostile.text(), /href="\/example\.org\/".*href="\/es\/example\.org\/"/);
+  '<a lang="en" href="/signup/?plan=a&amp;b=$&amp;">English</a>');
+for (const [path, href] of [["//example.org/", "/es/example.org/"], ["/es///example.org/", "/example.org/"]]) {
+  const hostile = await localizedAsset(request("", "", "", path),
+    { fetch: () => new Response(switcher, { status: 404, headers: { "Content-Type": "text/html" } }) });
+  assert.ok((await hostile.text()).includes('href="' + href + '"'));
+}
+
+// Run the same blocking script as the browser without requiring a build or Playwright.
+const languageScript = new vm.Script(read("public/lang.js"));
+function detect({ path = "/videos/?a=1&b=2#medium", languages = ["fr", "es-MX", "en"], userAgent = "Browser",
+  cookie = "", saved, lang = "en", detected, blocked = false } = {}) {
+  let destination;
+  const location = new URL(path, "https://blasto.dev");
+  location.replace = value => { destination = value; };
+  const document = { documentElement: { lang }, addEventListener() {}, cookie };
+  const storage = value => ({ getItem() { if (blocked) throw Error(); return value; }, setItem(key, value) {
+    if (blocked) throw Error();
+    assert.equal(key, "blasto.lang_detected");
+    assert.equal(value, "es");
+  } });
+  languageScript.runInNewContext({ document, location, URLSearchParams, navigator: { languages, language: "es", userAgent },
+    localStorage: storage(saved), sessionStorage: storage(detected) });
+  return destination;
+}
+for (const options of [{}, { languages: [] }, { languages: ["ES-419"] }, { blocked: true },
+  { saved: "es", languages: ["en"] }, { cookie: "a=1; blasto_lang_preference=es", languages: ["en"] }]) {
+  assert.equal(detect(options), "/es/videos/?a=1&b=2#medium");
+}
+for (const options of [{ languages: ["en-GB", "es"] }, { languages: ["fr"] }, { saved: "en" },
+  { cookie: "blasto_lang_preference=en" }, { detected: "es" }, { lang: "es" }, { userAgent: "Googlebot" },
+  ...["/es/", "/es", "/api/greeting", "/blasto.mp4", "/?lang=en", "/?lang=es-MX"].map(path => ({ path }))]) {
+  assert.equal(detect(options), undefined, JSON.stringify(options));
+}
 
 const canonical = '<link rel="canonical" href="https://blasto.dev/vibe/">';
 for (const [lang, own] of [["en", "/vibe/"], ["es", "/es/vibe/"]]) {

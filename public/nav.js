@@ -11,7 +11,7 @@
   const setOpen = open => button.setAttribute("aria-expanded", String(open));
 
   BlastoUI.initTheme();
-  sheet.querySelector("[data-blasto-theme-control]").hidden = false;
+  document.querySelector("footer [data-blasto-theme-control]").hidden = false;
 
   // Another Blasto subdomain can update the shared cookie while this tab is away.
   function syncPreference() {

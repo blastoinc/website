@@ -16,12 +16,12 @@ function content(): string {
     </div>
     <div class="products">
       <section class="product"><h2>Connect any AI system</h2><p>If your app works with OpenAI or Anthropic, change one address to send requests through the core-safety proxy. Your app can keep using the same model.</p><p>For individual checks, use the standalone moderation API. Your team can also use the TypeScript and Python SDKs or connect agent tools with the MCP adapter.</p></section>
-      <section class="product"><h2>Choose where it runs</h2><p>Run core-safety on Cloudflare Workers with Llama Guard 3 through Workers AI. You can also use open-source models like Qwen3Guard in Docker, on your computer (localhost) or in any cloud. No offline training is needed.</p></section>
+      <section class="product"><h2>Choose where it runs</h2><p>Run core-safety on Cloudflare Workers with Workers AI. You can also run open-source models in Docker, on your computer (localhost) or in any cloud. No offline training is needed.</p></section>
     </div>
   </main>`;
 }
 
-test(content().includes("Qwen3Guard") === true);
+test(content().includes("open-source models") === true);
 test(content().includes("Apache-2.0") === true);
 
 function main(): void {

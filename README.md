@@ -32,15 +32,11 @@ The test command runs `blasto test blasto/main.blasto` both natively and with `-
 
 ## Local build
 
-Use Node 24, Git and Rust 1.88.0 with rustup. Run these commands from the site root. The public checkout supplies the CLI, example programs and WASI test harness.
+Use Node 24, Git and Rust 1.88.0 with rustup. Run these commands from the site root. The public checkout supplies the example programs and WASI test harness. Follow [local setup](docs/SETUP.md#local-build--verification) for the pinned site compiler and browser checks.
 
 ```sh
-git init .blasto
-git -C .blasto fetch --depth 1 https://github.com/blastoinc/blasto.git d8a2137686c0390c8759579bb8550ff1898ffc59
-git -C .blasto checkout --detach FETCH_HEAD
-rustup toolchain install 1.88.0 --target wasm32-wasip1
+# After installing the compiler and examples
 export RUSTUP_TOOLCHAIN=1.88.0
-cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto
 node build-edge.mjs
 node test-edge.mjs
 node test-signup.mjs
@@ -50,6 +46,8 @@ node test-demos.mjs
 node build-site.mjs
 node test-site.mjs
 node test-pages.mjs
+node test-ui-browser.mjs
+node test-cart-browser.mjs
 npx --yes wrangler@4.176.0 deploy --dry-run --config wrangler.jsonc
 ```
 

@@ -249,10 +249,13 @@ Keep the expected answers separate from the implementation. If the rules change,
 ## Appearance and navigation
 
 [The visual refresh contract](visual-refresh.blastospec) covers Blasto UI 2.0.0,
-shared theme preferences, the five-item menu, form feedback and narrow screens.
+the footer theme controls, the five-item menu, form feedback and narrow screens.
+[The language contract](i18n.blastospec) covers path-based rendering, browser
+language detection and the footer link. Run `node test-i18n.mjs` before building.
 Run `node test-site.mjs` after building. With the same Playwright and Chromium
 setup as the cart check, run `node test-ui-browser.mjs` to exercise the controls
-and check the generated pages in both languages.
+and check the generated pages in both languages and both themes. The browser
+suite checks footer contrast at 390 and 1440 pixels and overflow at six widths.
 
 ## Waitlist
 
