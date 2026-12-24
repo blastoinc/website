@@ -640,6 +640,20 @@
   "videos.meet": "Meet Blasto Inc",
   "videos.nav": "Videos",
   "videos.title": "Videos · Blasto Inc",
-  "videos.summary": "Watch short videos about Blasto products in English and Spanish.",
-  "videos.commandCenter": "Command Center"
+  "videos.summary": "Watch the Blasto Inc videos. Start with the short pitch, then open a longer overview, walkthrough or deep dive.",
+  "videos.commandCenter": "Command Center",
+  "videos.depth": "Video length",
+  "videos.short": "58s Pitch",
+  "videos.medium": "2m 46s Overview",
+  "videos.long": "5m 01s Walkthrough",
+  "videos.deep": "12m 09s Deep Dive",
+  "videos.chapters": "Chapters",
+  "videos.chapter1": "The Big Picture: People and AI Teammates Across the Lifecycle",
+  "videos.chapter2": "Blasto Vibe: From Idea to Reviewed Software",
+  "videos.chapter3": "Blasto Bots: Side-by-Side AI Teammates & Live Browser Control",
+  "videos.chapter4": "Blasto Pulse: Finding Problems Worth Solving",
+  "videos.chapter5": "Command Center: Your Calm Chief of Staff",
+  "videos.chapter6": "Blasto Core & Blasto Node: The Engine & Your Worker Fleet",
+  "videos.chapter7": "Admin, Blasto Stack Installer & Flexible Hosting",
+  "videos.chapter8": "Platforms, Localization & How to Join"
 }

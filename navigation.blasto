@@ -16,7 +16,8 @@ export function menu(current: string): string {
         menu_link(current, "blasto", "/blasto/", "Blasto"),
         menu_link(current, "pricing", "/pricing/", "Pricing"),
         menu_link(current, "blog", "/blog/", "Blog"),
-        menu_link(current, "updates", "/updates/", "Updates")
+        menu_link(current, "updates", "/updates/", "Updates"),
+        menu_link(current, "videos", "/videos/", "Videos")
     ].join("\n");
 }
 
@@ -59,6 +60,7 @@ export function page_start(current: string, path: string, title: string, summary
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   `, current === "signup" ? `<link rel="stylesheet" href="/signup/signup.css"><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=blastoTurnstileReady" async defer></script><script type="module" src="/signup/signup.js"></script>` : "", `
+  `, current === "home" || current === "videos" ? `<script src="/videos.js" defer></script>` : "", `
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml">
 </head>
 <body>
@@ -70,16 +72,53 @@ export function card(path: string, label: string, title: string, detail: string)
     return [`<a class="product" href="`, html.escape(path), `">`, html.template(`<small>{{ label }}</small><h3>{{ title }} ↗</h3><p>{{ detail }}</p>`), `</a>`].join("");
 }
 
-// The Worker swaps these English files for the Spanish cuts (i18n/site.mjs).
-// Captions and posters are same-origin because the video host sends no CORS headers.
+// MP4 files stream from videos.blasto.dev. Captions and posters stay on this
+// site because the video host sends no CORS headers for text tracks.
 export function video_player(name: string, label: string, lang: string): string {
     const file = html.escape(name);
     const captions = lang === "es" ? `srclang="es" label="Español"` : `srclang="en" label="English"`;
-    return [`<video width="1280" height="720" preload="none" controls playsinline poster="/videos/`, file, `.jpg" aria-label="`, html.escape(label), `">
+    return [`<video id="film-player" width="1920" height="1080" preload="none" controls playsinline poster="/videos/`, file, `.jpg" aria-label="`, html.escape(label), `">
           <source src="https://videos.blasto.dev/`, file, `.mp4" type="video/mp4">
           <track kind="captions" `, captions, ` src="/videos/`, file, `.vtt" default>
           <a href="https://videos.blasto.dev/`, file, `.mp4">Download the video</a>
         </video>`].join("");
+}
+
+function film_tab(id: string, file: string, label: string, selected: string): string {
+    const on = selected === "true";
+    return [`<button type="button" role="tab" id="tab-`, id, `" aria-controls="film-player" aria-selected="`, selected, `" tabindex="`, on ? "0" : "-1", `" data-video="`, id, `" data-src="https://videos.blasto.dev/`, file, `.mp4" data-poster="/videos/`, file, `.jpg" data-captions="/videos/`, file, `.vtt" data-label="`, html.escape(label), `">`, html.escape(label), `</button>`].join("");
+}
+
+export function film_chapters(): string {
+    return `      <div class="film-chapters" id="film-chapters" hidden>
+        <h2>Chapters</h2>
+        <ol>
+          <li><button type="button" data-start="0"><span>00:00</span> The Big Picture: People and AI Teammates Across the Lifecycle</button></li>
+          <li><button type="button" data-start="80"><span>01:20</span> Blasto Vibe: From Idea to Reviewed Software</button></li>
+          <li><button type="button" data-start="183"><span>03:03</span> Blasto Bots: Side-by-Side AI Teammates &amp; Live Browser Control</button></li>
+          <li><button type="button" data-start="290"><span>04:50</span> Blasto Pulse: Finding Problems Worth Solving</button></li>
+          <li><button type="button" data-start="386"><span>06:26</span> Command Center: Your Calm Chief of Staff</button></li>
+          <li><button type="button" data-start="472"><span>07:52</span> Blasto Core &amp; Blasto Node: The Engine &amp; Your Worker Fleet</button></li>
+          <li><button type="button" data-start="560"><span>09:20</span> Admin, Blasto Stack Installer &amp; Flexible Hosting</button></li>
+          <li><button type="button" data-start="670"><span>11:10</span> Platforms, Localization &amp; How to Join</button></li>
+        </ol>
+      </div>`;
+}
+
+export function film_library(chapters: string, cta: string): string {
+    return [`    <div class="film-library" id="film">
+      <div class="film-tabs" role="tablist" aria-label="Video length">
+        `, film_tab("short", "blasto-inc-short-v2-20261223", "58s Pitch", "true"), `
+        `, film_tab("medium", "blasto-inc-medium-v2-20261223", "2m 46s Overview", "false"), `
+        `, film_tab("long", "blasto-inc-long-v2-20261223", "5m 01s Walkthrough", "false"), `
+        `, film_tab("extra-long", "blasto-inc-extra-long-v2-20261223", "12m 09s Deep Dive", "false"), `
+      </div>
+      <figure class="film">
+        `, video_player("blasto-inc-short-v2-20261223", "58s Pitch", "en"), `
+      </figure>
+`, chapters, cta, `
+    </div>
+`].join("");
 }
 
 // The Worker also swaps these English captures for the -es files.

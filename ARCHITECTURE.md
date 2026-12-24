@@ -4,7 +4,8 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 
 | URL | Blasto source | Input |
 | --- | --- | --- |
-| `/` | home.blasto | Short promo, then Vibe, Bots and the rest of the ecosystem. Screenshots in public/screenshots. The only page with a video |
+| `/` | home.blasto | Four-length Blasto Inc video player, then Vibe, Bots and the rest of the ecosystem. Screenshots in public/screenshots |
+| `/videos/` | videos.blasto | Same four-length player, plus chapter seeking on the 12m 09s deep dive |
 | `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/pricing/` | Matching root filename | Product details and plan coverage |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
 | `/blog/`, `/blog/the-last-table/` | blog.blasto | Post summaries and reviewed D1 export |
@@ -22,7 +23,7 @@ Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specifi
 - `paths.mjs` keeps site outputs separate from the public compiler checkout. `build-site.mjs` writes route indexes and the RSS feed. The optional `--blog-stdin` mode requires bytes matching the reviewed export.
 - `build-demos.mjs` compiles hello, gate and cart to WebAssembly and records the native answers. The browser uses `app.js` and `runner.js` to launch dedicated workers. Keep the restrictive worker policy in `public/_headers`.
 - `build-edge.mjs` checks the generated greeting route and keeps the Worker module under `generated/`, outside the static directory. The adapter in `edge.mjs` supplies server time and delegates billing to billing-api.mjs. It forwards remaining paths to the ASSETS binding.
-- `videos.blasto` stays in the repository but is not built, so `/videos/` and `/es/videos/` return the 404 page. The MP4s stay on videos.blasto.dev, with posters and captions in `public/videos`.
+- `videos.blasto` builds `/videos/`. The four current MP4s stream from videos.blasto.dev. Matching posters and English captions live in `public/videos`, because the video host sends no CORS headers for text tracks.
 - When adding a page, add its Blasto tests, include it in the renderer and site checks, then update the shared navigation and live verification list. Store prices in the pricing page only once approved.
 
 ## Languages and publication dates

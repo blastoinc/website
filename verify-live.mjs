@@ -7,7 +7,9 @@ import { localizedPage } from "./i18n/site.mjs";
 const origin = "https://blasto.dev/";
 const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
   .flatMap(name => [name, name + "-es"])
-  .flatMap(name => ["jpg", "vtt"].map(type => "videos/blasto-" + name + "-20261222." + type));
+  .flatMap(name => ["jpg", "vtt"].map(type => "videos/blasto-" + name + "-20261222." + type))
+  .concat(["short", "medium", "long", "extra-long"]
+    .flatMap(name => ["jpg", "vtt"].map(type => "videos/blasto-inc-" + name + "-v2-20261223." + type)));
 const screenshots = (await readdir(new URL("public/screenshots/", import.meta.url))).map(file => "screenshots/" + file);
 const assets = [
   ...videos, ...screenshots,
@@ -18,7 +20,7 @@ const assets = [
   "index.html", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
   "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "walkthrough.css", "walkthrough.js",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
-  "contact/index.html", "contact/contact.css", "waitlist.js", "turnstile.js",
+  "contact/index.html", "contact/contact.css", "waitlist.js", "turnstile.js", "videos.js", "videos/index.html",
   "signup/index.html", "trial/index.html", "signup/success/index.html", "signup/cancel/index.html", "signup/signup.css", "signup/signup.js",
   "demos/workers/hello.js", "demos/workers/gate.js", "demos/workers/cart.js",
   "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm"
@@ -91,7 +93,7 @@ for (let attempt = 1; ; attempt++) {
     await Promise.all(pages.map(file => verify(file, "es/" + file.replace(/index\.html$/, ""))));
     await Promise.all([["?lang=es", "es/"], ["vibe/?lang=es", "es/vibe/"], ["es/vibe/?lang=en", "vibe/"], ["es", "es/"]]
       .map(([path, target]) => verifyRedirect(path, target)));
-    await Promise.all(["missing-page", "es/missing-page", "videos/", "es/videos/", "docs", "docs/", "docs/language.md", "es/docs/", "llms.txt"]
+    await Promise.all(["missing-page", "es/missing-page", "docs", "docs/", "docs/language.md", "es/docs/", "llms.txt"]
       .map(path => verify("404.html", path)));
     console.log("Verified the greeting, HTTPS, CSP, 404, " + pages.length + " Spanish pages and " + assets.length + " assets at " + origin);
     break;

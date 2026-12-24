@@ -9,7 +9,7 @@ import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 import { copy as signup } from "./public/signup/signup.js";
 
-const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "blasto", "pricing", "blog", "updates"];
+const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "blasto", "pricing", "blog", "updates", "videos"];
 const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
 for (const name of [...pages, "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
@@ -31,8 +31,7 @@ for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signu
   assert.ok(html.has(path), "Missing page " + path);
 }
 
-// videos.blasto stays in the repository, but its page is no longer published.
-assert.ok(!html.has("/videos/"), "Remove the stale public/videos/index.html left by an earlier build");
+assert.ok(html.has("/videos/"), "Missing page /videos/");
 
 const origin = "https://blasto.dev";
 for (const [path, page] of html) {
@@ -71,7 +70,6 @@ for (const [path, page] of html) {
     assert.ok(header.includes('href="' + link + '"') && footer.includes('href="' + link + '"'), path + " missing " + link);
   }
   assert.ok(footer.includes("Blasto Inc"), path);
-  assert.doesNotMatch(english + spanish, /href="(?:https:\/\/blasto\.dev)?(?:\/es)?\/videos(?:\/?["?#])/, path + " links to /videos/");
   for (const [, href] of (english + spanish).matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
     const url = new URL(href, origin + path);
     if (url.origin !== origin || url.pathname === "/api/greeting" || url.pathname.startsWith("/api/billing/") ||
@@ -145,27 +143,44 @@ for (const href of ["/core/", "/#waitlist", "/signup/?plan=complete", "/pricing/
 }
 
 // Every player is click-to-play, with a local poster and matching captions.
-function checkVideos(page, names) {
+function checkVideos(page, files) {
   const players = page.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
-  assert.equal(players.length, names.length);
-  names.forEach((name, i) => {
-    const [lang, label] = name.endsWith("-es") ? ["es", "Español"] : ["en", "English"];
-    const file = "blasto-" + name + "-20261222";
+  assert.equal(players.length, files.length);
+  files.forEach((file, i) => {
     assert.match(players[i], /^<video[^>]+ preload="none" controls playsinline /);
     assert.doesNotMatch(players[i], /autoplay/);
     for (const text of ['poster="/videos/' + file + '.jpg"',
       '<source src="https://videos.blasto.dev/' + file + '.mp4" type="video/mp4">',
-      '<track kind="captions" srclang="' + lang + '" label="' + label + '" src="/videos/' + file + '.vtt" default>']) {
+      '<track kind="captions" srclang="en" label="English" src="/videos/' + file + '.vtt" default>']) {
       assert.ok(players[i].includes(text), text);
     }
   });
 }
-// Only the homepage has a video, with a Spanish cut on /es/.
+const cuts = ["short", "medium", "long", "extra-long"].map(name => "blasto-inc-" + name + "-v2-20261223");
 for (const [path, page] of html) {
-  checkVideos(localizedPage(page, path, "en"), path === "/" ? ["inc-short"] : []);
-  checkVideos(localizedPage(page, path, "es"), path === "/" ? ["inc-short-es"] : []);
+  const english = localizedPage(page, path, "en");
+  const spanish = localizedPage(page, path, "es");
+  const featured = path === "/" || path === "/videos/";
+  checkVideos(english, featured ? [cuts[0]] : []);
+  checkVideos(spanish, featured ? [cuts[0]] : []);
+  if (!featured) continue;
+  assert.match(english, /role="tablist"/);
+  assert.equal((english.match(/role="tab"/g) ?? []).length, 4);
+  for (const file of cuts) {
+    assert.ok(english.includes('data-src="https://videos.blasto.dev/' + file + '.mp4"'), path + " " + file);
+    assert.ok(statSync(join(assets, "videos/" + file + ".jpg"), { throwIfNoEntry: false })?.isFile(), file + ".jpg");
+    assert.ok(statSync(join(assets, "videos/" + file + ".vtt"), { throwIfNoEntry: false })?.isFile(), file + ".vtt");
+  }
+  assert.ok(english.includes('src="/videos.js"'), path);
+  assert.doesNotMatch(english + spanish, /\u2014/u, path);
 }
 assert.ok(html.get("/").indexOf("<video") < html.get("/").indexOf("<h1>"), "The promo leads the homepage");
+assert.ok(html.get("/").indexOf('href="#waitlist"') > html.get("/").indexOf("<video"), "The waitlist button follows the homepage player");
+const videosPage = html.get("/videos/");
+assert.equal((videosPage.match(/data-start="/g) ?? []).length, 8);
+for (const start of ["0", "80", "183", "290", "386", "472", "560", "670"]) {
+  assert.ok(videosPage.includes('data-start="' + start + '"'), start);
+}
 
 // Vibe and Bots lead the homepage in both languages, straight after the promo.
 for (const [lang, page] of [["en", mainContent("/")], ["es", localizedPage(mainContent("/"), "/", "es")]]) {

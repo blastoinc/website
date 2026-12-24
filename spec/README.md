@@ -255,3 +255,7 @@ Keep the expected answers separate from the implementation. If the rules change,
 note appears, which platform terms stay off the public pages and the commercial
 runtime requirements. Site checks cover the rendered copy in both languages. Product release checks for installation
 and Ed25519 enforcement belong to the respective runtimes.
+
+## Homepage and videos
+
+[videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, the waitlist button under the homepage player and chapter seeking on the deep dive. Site checks cover the rendered players in both languages.
