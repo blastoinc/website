@@ -345,6 +345,8 @@
   "cta.install": "Instalar Blasto →",
   "cta.guide": "Lea la guía de instalación",
   "cta.browser": "Pruebe las demos en el navegador",
+  "updates.326.title": "Blasto 0.7.0 añade decimales, genéricos, LSP, paquetes y más SDK",
+  "updates.326.summary": "Blasto 0.7.0 añade decimales, bytes, Map y Set, enums con match exhaustivo, genéricos, JSON anidado, módulos CSV, YAML y TOML, e importaciones pkg: para paquetes externos. La biblioteca estándar suma reintentos HTTP, transacciones SQL y decenas de SDK. Las herramientas añaden blasto lsp, extensión para VS Code y Cursor, plantillas de blasto new, zona de pruebas y blasto spec ask y spec describe sin conexión.",
   "updates.296.title": "Blasto 0.6.0 añade bibliotecas, crates de Rust y descripción de especificaciones",
   "updates.296.summary": "Puede instalar Blasto 0.6.0 desde Homebrew o con una descarga ya compilada. Los programas pueden leer archivos, llamar a HTTP, consultar SQL, MongoDB, Redis y Memcached, y usar criptografía. Los módulos incluidos también llegan a AWS, Google Cloud, Azure, DigitalOcean, Cloudflare, Bunny, Dropbox y Google Drive. Puede enlazar una biblioteca de crates.io y escribir un bloque rust seguro. blasto spec describe convierte un archivo .blastospec en lenguaje claro, y las comprobaciones de cobertura se pueden activar.",
   "updates.187.title": "¿Bastan cuatro plazas para el viaje de vuelta?",

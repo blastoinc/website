@@ -345,6 +345,8 @@
   "cta.install": "Install Blasto →",
   "cta.guide": "Read the installation guide",
   "cta.browser": "Try the browser demos",
+  "updates.326.title": "Blasto 0.7.0 adds floats, generics, an LSP, packages and more SDKs",
+  "updates.326.summary": "Blasto 0.7.0 adds floats, bytes, Map and Set, enums with exhaustive match, generics, nested JSON, CSV, YAML and TOML modules, and pkg: imports for external packages. The standard library adds HTTP retries, SQL transactions and dozens of service SDKs. Tooling brings a blasto lsp server, a VS Code and Cursor extension, blasto new templates, a playground, offline blasto spec ask, and offline-by-default spec describe.",
   "updates.296.title": "Blasto 0.6.0 adds libraries, Rust crates and spec describe",
   "updates.296.summary": "You can install Blasto 0.6.0 from Homebrew or a prebuilt download. Programs can read files, call HTTP, query SQL, MongoDB, Redis and Memcached, and use crypto. Built-in modules also reach AWS, Google Cloud, Azure, DigitalOcean, Cloudflare, Bunny, Dropbox and Google Drive. You can link a crates.io library and write a safe rust block. blasto spec describe turns a .blastospec file into plain language, and coverage checks can be switched on.",
   "updates.187.title": "Are four seats enough for the ride home?",

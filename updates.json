@@ -1,5 +1,12 @@
 [
   {
+    "through": "2026-12-24T21:28:43Z",
+    "topic": "Language",
+    "title": "Blasto 0.7.0 adds floats, generics, an LSP, packages and more SDKs",
+    "summary": "Blasto 0.7.0 adds floats, bytes, Map and Set, enums with exhaustive match, generics, nested JSON, CSV, YAML and TOML modules, and pkg: imports for external packages. The standard library adds HTTP retries, SQL transactions and dozens of service SDKs. Tooling brings a blasto lsp server, a VS Code and Cursor extension, blasto new templates, a playground, offline blasto spec ask, and offline-by-default spec describe.",
+    "pr": 326
+  },
+  {
     "through": "2026-12-23T22:01:19Z",
     "topic": "Language",
     "title": "Blasto 0.6.0 adds libraries, Rust crates and spec describe",
