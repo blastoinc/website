@@ -8,6 +8,7 @@ import "./test-growth.mjs";
 import "./test-tour.mjs";
 import "./test-reports.mjs";
 import "./test-posts.mjs";
+import "./test-guide.mjs";
 import { readPosts, summaries } from "./posts.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -188,7 +189,9 @@ try {
   assert.ok(rendered.includes('href="/cloudflare/"'));
   // Keep the same links, order and GitHub button on every page with a main menu.
   const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]
-    .replaceAll('href="#', 'href="/#').replace(' aria-current="page"', "");
+    .replaceAll('href="#', 'href="/#').replace(' aria-current="page"', "").replace(' aria-current="true"', "");
+  // Articles and updates load only the shared menu script.
+  const withoutMenuScript = html => html.replace('<script src="/nav.js" defer></script>', "");
   for (const page of ["cloudflare/index.html", "contact/index.html", "updates/index.html", "blog/index.html", "blog/the-last-table/index.html"]) {
     assert.equal(header(asset(page)), header(rendered), "Main navigation differs on " + page);
   }
@@ -222,7 +225,7 @@ try {
   const storyRows = JSON.parse(readSite("blog/the-last-table.json"));
   for (const page of [article, archive]) {
     assert.ok(page.includes(storyRows[0].title) && page.includes('href="/vibe/blog.css"'));
-    assert.ok(page.includes('src="/vibe/dinner.jpg"') && !page.includes("<script"));
+    assert.ok(page.includes('src="/vibe/dinner.jpg"') && !withoutMenuScript(page).includes("<script"));
     assert.equal(page.match(/<h1[ >]/g).length, 1);
   }
   for (const page of [archive, rendered]) assert.ok(page.includes('href="/blog/the-last-table/"'));
@@ -284,7 +287,7 @@ try {
   }
   assert.ok(journal.includes('href="/updates/" aria-current="page"'));
   assert.ok(journal.includes('href="/updates/updates.css"') && asset("updates/updates.css").length);
-  assert.ok(!journal.includes("<script") && journal.includes('href="/updates/feed.xml"'));
+  assert.ok(!withoutMenuScript(journal).includes("<script") && journal.includes('href="/updates/feed.xml"'));
   assert.ok(rss.startsWith('<?xml version="1.0" encoding="UTF-8"?>') && rss.endsWith("</rss>\n"));
   assert.deepEqual([...journal.matchAll(/<article id="day-([^"]+)"/g)].map(m => m[1]), entries.map(e => e.day));
   assert.deepEqual([...rss.matchAll(/<guid isPermaLink="true">([^<]+)</g)].map(m => m[1]),

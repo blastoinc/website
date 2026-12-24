@@ -1,0 +1,370 @@
+// Programs and commands shown in the language guide. test-guide.mjs runs the same
+// programs from public/blasto/guide.md and checks that both copies match.
+
+export function example_total(): string {
+    return `function total(price: u32, quantity: u32): u32 {
+    return price * quantity;
+}
+
+function main(price: u32, quantity: u32): void {
+    console.log(total(price, quantity));
+}`;
+}
+
+export function example_badge(): string {
+    return `function main(): void {
+    const name = "  Sam  ";
+    console.log(\`Welcome, \${name.trim()}!\`);
+}`;
+}
+
+export function example_affordable(): string {
+    return `/// Count menu items that cost at most the given amount.
+/// test(affordable(5) === 2);
+function affordable(limit: u32): u32 {
+    const prices = [4, 5, 6];
+    let count = 0;
+    for (const price of prices) {
+        if (price <= limit) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+test(affordable(3) === 0);
+test(affordable(6) === 3);
+
+function main(): void {
+    console.log(affordable(5));
+}`;
+}
+
+export function example_order(): string {
+    return `interface Address { city: string; }
+interface Customer { name: string; address: Address; }
+interface Item { name: string; price: u32; }
+interface Order { customer: Customer; items: Item[]; }
+
+function total(order: Order): u32 {
+    return order.items.reduce((sum, item) => sum + item.price, 0);
+}
+
+function main(): void {
+    const order: Order = {
+        customer: { name: "Sam", address: { city: "Lima" } },
+        items: [{ name: "Tea", price: 4 }, { name: "Cake", price: 6 }],
+    };
+    console.log(order.customer.address.city);
+    console.log(order.items[1].name);
+    console.log(total(order));
+
+    const saved = JSON.stringify(order);
+    const again: Order = JSON.parse(saved);
+    console.log(again === order);
+}`;
+}
+
+export function example_votes(): string {
+    return `function count(votes: string[]): Map<string, u32> {
+    const totals = new Map<string, u32>();
+    for (const name of votes) {
+        totals.set(name, (totals.get(name) ?? 0) + 1);
+    }
+    return totals;
+}
+
+function main(): void {
+    const totals = count(["Tea", "Cake", "Tea"]);
+    for (const [name, votes] of totals) {
+        console.log(name, " ", votes);
+    }
+}`;
+}
+
+export function example_price(): string {
+    return `enum Order { Tea, Cake(slices: u32), Nothing }
+
+function price(order: Order): u32 {
+    return match (order) {
+        Order.Tea => 3,
+        Order.Cake(slices) => slices * 4,
+        Order.Nothing => 0,
+    };
+}
+
+test(price(Order.Tea) === 3);
+
+function main(): void {
+    console.log(price(Order.Cake(2)));
+}`;
+}
+
+export function example_lunch(): string {
+    return `/// Add the prices in any order.
+function total(prices: u32[]): u32 {
+    let sum = 0;
+    for (const price of prices) {
+        sum = sum + price;
+    }
+    return sum;
+}
+
+test(total([4, 3, 2]) === 9);
+test(total([5, 3]) === 8);
+
+function main(): void {
+    console.log(total([4, 3, 2]));
+}`;
+}
+
+export function example_snacks(): string {
+    return `function main(): void {
+    const prices: u32[] = [4, 5, 6];
+    const affordable = prices.filter(price => price <= 5);
+    const pairs = affordable.map(price => price * 2);
+    const total = pairs.reduce((sum, cost) => sum + cost, 0);
+    console.log(total);
+}`;
+}
+
+export function example_last(): string {
+    return `function last<T>(items: T[], other: T): T {
+    return items.at(-1) ?? other;
+}
+
+function main(): void {
+    console.log(last(["Sam", "Jo"], "Nobody"));
+    console.log(last([3, 5], 0));
+}`;
+}
+
+export function example_market(): string {
+    return `import { Order, subtotal } from "./prices.blasto";
+
+/// Each bag of apples costs 125 cents.
+@GET("/apples", "cents", bags >= 1 && bags <= 6)
+export function apples(bags: u16): u32 {
+    const order: Order = { unitCents: 125, quantity: bags };
+    return subtotal(order);
+}
+
+test(apples(1) === 125);
+test(apples(3) === 375);
+test(apples(6) === 750);
+
+function main(bags: u16): void {
+    if (bags < 1 || bags > 6) {
+        fail("Choose 1 to 6 bags.");
+    }
+    console.log(apples(bags));
+}`;
+}
+
+export function example_prices(): string {
+    return `/// One kind of item and how many to buy.
+export interface Order { unitCents: u16; quantity: u16; }
+
+/// Return the cost of the whole order in cents.
+export function subtotal(order: Order): u32 {
+    return u32(order.unitCents) * u32(order.quantity);
+}
+
+/// Other market pages can show where to collect an order.
+export function pickup(): string {
+    return "South gate stall";
+}`;
+}
+
+export function example_guest(): string {
+    return `function main(): void {
+    const names = ["Sam", "Lee"];
+    const guest = names.find(name => name.startsWith("J")) ?? "Guest";
+    console.log(guest);
+}`;
+}
+
+export function example_ticket(): string {
+    return `interface Ticket { seat: u32; }
+
+/// Show the seat number or ask for a valid ticket.
+function readTicket(saved: string): string {
+    if (const ticket: Ticket = JSON.parse(saved)) {
+        return \`Seat \${ticket.seat}\`;
+    } else {
+        return "Check your ticket.";
+    }
+}
+
+test(readTicket('{"seat":7}') === "Seat 7");
+test(readTicket('{}') === "Check your ticket.");
+
+function main(): void {
+    console.log(readTicket('{"seat":7}'));
+    console.log(readTicket('{}'));
+}`;
+}
+
+export function example_quantity(): string {
+    return `function main(): void {
+    const answer = " 12 ";
+    if (const count = u32(answer.trim())) {
+        console.log(count);
+    } else {
+        console.log("Enter a whole number.");
+    }
+}`;
+}
+
+export function example_reason(): string {
+    return `function main(): void {
+    if (const data: bytes = Bytes.fromHex("tea")) {
+        console.log(data.length);
+    } else (const reason) {
+        console.log(reason);
+    }
+}`;
+}
+
+export function example_wheels(): string {
+    return `function wheels(bikes: u32): u32 {
+    return bikes * 2;
+}
+
+test(wheels(0) === 0);
+test(wheels(3) === 6);
+
+function main(): void {
+    console.log(wheels(3));
+}`;
+}
+
+export function example_cart(): string {
+    return `/// A cart with no items costs nothing.
+function total(price: u32, quantity: u32): u32 {
+    return price * quantity;
+}
+
+test(total(2, 2) === 4);
+test.each(0, 16, price => total(price, 0) === 0);
+
+function main(): void {
+    console.log(total(5, 0));
+}`;
+}
+
+export function example_seats(): string {
+    return `/// Count one seat per person.
+/// test(seats(3, 1) === 4);
+function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
+}
+
+function main(): void {
+    console.log(seats(3, 1));
+}`;
+}
+
+export function example_file(): string {
+    return `import { readText, writeText } from "blasto:fs";
+
+function main(): void {
+    writeText("menu.txt", "Mint tea");
+    console.log(readText("menu.txt"));
+}`;
+}
+
+export function example_drinks(): string {
+    return `import { parseRecords } from "blasto:csv";
+
+interface Drink { name: string; price: string; }
+
+function main(): void {
+    const drinks: Drink[] = JSON.parse(parseRecords("name,price\\n\\"Tea, hot\\",3\\nMilk,2"));
+    for (const drink of drinks) {
+        console.log(drink.name, " costs ", drink.price);
+    }
+}`;
+}
+
+export function example_http(): string {
+    return `import { get } from "blasto:http";
+
+function main(): void {
+    const menu = get("http://127.0.0.1:8000/menu.txt");
+    console.log(menu.trim());
+}`;
+}
+
+export function example_secret(): string {
+    return `get(url, { bearerEnv: "MENU_TOKEN" })`;
+}
+
+export function example_greeting(): string {
+    return `/// Return the greeting for the home page.
+@GET("/", "message")
+function hello(): string {
+    return "Hello, Blasto!";
+}
+
+function main(): void {
+    console.log(hello());
+}`;
+}
+
+export function example_menu(): string {
+    return `/// Look up a menu item by position, starting at zero.
+@GET("/menu", "item")
+function menu(position: u32): string {
+    const names = ["Tea", "Soup"];
+    if (const name = names[position]) { return name; } else { return "No item here."; }
+}
+
+test(menu(0) === "Tea");
+test(menu(1) === "Soup");
+test(menu(2) === "No item here.");
+
+function main(): void {
+    console.log(menu(1));
+    console.log(menu(2));
+}`;
+}
+
+export function example_run_install(): string {
+    return `npm install --global blasto@0.7.0
+blasto --version
+blasto doctor`;
+}
+
+export function example_run_run(): string {
+    return `blasto check main.blasto --json
+blasto run main.blasto -- 5 3`;
+}
+
+export function example_run_testing(): string {
+    return `blasto test main.blasto
+blasto test main.blasto --coverage
+blasto test tickets.blasto --doc`;
+}
+
+export function example_run_serve(): string {
+    return `blasto serve greeting.blasto --port 3000`;
+}
+
+export function example_run_worker(): string {
+    return `rustup target add wasm32-wasip1
+blasto doctor --target=cloudflare-workers greeting.blasto
+blasto build greeting.blasto --emit=worker --release -o hello-worker
+npx --yes wrangler@4.176.0 dev --local --config hello-worker/wrangler.jsonc`;
+}
+
+export function example_run_wasi(): string {
+    return `rustup target add wasm32-wasip1
+blasto build main.blasto --release --target wasm32-wasip1 -o main.wasm`;
+}
+
+export function example_run_agent(): string {
+    return `blasto doc --agent
+blasto doc --builtins --json
+blasto doc --stdlib --json`;
+}

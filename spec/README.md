@@ -16,7 +16,8 @@ Understand the three projects, try a real program without an account, see what g
 | Browser cart and greeting requests | Eight examples across the cart and greeting drafts |
 | Reserve link and private test build | [Four examples per rule](#check-the-reserve-link-and-a-private-build) |
 | Last table at Alder & Ember | [Three counts on native and WASI](#count-confirmations-for-the-last-table) |
-| No public documentation assets or links, localized 404s for `/docs` and `/es/docs` | [Site tests](../test-site.mjs) and [Worker tests](../test-edge.mjs) |
+| Language guide and its Markdown copy | [Guide programs, output and sections](../test-guide.mjs) |
+| No public product documentation assets or links, localized 404s for `/docs` and `/es/docs` | [Site tests](../test-site.mjs) and [Worker tests](../test-edge.mjs) |
 | Homepage, links, programs and examples | [Page tests](../test-pages.mjs) and browser checks |
 | Video, keyboard controls and small screens | [Playback and layout review](../README.md) |
 | Availability of the live service | Outside this offline draft |

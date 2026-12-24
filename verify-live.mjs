@@ -13,11 +13,11 @@ const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
 const screenshots = (await readdir(new URL("public/screenshots/", import.meta.url))).map(file => "screenshots/" + file);
 const assets = [
   ...videos, ...screenshots,
-  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "core-safety/index.html", "node/index.html", "blasto/index.html", "pricing/index.html",
+  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "core-safety/index.html", "node/index.html", "blasto/index.html", "blasto/guide/index.html", "blasto/guide.md", "llms.txt", "guide.js", "pricing/index.html",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
   "cloudflare/index.html", "cloudflare/guide.css", "cloudflare/guide.js",
-  "index.html", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
+  "index.html", "nav.js", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
   "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "walkthrough.css", "walkthrough.js",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
   "contact/index.html", "contact/contact.css", "waitlist.js", "turnstile.js", "videos.js", "videos/index.html",
@@ -48,6 +48,8 @@ async function verify(file, path = file.replace(/index\.html$/, "")) {
   if (file.endsWith(".jpg")) assert.match(result.headers.get("content-type") || "", /^image\/jpeg/);
   if (file.endsWith(".webp")) assert.match(result.headers.get("content-type") || "", /^image\/webp/);
   if (file.endsWith(".vtt")) assert.match(result.headers.get("content-type") || "", /^text\/vtt/);
+  if (file.endsWith(".md")) assert.match(result.headers.get("content-type") || "", /^text\/markdown/);
+  if (file.endsWith(".txt")) assert.match(result.headers.get("content-type") || "", /^text\/plain/);
   if (file.endsWith(".wasm")) assert.match(result.headers.get("content-type") || "", /^application\/wasm/);
   let bytes = await readFile(new URL("public/" + file, import.meta.url));
   if (file.endsWith(".html")) {
@@ -94,7 +96,7 @@ for (let attempt = 1; ; attempt++) {
     await Promise.all(pages.map(file => verify(file, "es/" + file.replace(/index\.html$/, ""))));
     await Promise.all([["?lang=es", "es/"], ["vibe/?lang=es", "es/vibe/"], ["es/vibe/?lang=en", "vibe/"], ["es", "es/"]]
       .map(([path, target]) => verifyRedirect(path, target)));
-    await Promise.all(["missing-page", "es/missing-page", "docs", "docs/", "docs/language.md", "es/docs/", "llms.txt"]
+    await Promise.all(["missing-page", "es/missing-page", "docs", "docs/", "docs/language.md", "es/docs/", "llms-full.txt"]
       .map(path => verify("404.html", path)));
     console.log("Verified the greeting, HTTPS, CSP, 404, " + pages.length + " Spanish pages and " + assets.length + " assets at " + origin);
     break;

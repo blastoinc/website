@@ -11,13 +11,14 @@ import { prepareUpdates } from "./updates.mjs";
 import { copy as signup } from "./public/signup/signup.js";
 
 const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "blasto", "pricing", "blog", "updates", "videos"];
-const paths = pages.map(name => name === "home" ? "/" : "/" + name + "/");
-for (const name of [...pages, "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
+const paths = [...pages.map(name => name === "home" ? "/" : "/" + name + "/"), "/blasto/guide/"];
+for (const name of [...pages, "guide", "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
 }
 
 const assets = join(root, "public");
-const retired = /^\/(?:es\/)?(?:docs(?:\/|$)|llms(?:-[\w-]+)?\.txt$)/i;
+// The language guide and /llms.txt are public. Product documentation is not.
+const retired = /^\/(?:es\/)?(?:docs(?:\/|$)|llms-[\w-]+\.txt$)/i;
 const html = new Map();
 for (const file of readdirSync(assets, { recursive: true })) {
   const path = "/" + file.replaceAll("\\", "/").replace(/index\.html$/, "");
@@ -65,12 +66,29 @@ for (const [path, page] of html) {
     assert.equal(label, formatDate(day, "en"), path);
     assert.ok(spanish.includes('datetime="' + day + '">' + formatDate(day, "es") + '</time>'), path);
   }
-  const header = page.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+  const banner = page.match(/<header class="wrap">([\s\S]*?)<\/header>/)?.[1] ?? "";
+  const header = banner.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
   for (const link of paths) {
-    assert.ok(header.includes('href="' + link + '"') && footer.includes('href="' + link + '"'), path + " missing " + link);
+    // The wordmark is the header's home link. The menu holds every other page.
+    const main = link === "/" ? banner.includes('<a class="wordmark" href="/">') : header.includes('href="' + link + '"');
+    assert.ok(main && footer.includes('href="' + link + '"'), path + " missing " + link);
   }
   assert.ok(footer.includes("Blasto Inc"), path);
+  const spanishMenu = spanish.match(/<nav aria-label="Principal">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+  for (const [menu, top, products] of [
+    [header, ["Products", "Pricing", "Videos", "Blog", "Updates"], ["Vibe", "Bots", "Pulse", "Core", "Safety", "Node", "Blasto Language", "Language Guide"]],
+    [spanishMenu, ["Productos", "Precios", "Vídeos", "Blog", "Novedades"], ["Vibe", "Bots", "Pulse", "Core", "Seguridad", "Node", "Lenguaje Blasto", "Guía del lenguaje"]],
+  ]) {
+    const labels = html => [...html.matchAll(/<(?:a|button)\b[^>]*>([^<]+)/g)].map(match => match[1]);
+    const panel = menu.match(/<div class="nav-panel" id="nav-products">([\s\S]*?)<\/div>/)?.[0] ?? "";
+    assert.deepEqual(labels(panel), products, path);
+    assert.deepEqual(labels(menu.replace(panel, "")), top, path);
+  }
+  const productPage = /^\/(?:vibe|bots|pulse|core|core-safety|node|blasto|blasto\/guide)\/$/.test(path);
+  assert.ok(header.includes('<button type="button" aria-expanded="false" aria-controls="nav-products"' +
+    (productPage ? ' aria-current="true">' : ">")), path);
+  assert.equal(page.split('<script src="/nav.js" defer></script>').length, 2, path);
   for (const [, href] of (english + spanish).matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
     const url = new URL(href, origin + path);
     if (url.origin !== origin || url.pathname === "/api/greeting" || url.pathname.startsWith("/api/billing/") ||
@@ -122,6 +140,7 @@ for (const [path, page] of html) {
 }
 // The language demo and the open-source project stay public.
 assert.ok(mainContent("/blasto/").includes('href="/cloudflare/"'));
+assert.ok(mainContent("/blasto/").includes('<a class="button outline" href="/blasto/guide/">'));
 assert.ok(mainContent("/cloudflare/").includes('id="greet"'));
 for (const [path, page] of html) assert.ok(page.includes('href="https://github.com/blastoinc/blasto"'), path);
 

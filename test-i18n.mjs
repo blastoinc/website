@@ -102,8 +102,9 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
 // Every translatable text node and card argument on the product pages must
 // resolve, even when a contributor changes the English fallback in Blasto.
 const known = new Set(Object.values(en));
-for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "pricing", "deployment", "videos"]) {
-  const source = read(file + ".blasto");
+for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "guide", "pricing", "deployment", "videos"]) {
+  // Code stays verbatim on the Spanish pages.
+  const source = read(file + ".blasto").replace(/<(code|pre)\b[^>]*>[^<]*<\/\1>/g, "");
   const check = text => {
     text = text.trim().replaceAll("&amp;", "&");
     if (!/[a-z]/i.test(text) || /^(?:Blasto(?: Inc| Pulse| Bots| Core| Vibe| Node| Complete)?|(?:Pulse|Vibe|Bots|Core|Node)(?: \+ (?:Vibe|Bots|Core))*)$/.test(text)) return;

@@ -84,6 +84,7 @@ function hero(): string {
         <div class="actions">
           <a class="button primary" href="#projects">See how it works <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#examples">Try Blasto</a>
+          <a class="button outline" href="/blasto/guide/">Read the Language Guide</a>
           <a class="textlink" href="#install">Install Blasto ↓</a>
           <a class="textlink" href="/blasto-vision.pdf">One-page PDF <span aria-hidden="true">↓</span></a>
         </div>
