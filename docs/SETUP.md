@@ -52,7 +52,7 @@ The Worker ships precompiled. See [Worker development](../README.md#worker-devel
 
 These steps configure this website only. The stack installer sets up the database for customers. See [Install Blasto](INSTALL.md#4-choose-a-database).
 
-Signup and billing keep three kinds of records: subscription to license links, processed Stripe event IDs and redeemed invites. Run setup to choose where they live:
+Signup and billing store subscription to license links, revocation markers, processed Stripe event IDs and redeemed invites. Run setup to choose where they live:
 
 ```sh
 node setup.mjs

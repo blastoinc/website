@@ -17,6 +17,7 @@ export const copy = {
     cancel: "Checkout canceled", canceled: "You can retry checkout or try Blasto without a card.",
     retry: "Retry Stripe Checkout", switchTrial: "Start a 14-day free trial", free: "Start Free Trial",
     paid: "Subscribe via Stripe", choose: "Choose a plan", plan: "Product or bundle",
+    core: "Blasto Core", commandCenter: "Blasto Command Center",
     builder: "Builder Bundle", operations: "Operations Bundle",
     products: "Individual products", bundles: "Bundles", monthly: "Monthly", annual: "Annual · Save {pct}%",
     promo: "Promo code", apply: "Apply", applied: "{pct}% off the subscription", card: "Add a card now and subscribe after the trial",
@@ -49,6 +50,7 @@ export const copy = {
     cancel: "Pago cancelado", canceled: "Puede volver a intentar el pago o probar Blasto sin tarjeta.",
     retry: "Reintentar el pago con Stripe", switchTrial: "Empezar una prueba gratuita de 14 días", free: "Iniciar prueba gratuita",
     paid: "Suscribirse con Stripe", choose: "Elija un plan", plan: "Producto o paquete",
+    core: "Blasto Core", commandCenter: "Blasto Command Center",
     builder: "Paquete de desarrollo", operations: "Paquete de operaciones",
     products: "Productos individuales", bundles: "Paquetes", monthly: "Mensual", annual: "Anual · Ahorre un {pct} %",
     promo: "Código promocional", apply: "Aplicar", applied: "{pct} % de descuento en la suscripción", card: "Añadir una tarjeta ahora y suscribirme después de la prueba",
@@ -68,6 +70,14 @@ export const copy = {
   },
 };
 const region = lang => lang === "es" ? "es-ES" : "en-US";
+export function includedLabels(plan, catalog, lang) {
+  return (plan.products || []).map(id => {
+    if (id === "core") return copy[lang].core;
+    if (id === "command-center") return copy[lang].commandCenter;
+    return catalog.products.find(product => product.id === id)?.name || id;
+  }).join(" + ");
+}
+
 export function formatDate(value, lang) {
   return localizedDate(value, lang, { dateStyle: "long", timeStyle: "short" });
 }
@@ -120,7 +130,7 @@ function init() {
     const cents = Math.round(plan[interval + "_cents"] * (100 - (deal?.discount_pct || 0)) / 100);
     const cost = new Intl.NumberFormat(region(lang), { style: "currency", currency: "USD" }).format(cents / 100);
     $("price").textContent = cost + " / " + text(interval === "annual" ? "year" : "month");
-    $("included").textContent = (plan.products || []).map(id => catalog.products.find(p => p.id === id)?.name || "Blasto Core").join(" + ");
+    $("included").textContent = includedLabels(plan, catalog, lang);
     $("annual").textContent = text("annual").replace("{pct}", catalog.policy.annual_discount_pct);
     for (const id of ["free", "paid", "annual", "monthly"]) $(id).setAttribute("aria-pressed", String(id === interval || id === (free ? "free" : "paid")));
     $("upfront").hidden = !free || !catalog.trial.card_upfront_supported;

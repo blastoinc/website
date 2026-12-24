@@ -7,7 +7,7 @@ import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 // blasto/catalog.blasto, signup.blasto, invites.blasto, webhook.blasto, stripe.blasto
 // and replies.blasto.
 const trials = new Map(), limits = new Map(), events = new Set(), licenses = new Map();
-const syncing = new Set(), redeemed = new Set();
+const syncing = new Set(), redeemed = new Set(), revocations = new Set(), renewals = new Map(), suspensions = new Map();
 const encoder = new TextEncoder();
 
 function respond({ status, body }, extra) {
@@ -39,12 +39,16 @@ async function upstream(url, options = {}, timeout = 8000) {
   if (!response.ok) throw new Error("Upstream status " + response.status);
   return response.json();
 }
+// Admin HTTP spreads fields at the root. Older adapters wrap them in data.
+function adminPayload(response) {
+  return { ...response?.data, ...response };
+}
 async function admin(env, segments, body) {
-  const { data } = await upstream([services(env).licenses, ...segments.map(encodeURIComponent)].join("/"), {
+  const response = await upstream([services(env).licenses, ...segments.map(encodeURIComponent)].join("/"), {
     method: "POST", body: JSON.stringify(body),
     headers: { Authorization: "Bearer " + env.BLASTO_ADMIN_API_KEY, "Content-Type": "application/json" },
   });
-  return facts(data, shapes.license);
+  return facts(adminPayload(response), shapes.license);
 }
 function address(base, query) {
   const url = new URL(base);
@@ -61,7 +65,7 @@ async function source(env) {
   let catalog;
   if (url) {
     try {
-      catalog = (await upstream(url, {}, 2500)).data;
+      catalog = adminPayload(await upstream(url, {}, 2500));
     } catch { /* The public catalog can be unavailable independently of provisioning. */ }
   }
   return { admin: Boolean(catalog), catalog: facts(catalog, shapes.catalog),
@@ -173,20 +177,41 @@ async function redeemCheckout(env, { subscription, code, invite_key: key, ttl, b
 }
 
 async function sync(env, delivery) {
-  const { action, license_key: key } = delivery;
+  const { action, license_key: key, revocation_key: marker, renewal: { key: renewal, suspension_key: suspensionKey } } = delivery;
   if (!delivery.sync) return action;
   const store = billingStore(env);
-  const { step, outcome, license, save, redeem, segments, body } = ask("fulfill", { delivery,
+  if (delivery.revoke) {
+    revocations.add(marker);
+    bound(revocations);
+    await store?.put(marker, "1");
+  }
+  const { step, outcome, license, save, redeem, segments, body, suspension } = ask("fulfill", { delivery,
+    revoked: revocations.has(marker) || Boolean(await store?.get(marker)),
+    suspension: suspensionKey ? String(await store?.get(suspensionKey) ?? suspensions.get(suspensionKey) ?? "") : "",
+    cachedExpiry: renewals.get(renewal) ?? "",
+    storedExpiry: renewal ? String(await store?.get(renewal) ?? "") : "",
     cached: licenses.get(key) ?? "", stored: String(await store?.get(key) ?? "") });
   if (save) await store?.put(key, license);
-  if (step === "done") return outcome;
-  if (redeem) await redeemCheckout(env, delivery);
-  const result = await admin(env, segments, body);
-  if (step === "provision") {
-    const linked = ask("linked", { result }).license;
-    licenses.set(key, linked);
-    bound(licenses);
-    await store?.put(key, linked);
+  if (step !== "done") {
+    if (redeem) await redeemCheckout(env, delivery);
+    const result = await admin(env, segments, body);
+    if (renewal && body.expires_at) {
+      const expiry = body.expires_at;
+      await store?.put(renewal, expiry);
+      renewals.set(renewal, expiry);
+      bound(renewals);
+    }
+    if (step === "provision") {
+      const linked = ask("linked", { result }).license;
+      licenses.set(key, linked);
+      bound(licenses);
+      await store?.put(key, linked);
+    }
+  }
+  if (suspension !== undefined) {
+    suspensions.set(suspensionKey, suspension);
+    bound(suspensions);
+    await store?.put(suspensionKey, suspension);
   }
   return outcome;
 }
@@ -195,7 +220,7 @@ async function webhook(request, env, seen) {
   const signed = await verify(raw, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET);
   let event;
   try { if (signed) event = JSON.parse(raw); } catch { /* Blasto refuses an event without fields. */ }
-  const delivery = ask("delivery", { signed, live: services(env).live, event: facts(event, shapes.event) });
+  const delivery = ask("delivery", { signed, now: Date.now(), live: services(env).live, event: facts(event, shapes.event) });
   const { id, lock, event_key: key, ttl } = delivery;
   const store = billingStore(env);
   const persisted = await store?.get(key);

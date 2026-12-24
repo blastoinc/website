@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { handleBillingApi } from "./billing-api.mjs";
-import { copy, formatDate } from "./public/signup/signup.js";
+import { copy, formatDate, includedLabels } from "./public/signup/signup.js";
 
 const account = { invite_code: "CI-TEST", name: "Ana Ruiz", email: "ana@example.org", company: "Studio", selection: "pulse" };
 const turnstile = { TURNSTILE_SITE_KEY: "site-key", TURNSTILE_SECRET_KEY: "secret-key" };
@@ -22,14 +22,14 @@ const admin = { BLASTO_ADMIN_URL: "https://admin.example.org", BLASTO_ADMIN_API_
 const stripe = { STRIPE_SECRET_KEY: randomUUID(), STRIPE_WEBHOOK_SECRET: randomUUID() };
 const promos = { BLASTO_PROMOS: JSON.stringify([{ code: "TEST", discount_pct: 10 }]) };
 const license = { data: { license: { id: "lic_1" }, license_key: randomUUID(), tenant_id: "ws_1" } };
-async function call(path, body, env = {}, status = 200, headers = {}, seen) {
+async function call(path, body, env = {}, status = 200, headers = {}, seen, handler = handleBillingApi) {
   const payload = body && typeof body === "object" && !Array.isArray(body) && path !== "webhooks/stripe"
     ? { "cf-turnstile-response": tokens[path] || "ok:signup", ...body } : body;
   const req = new Request("https://blasto.dev/api/" + path, payload === undefined ? {} : {
     method: "POST", headers: { "Content-Type": "application/json", ...headers },
     body: typeof payload === "string" ? payload : JSON.stringify(payload),
   });
-  const response = await handleBillingApi(req, { BLASTO_INVITE_CODES: "CI-TEST, SECOND", ...turnstile, ...env }, seen);
+  const response = await handler(req, { BLASTO_INVITE_CODES: "CI-TEST, SECOND", ...turnstile, ...env }, seen);
   const data = await response.json();
   assert.equal(response.status, status, JSON.stringify(data));
   assert.equal(data.api_version, "2026-12-01");
@@ -101,7 +101,31 @@ test("admin trial sends entitlements and never exposes license key", async t => 
   assert.equal(calls[1].url, admin.BLASTO_ADMIN_URL + "/api/admin/licenses");
   assert.equal(calls[1].headers.Authorization, "Bearer " + admin.BLASTO_ADMIN_API_KEY);
   assert.deepEqual(JSON.parse(calls[1].body), { plan:"trial", name:account.name, email:account.email, company:"Studio",
-    duration_days:7, entitlements:{ products:["pulse","vibe","bots","core"] }, send_email:true });
+    duration_days:7, entitlements:{ products:["pulse","vibe","bots","core","command-center"] }, send_email:true });
+});
+test("Complete labels each included product on signup and trial forms", async () => {
+  const catalog = await call("billing/plans");
+  const complete = catalog.bundles.find(plan => plan.id === "complete");
+  for (const lang of ["en", "es"]) {
+    assert.equal(includedLabels(complete, catalog, lang),
+      "Blasto Pulse + Blasto Vibe + Blasto Bots + Blasto Core + Blasto Command Center");
+    assert.equal(includedLabels({ products:["new-product"] }, catalog, lang), "new-product");
+  }
+});
+
+test("top-level Admin catalog and license support older Complete product lists", async t => {
+  const catalog = await call("billing/plans");
+  const complete = catalog.bundles.find(b => b.id === "complete");
+  complete.products = ["pulse", "vibe", "bots", "core"];
+  const calls = mock(t, url => url.endsWith("/catalog")
+    ? { ...catalog, ok:true, policy:{ default_trial_days:21 } }
+    : { ok:true, ...license.data });
+  const result = await call("signup/trial", { ...account, selection:"complete", email:"live@example.org" }, admin, 201);
+  assert.equal(result.trial.trial_days, 21);
+  assert.equal(result.trial.tenant_id, "ws_1");
+  assert.equal(result.trial.license_id, "lic_1");
+  assert.ok(!JSON.stringify(result).includes(license.data.license_key));
+  assert.deepEqual(JSON.parse(calls[1].body).entitlements.products, [...complete.products, "command-center"]);
 });
 test("IP and email windows", async () => {
   for (let i=0; i<21; i++) await call("signup/trial", {}, {}, i<20 ? 400 : 429, { "CF-Connecting-IP":"192.0.2.1" });
@@ -145,10 +169,13 @@ test("Stripe subscription payload, card trial, override and status lookup", asyn
 });
 const seen = new Set();
 function webhook(type, object, id, env = stripe, status = 200, age = 0, bad = false) {
+  return signedWebhook(handleBillingApi, type, object, id, env, status, age, bad);
+}
+function signedWebhook(handler, type, object, id, env, status = 200, age = 0, bad = false) {
   const raw = JSON.stringify({ id, type, data:{ object } }, null, 2);
   const time = Math.floor(Date.now()/1000) - age;
   const sig = createHmac("sha256", stripe.STRIPE_WEBHOOK_SECRET).update(time+"."+raw).digest("hex");
-  return call("webhooks/stripe", raw, env, status, { "Stripe-Signature":"t="+time+",v1="+(bad ? "0".repeat(64) : sig) }, seen);
+  return call("webhooks/stripe", raw, env, status, { "Stripe-Signature":"t="+time+",v1="+(bad ? "0".repeat(64) : sig) }, seen, handler);
 }
 test("webhooks reject missing, invalid and expired signatures and deduplicate valid events", async () => {
   await call("webhooks/stripe", {}, stripe, 400);
@@ -171,7 +198,9 @@ test("Admin sync retries failed provisioning, links subscription once and applie
   await webhook("customer.subscription.updated", { ...sub, status:"active" }, "evt_4", env);
   await webhook("invoice.payment_failed", { parent:{subscription_details:{subscription:"sub_1"}} }, "evt_5", env);
   await webhook("customer.subscription.deleted", sub, "evt_6", env);
-  assert.equal(JSON.parse(calls[1].body).plan, "paid");
+  const delayed = { subscription:sub.id, period_end:Math.floor(Date.now()/1000) + 86400 };
+  assert.equal((await webhook("invoice.paid", delayed, "evt_after_deletion", env)).action, "ignored");
+  assert.equal(JSON.parse(calls[1].body).plan, "pro");
   assert.deepEqual(calls.slice(2).map(c => JSON.parse(c.body).status), ["active","suspended","revoked"]);
   assert.ok(calls.slice(2).every(c => c.url.endsWith("/licenses/lic_1/status")));
 });
@@ -222,6 +251,10 @@ test("subscription-first delivery and persistent event records", async t => {
   seen.delete("evt_first");
   assert.equal((await webhook("customer.subscription.created", sub, "evt_first", env)).duplicate, true);
   await webhook("checkout.session.completed", { subscription:sub.id, metadata }, "evt_checkout", env);
+  const request = JSON.parse(calls[0].body);
+  assert.equal(request.plan, "pro");
+  assert.equal(request.duration_days, 366);
+  assert.deepEqual(request.entitlements.products, ["pulse","vibe","bots","core","command-center"]);
   assert.equal(records.get("subscription:sub_first"), "lic_1");
   assert.equal(calls.length, 1);
 });
@@ -408,4 +441,178 @@ test("Blasto bridge rejects unknown operations instead of returning an empty suc
   assert.equal(invoke("signup", JSON.stringify({ invite: false, address: { value: "", size: 0 }, name: 0, company: 0 })), "INVITE_REQUIRED");
   assert.equal(invoke("location", JSON.stringify({ lang: "en", same: false, target: "/" })), "");
   assert.equal(invoke("signup", JSON.stringify({ invite: true, address: { value: "a@x.y", size: 5 }, name: 4, company: 4 })), "ok");
+});
+
+test("paid invoices renew linked licenses through the service period only", async t => {
+  const env = { ...stripe, ...admin, BILLING_KV: {
+    get: key => key === "subscription:sub_renew" ? "lic_renew" : null, put: async () => {},
+  } };
+  const calls = mock(t, () => ({ ok:true }));
+  const end = Math.floor(Date.now()/1000) + 86400 * 31;
+  const invoice = { parent:{ subscription_details:{ subscription:{ id:"sub_renew" } } },
+    period_end:end-86400, lines:{ data:[{ parent:{ type:"invoice_item_details" }, period:{ end:end+3600 } }, { period:{ end } }] } };
+  await webhook("invoice.payment_succeeded", invoice, "evt_renew", env);
+  assert.equal((await webhook("invoice.payment_succeeded", invoice, "evt_renew", env)).duplicate, true);
+  // This store only supplies the link, so the isolate must remember the renewal.
+  assert.equal((await webhook("invoice.paid", { subscription:"sub_renew", period_end:end-86400 }, randomUUID(), env)).action, "active");
+  assert.deepEqual(JSON.parse(calls[0].body), { status:"active", expires_at:new Date(end*1000).toISOString() });
+  assert.ok(calls[0].url.endsWith("/licenses/lic_renew/status"));
+  await webhook("invoice.paid", { subscription:"sub_unknown", metadata:{ license_id:"unlinked" }, period_end:end }, randomUUID(), env, 503);
+  await webhook("invoice.paid", { subscription:"sub_renew", period_end:1 }, randomUUID(), env);
+  await webhook("invoice.paid", { period_end:end }, randomUUID(), env);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(JSON.parse(calls[1].body), { status:"active" });
+});
+
+test("only the failed invoice or a later paid period can lift suspension across restarts", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_failed");
+  let unavailable = false;
+  const calls = mock(t, () => {
+    if (unavailable) throw new Error("Admin unavailable");
+    return { ok:true };
+  });
+  const end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const a = { id:"in_A", subscription, period_end:end };
+  const b = { id:"in_B", subscription, period_end:end, lines:{ data:[{ period:{ end:end + 86400 } }] } };
+  const key = "suspended:" + subscription;
+  await webhook("invoice.paid", a, randomUUID(), env);
+  await webhook("invoice.payment_failed", b, randomUUID(), env);
+  assert.deepEqual(JSON.parse(records.get(key)), { id:b.id, end:end + 86400 });
+  assert.equal((await webhook("invoice.payment_succeeded", a, randomUUID(), env)).action, "ignored");
+
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?failed");
+  const pay = (invoice, id = randomUUID(), status = 200) =>
+    signedWebhook(restarted, "invoice.paid", invoice, id, env, status);
+  assert.equal((await pay(a)).action, "ignored");
+  assert.equal((await pay({ ...b, id:"in_other" })).action, "ignored");
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["active", "suspended"]);
+
+  unavailable = true;
+  const retry = randomUUID();
+  await pay(b, retry, 502);
+  assert.equal((await pay(a)).action, "ignored");
+  unavailable = false;
+  assert.equal((await pay(b, retry)).action, "active");
+  assert.equal(records.get(key), "");
+  assert.deepEqual(JSON.parse(calls.at(-1).body), {
+    status:"active", expires_at:new Date((end + 86400) * 1000).toISOString(),
+  });
+
+  await webhook("invoice.payment_failed", b, randomUUID(), env);
+  assert.equal((await pay({ ...a, id:"in_C", period_end:end + 172800 })).action, "active");
+  assert.equal(records.get(key), "");
+  assert.equal((await webhook("invoice.payment_succeeded", a, randomUUID(), env)).action, "active");
+  assert.deepEqual(JSON.parse(calls.at(-1).body), { status:"active" });
+});
+
+test("an older failure and its payment cannot clear a newer failure across restarts", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_outstanding");
+  const calls = mock(t, () => ({ ok:true }));
+  const end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const a = { id:"in_A", subscription, period_end:end };
+  const b = { id:"in_B", subscription, period_end:end + 86400 };
+  await webhook("invoice.payment_failed", b, randomUUID(), env);
+  await webhook("invoice.payment_failed", a, randomUUID(), env);
+
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?outstanding");
+  assert.equal((await signedWebhook(restarted, "invoice.paid", a, randomUUID(), env)).action, "ignored");
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["suspended", "suspended"]);
+  assert.deepEqual(JSON.parse(records.get("suspended:" + subscription)), { id:b.id, end:b.period_end });
+  assert.equal((await webhook("invoice.paid", b, randomUUID(), env)).action, "active");
+});
+
+test("equal-period failures each require payment across restarts", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_equal");
+  const calls = mock(t, () => ({ ok:true }));
+  const period_end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const a = { id:"in_A", subscription, period_end };
+  const b = { id:"in_B", subscription, period_end };
+  await webhook("invoice.payment_failed", a, randomUUID(), env);
+  await webhook("customer.subscription.updated", { id:subscription, status:"past_due",
+    latest_invoice:b.id, current_period_end:period_end }, randomUUID(), env);
+  assert.equal((await webhook("invoice.paid", b, randomUUID(), env)).action, "ignored");
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?equal");
+  assert.equal((await signedWebhook(restarted, "invoice.payment_succeeded", a, randomUUID(), env)).action, "active");
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["suspended", "suspended", "active"]);
+});
+
+test("subscription suspensions block delayed payments in memory", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_past_due");
+  env.BILLING_KV.put = () => {};
+  const calls = mock(t, () => ({ ok:true }));
+  const period_end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const invoice = { subscription, id:"in_old", period_end };
+  for (const status of ["past_due", "unpaid"]) {
+    await webhook("customer.subscription.updated", { id:subscription, status,
+      latest_invoice:{ id:"in_due" }, items:{ data:[{ current_period_end:period_end }] } }, randomUUID(), env);
+    assert.equal((await webhook("invoice.paid", invoice, randomUUID(), env)).action, "ignored");
+    assert.equal((await webhook("invoice.paid", { ...invoice, id:"in_due" }, randomUUID(), env)).action, "active");
+  }
+  await webhook("customer.subscription.updated", { id:subscription, status:"paused",
+    latest_invoice:invoice.id, current_period_end:period_end }, randomUUID(), env);
+  assert.equal((await webhook("invoice.paid", invoice, randomUUID(), env)).action, "ignored");
+  await webhook("customer.subscription.updated", { id:subscription, status:"active" }, randomUUID(), env);
+  assert.equal(calls.length, 6);
+});
+
+test("payment recovery restores active status for the same service period", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_recovery");
+  const calls = mock(t, () => ({ ok:true }));
+  const period_end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const expiry = new Date(period_end * 1000).toISOString();
+  const invoice = { id:"in_recovery", subscription, period_end };
+
+  await webhook("invoice.paid", invoice, randomUUID(), env);
+  await webhook("invoice.payment_failed", invoice, randomUUID(), env);
+  assert.equal((await webhook("invoice.payment_succeeded", invoice, randomUUID(), env)).action, "active");
+  assert.deepEqual(calls.map(c => JSON.parse(c.body)), [
+    { status:"active", expires_at:expiry }, { status:"suspended" }, { status:"active" },
+  ]);
+  assert.equal(records.get("renewed-until:" + subscription), expiry);
+});
+
+test("paid renewals only advance the expiration, including after a Worker restart", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_annual");
+  const calls = mock(t, () => ({ ok:true }));
+  const now = Math.floor(Date.now() / 1000);
+  const end = days => now + days * 86400;
+  const pay = (handler, days) => signedWebhook(handler, "invoice.paid",
+    { subscription, period_end:end(days) }, randomUUID(), env);
+
+  assert.equal((await pay(handleBillingApi, 365)).action, "active");
+  assert.equal((await pay(handleBillingApi, 10)).action, "active");
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?restart");
+  assert.equal((await pay(restarted, 10)).action, "active");
+  assert.equal((await pay(restarted, 365)).action, "active");
+  assert.equal((await pay(restarted, 730)).action, "active");
+  assert.equal((await pay(handleBillingApi, 400)).action, "active");
+  const expiry = days => new Date(end(days) * 1000).toISOString();
+  assert.deepEqual(calls.map(c => JSON.parse(c.body)), [
+    { status:"active", expires_at:expiry(365) },
+    { status:"active" }, { status:"active" }, { status:"active" },
+    { status:"active", expires_at:expiry(730) },
+    { status:"active" },
+  ]);
+  assert.equal(records.get("renewed-until:" + subscription), expiry(730));
+});
+
+test("a failed Admin update leaves the paid renewal retryable", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_retry");
+  const invoice = { subscription, period_end:Math.floor(Date.now() / 1000) + 86400 };
+  const id = randomUUID();
+  let attempts = 0;
+  const calls = mock(t, () => {
+    if (++attempts === 1) throw new Error("Admin unavailable");
+    return { ok:true };
+  });
+  await webhook("invoice.paid", invoice, id, env, 502);
+  assert.equal((await webhook("invoice.paid", invoice, id, env)).action, "active");
+  assert.equal(calls.length, 2);
 });
