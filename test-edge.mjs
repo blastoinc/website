@@ -99,7 +99,10 @@ for (const [lang, ai, compute, intro] of [
   ["en", "AI Worker Mode", "Regular Compute Node", "Blasto Node is included free with Blasto Core."],
   ["es", "Modo de trabajo con IA", "Nodo de cómputo estándar", "Blasto Node se incluye gratis con Blasto Core."],
 ]) {
-  const request = new Request(new URL((lang === "es" ? "/es" : "") + "/node/", url));
+  const alternate = lang === "es" ? "en" : "es";
+  const request = new Request(new URL((lang === "es" ? "/es" : "") + "/node/?a=1&b=2", url), {
+    headers: { "Accept-Language": alternate, Cookie: "blasto_lang_preference=" + alternate },
+  });
   const ASSETS = { fetch(input) {
     assert.equal(new URL(input.url).pathname, "/node/");
     return new Response(nodePage, { headers: { "Content-Type": "text/html" } });
@@ -108,6 +111,11 @@ for (const [lang, ai, compute, intro] of [
   assert.equal(response.headers.get("Content-Language"), lang);
   const page = await response.text();
   assert.ok(page.includes('<html lang="' + lang + '" dir="ltr" data-module="core">'));
+  assert.ok(page.includes('<script src="/lang.js"></script>'));
+  assert.equal(response.headers.get("set-cookie"), null);
+  const footer = page.slice(page.indexOf("<footer"));
+  assert.ok(footer.includes('<a lang="' + alternate + '" href="' + (alternate === "es" ? "/es" : "") + '/node/?a=1&amp;b=2">'));
+  assert.ok(footer.includes("data-blasto-theme-control"));
   assert.ok(page.includes("<p>" + intro));
   assert.ok(page.includes('href="' + (lang === "es" ? "/es" : "") + '/#waitlist"'));
   assert.ok(page.includes("<h2>" + ai + "</h2>") && page.includes("<h2>" + compute + "</h2>"));

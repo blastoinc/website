@@ -155,8 +155,8 @@ function init() {
     }
   }
   $("language").onchange = () => {
-    // The URL selects the language. Follow the matching site language link.
-    location.assign(document.querySelector(".languages a[lang=" + $("language").value + "]").href);
+    // Use the same preference and destination as the footer.
+    if ($("language").value !== lang) document.querySelector("footer a[lang]").click();
   };
   async function checkout(body) {
     const result = await api("signup/checkout", body);

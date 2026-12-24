@@ -17,20 +17,42 @@ try {
   const context = await browser.newContext({ colorScheme: "dark", reducedMotion: "reduce", serviceWorkers: "block" });
   const errors = [];
   context.on("weberror", event => errors.push(event.error().message));
-  await context.route("**/*", async route => {
+  async function localAsset(route) {
     const url = new URL(route.request().url());
     if (url.origin !== origin || url.pathname.startsWith("/api/")) return route.abort();
     const spanish = url.pathname.startsWith("/es/");
     const path = spanish ? url.pathname.slice(3) : url.pathname;
     const file = path.slice(1) + (path.endsWith("/") ? "index.html" : "");
     if (!pages.includes(file)) return route.fulfill({ path: join(assets, file) });
+    url.searchParams.delete("lang");
     return route.fulfill({
-      body: localizedPage(read(file), path, spanish ? "es" : "en"),
+      body: localizedPage(read(file), path, spanish ? "es" : "en", url.search),
       contentType: "text/html", headers: { "Content-Security-Policy": policy },
     });
-  });
+  }
+  await context.route("**/*", localAsset);
+  const spanishBrowser = await browser.newContext({ locale: "es-MX", serviceWorkers: "block", reducedMotion: "reduce" });
+  spanishBrowser.on("weberror", event => errors.push(event.error().message));
+  await spanishBrowser.route("**/*", localAsset);
+  const visitor = await spanishBrowser.newPage();
+  const video = "/videos/?from=footer&ref=one#medium";
+  await visitor.goto(origin + video, { waitUntil: "commit" });
+  await visitor.waitForURL(origin + "/es" + video);
+  assert.equal(await visitor.evaluate(() => localStorage.getItem("blasto.lang_preference")), null);
+  await visitor.locator('[role=tab][data-video="long"]').click();
+  await visitor.locator('footer a[lang="en"]').click();
+  await visitor.waitForURL(origin + video.replace("#medium", "#long"));
+  assert.equal(await visitor.evaluate(() => localStorage.getItem("blasto.lang_preference")), "en");
+  await visitor.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await visitor.goto(origin + "/signup/?plan=pulse");
+  assert.equal(await visitor.locator("html").getAttribute("lang"), "en", "The cookie must override browser detection");
+  await visitor.locator("#language").selectOption("es");
+  await visitor.waitForURL(origin + "/es/signup/?plan=pulse");
+  assert.equal(await visitor.evaluate(() => localStorage.getItem("blasto.lang_preference")), "es");
+  await spanishBrowser.close();
+
   const page = await context.newPage();
-  const theme = value => page.locator('[data-blasto-theme-value="' + value + '"]');
+  const theme = value => page.locator('footer [data-blasto-theme-value="' + value + '"]');
   const preference = () => page.locator("html").getAttribute("data-theme");
   const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   const resize = width => page.setViewportSize({ width, height: 800 });
@@ -73,13 +95,21 @@ try {
   assert.equal(await trigger.getAttribute("aria-expanded"), "true");
   await page.keyboard.press("Escape");
   assert.ok(await trigger.evaluate(el => el === document.activeElement));
-  await trigger.click();
+  assert.equal(await page.locator("#site-menu [data-blasto-theme-control], #site-menu a[lang]").count(), 0);
   await theme("light").click();
   await resize(1280);
   await page.locator("header #site-menu").waitFor();
   assert.equal(await page.locator("#site-menu nav > *").count(), 5);
   assert.equal(await preference(), "light");
   await theme("system").click();
+
+  await page.locator('footer a[lang="es"]').click();
+  await page.waitForURL(origin + "/es/");
+  await context.clearCookies({ name: "blasto_lang_preference" });
+  await page.goto(origin + "/pricing/", { waitUntil: "commit" });
+  await page.waitForURL(origin + "/es/pricing/");
+  await page.locator('footer a[lang="en"]').click();
+  await page.waitForURL(origin + "/pricing/");
 
   // Submit twice while the first request is in flight. No real form data leaves the browser.
   await page.goto(origin + "/es/contact/");
@@ -115,19 +145,67 @@ try {
   assert.ok(await submit.isDisabled());
   assert.equal(calls, 1);
 
-  for (const [lang, prefix, colorScheme] of [["en", "", "light"], ["es", "/es", "dark"]]) {
+  // The language link and theme track have opaque backgrounds. A transparent
+  // button or the system subtitle inherits the surface behind its text.
+  function preferenceContrast() {
+    function luminance(color) {
+      const [r, g, b] = color.match(/\d+/g).map(value => {
+        const channel = Number(value) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    return [...document.querySelectorAll(".footer-preferences :is(a, button, small)")].map(el => {
+      let background = el;
+      while (getComputedStyle(background).backgroundColor === "rgba(0, 0, 0, 0)") background = background.parentElement;
+      const bg = getComputedStyle(background);
+      if (!bg.backgroundColor.startsWith("rgb(") || bg.backgroundImage !== "none") throw Error("Expected a solid surface");
+      const a = luminance(getComputedStyle(el).color), b = luminance(bg.backgroundColor);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+  }
+
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme });
+    let minimum = Infinity;
+    for (const width of [390, 1440]) {
+      await resize(width);
+      for (const value of [colorScheme, "system"]) {
+        await theme(value).click();
+        assert.equal(await theme(value).getAttribute("aria-pressed"), "true");
+        for (const control of await page.locator(".footer-preferences :is(a, button)").all()) {
+          await control.hover();
+          const ratios = await page.evaluate(preferenceContrast);
+          assert.equal(ratios.length, 5);
+          minimum = Math.min(minimum, ...ratios);
+          assert.ok(minimum >= 4.5, colorScheme + " at " + width + "px, contrast " + minimum);
+        }
+      }
+    }
+    console.log(colorScheme, "footer preferences minimum contrast", minimum.toFixed(2) + ":1");
+  }
+
+  for (const [lang, prefix] of [["en", ""], ["es", "/es"]]) for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme });
     for (const file of pages) {
       const path = prefix + "/" + file.replace(/index\.html$/, "");
       await page.goto(origin + path);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await scheme(), colorScheme, path);
+      assert.equal(await page.locator("html").getAttribute("lang"), lang, path);
+      assert.equal(await page.locator("footer [data-blasto-theme-current]").textContent(),
+        lang === "en" ? (colorScheme === "light" ? "Light" : "Dark") : (colorScheme === "light" ? "Claro" : "Oscuro"), path);
+      assert.ok(await page.locator("footer a[lang]").isVisible(), path);
+      assert.ok(await theme("system").isVisible(), path);
       for (const width of [320, 390, 768, 1080, 1201, 1440]) {
         await resize(width);
         await page.waitForFunction(() => document.querySelector(".menu-trigger").hidden === (innerWidth >= 1080));
         const problems = await page.evaluate(() => {
           const issues = BlastoUI.checkOverflow().map(el => el.outerHTML.slice(0, 100));
           if (document.documentElement.scrollWidth > innerWidth || document.body.scrollWidth > innerWidth) issues.push("page");
+          for (const item of document.querySelectorAll(".footer-preferences :is(a, button)")) {
+            if (item.offsetHeight < 44 || item.scrollWidth > item.clientWidth) issues.push(item.textContent);
+          }
           for (const item of document.querySelectorAll("header nav > a, .nav-products button")) {
             if (item.offsetHeight > 44 || item.scrollWidth > item.clientWidth) issues.push(item.textContent);
           }
@@ -136,10 +214,10 @@ try {
         assert.deepEqual(problems, [], path + " at " + width + "px: " + problems.join(", "));
       }
     }
-    console.log(lang, pages.length, "pages checked at six widths.");
+    console.log(lang, colorScheme, pages.length, "pages checked at six widths.");
   }
   assert.deepEqual(errors, []);
-  console.log("Checked theme persistence, responsive navigation, feedback and overflow.");
+  console.log("Checked language detection and switching, theme persistence, responsive navigation, feedback and overflow.");
 } finally {
   await browser.close();
 }

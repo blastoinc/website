@@ -13,18 +13,25 @@ This guide is for people who build and deploy blasto.dev. Customers installing B
 
 The Worker ships precompiled. See [Worker development](../README.md#worker-development) to test or rebuild its policy with Blasto 0.7.0. The following steps use the site’s 0.6.0 examples.
 
-1. Clone `blastoinc/blasto` (the public Blasto compiler repository):
+1. Clone the public Blasto repository for its examples. On Linux x64 use the published compiler and checksum pinned in [the build action](../.github/actions/build/action.yml).
    ```sh
    git init .blasto
    git -C .blasto fetch --depth 1 https://github.com/blastoinc/blasto.git d8a2137686c0390c8759579bb8550ff1898ffc59
    git -C .blasto checkout --detach FETCH_HEAD
    rustup toolchain install 1.88.0 --target wasm32-wasip1
    export RUSTUP_TOOLCHAIN=1.88.0
-   cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto
+   mkdir -p .blasto/target/release
+   curl --fail --location --retry 3 https://github.com/blastoinc/blasto/releases/download/v0.7.0/blasto-0.7.0-linux-x64.tar.gz -o .blasto/blasto.tgz
+   echo "1ca8a7a9afa05469fb8f91125fc58b3922b23da6edd5c425700b66d4c4ebaa59  .blasto/blasto.tgz" | sha256sum -c
+   tar -xzf .blasto/blasto.tgz -C .blasto/target/release blasto
    ```
    Or reuse an existing checkout with `BLASTO_TOOLCHAIN=/path/to/blasto` and optionally `BLASTO_BIN=/path/to/blasto`.
 2. Build the Cloudflare Worker greeting endpoint, WebAssembly demos, and all Blasto-compiled HTML routes:
    ```sh
+   node test-i18n.mjs
+   npm ci --ignore-scripts --prefix hyperdrive
+   node scripts/build-blasto.mjs --check
+   git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check
    node build-edge.mjs
    node test-edge.mjs
    node test-signup.mjs
@@ -35,7 +42,8 @@ The Worker ships precompiled. See [Worker development](../README.md#worker-devel
    node test-site.mjs
    node test-pages.mjs
    ```
-3. Dry-run Cloudflare Workers packaging:
+3. With [Playwright and Chromium](../spec/README.md#the-cart-runs-in-your-browser) available, run `node test-cart-browser.mjs` and `node test-ui-browser.mjs`. Both use the local build. The UI suite verifies browser language detection, the footer preferences and their contrast, and checks for overflow in English and Spanish.
+4. Dry-run Cloudflare Workers packaging:
    ```sh
    npx --yes wrangler@4.176.0 deploy --dry-run --config wrangler.jsonc
    ```

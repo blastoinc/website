@@ -1,6 +1,6 @@
 # Site architecture
 
-Each request for a page resolves to a static asset. The build runs Blasto ahead of time, including the examples that depend on the seat calculation. Shared navigation, page framing and cards live in [navigation.blasto](navigation.blasto). The header menu has five items, with product pages grouped under Products. `public/nav.js` opens and closes that group. The footer lists every page. [sample.blasto](sample.blasto) renders the restaurant task selector. The radio controls use CSS.
+Each request for a page resolves to a static asset. The build runs Blasto ahead of time, including the examples that depend on the seat calculation. Shared navigation, page framing and cards live in [navigation.blasto](navigation.blasto). The header menu has five items, with product pages grouped under Products. `public/nav.js` opens and closes that group. The footer groups site links, the alternate language link and the theme controls. [sample.blasto](sample.blasto) renders the restaurant task selector. The radio controls use CSS.
 
 | URL | Blasto source | Input |
 | --- | --- | --- |
@@ -25,8 +25,9 @@ Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specifi
 Every Blasto page starts with `document_start` from `navigation.blasto`. It loads
 the blocking theme script before the stylesheets so the initial palette respects
 the shared cookie, local preference or operating system. `public/nav.js` initializes
-the segmented control and uses the same Products menu in the mobile sheet.
-The language still depends only on the URL.
+the System, Light and Dark buttons in the footer. The System button also shows
+the current operating system theme. The mobile sheet contains the same menu as
+the desktop header. Preferences stay in the footer at every screen width.
 
 [Blasto UI 2.0.0](spec/visual-refresh.blastospec) is vendored in `public/ui/` from
 `blastoinc/branding/ui`. The CSS includes the entire brand token sheet. On upgrade,
@@ -47,7 +48,11 @@ Fontsource distributions with their licenses in `public/fonts/`.
 
 ## Languages and publication dates
 
-Blasto renders the English fallback. The path selects the language. Unprefixed paths are always English and `/es/` paths are always Spanish, whatever the visitor's cookies or `Accept-Language` say. For `/es/<path>` the Worker fetches the English asset at `/<path>`, translates it, swaps in Spanish videos and screenshots, and prefixes internal page links with `/es`. It points the header language links at the matching path and adds canonical and hreflang links in both languages. Old `?lang=es` and `?lang=en` links redirect (302) to the matching path. Other assets pass through unchanged. `localizedPage` in `i18n/site.mjs` does the rewriting, and `verify-live.mjs` uses it to predict the deployed bytes.
+Blasto renders the English fallback. The Worker serves English on unprefixed paths and Spanish under `/es/`, regardless of cookies or `Accept-Language`. For a Spanish page it fetches the matching English asset, translates the page and prefixes internal page links. `localizedPage` in `i18n/site.mjs` builds the alternate language link in the footer, canonical URL and hreflang links. It keeps other query parameters on the alternate link. Legacy `?lang=` links redirect to the matching path when a change is needed. `verify-live.mjs` uses the same renderer to predict the deployed bytes.
+
+Before styles load, [public/lang.js](public/lang.js) checks an unprefixed page for a saved choice. Otherwise it checks the first supported entry in `navigator.languages`, falling back to `navigator.language`. Spanish sends the browser to the corresponding `/es/` URL via `location.replace`, preserving the query and fragment. Automatic detection sets only a tab session flag. Explicit Spanish paths, supported `?lang=` selections, crawlers, files and API paths skip detection.
+
+The footer offers Español on English pages and English on Spanish pages, even without JavaScript. With scripts enabled, clicking the link preserves the current fragment, including video selections, and saves the choice in `blasto.lang_preference` in local storage and the `blasto_lang_preference` cookie. The signup selector follows the same link. When both stores are blocked the English link uses `?lang=en` to avoid immediately switching back.
 
 Keep complete Blasto text nodes in sync with the unique English values in `i18n/locales/en.json`. The Worker looks up their Spanish equivalents by key. Keep markup outside translations. Use `<time datetime="…"></time>` for blog dates and wall times. The build and Worker fill labels using `i18n/datetime.mjs`. Updates retain their New York publication day and RFC feed date. Run `node test-i18n.mjs` without the compiler.
 

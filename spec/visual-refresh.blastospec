@@ -1,7 +1,7 @@
 {
   "version": 1,
   "operation": "website.appearance.v1",
-  "revision": 1,
+  "revision": 2,
   "purpose": "Make every public page, article and 404 usable in either theme, in English and formal Spanish.",
   "ui": "2.0.0",
   "themes": {
@@ -13,7 +13,7 @@
     "Read blasto_theme_preference before blasto.theme_preference in localStorage, then default to system. Set data-theme on html before CSS, without relaxing the content security policy.",
     "Persist theme selections in localStorage and a site-wide cookie shared across .blasto.dev. Follow operating system changes only in system mode. Storage failures must leave the control usable.",
     "Use Outfit for titles, Geist for body copy, Geist Mono for code and Space Grotesk for the wordmark. Use Blasto UI surfaces, borders, elevation, focus and accessible primary fills in both themes.",
-    "Keep one five-item menu in order: Products, Pricing, Videos, Blog, Updates. Keep Blasto Language and Language Guide in Products. Theme and language controls belong outside the navigation list.",
+    "Keep one five-item menu in order: Products, Pricing, Videos, Blog, Updates. Keep Blasto Language and Language Guide in Products. Place the theme controls and alternate language link in the footer, outside the header and mobile sheet. Maintain at least 4.5:1 text contrast in both themes.",
     "Keep /blasto/guide/, /es/blasto/guide/, /blasto/guide.md and /llms.txt public.",
     "Avoid page-level horizontal scrolling down to 320 CSS pixels. Allow local scrolling for wide code and tables. Keep keyboard focus in the mobile sheet and return it to the opener on dismissal.",
     "Expose busy, success and error states. Prevent duplicate submissions while busy. Keep failures visible and retries user initiated. Honor reduced motion."

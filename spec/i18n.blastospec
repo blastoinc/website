@@ -1,12 +1,14 @@
 {
-  "version": 5,
+  "version": 6,
   "supported_languages": ["en", "es"],
   "default_language": "en",
   "intl_locales": { "en": "en-US", "es": "es-ES" },
   "invariants": [
     "Localize all user-facing copy. No hardcoded UI strings. Require 100% nonempty key and placeholder parity.",
     "Use plain, neutral Latin American Spanish with formal usted throughout, including bilingual labels and signup fallbacks. Keep duplicate translations identical. Avoid em dashes in both languages, including empty values.",
-    "Serve English at / and Spanish at /es/. The path alone selects a page's language. Redirect ?lang= links to the matching path. Never let a cookie or Accept-Language change a page's language.",
+    "The Worker serves English at / and Spanish at /es/ based only on the path. Redirect legacy ?lang= links to the matching path. Ignore cookies and Accept-Language when rendering.",
+    "On unprefixed pages, /lang.js checks the saved choice before the first supported browser language. Auto-detect Spanish once per session when storage is available. Never auto-redirect explicit /es/ or ?lang= choices, crawlers, API routes or files.",
+    "Show one alternate language link beside the theme controls in the footer. Preserve the path, other query parameters and current fragment. Persist manual selections from the footer and signup form in local storage and a cookie when available.",
     "Synchronize HTML lang and ltr direction with selection.",
     "Format English and Spanish dates and times through Intl.DateTimeFormat. No hardcoded English-only dates or times.",
     "Keep API fields backward-compatible and additive only."

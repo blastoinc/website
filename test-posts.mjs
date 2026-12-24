@@ -125,6 +125,7 @@ function checkArticle(cwd) {
   assert.ok(escaped.includes('content="A &quot;café&quot; &lt;script&gt; &amp; tea"'));
   assert.ok(escaped.includes("<p>A &quot;café&quot; &lt;script&gt; &amp; tea</p>"));
   assert.doesNotMatch(escaped.replace('<script src="/ui/theme-head.js"></script>', "")
+    .replace('<script src="/lang.js"></script>', "")
     .replace('<script src="/ui/blasto-ui.js" defer></script>', "")
     .replace('<script src="/nav.js" defer></script>', ""), /<script|&amp;amp;/);
 

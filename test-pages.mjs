@@ -190,12 +190,17 @@ try {
   // Keep the same links, order and GitHub button on every page with a main menu.
   const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]
     .replaceAll('href="#', 'href="/#').replace(' aria-current="page"', "").replace(' aria-current="true"', "");
-  // Articles and updates load only the shared theme and menu scripts.
+  assert.doesNotMatch(header(rendered), /<a lang=|data-blasto-theme|class="languages"/);
+  const footer = html => html.match(/<footer class="wrap">[\s\S]*?<\/footer>/)[0];
+  assert.match(footer(rendered), /class="footer-preferences">\s*<a lang="es" href="\?lang=es">Español<\/a>/);
+  // Articles and updates load only the shared theme, language and menu scripts.
   const withoutSharedScripts = html => html.replace('<script src="/ui/theme-head.js"></script>', "")
+    .replace('<script src="/lang.js"></script>', "")
     .replace('<script src="/ui/blasto-ui.js" defer></script>', "")
     .replace('<script src="/nav.js" defer></script>', "");
   for (const page of ["cloudflare/index.html", "contact/index.html", "updates/index.html", "blog/index.html", "blog/the-last-table/index.html"]) {
     assert.equal(header(asset(page)), header(rendered), "Main navigation differs on " + page);
+    assert.equal(footer(asset(page)), footer(rendered), "Footer differs on " + page);
   }
   assert.ok(projects.includes("Blasto Vibe") && projects.includes('href="/vibe/"'));
   assert.match(projects, /bring your own AI/i);

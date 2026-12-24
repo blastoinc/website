@@ -20,9 +20,14 @@ const assets = join(root, "public");
 // The language guide and /llms.txt are public. Product documentation is not.
 const retired = /^\/(?:es\/)?(?:docs(?:\/|$)|llms-[\w-]+\.txt$)/i;
 const html = new Map();
+// Check public copy, including caption text split over multiple lines.
+const excludedCopy = /blasto[ -]?clean|blasto333|foreman|\bBlasto AI\b|\b(?:astra|gpt|claude|opus|sonnet|haiku|gemini|grok|llama(?: guard)?|qwen|deepseek|mistral|codex)[\s-]*v?\d/i;
 for (const file of readdirSync(assets, { recursive: true })) {
   const path = "/" + file.replaceAll("\\", "/").replace(/index\.html$/, "");
   assert.doesNotMatch(path, retired, "Unexpected documentation asset " + file);
+  if (/\.(?:vtt|m?js|json|xml|txt|md|svg|css)$/i.test(file)) {
+    assert.doesNotMatch(readFileSync(join(assets, file), "utf8"), excludedCopy, file);
+  }
   if (!file.endsWith(".html")) continue;
   html.set(path, readFileSync(join(assets, file), "utf8"));
 }
@@ -55,20 +60,28 @@ for (const [path, page] of html) {
   assert.match(page, /^<!doctype html>[\s\S]*<\/html>\s*$/i, path);
   const english = localizedPage(page, path, "en");
   const spanish = localizedPage(page, path, "es");
-  assert.doesNotMatch(page + spanish, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|foreman|\bBlasto AI\b/i, path);
+  assert.doesNotMatch(page + spanish, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be/i, path);
+  assert.doesNotMatch(english + spanish, excludedCopy, path);
   const module = path.match(/^\/(vibe|bots|pulse|core|core-safety|node)\/$/)?.[1];
   const signature = module === "node" || module === "core-safety" ? "core" : module;
   const attribute = signature ? ' data-module="' + signature + '"' : "";
   for (const [lang, view] of [["en", english], ["es", spanish]]) {
     assert.ok(view.includes('<html lang="' + lang + '" dir="ltr"' + attribute + '>'), path);
-    assert.match(view, /<head>\s*<meta charset="utf-8">\s*<script src="\/ui\/theme-head.js"><\/script>/, path);
+    assert.match(view, /<head>\s*<meta charset="utf-8">\s*<script src="\/ui\/theme-head\.js"><\/script>\s*<script src="\/lang\.js"><\/script>/, path);
     assert.ok(view.includes('<link rel="stylesheet" href="/ui/blasto-ui.css">\n  <link rel="stylesheet" href="/styles.css">'), path);
     assert.ok(view.includes('<script src="/ui/blasto-ui.js" defer></script>'), path);
-    assert.deepEqual([...view.matchAll(/data-blasto-theme-value="(\w+)">([^<]+)</g)].map(m => m.slice(1)),
+    const preferences = view.match(/<footer\b[^>]*>[\s\S]*?<div class="footer-preferences">([\s\S]*?)<\/footer>/)?.[1];
+    assert.ok(preferences, path);
+    assert.equal(view.match(/data-blasto-theme-control/g)?.length, 1, path);
+    assert.equal(view.match(/<a lang=/g)?.length, 1, path);
+    assert.ok(preferences.includes('data-blasto-theme-control role="group" aria-label="' + (lang === "en" ? "Theme" : "Tema") + '" hidden>'), path);
+    assert.ok(preferences.includes('<small data-blasto-theme-current></small>'), path);
+    assert.ok(preferences.includes(lang === "en" ? '<a lang="es" href="/es' + path + '">Español</a>' :
+      '<a lang="en" href="' + path + '">English</a>'), path);
+    assert.deepEqual([...preferences.matchAll(/data-blasto-theme-value="(\w+)">([^<]+)</g)].map(m => m.slice(1)),
       lang === "en" ? [["system","System"],["light","Light"],["dark","Dark"]] :
         [["system","Sistema"],["light","Claro"],["dark","Oscuro"]], path);
     for (const [code, prefix] of [["en", ""], ["es", "/es"]]) {
-      assert.ok(view.includes('<a lang="' + code + '" href="' + prefix + path + '"' + (code === lang ? ' aria-current="true">' : ">")), path);
       if (path !== "/404.html") {
         assert.ok(view.includes('<link rel="alternate" hreflang="' + code + '" href="' + origin + prefix + path + '">'), path);
       }
