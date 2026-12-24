@@ -21,7 +21,7 @@
   },
   {
     "title": "Jo still checks the address",
-    "story": "Blasto Spec can check whether the site respected Jo’s decision. The offline test never opens OpenTable, so it can’t tell which restaurant is at the other end. That’s the question to ask the owner each time the link changes.",
+    "story": "BlastoSpec can check whether the site respected Jo’s decision. The offline test never opens OpenTable, so it can’t tell which restaurant is at the other end. That’s the question to ask the owner each time the link changes.",
     "pr": 227
   }
 ]

@@ -105,7 +105,7 @@ try {
   assert.ok(rendered.includes('href="#projects"'));
   const projects = rendered.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)[0];
   const names = [...projects.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]);
-  assert.deepEqual(names, ["Blasto Pulse", "Blasto Spec", "Blasto"]);
+  assert.deepEqual(names, ["Blasto Pulse", "BlastoSpec", "Blasto"]);
   assert.equal(projects.match(/· Prototype/g)?.length, 2);
   assert.ok(projects.includes("Start with one rule.") && projects.includes("rebuild a feature or the whole app"));
   assert.ok(projects.includes("test the result"));
@@ -229,7 +229,7 @@ try {
   assert.equal(article.match(/class="moment"/g).length, 8);
   assert.equal(article.match(/A5 Wagyu striploin/g).length, 2);
   assert.equal(article.match(/<strong>1<\/strong> confirmation\./g).length, 2);
-  assert.ok(article.includes("Blasto Spec") && article.includes("Blasto Vibe"));
+  assert.ok(article.includes("BlastoSpec") && article.includes("Blasto Vibe"));
   assert.equal(JSON.parse(blasto("test", blog, "--json")).ok, true);
   blasto("build", blog, "--target", "wasm32-wasip1", "-o", "blog.wasm");
   const renderBlog = (format, data) => execFileSync(process.execPath,

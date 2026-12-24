@@ -15,7 +15,7 @@
     "when": "Day one",
     "title": "“Can we just tell it what we want?”",
     "story": "Neither of them has built a website. Maya finds Blasto Vibe and pulls up a chair next to Jo. “Make a site for our steakhouse. Use this photo. Put tonight’s menu and directions up top. We’re closed Mondays.” Jo studies the preview. “Bigger letters. And put the phone number where I can tap it.” That’s their first session of vibe coding.",
-    "tech": "Blasto Vibe would ask about missing details and turn the answers into checks in Blasto Spec. Blasto could generate the pages. The plan is for the restaurant to run Blasto Vibe in its own account with its choice of AI. A developer could work on the same files in GitHub."
+    "tech": "Blasto Vibe would ask about missing details and turn the answers into checks in BlastoSpec. Blasto could generate the pages. The plan is for the restaurant to run Blasto Vibe in its own account with its choice of AI. A developer could work on the same files in GitHub."
   },
   {
     "when": "Week one",
@@ -39,7 +39,7 @@
     "when": "Month three",
     "title": "“Can our regulars have this on their phones?”",
     "story": "Guests keep asking when the next Wagyu tasting is. Maya opens the original project. “Make us an iPhone and Android app. Show the next tasting, tonight’s menu and the same Reserve button.” Blasto Vibe already knows where the menu lives and which OpenTable link Jo checked. On the project screen, Maya sees the website, OpenTable and the Google listing together. They vibe code the app without typing the menu a second time.",
-    "tech": "The iPhone and Android apps could use the same menu as the website. Blasto Spec could carry the team’s rule about the Reserve button into both apps. Blasto Vibe would show what the new app shares with the website and what it still needs."
+    "tech": "The iPhone and Android apps could use the same menu as the website. BlastoSpec could carry the team’s rule about the Reserve button into both apps. Blasto Vibe would show what the new app shares with the website and what it still needs."
   },
   {
     "when": "Month four",

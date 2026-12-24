@@ -44,6 +44,14 @@ function content(): string {
         <h2>Regular Compute Node</h2>
         <p>Build and run Blasto programs on your own hardware.</p>
       </section>
+      <section class="product">
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linejoin="round" d="M3 33V8H15L19 13H37V33Z"/>
+          <path stroke="var(--accent)" stroke-width="3" d="M10 21H30M10 27H22"/>
+        </svg>
+        <h2>File Server Node</h2>
+        <p>Store files in a local folder on this computer. This optional mode stays off until you select it. Blasto Core can spread files across your storage computers and balance reads between them.</p>
+      </section>
     </div>
     <section class="projects block">
       <h2>Three steps in the desktop app</h2>
@@ -54,7 +62,7 @@ function content(): string {
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3L10 21L13 13L21 10Z M13 13L21 21"/></svg>
           </div>
           <h3>Pick your mode</h3>
-          <p>Choose AI Worker Mode to serve models or Regular Compute Node to run jobs.</p>
+          <p>Choose AI Worker Mode to serve models, Regular Compute Node to run jobs or the optional File Server Node to store files.</p>
         </li>
         <li>
           <div class="eyebrow">
@@ -74,6 +82,11 @@ function content(): string {
         </li>
       </ol>
     </section>
+    <div class="products">
+      <section class="product"><h2>Start with any folder</h2><p>Workers can start in an empty folder or one that is not a git repository. Research, planning, bot, chat, voice and review tasks run there in a temporary copy of the folder’s files. Results are not written into that folder.</p><p>Code tasks and tasks for a selected repository need a git repository. Without one, they stop with a clear message that names the folder and says how to fix it.</p></section>
+      <section class="product"><h2>Update computers in stages</h2><p>Blasto Node workers can update automatically. Set up an optional staged rollout in Blasto Core to update a small group first, then larger groups over time, so your computers do not all update at once.</p><p>Blasto Core admins can pause updates, resume them or open the next stage early from the Worker Auto-Updates panel.</p></section>
+      <section class="product"><h2>Auto-heal stops problem updates</h2><p>New updates stop automatically if too many fail, do not pass health checks or roll back. They also stop if servers report many errors or very high load. The remaining computers stay on their current version until someone resumes updates.</p></section>
+    </div>
     <section class="product">
       <h2>Help inside the app</h2>
       <p>Open the setup guides or ask the Help Assistant powered by Blasto Core. Both are available in English and Spanish right in Blasto Node.</p>
@@ -86,6 +99,12 @@ function content(): string {
 
 test(content().includes("AI Worker Mode") === true);
 test(content().includes("Regular Compute Node") === true);
+test(content().includes("File Server Node") === true);
+test(content().includes("stays off until you select it") === true);
+test(content().includes("an empty folder or one that is not a git repository") === true);
+test(content().includes("Results are not written into that folder") === true);
+test(content().includes("Worker Auto-Updates panel") === true);
+test(content().includes("Auto-heal stops problem updates") === true);
 test(content().includes("/signup/?plan=complete") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-node-v3-20261223.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-node-v3-20261223.vtt") === true);
