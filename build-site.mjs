@@ -1,6 +1,7 @@
 import { SUPPORTED_LANGUAGES } from "./i18n/languages.mjs";
 import { formatPublicationTimes } from "./i18n/datetime.mjs";
 import { root, compiler } from "./paths.mjs";
+import { injectGuideReference } from "./guide-reference.mjs";
 import { checkBlogOutput, readPosts, summaries } from "./posts.mjs";
 import { prepareUpdates } from "./updates.mjs";
 import { execFileSync } from "node:child_process";
@@ -49,9 +50,10 @@ for (const [file, destination] of [
   ["cloudflare.blasto", "cloudflare/index.html"],
   ["videos.blasto", "videos/index.html"],
 ]) {
-  const html = execFileSync(compiler, ["run", file], {
+  const compiled = execFileSync(compiler, ["run", file], {
     cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 256 * 1024,
   });
+  const html = file === "guide.blasto" ? injectGuideReference(compiled) : compiled;
   if (!html.startsWith("<!doctype html>\n") || !html.endsWith("</html>\n")) {
     throw new Error("Incomplete page output from " + file);
   }

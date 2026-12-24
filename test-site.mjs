@@ -22,11 +22,13 @@ const retired = /^\/(?:es\/)?(?:docs(?:\/|$)|llms-[\w-]+\.txt$)/i;
 const html = new Map();
 // Check public copy, including caption text split over multiple lines.
 const excludedCopy = /blasto[ -]?clean|blasto333|foreman|\bBlasto AI\b|\b(?:astra|gpt|claude|opus|sonnet|haiku|gemini|grok|llama(?: guard)?|qwen|deepseek|mistral|codex)[\s-]*v?\d/i;
+const brandedCopy = /blasto[ -]?clean|blasto333|foreman|\bBlasto AI\b/i;
 for (const file of readdirSync(assets, { recursive: true })) {
   const path = "/" + file.replaceAll("\\", "/").replace(/index\.html$/, "");
   assert.doesNotMatch(path, retired, "Unexpected documentation asset " + file);
   if (/\.(?:vtt|m?js|json|xml|txt|md|svg|css)$/i.test(file)) {
-    assert.doesNotMatch(readFileSync(join(assets, file), "utf8"), excludedCopy, file);
+    const text = readFileSync(join(assets, file), "utf8");
+    assert.doesNotMatch(text, file === "blasto/guide.md" ? brandedCopy : excludedCopy, file);
   }
   if (!file.endsWith(".html")) continue;
   html.set(path, readFileSync(join(assets, file), "utf8"));
@@ -61,7 +63,7 @@ for (const [path, page] of html) {
   const english = localizedPage(page, path, "en");
   const spanish = localizedPage(page, path, "es");
   assert.doesNotMatch(page + spanish, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be/i, path);
-  assert.doesNotMatch(english + spanish, excludedCopy, path);
+  assert.doesNotMatch(english + spanish, path === "/blasto/guide/" ? brandedCopy : excludedCopy, path);
   const module = path.match(/^\/(vibe|bots|pulse|core|core-safety|node)\/$/)?.[1];
   const signature = module === "node" || module === "core-safety" ? "core" : module;
   const attribute = signature ? ' data-module="' + signature + '"' : "";
