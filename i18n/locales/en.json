@@ -1,6 +1,8 @@
 {
   "deployment.heading": "Install Blasto your way",
   "deployment.summary": "Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest.",
+  "deployment.storage.heading": "Keep files on your computer",
+  "deployment.storage.summary": "Files can stay on your own computer out of the box, or be split out across optional storage computers with automatic load balancing.",
   "nav.main": "Main",
   "nav.home": "Home",
   "nav.pricing": "Pricing",

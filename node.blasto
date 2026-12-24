@@ -1,4 +1,4 @@
-import { install_note } from "./deployment.blasto";
+import { install_note, storage_note } from "./deployment.blasto";
 import { page_start, site_footer } from "./navigation.blasto";
 
 function content(): string {
@@ -78,6 +78,7 @@ function content(): string {
       <p>Open the setup guides or ask the Help Assistant powered by Blasto Core. Both are available in English and Spanish right in Blasto Node.</p>
       <div class="actions"><a class="button outline" href="/pricing/">View Blasto Complete pricing</a></div>
     </section>
+`, storage_note(), `
 `, install_note(), `
   </main>`].join("");
 }
@@ -86,6 +87,7 @@ test(content().includes("AI Worker Mode") === true);
 test(content().includes("Regular Compute Node") === true);
 test(content().includes("/signup/?plan=complete") === true);
 test(content().includes("<video") === false);
+test(content().includes("Files can stay on your own computer out of the box") === true);
 
 function main(): void {
     console.log(page_start("node", "/node/", "Blasto Node · Included free with Blasto Core", "Blasto Node is included free with Blasto Core. Put your own computer to work for your team from the desktop app or the command line."));

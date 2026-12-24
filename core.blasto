@@ -1,4 +1,4 @@
-import { install_note } from "./deployment.blasto";
+import { install_note, storage_note } from "./deployment.blasto";
 import { page_start, site_footer, card } from "./navigation.blasto";
 
 function content(): string {
@@ -20,12 +20,14 @@ function content(): string {
       `, card("/node/", "Included free with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or Blasto programs on your computer."), `
       <section class="product"><h2>Manage account email</h2><p>Send account emails such as welcome messages, password resets, security alerts and invites.</p></section>
     </div>
+`, storage_note(), `
 `, install_note(), `
   </main>`].join("");
 }
 
 test(content().includes("Choose a model for each job") === true);
 test(content().includes("Install Blasto your way") === true);
+test(content().includes("Files can stay on your own computer out of the box") === true);
 
 function main(): void {
     console.log(page_start("core", "/core/", "Blasto Core · Blasto Inc", "Blasto Core brings your team’s AI work together. Choose the models you want, see what is running and step in when a decision needs you."));

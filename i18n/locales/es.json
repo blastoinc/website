@@ -1,6 +1,8 @@
 {
   "deployment.heading": "Instale Blasto a su manera",
   "deployment.summary": "Instale Blasto donde usted quiera. Inicie sesión en el navegador y el instalador se encarga del resto.",
+  "deployment.storage.heading": "Archivos en su equipo",
+  "deployment.storage.summary": "Los archivos pueden permanecer en su propio equipo desde el primer uso, o repartirse entre equipos de almacenamiento opcionales con distribución automática de la carga.",
   "nav.main": "Principal",
   "nav.home": "Inicio",
   "nav.pricing": "Precios",

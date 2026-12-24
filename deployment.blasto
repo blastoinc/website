@@ -4,3 +4,10 @@ export function install_note(): string {
       <p>Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest.</p>
     </section>`;
 }
+
+export function storage_note(): string {
+    return `    <section class="product">
+      <h2>Keep files on your computer</h2>
+      <p>Files can stay on your own computer out of the box, or be split out across optional storage computers with automatic load balancing.</p>
+    </section>`;
+}

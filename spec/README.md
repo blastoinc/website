@@ -251,8 +251,8 @@ Keep the expected answers separate from the implementation. If the rules change,
 
 ## Deployment copy
 
-[BlastoSpec v6 deployment contract](deployment.blastospec) records where the install
-note appears, which platform terms stay off the public pages and the commercial
+[BlastoSpec v7 deployment contract](deployment.blastospec) records where the install
+note and storage note appear, which platform terms stay off the public pages and the commercial
 runtime requirements. Site checks cover the rendered copy in both languages. Product release checks for installation
 and Ed25519 enforcement belong to the respective runtimes.
 
