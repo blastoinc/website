@@ -1,4 +1,4 @@
-import { page_header, site_footer } from "./navigation.blasto";
+import { document_start, page_header, site_footer } from "./navigation.blasto";
 import { valid_slug } from "./post-link.blasto";
 import { showReserve, allowTestBuild } from "./growth.blasto";
 import { confirmations } from "./steakhouse.blasto";
@@ -19,12 +19,7 @@ function opening(cover: Chapter, single: boolean): string {
     const page = single ? title + " · Blasto" : "Blasto Blog";
     const address = single ? "https://blasto.dev/blog/the-last-table/" : "https://blasto.dev/blog/";
     const kind = single ? "article" : "website";
-    return [`<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>`, html.template("{{ page }}"), `</title>
+    return [document_start(""), `<title>`, html.template("{{ page }}"), `</title>
   <meta name="description" content="`, html.escape(intro), `">
   <link rel="canonical" href="`, address, `">
   <meta property="og:url" content="`, address, `">
@@ -35,7 +30,6 @@ function opening(cover: Chapter, single: boolean): string {
   <meta property="og:image:alt" content="A sliced Wagyu steak served at a candlelit table">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/vibe/blog.css">`,
   single ? `
   <link rel="stylesheet" href="/vibe/dining.css">` : "", `
@@ -51,7 +45,7 @@ function opening(cover: Chapter, single: boolean): string {
           single ? html.template("<h1>{{ title }}</h1>") : [`<h2><a href="/blog/the-last-table/">`, html.template("{{ title }}"), `</a></h2>`].join(""),
           html.template(`<p>{{ intro }}</p>`),
           single ? `<p class="story-status">A fictional restaurant and a look at the Blasto Vibe we want to build. The examples work here. The service connections are planned.</p>
-          <a class="story-go" href="#year">Meet Jo and Maya ↓</a>` : `<a class="story-go" href="/blog/the-last-table/">Read the story →</a>`, `
+          <a class="story-go btn btn-primary" href="#year">Meet Jo and Maya ↓</a>` : `<a class="story-go btn btn-primary" href="/blog/the-last-table/">Read the story →</a>`, `
         </div>
         <figure>
           <img src="/vibe/dinner.jpg" width="1122" height="1402" alt="A sliced Wagyu steak at a candlelit table">
@@ -126,7 +120,7 @@ function sources(): string {
       <p>Jo’s rules for the <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/growth-reserve.blastospec">Reserve button</a> and the <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/growth-build.blastospec">private build</a> are written in BlastoSpec. The examples above use the same Blasto functions tested against those rules. They use sample answers and never contact a service.</p>
       <p>Switch between <a href="/vibe/#vibe">develop, build and deploy</a> to see what Blasto Vibe could learn from a saved list of connections.</p>
       <p>This page is written in <a href="https://github.com/blastoinc/blasto">Blasto</a>. We built it from a reviewed copy of the story.</p>
-      <a class="story-go" href="https://github.com/blastoinc/blasto">Explore the project on GitHub →</a>
+      <a class="story-go btn btn-primary" href="https://github.com/blastoinc/blasto">Explore the project on GitHub →</a>
     </section>`;
 }
 

@@ -7,7 +7,7 @@ Most AI tools leave you juggling disconnected tabs, half-finished prompts, and z
 what's actually happening. Blasto Inc brings your people and your AI teammates into one
 
 00:00:12.624 --> 00:00:17.774
-connected platform — from the first spark of an idea to running live operations
+connected platform, from the first spark of an idea to running live operations
 
 00:00:17.774 --> 00:00:18.426
 every day.
@@ -37,10 +37,10 @@ staff. Give each bot a role and clear instructions. Keep private tasks in your
 own workspace, or invite people and bots into shared rooms where everyone sees the
 
 00:01:02.583 --> 00:01:07.176
-same context. You can even watch a bot work inside a Live Browser —
+same context. You can even watch a bot work inside a Live Browser.
 
 00:01:07.176 --> 00:01:12.318
-click Take Control to verify a step yourself, then hand it right back. Talk
+Click Take Control to verify a step yourself, then hand it right back. Talk
 
 00:01:12.318 --> 00:01:17.116
 to bots by voice, and get notified the moment a decision needs a human
@@ -64,7 +64,7 @@ stress-test your riskiest assumptions. When an idea holds up, send it straight t
 Vibe with all the research attached.
 
 00:01:45.090 --> 00:01:50.787
-Powering every product is Blasto Core — routing jobs across AI models, managing your
+Powering every product is Blasto Core, routing jobs across AI models, managing your
 
 00:01:50.787 --> 00:01:57.028
 worker fleet, and returning clean patches and pull requests. Blasto Node, included free with
@@ -76,7 +76,7 @@ Core, turns your own Mac, Windows, or Linux machine into an AI Worker or
 Compute Node with simple browser sign-in. And Command Center, included with every package, acts
 
 00:02:08.355 --> 00:02:12.967
-as your Chief of Staff — filtering out noise so you only see blocked
+as your Chief of Staff, filtering out noise so you only see blocked
 
 00:02:12.967 --> 00:02:16.019
 bots, pending approvals, and standards drift.
@@ -85,7 +85,7 @@ bots, pending approvals, and standards drift.
 Deploying the stack is built for real teams, too. Run on Cloudflare or on-premise
 
 00:02:21.605 --> 00:02:26.776
-with Docker Desktop using the Blasto Stack installer — just sign in through your
+with Docker Desktop using the Blasto Stack installer. Just sign in through your
 
 00:02:26.776 --> 00:02:31.882
 browser with zero manual key setup, and pick the database option that fits your

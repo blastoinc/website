@@ -1,3 +1,4 @@
+import { actionState } from "../action.js";
 import { formatTime } from "../i18n/datetime.mjs";
 import messages from "../i18n/cloud.mjs";
 
@@ -12,7 +13,7 @@ const status = document.getElementById("status");
 const greetings = ["Good morning", "Good afternoon", "Good evening"];
 
 button.addEventListener("click", async () => {
-  button.disabled = true;
+  actionState(button, "busy");
   label.textContent = t("cloud.running");
   greeting.textContent = t("cloud.waiting");
   time.textContent = "·";
@@ -42,15 +43,16 @@ button.addEventListener("click", async () => {
       ? t("cloud.code").replace("{{colo}}", colo)
       : t("cloud.noCode");
     label.textContent = t("cloud.again");
+    actionState(button, "success");
   } catch {
     greeting.textContent = t("cloud.noReply");
     status.textContent = controller.signal.aborted
       ? t("cloud.timeout")
       : t("cloud.error");
     label.textContent = t("cloud.retry");
+    actionState(button, "error");
   } finally {
     clearTimeout(timeout);
-    button.disabled = false;
   }
 });
 button.disabled = false;

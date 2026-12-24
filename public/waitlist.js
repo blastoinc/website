@@ -1,3 +1,4 @@
+import { actionState } from "./action.js";
 import { renderTurnstile, resetTurnstile, turnstileToken, whenTurnstile } from "./turnstile.js";
 
 const form = document.querySelector("#waitlist form");
@@ -5,10 +6,11 @@ const submit = form.querySelector("button");
 whenTurnstile(renderTurnstile);
 
 function show(state) {
-  for (const message of form.querySelectorAll("[data-state]")) {
+  for (const message of form.querySelectorAll("[role=status] [data-state]")) {
     message.hidden = message.dataset.state !== state;
   }
-  submit.disabled = state === "loading" || state === "success";
+  const feedback = state === "loading" ? "busy" : state === "success" ? "success" : "error";
+  actionState(submit, feedback, state === "success");
 }
 
 form.addEventListener("submit", async event => {

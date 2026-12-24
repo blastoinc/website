@@ -5,15 +5,14 @@ function content(): string {
     return [`    <section class="hero film-first">
 `, film_library("", `
       <div class="actions">
-        <a class="button primary" href="#waitlist">Request early access</a>
+        <a class="btn btn-primary" href="#waitlist">Request early access</a>
       </div>`), `
       <div>
         <div class="eyebrow"><i></i> Blasto Inc</div>
         <h1>Find the problem.<br><em>Ship the fix.</em></h1>
         <p>Build and ship software with Blasto Vibe, then put people and Blasto Bots to work together. Find the next problem worth solving with Blasto Pulse.</p>
         <div class="actions">
-          <a class="button primary" href="#waitlist">Request early access</a>
-          <a class="button outline" href="/signup/">Have an invite code? Sign up</a>
+          <a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>
           <a href="/pricing/">Compare plans</a>
         </div>
       </div>
@@ -54,7 +53,7 @@ function content(): string {
         card("/blasto/", "Built with", "Blasto programming language", "Compile checked rules to native code and WebAssembly. This site runs on Blasto too."),
         card("/blog/the-last-table/", "From the blog", "The Last Table", "See how a restaurant team builds a reservation app."),
         `</div>
-      <div class="actions"><a class="button primary" href="/blasto/#projects">Try the seat rule →</a><a class="button outline" href="/blasto/#examples">Run live demos</a></div>
+      <div class="actions"><a class="btn btn-primary" href="/blasto/#projects">Try the seat rule →</a><a class="btn btn-secondary" href="/blasto/#examples">Run live demos</a></div>
     </section>
     <section class="block" id="command-center">
       <div class="eyebrow"><i></i> Command Center</div>

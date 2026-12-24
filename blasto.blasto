@@ -1,5 +1,5 @@
 import { sample } from "./sample.blasto";
-import { page_header, site_footer } from "./navigation.blasto";
+import { document_start, page_header, site_footer } from "./navigation.blasto";
 import { seats } from "./tour.blasto";
 
 // Run this file with the development compiler to print the whole page.
@@ -28,13 +28,7 @@ function main(): void {
 }
 
 function page_head(): string {
-    return `<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
-  <title>Blasto · Keep your rules when code changes</title>
+    return [document_start(""), `<title>Blasto · Keep your rules when code changes</title>
   <meta name="description" content="Build fast apps in Blasto. See how a business rule becomes a test that catches mistakes when you or an AI change the code.">
   <meta property="og:site_name" content="Blasto">
   <meta property="og:type" content="website">
@@ -49,13 +43,11 @@ function page_head(): string {
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml" title="Blasto daily updates">
   <link rel="canonical" href="https://blasto.dev/blasto/">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/walkthrough.css">
   <script type="module" src="/walkthrough.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
-<body>`;
+<body>`].join("");
 }
 
 function external_arrow(): string {
@@ -82,9 +74,9 @@ function hero(): string {
         <h1 id="title">Change the code.<br><em>Keep your rules.</em></h1>
         <p>Blasto is a programming language for building fast apps. Our goal is to help AI spot missing business rules and ask you what should happen. Your answers become tests that catch mistakes before customers do.</p>
         <div class="actions">
-          <a class="button primary" href="#projects">See how it works <span aria-hidden="true">↓</span></a>
-          <a class="button outline" href="#examples">Try Blasto</a>
-          <a class="button outline" href="/blasto/guide/">Read the Blasto 0.7.0 Language Guide</a>
+          <a class="btn btn-primary" href="#projects">See how it works <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-secondary" href="#examples">Try Blasto</a>
+          <a class="btn btn-secondary" href="/blasto/guide/">Read the Blasto 0.7.0 Language Guide</a>
           <a class="textlink" href="#install">Install Blasto ↓</a>
           <a class="textlink" href="/blasto-vision.pdf">One-page PDF <span aria-hidden="true">↓</span></a>
         </div>
@@ -280,7 +272,7 @@ function examples(): string {
           <button type="button" data-file="hello" aria-pressed="true">hello.blasto</button>
           <button type="button" data-file="gate" aria-pressed="false">gate.blasto</button>
           <button type="button" data-file="cart" aria-pressed="false">cart.blasto</button>
-          <button type="submit" id="run" disabled><svg viewBox="0 0 16 16" width="13" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg>Run</button>
+          <button class="btn btn-primary" type="submit" id="run" disabled><svg viewBox="0 0 16 16" width="13" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg>Run</button>
         </div>
         <div class="panes">
           <div class="source">
@@ -306,7 +298,7 @@ function examples(): string {
               <label>Quantity<input id="cart-quantity" type="number" inputmode="numeric" min="0" max="65535" required></label>
               <p id="cart-note">This cart already uses the correct formula imported from PHP. The same function runs in your browser, in the CLI and in a Worker.</p>
             </fieldset>
-            <div class="pane-head"><span>Output</span><small id="status">WASM</small></div>
+            <div class="pane-head"><span>Output</span><small id="status" aria-live="polite">WASM</small></div>
             <pre aria-live="polite" id="result">Press Run to start.</pre>
           </div>
         </div>

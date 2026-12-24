@@ -16,7 +16,9 @@ const origin = "https://blasto.test";
 const worker = "demos/workers/cart.js";
 const asset = path => readFileSync(new URL("./public/" + path, import.meta.url));
 const files = new Map([
-  "blasto/index.html", "nav.js", "app.js", "runner.js", "walkthrough.js", "styles.css", "walkthrough.css",
+  "blasto/index.html", "nav.js", "action.js", "app.js", "i18n/playground.mjs", "runner.js", "walkthrough.js", "styles.css", "walkthrough.css",
+  "ui/theme-head.js", "ui/blasto-ui.js", "ui/blasto-ui.css",
+  "fonts/outfit.woff2", "fonts/geist.woff2", "fonts/geist-mono.woff2",
   "mark.svg", "fonts/space-grotesk.woff2", "fonts/inter.woff2",
   "vibe/dinner.jpg", "demos/index.json", "demos/hashes.js", worker,
 ].map(path => [origin + "/" + (path === "blasto/index.html" ? "blasto/" : path), asset(path)]));
@@ -57,7 +59,7 @@ async function measure(browser, width, height) {
         first.resolve();
         await hold.promise;
       }
-      const type = url === origin + "/blasto/" ? "text/html" : url.endsWith(".js") ? "text/javascript"
+      const type = url === origin + "/blasto/" ? "text/html" : /\.m?js$/.test(url) ? "text/javascript"
         : url.endsWith(".json") ? "application/json" : url.endsWith(".css") ? "text/css"
         : url.endsWith(".woff2") ? "font/woff2" : url.endsWith(".svg") ? "image/svg+xml" : "image/jpeg";
       await route.fulfill({ body: files.get(url), contentType: type,

@@ -1,6 +1,9 @@
+import { formatDate as localizedDate } from "../../i18n/datetime.mjs";
+import { actionState } from "../action.js";
 import { renderTurnstile, resetTurnstile, turnstileToken, whenTurnstile } from "../turnstile.js";
 export const copy = {
   en: {
+    working: "Working…",
     invite: "Invite code",
     needInvite: "Need an invite? Join the waitlist",
     INVITE_REQUIRED: "Enter your invite code.",
@@ -32,6 +35,7 @@ export const copy = {
     mail: "Check your email for access details.", wait: "Refresh to check provisioning or look for an email from Blasto Inc.",
   },
   es: {
+    working: "Procesando…",
     invite: "Código de invitación",
     needInvite: "¿Necesita una invitación? Únase a la lista de espera",
     INVITE_REQUIRED: "Ingrese su código de invitación.",
@@ -65,7 +69,7 @@ export const copy = {
 };
 const region = lang => lang === "es" ? "es-ES" : "en-US";
 export function formatDate(value, lang) {
-  return new Intl.DateTimeFormat(region(lang), { dateStyle: "long", timeStyle: "short" }).format(new Date(value));
+  return localizedDate(value, lang, { dateStyle: "long", timeStyle: "short" });
 }
 async function api(path, body) {
   const response = await fetch("/api/" + path, body ? {
@@ -93,6 +97,11 @@ function init() {
   const save = data => sessionStorage.setItem("blasto-signup", JSON.stringify(data));
   const saved = JSON.parse(sessionStorage.getItem("blasto-signup") || "null");
   const days = () => catalog?.trial.default_days || 14;
+  // Keep the live regions and the submit controls in sync across plan changes.
+  function feedback(button, region, state) {
+    actionState(button, state);
+    $(region).dataset.state = state;
+  }
   function render() {
     $("language").value = lang;
     for (const el of document.querySelectorAll("[data-copy]")) el.textContent = text(el.dataset.copy).replace("{days}", days());
@@ -173,10 +182,13 @@ function init() {
     const suffix = "?plan=" + encodeURIComponent(selection);
     $("switch").href = base + "/trial/" + suffix;
     $("retry").onclick = async () => {
+      if ($("retry").disabled) return;
       if (saved?.body?.selection !== selection) return location.assign(base + "/signup/" + suffix);
-      $("retry").disabled = true;
+      feedback($("retry"), "message", "busy");
+      message = "working";
+      render();
       try { await checkout({ ...saved.body, locale: lang, "cf-turnstile-response": challenge(document) }); }
-      catch (error) { message = error.message; $("retry").disabled = false; resetTurnstile(document); render(); }
+      catch (error) { message = error.message; feedback($("retry"), "message", "error"); resetTurnstile(document); render(); }
     };
   } else {
     if (query.get("portal") === "mock") notice = "preview";
@@ -185,23 +197,40 @@ function init() {
     $("paid").onclick = () => { free = false; render(); };
     for (const id of ["monthly", "annual"]) $(id).onclick = () => { interval = id; render(); };
     $("card").onchange = $("plan").onchange = render;
-    $("promo").oninput = () => { deal = discount = null; render(); };
+    $("promo").oninput = () => {
+      deal = discount = null;
+      if (!$("apply").disabled) feedback($("apply"), "discount", "");
+      render();
+    };
     async function apply() {
       const code = $("promo").value.trim();
-      if (!code) return;
+      if ($("apply").disabled) return;
+      if (!code) return $("promo").focus();
+      feedback($("apply"), "discount", "busy");
+      deal = null;
+      discount = "working";
+      render();
       try {
         const result = await api("billing/plans?promo=" + encodeURIComponent(code));
-        if ($("promo").value.trim() === code) deal = result.promo;
-      } catch (error) { discount = error.message; }
+        if ($("promo").value.trim() === code) {
+          deal = result.promo;
+          discount = deal ? null : "invalid_promo";
+        }
+      } catch (error) {
+        if ($("promo").value.trim() === code) discount = error.message;
+      }
+      feedback($("apply"), "discount", deal ? "success" : discount ? "error" : "");
       render();
     }
     $("apply").onclick = apply;
     $("account").onsubmit = async event => {
       event.preventDefault();
-      if (!catalog || $("submit").disabled) return;
-      $("submit").disabled = true;
+      if (!catalog || $("submit").disabled || $("apply").disabled) return;
+      if ($("promo").value.trim() && !deal) return apply();
+      feedback($("submit"), "message", "busy");
+      message = "working";
+      render();
       try {
-        if ($("promo").value.trim() && !deal) { await apply(); return; }
         const body = { ...Object.fromEntries(new FormData($("account"))), promo_code: deal?.code || "", locale: lang,
           "cf-turnstile-response": challenge($("account")) };
         if (!free || $("card").checked) await checkout({ ...body, interval, include_trial: free });
@@ -210,17 +239,32 @@ function init() {
           save({ ...result, company: body.company });
           location.assign(base + "/signup/success/?trial_id=" + encodeURIComponent(result.trial.id));
         }
-      } catch (error) { message = error.message; resetTurnstile($("account")); render(); }
-      finally { $("submit").disabled = false; }
+      } catch (error) {
+        feedback($("submit"), "message", "error");
+        message = error.message;
+        resetTurnstile($("account"));
+        render();
+      }
     };
     $("billing").onsubmit = async event => {
       event.preventDefault();
+      const portal = $("billing").querySelector("button");
+      if (portal.disabled) return;
+      feedback(portal, "notice", "busy");
+      notice = "working";
+      render();
       try {
         const result = await api("billing/portal", { email: $("customer").value, return_url: base + "/signup/",
           "cf-turnstile-response": challenge($("billing")) });
-        if (result.mode === "mock") { notice = "preview"; resetTurnstile($("billing")); render(); }
-        else location.assign(result.portal_url);
-      } catch (error) { notice = error.message; resetTurnstile($("billing")); render(); }
+        if (result.mode !== "mock") return location.assign(result.portal_url);
+        feedback(portal, "notice", "success");
+        notice = "preview";
+      } catch (error) {
+        feedback(portal, "notice", "error");
+        notice = error.message;
+      }
+      resetTurnstile($("billing"));
+      render();
     };
     api("billing/plans").then(data => {
       catalog = data;

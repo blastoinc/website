@@ -15,6 +15,7 @@ export function renderTurnstile() {
     widget.dataset.widgetId = window.turnstile.render(widget, {
       sitekey,
       action: widget.dataset.action,
+      size: widget.clientWidth < 300 ? "compact" : "flexible",
     });
   }
 }

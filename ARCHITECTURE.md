@@ -20,6 +20,22 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 
 Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specific Help & Docs. Keep that product documentation out of the public build and navigation. The open-source language guide at `/blasto/guide/` is public. When you change it, update `public/blasto/guide.md` too. `test-guide.mjs` runs its programs and checks that both copies match. Requests under `/docs` and `/es/docs` use the standard localized 404 from the ASSETS binding. The repository’s `docs/` directory contains internal setup notes only.
 
+## Appearance
+
+Every Blasto page starts with `document_start` from `navigation.blasto`. It loads
+the blocking theme script before the stylesheets so the initial palette respects
+the shared cookie, local preference or operating system. `public/nav.js` initializes
+the segmented control and uses the same Products menu in the mobile sheet.
+The language still depends only on the URL.
+
+[Blasto UI 2.0.0](spec/visual-refresh.blastospec) is vendored in `public/ui/` from
+`blastoinc/branding/ui`. The CSS includes the entire brand token sheet. On upgrade,
+copy the version, JavaScript and CSS together, normalizing punctuation in the two
+CSS header comments. Save the body of `theme-head-snippet.html` as `theme-head.js`
+to keep the site compatible with its external script policy. Keep overrides in
+`public/styles.css` and page styles. The Latin variable fonts are self-hosted
+Fontsource distributions with their licenses in `public/fonts/`.
+
 ## Build boundaries
 
 - `paths.mjs` keeps site outputs separate from the public compiler checkout. `build-site.mjs` writes route indexes and the RSS feed. The optional `--blog-stdin` mode requires bytes matching the reviewed export.

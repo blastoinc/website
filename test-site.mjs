@@ -35,14 +35,38 @@ for (const path of [...paths, "/signup/", "/trial/", "/signup/success/", "/signu
 
 assert.ok(html.has("/videos/"), "Missing page /videos/");
 
+const appearance = JSON.parse(readFileSync(join(root, "spec/visual-refresh.blastospec"), "utf8"));
+assert.deepEqual(JSON.parse(readFileSync(join(assets, "ui/version.json"), "utf8")),
+  { version: appearance.ui, theme: appearance.themes });
+const bootstrap = readFileSync(join(assets, "ui/theme-head.js"), "utf8");
+for (const [cookie, stored, expected] of [
+  ["", null, "system"], ["", "light", "light"], ["", "invalid", "system"],
+  ["a=1; blasto_theme_preference=dark", "light", "dark"], ["blasto_theme_preference=system", "dark", "system"],
+]) {
+  let theme;
+  vm.runInNewContext(bootstrap, {
+    document: { cookie, documentElement: { setAttribute(name, value) { assert.equal(name, "data-theme"); theme = value; } } },
+    localStorage: { getItem(key) { assert.equal(key, "blasto.theme_preference"); return stored; } },
+  });
+  assert.equal(theme, expected);
+}
 const origin = "https://blasto.dev";
 for (const [path, page] of html) {
   assert.match(page, /^<!doctype html>[\s\S]*<\/html>\s*$/i, path);
   const english = localizedPage(page, path, "en");
   const spanish = localizedPage(page, path, "es");
   assert.doesNotMatch(page + spanish, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be|blasto333|foreman|\bBlasto AI\b/i, path);
-  assert.ok(spanish.includes('<html lang="es" dir="ltr">'), path);
+  const module = path.match(/^\/(vibe|bots|pulse|core|core-safety|node)\/$/)?.[1];
+  const signature = module === "node" || module === "core-safety" ? "core" : module;
+  const attribute = signature ? ' data-module="' + signature + '"' : "";
   for (const [lang, view] of [["en", english], ["es", spanish]]) {
+    assert.ok(view.includes('<html lang="' + lang + '" dir="ltr"' + attribute + '>'), path);
+    assert.match(view, /<head>\s*<meta charset="utf-8">\s*<script src="\/ui\/theme-head.js"><\/script>/, path);
+    assert.ok(view.includes('<link rel="stylesheet" href="/ui/blasto-ui.css">\n  <link rel="stylesheet" href="/styles.css">'), path);
+    assert.ok(view.includes('<script src="/ui/blasto-ui.js" defer></script>'), path);
+    assert.deepEqual([...view.matchAll(/data-blasto-theme-value="(\w+)">([^<]+)</g)].map(m => m.slice(1)),
+      lang === "en" ? [["system","System"],["light","Light"],["dark","Dark"]] :
+        [["system","Sistema"],["light","Claro"],["dark","Oscuro"]], path);
     for (const [code, prefix] of [["en", ""], ["es", "/es"]]) {
       assert.ok(view.includes('<a lang="' + code + '" href="' + prefix + path + '"' + (code === lang ? ' aria-current="true">' : ">")), path);
       if (path !== "/404.html") {
@@ -140,7 +164,7 @@ for (const [path, page] of html) {
 }
 // The language demo and the open-source project stay public.
 assert.ok(mainContent("/blasto/").includes('href="/cloudflare/"'));
-assert.ok(mainContent("/blasto/").includes('<a class="button outline" href="/blasto/guide/">'));
+assert.ok(mainContent("/blasto/").includes('<a class="btn btn-secondary" href="/blasto/guide/">'));
 assert.ok(mainContent("/cloudflare/").includes('id="greet"'));
 for (const [path, page] of html) assert.ok(page.includes('href="https://github.com/blastoinc/blasto"'), path);
 

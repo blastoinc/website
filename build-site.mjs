@@ -18,10 +18,14 @@ for (const file of ["languages.mjs", "datetime.mjs"]) {
   publish("i18n/" + file, readFileSync(join(root, "i18n", file)));
 }
 const messages = {};
+const playground = {};
 for (const lang of SUPPORTED_LANGUAGES) {
   const catalog = JSON.parse(readFileSync(join(root, "i18n/locales", lang + ".json"), "utf8"));
+  playground[lang] = Object.fromEntries(Object.entries(catalog).filter(([key]) =>
+    key.startsWith("playground.") || ["guide.copied", "guide.failed", "language.next"].includes(key)));
   messages[lang] = Object.fromEntries(Object.entries(catalog).filter(([key]) => key.startsWith("cloud.")));
 }
+publish("i18n/playground.mjs", "export default " + JSON.stringify(playground) + ";\n");
 publish("i18n/cloud.mjs", "export default " + JSON.stringify(messages) + ";\n");
 
 // Build trusted pages ahead of time. The Worker and greeting have separate WASI builds.

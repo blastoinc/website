@@ -1,21 +1,13 @@
-import { page_header, site_footer, waitlist } from "./navigation.blasto";
+import { document_start, page_header, site_footer, waitlist } from "./navigation.blasto";
 
 function main(): void {
-    console.log(`<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
-  <title>Contact Blasto Inc</title>
+    console.log([document_start(""), `<title>Contact Blasto Inc</title>
   <meta name="description" content="Contact Christopher Muench, maintainer of the Blasto programming language, through the project’s public GitHub issues.">
   <link rel="canonical" href="https://blasto.dev/contact/">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/contact/contact.css">
 </head>
-<body>`);
+<body>`].join(""));
     console.log(page_header("contact"));
     console.log(`  <main class="wrap">
     <div>
@@ -31,7 +23,7 @@ function main(): void {
       </svg>
       <h2 id="questions">Pricing or product questions?</h2>
       <p>Ask Blasto Inc about plans, annual rates or setup through GitHub Issues. For a quote, include the products and approximate team size.</p>
-      <a class="button" href="https://github.com/blastoinc/blasto/issues">Open GitHub Issues <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      <a class="btn btn-primary" href="https://github.com/blastoinc/blasto/issues">Open GitHub Issues <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       <p class="notice">Posts are public. Please leave out sensitive information.</p>
     </section>
 `);

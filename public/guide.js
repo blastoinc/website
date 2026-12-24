@@ -1,21 +1,15 @@
-// Copy buttons for the language guide. The page holds both messages so they
-// follow its language. Without this script the buttons stay hidden.
+// The page holds both messages so they follow its language. Without this
+// script the buttons stay hidden and the code remains selectable.
 for (const button of document.querySelectorAll("[data-copy]")) {
-  const label = button.textContent;
   const source = document.getElementById(button.dataset.copy);
-  let timer;
+  button.classList.add("btn", "btn-secondary");
   button.hidden = false;
-  button.addEventListener("click", async () => {
-    let message = "copy-done";
+  button.addEventListener("click", () => BlastoUI.runAction(button, async () => {
     try {
       await navigator.clipboard.writeText(source.textContent);
     } catch {
-      // Clipboard access can be blocked. Select the code for a manual copy.
       getSelection().selectAllChildren(source);
-      message = "copy-failed";
+      throw new Error(document.getElementById("copy-failed").textContent);
     }
-    button.textContent = document.getElementById(message).textContent;
-    clearTimeout(timer);
-    timer = setTimeout(() => { button.textContent = label; }, 1700);
-  });
+  }, { successLabel: document.getElementById("copy-done").textContent }));
 }

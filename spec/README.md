@@ -246,6 +246,14 @@ Leave off `--restaurant` on replay to see what the cart and greeting cover alone
 
 Keep the expected answers separate from the implementation. If the rules change, review the old and new decisions before updating the revision and tests. A passing test does not approve a change. The next candidate is the video player. Should leaving the film section always pause playback? That question is open.
 
+## Appearance and navigation
+
+[The visual refresh contract](visual-refresh.blastospec) covers Blasto UI 2.0.0,
+shared theme preferences, the five-item menu, form feedback and narrow screens.
+Run `node test-site.mjs` after building. With the same Playwright and Chromium
+setup as the cart check, run `node test-ui-browser.mjs` to exercise the controls
+and check the generated pages in both languages.
+
 ## Waitlist
 
 [waitlist.blastospec](waitlist.blastospec) records `POST /api/v1/waitlist` and the `/api/waitlist` alias. The Worker validates the request and forwards it to Admin.

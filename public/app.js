@@ -1,5 +1,8 @@
+import { actionState } from "./action.js";
+import messages from "./i18n/playground.mjs";
 import { runDemo } from "./runner.js";
 
+const t = key => messages[document.documentElement.lang][key];
 const el = id => document.getElementById(id);
 let programs;
 let selected = "hello";
@@ -44,7 +47,8 @@ function select(group, apply) {
 }
 function resetOutput() {
   revision++;
-  result.textContent = "Press Run to start.";
+  if (!run.disabled) actionState(run);
+  result.textContent = t("playground.idle");
   status.textContent = "WASM";
   result.className = "";
 }
@@ -67,8 +71,9 @@ el("demo").addEventListener("submit", async event => {
     field.type === "number" ? String(field.valueAsNumber) : field.value
   );
   const defaults = programs[slug].args;
-  run.disabled = true;
-  status.textContent = "Running";
+  actionState(run, "busy");
+  let state = "success";
+  status.textContent = t("playground.running");
   result.className = "";
   result.textContent = "";
   try {
@@ -78,38 +83,32 @@ el("demo").addEventListener("submit", async event => {
     result.className = "done";
     status.textContent = "WASM";
     if (args.length === defaults.length && args.every((arg, i) => arg === defaults[i])) {
-      status.textContent = output === programs[slug].output ? "✓ Matches native" : "Output differs";
+      if (output !== programs[slug].output) state = "error";
+      status.textContent = state === "success" ? t("playground.match") : t("playground.different");
     }
   } catch {
     if (revision === started) {
-      status.textContent = "Error";
-      result.textContent = "Unable to run WebAssembly. Check your connection and browser settings.";
+      state = "error";
+      status.textContent = t("playground.error");
+      result.textContent = t("playground.unavailable");
     }
   } finally {
-    run.disabled = false;
+    actionState(run, revision === started ? state : null);
   }
 });
 
 document.querySelectorAll("[data-copy]").forEach(button => {
-  const label = button.textContent;
-  let timer;
-  button.addEventListener("click", async () => {
+  button.classList.add("btn", "btn-secondary");
+  button.addEventListener("click", () => BlastoUI.runAction(button, async () => {
     const id = button.dataset.copy;
     const text = id === "code" && programs ? programs[selected][view] : el(id).textContent;
     try {
       await navigator.clipboard.writeText(text);
-      button.textContent = "Copied!";
     } catch {
-      const range = document.createRange();
-      range.selectNodeContents(el(id));
-      const selection = getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      button.textContent = "Select and copy";
+      getSelection().selectAllChildren(el(id));
+      throw new Error(t("guide.failed"));
     }
-    clearTimeout(timer);
-    timer = setTimeout(() => { button.textContent = label; }, 1700);
-  });
+  }, { successLabel: t("guide.copied") }));
 });
 
 try {
@@ -122,6 +121,6 @@ try {
   showSource();
   run.disabled = false;
 } catch {
-  result.textContent = "Examples could not load. Reload the page to try again.";
-  status.textContent = "Offline";
+  result.textContent = t("playground.reload");
+  status.textContent = t("playground.offline");
 }

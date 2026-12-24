@@ -1,0 +1,892 @@
+/* Blasto UI 2.0.0: shared primitives for every Blasto module.
+   Vendored from blastoinc/branding/ui. Do not edit copies; change them here and bump ui/version.json.
+   Load ui/theme-head-snippet.html first in <head>, then this file, then module styles. */
+
+/* === BEGIN MIRROR tokens/brand-tokens.css (keep byte-identical) === */
+/* ==========================================================================
+   Blasto Inc - Visual Refresh tokens ("Fresh coat of paint")
+   Spec: Blasto Inc - Cross-Module Action Feedback & Mobile UX Spec, Part 4
+   Target: blastoinc/branding/tokens/brand-tokens.css  (+ mirrored in blasto-ui.css)
+
+   LOCKED THEME (Chris, December 24, 2026):
+     Light mode = Concept 06 "Iridescent Horizon"
+     Dark mode  = Concept 03 "Dusk Atelier"
+
+   EMPLOYEE APP THEME-SETTING CONTRACT
+     theme_preference: "system" (default) | "light" | "dark"
+     - Stored on the employee/user profile in Core (source of truth) and cached
+       locally (localStorage key "blasto.theme_preference") so a tiny blocking
+       script in <head> can set it before first paint and avoid a flash of the
+       wrong theme (FOUC).
+     - Applies across Core, Vibe, Bots, Pulse, Admin, Command Center, the desktop
+       apps, the mobile apps, and blasto.dev.
+     - Mapping to the DOM (on <html>):
+         "system" -> data-theme="system" (or no data-theme attribute):
+                     follows the OS via prefers-color-scheme
+         "light"  -> data-theme="light": always Concept 06
+         "dark"   -> data-theme="dark":  always Concept 03
+     - Resolution order: explicit employee choice > operating system preference
+       > light.
+
+   SELECTORS
+     :root, :root[data-theme="light"]                     -> Concept 06 (light)
+     :root[data-theme="dark"]                             -> Concept 03 (dark)
+     @media (prefers-color-scheme: dark)
+       :root:not([data-theme="light"]):not([data-theme="dark"])
+                                                         -> Concept 03 (dark),
+                                                            i.e. system / omitted
+   ========================================================================== */
+
+/* ======================= Light: Concept 06 Iridescent Horizon ======================= */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* ---- Surfaces & ink: Concept 06 Iridescent Horizon ---- */
+  --blasto-bg: #F8F7FC;              /* silky pearl canvas */
+  --blasto-bg-sunken: #F0EEF9;       /* wells, code blocks, table headers, segmented track */
+  --blasto-surface: #FFFFFF;         /* cards, sheets */
+  --blasto-surface-raised: #FFFFFF;  /* popovers, dialogs, toasts */
+  --blasto-surface-alt: #F6F5FC;     /* alternate surface inside cards */
+  --blasto-surface-hover: #FAFAFE;   /* row / ghost-button hover */
+  --blasto-surface-glass: rgba(255, 255, 255, 0.88); /* frosted card fill (concept) */
+  --blasto-topbar-bg: rgba(255, 255, 255, 0.78);     /* frosted sticky top bar */
+  --blasto-blur-card: blur(10px);
+  --blasto-blur-topbar: blur(14px);
+  --blasto-ink: #161529;             /* deep indigo ink */
+  --blasto-muted: #5B587A;           /* muted violet-gray secondary text */
+  --blasto-line: #E3E0F2;            /* lavender 1px hairline */
+  --blasto-line-strong: #CDC8E8;     /* input borders, clear dividers */
+  --blasto-card-line: rgba(227, 224, 242, 0.95);
+  --blasto-topbar-line: rgba(227, 224, 242, 0.90);
+
+  /* ---- Canvas & hero gradients (concept) ---- */
+  --blasto-canvas-gradient:
+    linear-gradient(135deg, rgba(249, 115, 82, 0.08) 0%, rgba(139, 92, 246, 0.09) 48%, rgba(56, 189, 248, 0.10) 100%),
+    #F8F7FC;
+  --blasto-gradient-brand: linear-gradient(135deg, #F97352 0%, #8B5CF6 55%, #38BDF8 100%); /* sunset -> iris -> sky: decorative, active pills, hero accents */
+  --blasto-gradient-primary: linear-gradient(135deg, #D33007 0%, #7D49F5 55%, #0676A8 100%); /* AA-deepened brand gradient for CTAs with white labels (>= 5.0:1) */
+  --blasto-gradient-primary-hover: linear-gradient(135deg, #C22C06 0%, #7138F4 55%, #066C99 100%);
+  --blasto-hero-gradient: linear-gradient(130deg, #FFF1EC 0%, #F3EDFF 48%, #EBF9FF 100%);
+  --blasto-hero-line: #DDD6FE;
+  --blasto-card-gradient: #FFFFFF;
+  --blasto-card-accent-gradient: linear-gradient(90deg, var(--blasto-module-accent), #8B5CF6, #38BDF8); /* module card top edge */
+
+  /* ---- Brand accent: iridescent violet ---- */
+  --blasto-accent: #7C3AED;          /* brand accent, links, focus ring */
+  --blasto-accent-strong: #7C3AED;   /* solid primary fallback (AA with white, 5.70:1) */
+  --blasto-accent-hover: #6C23EB;
+  --blasto-accent-active: #6115E4;
+  --blasto-accent-text: #7C3AED;     /* accent-colored text / links (5.70:1 on white) */
+  --blasto-accent-soft: #F3ECFF;
+  --blasto-accent-soft-hover: #E9DEFE;
+  --blasto-on-accent: #FFFFFF;       /* label on primary */
+  --blasto-accent-vibrant: #F44D18;  /* legacy ember (brand gradients / logo only) */
+  --blasto-primary-fill: var(--blasto-gradient-primary);
+  --blasto-primary-fill-hover: var(--blasto-gradient-primary-hover);
+
+  /* ---- Elevation ---- */
+  --blasto-shadow-card: 0 8px 28px rgba(76, 58, 158, 0.06);
+  --blasto-shadow-raised: 0 4px 12px rgba(76, 58, 158, 0.08), 0 14px 36px rgba(76, 58, 158, 0.10);
+  --blasto-shadow-overlay: 0 8px 20px rgba(76, 58, 158, 0.10), 0 28px 64px rgba(76, 58, 158, 0.16);
+  --blasto-shadow-topbar: 0 1px 0 var(--blasto-topbar-line), 0 6px 18px rgba(76, 58, 158, 0.05);
+  --blasto-shadow-primary: 0 5px 16px rgba(124, 58, 237, 0.28);
+  --blasto-shadow-module: none;
+
+  /* ---- Focus ---- */
+  --blasto-focus: #7C3AED;
+  --blasto-focus-ring: 0 0 0 2px var(--blasto-surface), 0 0 0 4px var(--blasto-focus);
+
+  /* ---- Palette hues ---- */
+  --blasto-hue-coral: #F97352;
+  --blasto-hue-sky: #38BDF8;
+  --blasto-hue-teal: #14B8A6;
+  --blasto-hue-amber: #F59E0B;
+  --blasto-hue-violet: #8B5CF6;
+  --blasto-hue-pink: #EC4899;
+  --blasto-hue-iris: #7C3AED;
+  --blasto-hue-orange: #EA580C;
+  --blasto-hue-rose: #E11D48;
+  --blasto-hue-stone: #5B587A;
+  /* legacy hue names kept as aliases */
+  --blasto-hue-terracotta: var(--blasto-hue-coral);
+  --blasto-hue-cobalt: var(--blasto-hue-sky);
+  --blasto-hue-emerald: var(--blasto-hue-teal);
+  --blasto-hue-plum: var(--blasto-hue-violet);
+  --blasto-hue-crimson: var(--blasto-hue-rose);
+
+  /* ---- Semantic status pills: soft fill + 1px border + AA text ---- */
+  --blasto-success: #0D9488;
+  --blasto-success-bg: #E6FAF8;
+  --blasto-success-border: #A9DDD9;
+  --blasto-success-text: #0B7D72;
+
+  --blasto-warning: #EA580C;
+  --blasto-warning-bg: #FFF1E8;
+  --blasto-warning-border: #F9C6AA;
+  --blasto-warning-text: #BE480A;
+
+  --blasto-danger: #E11D48;
+  --blasto-danger-bg: #FFEBEF;
+  --blasto-danger-border: #F7B1C0;
+  --blasto-danger-text: #D11B43;
+  --blasto-danger-solid: #E11D48;       /* destructive confirm button fill (white label 4.70:1) */
+  --blasto-danger-solid-hover: #CF1B42;
+  --blasto-on-danger: #FFFFFF;
+
+  --blasto-info: #38BDF8;
+  --blasto-info-bg: #EBF9FF;
+  --blasto-info-border: #B9E8FD;
+  --blasto-info-text: #0676A8;
+
+  --blasto-queued: #8B5CF6;
+  --blasto-queued-bg: #F3EDFF;
+  --blasto-queued-border: #D6C4FC;
+  --blasto-queued-text: #7A44F5;
+
+  --blasto-neutral: #8B88A6;
+  --blasto-neutral-bg: #EBEAF2;
+  --blasto-neutral-border: #D5D4DF;
+  --blasto-neutral-text: #5B587A;
+
+  /* Legacy aliases used by Part 1 feedback CSS */
+  --good: var(--blasto-success-text);
+  --bad: var(--blasto-danger-text);
+
+  /* ---- Module signature accent (default = Core sunset coral; overridden below) ---- */
+  --blasto-module-accent: #F97352;
+  --blasto-module-accent-text: #D12F07; /* glyph / label on the soft tint (AA) */
+  --blasto-module-soft: #FFF1EC;
+  --blasto-module-border: #FDCBBE;
+  --blasto-module-on-accent: #161529;
+
+  /* ---- Header wash (shared; resolves against the active theme) ---- */
+  --blasto-header-wash: linear-gradient(180deg, color-mix(in srgb, var(--blasto-module-accent) 7%, var(--blasto-bg)) 0%, var(--blasto-bg) 260px);
+
+  /* ---- Typography: Concept 06 pairing in both themes (layout must not shift on theme change) ---- */
+  --blasto-font-display: 'Outfit', 'Inter Tight', system-ui, sans-serif;
+  --blasto-font-heading: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --blasto-font-body: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --blasto-font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --blasto-text-eyebrow: 11px;
+  --blasto-text-xs: 12px;
+  --blasto-text-sm: 13px;
+  --blasto-text-base: 14px;
+  --blasto-text-md: 15px;
+  --blasto-text-input-mobile: 16px;   /* prevents iOS Safari focus zoom */
+  --blasto-text-card-title: 18px;
+  --blasto-text-section-title: 20px;
+  --blasto-text-page-title: 28px;
+  --blasto-text-page-title-desktop: 34px;
+  --blasto-tracking-eyebrow: 0.08em;
+  --blasto-leading-tight: 1.25;
+  --blasto-leading-base: 1.5;
+
+  /* ---- Radii: Concept 06 (shared by both themes) ---- */
+  --blasto-radius-xs: 6px;
+  --blasto-radius-sm: 8px;
+  --blasto-radius-md: 11px;     /* buttons */
+  --blasto-radius-input: 10px;  /* inputs, selects */
+  --blasto-radius-icon: 10px;   /* 28–32px icon badges */
+  --blasto-radius-card: 16px;   /* cards, toasts, inline alerts */
+  --blasto-radius-lg: 20px;     /* dialogs, nav sheet */
+  --blasto-radius-tile: 21.875%;
+  --blasto-radius-pill: 999px;
+
+  /* ---- Spacing ---- */
+  --blasto-space-xs: 4px;
+  --blasto-space-sm: 8px;
+  --blasto-space-md: 16px;
+  --blasto-space-lg: 24px;
+  --blasto-space-xl: 40px;
+  --blasto-space-2xl: 64px;
+  --blasto-card-pad: 20px;          /* mobile */
+  --blasto-card-pad-desktop: 24px;  /* >= 1024px */
+  --blasto-card-gap: 16px;
+
+  /* ---- Controls ---- */
+  --blasto-control-h: 44px;         /* touch minimum */
+  --blasto-control-h-desktop: 40px;
+  --blasto-icon-badge: 32px;
+  --blasto-icon-badge-sm: 28px;
+
+  /* ---- Motion ---- */
+  --blasto-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --blasto-dur-fast: 120ms;
+  --blasto-dur: 180ms;
+  --blasto-press-scale: 0.985;
+
+  /* ---- Legacy brand gradients (kept for logo / marketing) ---- */
+  --blasto-grad-ember-light: linear-gradient(135deg, #f44d18 0%, #ad4828 100%);
+  --blasto-grad-ember-solid: linear-gradient(135deg, #f9633a 0%, #f44d18 50%, #ad4828 100%);
+  --blasto-grad-peach-dark: linear-gradient(135deg, #ffb494 0%, #f29a75 55%, #f44d18 100%);
+}
+
+/* ======================= Dark: Concept 03 Dusk Atelier (explicit) ======================= */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ---- Surfaces & ink: Concept 03 Dusk Atelier ---- */
+  --blasto-bg: #141318;              /* deep obsidian-plum canvas */
+  --blasto-bg-sunken: #1B1A22;       /* wells, code blocks, table headers, segmented track */
+  --blasto-surface: #1E1D24;         /* elevated charcoal cards, sheets */
+  --blasto-surface-raised: #262530;  /* popovers, dialogs, toasts */
+  --blasto-surface-alt: #262530;
+  --blasto-surface-hover: #262530;   /* row / ghost-button hover */
+  --blasto-surface-glass: #1E1D24;
+  --blasto-topbar-bg: rgba(20, 19, 24, 0.85);  /* frosted dark chrome */
+  --blasto-blur-card: none;
+  --blasto-blur-topbar: blur(12px);
+  --blasto-ink: #F6F5FA;
+  --blasto-muted: #A4A1B5;
+  --blasto-line: #2E2C3A;
+  --blasto-line-strong: #3F3C50;
+  --blasto-card-line: #302E3D;
+  --blasto-topbar-line: #2E2C3A;
+
+  /* ---- Canvas & hero gradients (concept) ---- */
+  --blasto-canvas-gradient:
+    radial-gradient(circle at 18% 12%, rgba(255, 120, 90, 0.12), transparent 34%),
+    radial-gradient(circle at 82% 20%, rgba(192, 132, 252, 0.12), transparent 36%),
+    radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.08), transparent 40%),
+    #141318;
+  --blasto-gradient-brand: linear-gradient(135deg, #FF785A, #FF946E);
+  --blasto-gradient-primary: linear-gradient(135deg, #FF785A, #FF946E); /* obsidian label >= 7.1:1 */
+  --blasto-gradient-primary-hover: linear-gradient(135deg, #FF896E, #FFA382);
+  --blasto-hero-gradient: linear-gradient(135deg, rgba(255, 120, 90, 0.14) 0%, rgba(192, 132, 252, 0.14) 52%, rgba(96, 165, 250, 0.14) 100%);
+  --blasto-hero-line: #3A364B;
+  --blasto-card-gradient: linear-gradient(180deg, #22212A 0%, #1C1B23 100%);
+  --blasto-card-accent-gradient: linear-gradient(90deg, var(--blasto-module-accent), #C084FC, #60A5FA);
+
+  /* ---- Brand accent: warm coral glow ---- */
+  --blasto-accent: #FF785A;
+  --blasto-accent-strong: #FF785A;   /* solid primary fallback: coral fill + obsidian label (7.12:1) */
+  --blasto-accent-hover: #FF896E;
+  --blasto-accent-active: #FF9983;
+  --blasto-accent-text: #FF785A;     /* links (6.44:1 on card) */
+  --blasto-accent-soft: rgba(255, 120, 90, 0.16);
+  --blasto-accent-soft-hover: rgba(255, 120, 90, 0.24);
+  --blasto-on-accent: #141318;
+  --blasto-accent-vibrant: #F44D18;
+  --blasto-primary-fill: var(--blasto-gradient-primary);
+  --blasto-primary-fill-hover: var(--blasto-gradient-primary-hover);
+
+  /* ---- Elevation ---- */
+  --blasto-shadow-card: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --blasto-shadow-raised: 0 4px 10px rgba(0, 0, 0, 0.40), 0 16px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --blasto-shadow-overlay: 0 10px 20px rgba(0, 0, 0, 0.45), 0 28px 64px rgba(0, 0, 0, 0.55);
+  --blasto-shadow-topbar: 0 1px 0 var(--blasto-topbar-line), 0 6px 16px rgba(0, 0, 0, 0.30);
+  --blasto-shadow-primary: 0 4px 16px rgba(255, 120, 90, 0.32);
+  --blasto-shadow-module: 0 0 20px color-mix(in srgb, var(--blasto-module-accent) 12%, transparent);
+
+  /* ---- Focus ---- */
+  --blasto-focus: #FF785A;
+  --blasto-focus-ring: 0 0 0 2px var(--blasto-surface), 0 0 0 4px var(--blasto-focus);
+
+  /* ---- Palette hues ---- */
+  --blasto-hue-coral: #FF785A;
+  --blasto-hue-sky: #60A5FA;
+  --blasto-hue-teal: #34D399;
+  --blasto-hue-amber: #FBBF24;
+  --blasto-hue-violet: #C084FC;
+  --blasto-hue-pink: #F472B6;
+  --blasto-hue-iris: #C084FC;
+  --blasto-hue-orange: #FBBF24;
+  --blasto-hue-rose: #FB7185;
+  --blasto-hue-stone: #A4A1B5;
+  --blasto-hue-terracotta: var(--blasto-hue-coral);
+  --blasto-hue-cobalt: var(--blasto-hue-sky);
+  --blasto-hue-emerald: var(--blasto-hue-teal);
+  --blasto-hue-plum: var(--blasto-hue-violet);
+  --blasto-hue-crimson: var(--blasto-hue-rose);
+
+  /* ---- Semantic status pills (soft fills are the concept's translucent tints) ---- */
+  --blasto-success: #34D399;
+  --blasto-success-bg: rgba(52, 211, 153, 0.15);
+  --blasto-success-border: #265F4E;
+  --blasto-success-text: #34D399;
+
+  --blasto-warning: #FBBF24;
+  --blasto-warning-bg: rgba(251, 191, 36, 0.15);
+  --blasto-warning-border: #6E5724;
+  --blasto-warning-text: #FBBF24;
+
+  --blasto-danger: #FB7185;
+  --blasto-danger-bg: rgba(251, 113, 133, 0.16);
+  --blasto-danger-border: #6E3B47;
+  --blasto-danger-text: #FB7185;
+  --blasto-danger-solid: #FB7185;       /* destructive confirm: obsidian label 6.87:1 */
+  --blasto-danger-solid-hover: #FC8B9A;
+  --blasto-on-danger: #141318;
+
+  --blasto-info: #60A5FA;
+  --blasto-info-bg: rgba(96, 165, 250, 0.16);
+  --blasto-info-border: #364E71;
+  --blasto-info-text: #60A5FA;
+
+  --blasto-queued: #C084FC;
+  --blasto-queued-bg: rgba(192, 132, 252, 0.16);
+  --blasto-queued-border: #584272;
+  --blasto-queued-text: #C084FC;
+
+  --blasto-neutral: #A4A1B5;
+  --blasto-neutral-bg: #33323B;
+  --blasto-neutral-border: #494752;
+  --blasto-neutral-text: #C9C6D8;
+
+  --good: var(--blasto-success-text);
+  --bad: var(--blasto-danger-text);
+
+  /* ---- Module signature accent (default = Core coral glow) ---- */
+  --blasto-module-accent: #FF785A;
+  --blasto-module-accent-text: #FF785A;
+  --blasto-module-soft: rgba(255, 120, 90, 0.16);
+  --blasto-module-border: #6F3E37;
+  --blasto-module-on-accent: #141318;
+}
+
+/* ======================= Dark: Concept 03 Dusk Atelier (system / omitted) ======================= */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+
+    /* ---- Surfaces & ink: Concept 03 Dusk Atelier ---- */
+    --blasto-bg: #141318;              /* deep obsidian-plum canvas */
+    --blasto-bg-sunken: #1B1A22;       /* wells, code blocks, table headers, segmented track */
+    --blasto-surface: #1E1D24;         /* elevated charcoal cards, sheets */
+    --blasto-surface-raised: #262530;  /* popovers, dialogs, toasts */
+    --blasto-surface-alt: #262530;
+    --blasto-surface-hover: #262530;   /* row / ghost-button hover */
+    --blasto-surface-glass: #1E1D24;
+    --blasto-topbar-bg: rgba(20, 19, 24, 0.85);  /* frosted dark chrome */
+    --blasto-blur-card: none;
+    --blasto-blur-topbar: blur(12px);
+    --blasto-ink: #F6F5FA;
+    --blasto-muted: #A4A1B5;
+    --blasto-line: #2E2C3A;
+    --blasto-line-strong: #3F3C50;
+    --blasto-card-line: #302E3D;
+    --blasto-topbar-line: #2E2C3A;
+
+    /* ---- Canvas & hero gradients (concept) ---- */
+    --blasto-canvas-gradient:
+      radial-gradient(circle at 18% 12%, rgba(255, 120, 90, 0.12), transparent 34%),
+      radial-gradient(circle at 82% 20%, rgba(192, 132, 252, 0.12), transparent 36%),
+      radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.08), transparent 40%),
+      #141318;
+    --blasto-gradient-brand: linear-gradient(135deg, #FF785A, #FF946E);
+    --blasto-gradient-primary: linear-gradient(135deg, #FF785A, #FF946E); /* obsidian label >= 7.1:1 */
+    --blasto-gradient-primary-hover: linear-gradient(135deg, #FF896E, #FFA382);
+    --blasto-hero-gradient: linear-gradient(135deg, rgba(255, 120, 90, 0.14) 0%, rgba(192, 132, 252, 0.14) 52%, rgba(96, 165, 250, 0.14) 100%);
+    --blasto-hero-line: #3A364B;
+    --blasto-card-gradient: linear-gradient(180deg, #22212A 0%, #1C1B23 100%);
+    --blasto-card-accent-gradient: linear-gradient(90deg, var(--blasto-module-accent), #C084FC, #60A5FA);
+
+    /* ---- Brand accent: warm coral glow ---- */
+    --blasto-accent: #FF785A;
+    --blasto-accent-strong: #FF785A;   /* solid primary fallback: coral fill + obsidian label (7.12:1) */
+    --blasto-accent-hover: #FF896E;
+    --blasto-accent-active: #FF9983;
+    --blasto-accent-text: #FF785A;     /* links (6.44:1 on card) */
+    --blasto-accent-soft: rgba(255, 120, 90, 0.16);
+    --blasto-accent-soft-hover: rgba(255, 120, 90, 0.24);
+    --blasto-on-accent: #141318;
+    --blasto-accent-vibrant: #F44D18;
+    --blasto-primary-fill: var(--blasto-gradient-primary);
+    --blasto-primary-fill-hover: var(--blasto-gradient-primary-hover);
+
+    /* ---- Elevation ---- */
+    --blasto-shadow-card: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --blasto-shadow-raised: 0 4px 10px rgba(0, 0, 0, 0.40), 0 16px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --blasto-shadow-overlay: 0 10px 20px rgba(0, 0, 0, 0.45), 0 28px 64px rgba(0, 0, 0, 0.55);
+    --blasto-shadow-topbar: 0 1px 0 var(--blasto-topbar-line), 0 6px 16px rgba(0, 0, 0, 0.30);
+    --blasto-shadow-primary: 0 4px 16px rgba(255, 120, 90, 0.32);
+    --blasto-shadow-module: 0 0 20px color-mix(in srgb, var(--blasto-module-accent) 12%, transparent);
+
+    /* ---- Focus ---- */
+    --blasto-focus: #FF785A;
+    --blasto-focus-ring: 0 0 0 2px var(--blasto-surface), 0 0 0 4px var(--blasto-focus);
+
+    /* ---- Palette hues ---- */
+    --blasto-hue-coral: #FF785A;
+    --blasto-hue-sky: #60A5FA;
+    --blasto-hue-teal: #34D399;
+    --blasto-hue-amber: #FBBF24;
+    --blasto-hue-violet: #C084FC;
+    --blasto-hue-pink: #F472B6;
+    --blasto-hue-iris: #C084FC;
+    --blasto-hue-orange: #FBBF24;
+    --blasto-hue-rose: #FB7185;
+    --blasto-hue-stone: #A4A1B5;
+    --blasto-hue-terracotta: var(--blasto-hue-coral);
+    --blasto-hue-cobalt: var(--blasto-hue-sky);
+    --blasto-hue-emerald: var(--blasto-hue-teal);
+    --blasto-hue-plum: var(--blasto-hue-violet);
+    --blasto-hue-crimson: var(--blasto-hue-rose);
+
+    /* ---- Semantic status pills (soft fills are the concept's translucent tints) ---- */
+    --blasto-success: #34D399;
+    --blasto-success-bg: rgba(52, 211, 153, 0.15);
+    --blasto-success-border: #265F4E;
+    --blasto-success-text: #34D399;
+
+    --blasto-warning: #FBBF24;
+    --blasto-warning-bg: rgba(251, 191, 36, 0.15);
+    --blasto-warning-border: #6E5724;
+    --blasto-warning-text: #FBBF24;
+
+    --blasto-danger: #FB7185;
+    --blasto-danger-bg: rgba(251, 113, 133, 0.16);
+    --blasto-danger-border: #6E3B47;
+    --blasto-danger-text: #FB7185;
+    --blasto-danger-solid: #FB7185;       /* destructive confirm: obsidian label 6.87:1 */
+    --blasto-danger-solid-hover: #FC8B9A;
+    --blasto-on-danger: #141318;
+
+    --blasto-info: #60A5FA;
+    --blasto-info-bg: rgba(96, 165, 250, 0.16);
+    --blasto-info-border: #364E71;
+    --blasto-info-text: #60A5FA;
+
+    --blasto-queued: #C084FC;
+    --blasto-queued-bg: rgba(192, 132, 252, 0.16);
+    --blasto-queued-border: #584272;
+    --blasto-queued-text: #C084FC;
+
+    --blasto-neutral: #A4A1B5;
+    --blasto-neutral-bg: #33323B;
+    --blasto-neutral-border: #494752;
+    --blasto-neutral-text: #C9C6D8;
+
+    --good: var(--blasto-success-text);
+    --bad: var(--blasto-danger-text);
+
+    /* ---- Module signature accent (default = Core coral glow) ---- */
+    --blasto-module-accent: #FF785A;
+    --blasto-module-accent-text: #FF785A;
+    --blasto-module-soft: rgba(255, 120, 90, 0.16);
+    --blasto-module-border: #6F3E37;
+    --blasto-module-on-accent: #141318;
+  }
+}
+
+/* Keep color-scheme honest when the OS is light but the employee picked dark, and vice versa. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { color-scheme: light; }
+}
+
+/* ======================= Per-module signature accents (light, Concept 06) =======================
+   Set <html data-module="core|vibe|bots|pulse|admin|command-center"> in each app shell.
+   Used for: top-bar module pill, active nav indicator, section icon badges, header wash,
+   module card top edge. Primary action buttons keep the brand fill in every module.
+   The second selector matches the specificity of :root[data-theme="light"]. */
+[data-module="core"],
+:root[data-theme="light"][data-module="core"] {
+  --blasto-module-accent: #F97352; --blasto-module-accent-text: #D12F07;
+  --blasto-module-soft: #FFF1EC;   --blasto-module-border: #FDCBBE;
+}
+[data-module="vibe"],
+:root[data-theme="light"][data-module="vibe"] {
+  --blasto-module-accent: #38BDF8; --blasto-module-accent-text: #0676A8;
+  --blasto-module-soft: #EBF9FF;   --blasto-module-border: #B5E7FD;
+}
+[data-module="bots"],
+:root[data-theme="light"][data-module="bots"] {
+  --blasto-module-accent: #14B8A6; --blasto-module-accent-text: #0E7C70;
+  --blasto-module-soft: #E6FAF7;   --blasto-module-border: #A7E6DF;
+}
+[data-module="pulse"],
+:root[data-theme="light"][data-module="pulse"] {
+  --blasto-module-accent: #F59E0B; --blasto-module-accent-text: #9B6406;
+  --blasto-module-soft: #FFF6E5;   --blasto-module-border: #FCDCA4;
+}
+[data-module="admin"],
+:root[data-theme="light"][data-module="admin"] {
+  --blasto-module-accent: #8B5CF6; --blasto-module-accent-text: #7A44F5;
+  --blasto-module-soft: #F3EDFF;   --blasto-module-border: #D4C1FC;
+}
+[data-module="command-center"],
+:root[data-theme="light"][data-module="command-center"] {
+  --blasto-module-accent: #EC4899; --blasto-module-accent-text: #CD1570;
+  --blasto-module-soft: #FCEBF5;   --blasto-module-border: #F7BAD9;
+}
+
+/* ======================= Per-module signature accents (dark, Concept 03, explicit) ======================= */
+:root[data-theme="dark"][data-module="core"],
+:root[data-theme="dark"] [data-module="core"] {
+  --blasto-module-accent: #FF785A; --blasto-module-accent-text: #FF785A;
+  --blasto-module-soft: rgba(255, 120, 90, 0.16);   --blasto-module-border: #6F3E37;
+}
+:root[data-theme="dark"][data-module="vibe"],
+:root[data-theme="dark"] [data-module="vibe"] {
+  --blasto-module-accent: #60A5FA; --blasto-module-accent-text: #60A5FA;
+  --blasto-module-soft: rgba(96, 165, 250, 0.16);   --blasto-module-border: #364E71;
+}
+:root[data-theme="dark"][data-module="bots"],
+:root[data-theme="dark"] [data-module="bots"] {
+  --blasto-module-accent: #34D399; --blasto-module-accent-text: #34D399;
+  --blasto-module-soft: rgba(52, 211, 153, 0.16);   --blasto-module-border: #265F4E;
+}
+:root[data-theme="dark"][data-module="pulse"],
+:root[data-theme="dark"] [data-module="pulse"] {
+  --blasto-module-accent: #FBBF24; --blasto-module-accent-text: #FBBF24;
+  --blasto-module-soft: rgba(251, 191, 36, 0.16);   --blasto-module-border: #6E5724;
+}
+:root[data-theme="dark"][data-module="admin"],
+:root[data-theme="dark"] [data-module="admin"] {
+  --blasto-module-accent: #C084FC; --blasto-module-accent-text: #C084FC;
+  --blasto-module-soft: rgba(192, 132, 252, 0.16);   --blasto-module-border: #584272;
+}
+:root[data-theme="dark"][data-module="command-center"],
+:root[data-theme="dark"] [data-module="command-center"] {
+  --blasto-module-accent: #F472B6; --blasto-module-accent-text: #F472B6;
+  --blasto-module-soft: rgba(244, 114, 182, 0.16);   --blasto-module-border: #6B3C59;
+}
+
+/* ======================= Per-module signature accents (dark, Concept 03, system / omitted) ======================= */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"])[data-module="core"],
+  :root:not([data-theme="light"]):not([data-theme="dark"]) [data-module="core"] {
+    --blasto-module-accent: #FF785A; --blasto-module-accent-text: #FF785A;
+    --blasto-module-soft: rgba(255, 120, 90, 0.16);   --blasto-module-border: #6F3E37;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"])[data-module="vibe"],
+  :root:not([data-theme="light"]):not([data-theme="dark"]) [data-module="vibe"] {
+    --blasto-module-accent: #60A5FA; --blasto-module-accent-text: #60A5FA;
+    --blasto-module-soft: rgba(96, 165, 250, 0.16);   --blasto-module-border: #364E71;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"])[data-module="bots"],
+  :root:not([data-theme="light"]):not([data-theme="dark"]) [data-module="bots"] {
+    --blasto-module-accent: #34D399; --blasto-module-accent-text: #34D399;
+    --blasto-module-soft: rgba(52, 211, 153, 0.16);   --blasto-module-border: #265F4E;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"])[data-module="pulse"],
+  :root:not([data-theme="light"]):not([data-theme="dark"]) [data-module="pulse"] {
+    --blasto-module-accent: #FBBF24; --blasto-module-accent-text: #FBBF24;
+    --blasto-module-soft: rgba(251, 191, 36, 0.16);   --blasto-module-border: #6E5724;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"])[data-module="admin"],
+  :root:not([data-theme="light"]):not([data-theme="dark"]) [data-module="admin"] {
+    --blasto-module-accent: #C084FC; --blasto-module-accent-text: #C084FC;
+    --blasto-module-soft: rgba(192, 132, 252, 0.16);   --blasto-module-border: #584272;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"])[data-module="command-center"],
+  :root:not([data-theme="light"]):not([data-theme="dark"]) [data-module="command-center"] {
+    --blasto-module-accent: #F472B6; --blasto-module-accent-text: #F472B6;
+    --blasto-module-soft: rgba(244, 114, 182, 0.16);   --blasto-module-border: #6B3C59;
+  }
+}
+
+/* ---------- Base surfaces that use the theme gradients ---------- */
+html { background: var(--blasto-bg); }
+body {
+  background: var(--blasto-canvas-gradient);
+  background-attachment: fixed;
+  color: var(--blasto-ink);
+}
+
+/* Fallback header wash for browsers without color-mix() */
+@supports not (background: color-mix(in srgb, red 7%, white)) {
+  :root { --blasto-header-wash: linear-gradient(180deg, var(--blasto-module-soft) 0%, var(--blasto-bg) 260px); }
+}
+/* === END MIRROR === */
+
+/* ---------- Legacy module aliases ---------- */
+:root {
+  --bg: var(--blasto-bg);
+  --card: var(--blasto-surface);
+  --surface: var(--blasto-surface);
+  --ink: var(--blasto-ink);
+  --muted: var(--blasto-muted);
+  --line: var(--blasto-line);
+  --accent: var(--blasto-accent-strong);
+  --good: var(--blasto-success-text);
+  --bad: var(--blasto-danger-text);
+  --warn: var(--blasto-warning-text);
+  --blasto-topbar-h: 52px;
+}
+
+/* ---------- Base and zero-overflow guards ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { max-width: 100%; overflow-x: clip; } /* last resort; fix root causes with BlastoUI.checkOverflow() */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font: 400 var(--blasto-text-base)/var(--blasto-leading-base) var(--blasto-font-body);
+  overflow-wrap: anywhere;
+}
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+img, video, svg, canvas, iframe { max-width: 100%; }
+img, video { height: auto; }
+input, select, textarea, button { max-width: 100%; min-width: 0; }
+input, select, textarea { border-radius: var(--blasto-radius-input); }
+select { width: auto; text-overflow: ellipsis; }
+pre, code { max-width: 100%; overflow-x: auto; }
+.row, .stack, .grid > *, main, article, section, label { min-width: 0; }
+.table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+::selection { background: var(--blasto-accent-soft); color: var(--blasto-ink); }
+:focus-visible { outline: 2px solid var(--blasto-focus); outline-offset: 2px; }
+html.blasto-scroll-locked { overflow: hidden; } /* on <html>, so sticky bars inside <body> keep working */
+.blasto-sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---------- Surfaces and type ---------- */
+.card {
+  padding: var(--blasto-card-pad);
+  background: var(--blasto-surface-glass);
+  border: 1px solid var(--blasto-card-line);
+  border-radius: var(--blasto-radius-card);
+  box-shadow: var(--blasto-shadow-card);
+  -webkit-backdrop-filter: var(--blasto-blur-card);
+  backdrop-filter: var(--blasto-blur-card);
+}
+:root[data-theme="dark"] .card { background: var(--blasto-card-gradient); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card { background: var(--blasto-card-gradient); }
+}
+@media (min-width: 1024px) { .card { padding: var(--blasto-card-pad-desktop); } }
+.page-header { background: var(--blasto-header-wash); }
+.hero-banner { background: var(--blasto-hero-gradient); border: 1px solid var(--blasto-hero-line); }
+.page-title { font: 700 var(--blasto-text-page-title)/var(--blasto-leading-tight) var(--blasto-font-display); letter-spacing: -0.025em; }
+.card-title { font: 600 var(--blasto-text-card-title)/var(--blasto-leading-tight) var(--blasto-font-heading); }
+.eyebrow {
+  font: 600 var(--blasto-text-eyebrow)/1.2 var(--blasto-font-body);
+  letter-spacing: var(--blasto-tracking-eyebrow); text-transform: uppercase; color: var(--blasto-muted);
+}
+@media (min-width: 1024px) {
+  .page-title { font-size: var(--blasto-text-page-title-desktop); }
+  .card-title { font-size: var(--blasto-text-section-title); }
+}
+.icon-badge {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--blasto-icon-badge); height: var(--blasto-icon-badge);
+  background: var(--blasto-module-soft); color: var(--blasto-module-accent-text);
+  border: 1px solid var(--blasto-module-border); border-radius: var(--blasto-radius-icon);
+}
+
+/* ---------- Sticky top bar ---------- */
+.blasto-topbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 8px;
+  min-height: calc(var(--blasto-topbar-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  background: var(--blasto-topbar-bg);
+  border-bottom: 1px solid var(--blasto-topbar-line);
+  box-shadow: var(--blasto-shadow-topbar);
+  -webkit-backdrop-filter: var(--blasto-blur-topbar);
+  backdrop-filter: var(--blasto-blur-topbar);
+}
+.blasto-topbar > * { flex: none; }
+.blasto-topbar .topbar-title { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.blasto-topbar button, .blasto-topbar a.icon-btn { min-width: 44px; min-height: 44px; }
+.icon-btn {
+  display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0;
+  background: transparent; color: var(--blasto-ink); border: 0; border-radius: var(--blasto-radius-md); cursor: pointer;
+}
+.icon-btn:hover { background: var(--blasto-surface-hover); }
+
+/* ---------- Mobile nav sheet: bottom sheet on phones, left drawer from 480px ---------- */
+.blasto-nav-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(20, 19, 24, 0.55); }
+.blasto-nav-sheet {
+  position: fixed; z-index: 210; right: 0; bottom: 0; left: 0;
+  max-height: 85vh; max-height: 85dvh;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--blasto-surface-raised); color: var(--blasto-ink);
+  border-radius: var(--blasto-radius-lg) var(--blasto-radius-lg) 0 0;
+  box-shadow: var(--blasto-shadow-overlay);
+}
+.blasto-nav-sheet:focus { outline: none; }
+@media (min-width: 480px) {
+  .blasto-nav-sheet {
+    top: 0; right: auto; width: min(320px, 85vw); max-height: none;
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    border-radius: 0 var(--blasto-radius-lg) var(--blasto-radius-lg) 0;
+  }
+}
+.nav-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px;
+  background: transparent; color: var(--blasto-ink); border: 0; border-radius: var(--blasto-radius-md);
+  font: 500 var(--blasto-text-md)/1.3 var(--blasto-font-body); text-align: left; text-decoration: none; cursor: pointer;
+}
+.nav-item:hover { background: var(--blasto-surface-hover); }
+.nav-item[aria-current]:not([aria-current="false"]) {
+  background: var(--blasto-module-soft); box-shadow: inset 3px 0 0 var(--blasto-module-accent-text); font-weight: 600;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--blasto-control-h); padding: 0 16px;
+  border: 1px solid transparent; border-radius: var(--blasto-radius-md);
+  font: 600 14px/1.2 var(--blasto-font-body); text-decoration: none; cursor: pointer;
+}
+.btn-primary { background: var(--blasto-accent-strong); background: var(--blasto-primary-fill); background-origin: border-box; color: var(--blasto-on-accent); box-shadow: var(--blasto-shadow-primary); }
+.btn-secondary { background: var(--blasto-surface); color: var(--blasto-ink); border-color: var(--blasto-line-strong); }
+.btn-danger { background: var(--blasto-danger-bg); color: var(--blasto-danger-text); border-color: var(--blasto-danger-border); }
+.btn-danger-confirm { background: var(--blasto-danger-solid); color: var(--blasto-on-danger); border-color: transparent; }
+.btn-ghost { background: transparent; color: var(--blasto-ink); }
+.btn-primary:hover:where(:not(:disabled)) { background: var(--blasto-accent-hover); background: var(--blasto-primary-fill-hover); background-origin: border-box; }
+.btn-primary:active:where(:not(:disabled)) { box-shadow: var(--blasto-shadow-card); }
+.btn-secondary:hover:where(:not(:disabled)) { background: var(--blasto-accent-soft); border-color: var(--blasto-accent); }
+.btn-secondary:active:where(:not(:disabled)) { background: var(--blasto-accent-soft-hover); }
+.btn-danger:hover:where(:not(:disabled)) {
+  background: color-mix(in srgb, var(--blasto-danger) 8%, var(--blasto-danger-bg));
+  color: color-mix(in srgb, var(--blasto-danger-text) 85%, var(--blasto-ink));
+}
+.btn-danger-confirm:hover:where(:not(:disabled)) { background: var(--blasto-danger-solid-hover); color: var(--blasto-on-danger); }
+.btn-ghost:hover:where(:not(:disabled)) { background: var(--blasto-surface-hover); }
+.btn:disabled:not([aria-busy="true"]) { opacity: 0.55; cursor: not-allowed; } /* disabled by policy */
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color var(--blasto-dur-fast) var(--blasto-ease), border-color var(--blasto-dur-fast) var(--blasto-ease), box-shadow var(--blasto-dur-fast) var(--blasto-ease), transform var(--blasto-dur-fast) var(--blasto-ease); }
+  .btn-primary:hover:where(:not(:disabled)) { transform: translateY(-1px); }
+  .btn:active:active:where(:not(:disabled)) { transform: scale(var(--blasto-press-scale)); }
+}
+@media (min-width: 1024px) and (pointer: fine) { .btn { min-height: var(--blasto-control-h-desktop); } }
+
+/* Four states: idle (no data-state), busy, success, error. "pending" is accepted as a synonym of busy.
+   The doubled class out-ranks variant hover rules: the pointer is usually still over the button. */
+.btn-spinner { display: inline-block; flex: none; width: 16px; height: 16px; }
+.btn.btn:is([data-state="busy"], [data-state="pending"]) { opacity: 0.85; cursor: progress; }
+.btn:is([data-state="busy"], [data-state="pending"]) .btn-spinner {
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: blasto-spin 0.7s linear infinite;
+}
+.btn.btn[data-state="success"] { background: var(--blasto-success-bg); color: var(--blasto-success-text); border-color: var(--blasto-success-text); box-shadow: none; }
+.btn[data-state="success"] .btn-spinner { width: 8px; height: 14px; margin: -3px 4px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.btn.btn[data-state="error"] { background: var(--blasto-danger-bg); color: var(--blasto-danger-text); border-color: var(--blasto-danger-text); box-shadow: none; }
+@keyframes blasto-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .btn:is([data-state="busy"], [data-state="pending"]) .btn-spinner { animation: none; border-right-color: currentColor; opacity: 0.6; }
+}
+
+.action-error {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; margin: 8px 0 0; padding: 8px 12px;
+  background: var(--blasto-danger-bg); color: var(--blasto-danger-text);
+  border: 1px solid var(--blasto-danger-border); border-radius: var(--blasto-radius-md);
+}
+.action-error::before { content: "!"; content: "!" / ""; flex: none; width: 18px; height: 18px; border: 2px solid; border-radius: 50%; font: 700 12px/14px var(--blasto-font-body); text-align: center; }
+.action-error-message { flex: 1 1 12em; min-width: 0; }
+.action-error-actions { flex: none; margin-left: auto; }
+.action-error details { flex-basis: 100%; order: 1; font: 12px/1.5 var(--blasto-font-mono); }
+.action-error summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+.link-btn {
+  min-width: 44px; min-height: 44px; padding: 0 8px; background: transparent; color: inherit; border: 0;
+  font: 600 var(--blasto-text-sm)/1.2 var(--blasto-font-body); text-decoration: underline; cursor: pointer;
+}
+
+/* ---------- Status and category pills ---------- */
+.pill, .module-pill {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 24px; padding: 0 10px;
+  border: 1px solid; border-radius: var(--blasto-radius-pill); font: 600 12px/1.2 var(--blasto-font-body);
+}
+.pill::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill-success { background: var(--blasto-success-bg); border-color: var(--blasto-success-border); color: var(--blasto-success-text); }
+.pill-warning { background: var(--blasto-warning-bg); border-color: var(--blasto-warning-border); color: var(--blasto-warning-text); }
+.pill-danger { background: var(--blasto-danger-bg); border-color: var(--blasto-danger-border); color: var(--blasto-danger-text); }
+.pill-info { background: var(--blasto-info-bg); border-color: var(--blasto-info-border); color: var(--blasto-info-text); }
+.pill-queued { background: var(--blasto-queued-bg); border-color: var(--blasto-queued-border); color: var(--blasto-queued-text); }
+.pill-neutral { background: var(--blasto-neutral-bg); border-color: var(--blasto-neutral-border); color: var(--blasto-neutral-text); }
+.pill-success::before { background: var(--blasto-success); }
+.pill-warning::before { background: var(--blasto-warning); }
+.pill-danger::before { background: var(--blasto-danger); }
+.pill-info::before { background: var(--blasto-info); }
+.pill-queued::before { background: var(--blasto-queued); }
+.pill-neutral::before { background: var(--blasto-neutral); }
+.module-pill { background: var(--blasto-module-soft); border-color: var(--blasto-module-border); color: var(--blasto-module-accent-text); }
+.module-pill::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--blasto-module-accent); }
+
+.btn, .pill, .module-pill, .segmented, .theme-segmented { overflow-wrap: break-word; }
+
+/* ---------- Status strip ---------- */
+.status-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; padding: 10px 12px;
+  background: var(--blasto-bg-sunken); border: 1px solid var(--blasto-line); border-radius: var(--blasto-radius-md);
+  color: var(--blasto-muted); font-size: var(--blasto-text-sm);
+}
+.status-strip[data-kind="danger"] { background: var(--blasto-danger-bg); border-color: var(--blasto-danger-border); color: var(--blasto-danger-text); }
+.status-strip progress { flex: 1 1 120px; min-width: 80px; max-width: 240px; height: 6px; accent-color: var(--blasto-accent); }
+.status-strip-summary { flex: 1 1 12em; min-width: 0; }
+
+/* ---------- Toasts: top-center under the bar on phones, top-right from 768px ---------- */
+.toast-region {
+  position: fixed; z-index: 300; left: 50%; transform: translateX(-50%);
+  top: calc(var(--blasto-topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  display: grid; gap: 8px; width: min(100% - 32px, 480px); pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 4px 4px 14px; pointer-events: auto;
+  background: var(--blasto-surface-raised); color: var(--blasto-ink);
+  border: 1px solid var(--blasto-line-strong); border-radius: var(--blasto-radius-card); box-shadow: var(--blasto-shadow-overlay);
+}
+.toast-icon { flex: none; width: 22px; height: 22px; border: 1px solid; border-radius: 50%; font: 700 12px/20px var(--blasto-font-body); text-align: center; }
+.toast-message { flex: 1; min-width: 0; padding: 8px 0; }
+.toast-close { flex: none; }
+.toast-success { border-color: var(--blasto-success-border); }
+.toast-success .toast-icon { background: var(--blasto-success-bg); color: var(--blasto-success-text); }
+.toast-info { border-color: var(--blasto-info-border); }
+.toast-info .toast-icon { background: var(--blasto-info-bg); color: var(--blasto-info-text); }
+.toast-warning { border-color: var(--blasto-warning-border); }
+.toast-warning .toast-icon { background: var(--blasto-warning-bg); color: var(--blasto-warning-text); }
+.toast-error { border-color: var(--blasto-danger-border); }
+.toast-error .toast-icon { background: var(--blasto-danger-bg); color: var(--blasto-danger-text); }
+.toast-more { justify-self: center; padding: 4px 12px; background: var(--blasto-surface-raised); color: var(--blasto-muted); border: 1px solid var(--blasto-line); border-radius: var(--blasto-radius-pill); font-size: var(--blasto-text-xs); }
+@media (min-width: 768px) {
+  .toast-region { left: auto; right: max(16px, env(safe-area-inset-right, 0px)); transform: none; width: clamp(320px, 30vw, 420px); top: calc(var(--blasto-topbar-h) + env(safe-area-inset-top, 0px) + 16px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast, .blasto-nav-backdrop { animation: blasto-fade var(--blasto-dur) var(--blasto-ease); }
+  .blasto-nav-sheet { animation: blasto-sheet-up var(--blasto-dur) var(--blasto-ease); }
+  @media (min-width: 480px) { .blasto-nav-sheet { animation-name: blasto-drawer-in; } }
+}
+@keyframes blasto-fade { from { opacity: 0; } }
+@keyframes blasto-sheet-up { from { transform: translateY(100%); } }
+@keyframes blasto-drawer-in { from { transform: translateX(-100%); } }
+
+/* ---------- Form status ---------- */
+.form-status { display: inline-flex; align-items: center; gap: 6px; color: var(--blasto-muted); font-size: var(--blasto-text-sm); }
+.form-status:empty { display: none; }
+.form-status[data-state="dirty"] { color: var(--blasto-warning-text); font-weight: 600; }
+.form-status[data-state="dirty"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blasto-accent); }
+.form-status[data-state="saved"] { color: var(--blasto-success-text); }
+.form-status[data-state="saved"]::before { content: "\2713"; content: "\2713" / ""; font-weight: 700; }
+.form-status[data-state="error"] { color: var(--blasto-danger-text); font-weight: 600; }
+.form-status[data-state="error"]::before { content: "!"; content: "!" / ""; font-weight: 700; }
+
+/* ---------- Segmented controls, including the System / Light / Dark theme control ---------- */
+.segmented, .theme-segmented {
+  display: inline-flex; gap: 2px; max-width: 100%; padding: 3px;
+  background: var(--blasto-bg-sunken); border: 1px solid var(--blasto-line); border-radius: var(--blasto-radius-pill);
+}
+.segmented > button, .theme-segmented > button {
+  flex: 1 1 auto; min-height: 44px; padding: 0 14px; background: transparent; color: var(--blasto-muted);
+  border: 0; border-radius: var(--blasto-radius-pill); font: 600 var(--blasto-text-sm)/1.2 var(--blasto-font-body); cursor: pointer;
+}
+.segmented > [aria-selected="true"], .segmented > [aria-pressed="true"], .theme-segmented > [aria-pressed="true"] {
+  background: var(--blasto-surface-raised); color: var(--blasto-ink); box-shadow: var(--blasto-shadow-card);
+}
+.theme-segmented small { display: block; color: var(--blasto-muted); font-size: var(--blasto-text-eyebrow); font-weight: 400; }
+
+/* ---------- Forms and action groups ---------- */
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 12px 16px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; }
+.field > :is(input, select, textarea) {
+  width: 100%; min-height: var(--blasto-control-h); padding: 8px 12px;
+  background: var(--blasto-surface); color: var(--blasto-ink); border: 1px solid var(--blasto-line-strong);
+}
+.action-group, .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.subsection { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--blasto-line); }
+@media (max-width: 639px) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .action-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .action-group > :is(.action-error, .status-strip, .form-status) { grid-column: 1 / -1; }
+  .form-actions > .btn { width: 100%; }
+}
+/* 16px stops iOS Safari zooming on focus; pointer:coarse covers landscape phones and tablets */
+@media (max-width: 639px), (pointer: coarse) {
+  input, select, textarea { font-size: var(--blasto-text-input-mobile); }
+}

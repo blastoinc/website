@@ -1,23 +1,17 @@
-import { page_header, site_footer } from "./navigation.blasto";
+import { document_start, page_header, site_footer } from "./navigation.blasto";
 
 function main(): void {
-    console.log(`<!doctype html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Page not found · Blasto</title>
+    console.log([document_start(""), `<title>Page not found · Blasto</title>
     <link rel="icon" href="/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/styles.css">
   </head>
-  <body>`);
+  <body>`].join(""));
     console.log(page_header("missing"));
     console.log(`
     <main class="wrap">
       <p><img src="/mark.svg" width="24" height="21" alt=""> Blasto / 404</p>
       <h1>Page not found</h1>
       <p>This address doesn’t match a page on blasto.dev.</p>
-      <a class="button primary" href="/">Back to Blasto</a>
+      <a class="btn btn-primary" href="/">Back to Blasto</a>
     </main>`);
     console.log(site_footer());
 }
@@ -31,3 +25,5 @@ test(page_header("guide").includes(`aria-controls="nav-products" aria-current="t
 test(site_footer().includes(`<a href="/blasto/guide/">Language Guide</a>`) === true);
 test(page_header("missing").includes(`>Home</a>`) === false);
 test(site_footer().includes(`<a href="/">Home</a>`) === true);
+test(document_start("pulse").includes(`data-module="pulse"`) === true);
+test(document_start("home").includes("data-module") === false);

@@ -62,6 +62,15 @@ function checkSpanish(key, text) {
 for (const [key, value] of Object.entries(es)) checkSpanish(key, value);
 checkSpanish("atTimeWord.es", atTimeWord.es);
 
+// Keep the vendored browser helper's localized defaults aligned with the site.
+const sharedStrings = read("public/ui/blasto-ui.js").split("var STRINGS = {")[1].split("var overrides")[0];
+for (const [lang, catalog] of [["en", en], ["es", es]]) {
+  const group = sharedStrings.split(lang + ": {")[1].split("\n    }")[0];
+  const entries = [...group.matchAll(/(\w+): "([^"]+)"/g)];
+  assert.ok(entries.length > 0, lang);
+  for (const [, key, value] of entries) assert.equal(catalog[key], value, "Blasto UI " + lang + " " + key);
+}
+
 // Signup uses different keys. The unique English fallback identifies each catalog entry.
 const translations = new Map(Object.entries(en).map(([key, text]) => [text, es[key]]));
 assert.deepEqual(Object.keys(signup.es).sort(), Object.keys(signup.en).sort());
