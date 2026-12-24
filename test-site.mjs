@@ -86,7 +86,7 @@ for (const [path, page] of html) {
 }
 const mainContent = path => html.get(path).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
-assert.equal(deployment.version, 6);
+assert.equal(deployment.version, 7);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
 // Product pages say what Blasto does for customers, not how the platform is built.
 const platformTerm = new RegExp("(?<![\\p{L}\\p{N}])(?:" + deployment.platform_terms.map(term => term.replaceAll(".", "\\.")).join("|") +
@@ -96,7 +96,8 @@ for (const [term, clean] of [["Install Docker Desktop first", "Install Blasto"],
   assert.doesNotMatch(clean, platformTerm);
 }
 const installNote = /<section class="product">\s*<h2>(?:Install Blasto your way|Instale Blasto a su manera)<\/h2>\s*<p>([^<]+)<\/p>\s*<\/section>/g;
-for (const path of new Set([...deployment.products, ...deployment.note, "/cloudflare/"])) {
+const storageNote = /<section class="product">\s*<h2>(?:Keep files on your computer|Archivos en su equipo)<\/h2>\s*<p>([^<]+)<\/p>\s*<\/section>/g;
+for (const path of new Set([...deployment.products, ...deployment.note, ...deployment.storage, "/cloudflare/"])) {
   const content = mainContent(path);
   for (const [lang, view] of [["en", content], ["es", spanishPage(content)]]) {
     const text = view.replace(/<svg\b[\s\S]*?<\/svg>/g, "")
@@ -106,6 +107,10 @@ for (const path of new Set([...deployment.products, ...deployment.note, "/cloudf
     assert.deepEqual(notes, !deployment.note.includes(path) ? [] : [lang === "en"
       ? "Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest."
       : "Instale Blasto donde usted quiera. Inicie sesión en el navegador y el instalador se encarga del resto."], path + " " + lang);
+    const storage = [...text.matchAll(storageNote)].map(match => match[1]);
+    assert.deepEqual(storage, !deployment.storage.includes(path) ? [] : [lang === "en"
+      ? "Files can stay on your own computer out of the box, or be split out across optional storage computers with automatic load balancing."
+      : "Los archivos pueden permanecer en su propio equipo desde el primer uso, o repartirse entre equipos de almacenamiento opcionales con distribución automática de la carga."], path + " " + lang);
     if (path !== "/cloudflare/") assert.doesNotMatch(text, /Cloudflare/i, path + " " + lang);
   }
 }

@@ -38,9 +38,12 @@ The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/
 
 ## Install note
 
-[deployment.blasto](deployment.blasto) renders a short install note on Home,
-Core and Node. Public pages leave out platform architecture. The
-[deployment contract](spec/deployment.blastospec) lists the terms the site tests reject.
+[deployment.blasto](deployment.blasto) renders a short install note and a short
+storage note on Home, Core and Node. The storage note says files can stay on
+the customer's own computer out of the box, or be split across optional storage
+computers with automatic load balancing. Public pages leave out platform
+architecture. The [deployment contract](spec/deployment.blastospec) lists the
+terms the site tests reject.
 
 The note describes the separate installer in `blastoinc/stack-installer`,
 which runs on the customer's computer as a GUI or a CLI. This site neither hosts
