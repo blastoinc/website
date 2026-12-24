@@ -1,5 +1,6 @@
+import { iso_time } from "./clock.blasto";
 import { included } from "./catalog.blasto";
-import { Facts, is_object, is_text, object, pair, parse_whole, present, problem, scalar, text, text_pair } from "./facts.blasto";
+import { Facts, count, is_object, is_text, object, pair, parse_whole, present, problem, scalar, text, text_pair, whole } from "./facts.blasto";
 import { address_at, email } from "./signup.blasto";
 import { billing_reply, first_of, license_request } from "./replies.blasto";
 import { digits, only, tidy } from "./text.blasto";
@@ -40,6 +41,7 @@ export function signature(configured: boolean, header: string, now: i64): string
 export function action(kind: string, status: string, unpaid: boolean, invited: boolean): string {
     if (kind === "checkout.session.completed") return unpaid ? "pending" : "provision";
     if (kind === "checkout.session.async_payment_succeeded") return "provision";
+    if (kind === "invoice.paid" || kind === "invoice.payment_succeeded") return "active";
     if (kind === "invoice.payment_failed") return "suspended";
     if (kind === "customer.subscription.deleted") return "revoked";
     const created = kind === "customer.subscription.created";
@@ -56,7 +58,7 @@ export interface Buyer { email: string; valid: boolean; name: string; company: s
 // One signed event, reduced to what fulfillment needs.
 export interface Delivery {
     id: string; action: string; sync: boolean; checkout: boolean; subscription: string; lock: string; code: string;
-    event_key: string; license_key: string; invite_key: string; license: string; ttl: u32; buyer: Buyer;
+    event_key: string; license_key: string; invite_key: string; license: string; ttl: u32; expiry: string; buyer: Buyer;
 }
 
 export function reference(event: Facts, path: string): string {
@@ -64,8 +66,23 @@ export function reference(event: Facts, path: string): string {
     return id !== "" ? id : scalar(event, path);
 }
 
+// Stripe line periods cover the service paid for. The invoice period can
+// describe the previous cycle. Use an absolute end so both events agree.
+export function renewal_end(event: Facts): i64 {
+    const lines = "/data/object/lines/data";
+    let end: i64 = 0;
+    const size = count(event, lines);
+    for (let i: i64 = 0; i < size; i++) {
+        const line = `${lines}/${i}`;
+        if (text(event, line + "/type") === "invoiceitem" || text(event, line + "/parent/type") === "invoice_item_details") continue;
+        const until = whole(event, line + "/period/end", 0);
+        if (until > end) end = until;
+    }
+    return end > 0 ? end : whole(event, "/data/object/period_end", 0);
+}
+
 // "signed" is the result of the HMAC check. "live" means the Worker can provision licenses.
-export function read_event(signed: boolean, live: boolean, event: Facts): string {
+export function read_event(signed: boolean, live: boolean, now: i64, event: Facts): string {
     if (!signed) return problem("invalid_signature");
     const id = text(event, "/id");
     const kind = text(event, "/type");
@@ -76,7 +93,16 @@ export function read_event(signed: boolean, live: boolean, event: Facts): string
     const subscription = kind.startsWith("customer.subscription.") ? scalar(event, at + "/id") : reference(event, invoice);
     const unpaid = text(event, at + "/payment_status") === "unpaid";
     const invited = text(event, meta + "/invite_required") === "true";
-    const result = action(kind, text(event, at + "/status"), unpaid, invited);
+    let result = action(kind, text(event, at + "/status"), unpaid, invited);
+    let expiry = "";
+    if (kind.startsWith("invoice.") && result === "active") {
+        const end = renewal_end(event);
+        if (subscription === "" || end <= now / 1000 || end > 253402300799) {
+            result = "ignored";
+        } else {
+            expiry = iso_time(end * 1000);
+        }
+    }
     let contact = meta + "/email";
     if (text(event, at + "/customer_email") !== "") contact = at + "/customer_email";
     if (text(event, at + "/customer_details/email") !== "") contact = at + "/customer_details/email";
@@ -87,7 +113,9 @@ export function read_event(signed: boolean, live: boolean, event: Facts): string
         checkout: kind.startsWith("checkout.session."), subscription: subscription,
         lock: subscription !== "" ? subscription : id, code: text(event, meta + "/invite_code#upper"),
         event_key: "event:" + id, license_key: "subscription:" + subscription,
-        invite_key: "invite-redeemed:" + subscription, license: scalar(event, meta + "/license_id"), ttl: 604800,
+        invite_key: "invite-redeemed:" + subscription, ttl: 604800, expiry: expiry,
+        // Renew only a known subscription link, never a license named by an invoice.
+        license: expiry === "" ? scalar(event, meta + "/license_id") : "",
         buyer: {
             email: address.value, valid: email(address), company: company,
             name: first_of(text(event, meta + "/name"), text(event, at + "/customer_details/name"), company),
@@ -112,8 +140,10 @@ export function fulfill(delivery: Delivery, cached: string, stored: string): str
     const link = [text_pair("license", license), pair("save", (license !== "" && stored === "" && d.subscription !== "").toString())].join(",");
     if (d.action !== "provision") {
         if (license === "") return problem("license_not_linked");
+        let fields = [text_pair("status", d.action)];
+        if (d.expiry !== "") fields.push(text_pair("expires_at", d.expiry));
         return object([text_pair("step", "status"), text_pair("outcome", d.action), link,
-            pair("segments", JSON.stringify([license, "status"])), pair("body", object([text_pair("status", d.action)]))]);
+            pair("segments", JSON.stringify([license, "status"])), pair("body", object(fields))]);
     }
     if (license !== "") return object([text_pair("step", "done"), text_pair("outcome", "linked"), link]);
     const products = included(d.buyer.selection);
@@ -122,7 +152,7 @@ export function fulfill(delivery: Delivery, cached: string, stored: string): str
     const days: i64 = d.buyer.interval === "annual" ? 366 : 31;
     return object([
         text_pair("step", "provision"), text_pair("outcome", d.action), pair("redeem", d.checkout.toString()), pair("segments", "[]"),
-        pair("body", license_request("paid", d.buyer.email, d.buyer.name, d.buyer.company, days, products.split(","))),
+        pair("body", license_request("pro", d.buyer.email, d.buyer.name, d.buyer.company, days, products.split(","))),
     ]);
 }
 

@@ -101,7 +101,21 @@ test("admin trial sends entitlements and never exposes license key", async t => 
   assert.equal(calls[1].url, admin.BLASTO_ADMIN_URL + "/api/admin/licenses");
   assert.equal(calls[1].headers.Authorization, "Bearer " + admin.BLASTO_ADMIN_API_KEY);
   assert.deepEqual(JSON.parse(calls[1].body), { plan:"trial", name:account.name, email:account.email, company:"Studio",
-    duration_days:7, entitlements:{ products:["pulse","vibe","bots","core"] }, send_email:true });
+    duration_days:7, entitlements:{ products:["pulse","vibe","bots","core","command-center"] }, send_email:true });
+});
+test("top-level Admin catalog and license support older Complete product lists", async t => {
+  const catalog = await call("billing/plans");
+  const complete = catalog.bundles.find(b => b.id === "complete");
+  complete.products = ["pulse", "vibe", "bots", "core"];
+  const calls = mock(t, url => url.endsWith("/catalog")
+    ? { ...catalog, ok:true, policy:{ default_trial_days:21 } }
+    : { ok:true, ...license.data });
+  const result = await call("signup/trial", { ...account, selection:"complete", email:"live@example.org" }, admin, 201);
+  assert.equal(result.trial.trial_days, 21);
+  assert.equal(result.trial.tenant_id, "ws_1");
+  assert.equal(result.trial.license_id, "lic_1");
+  assert.ok(!JSON.stringify(result).includes(license.data.license_key));
+  assert.deepEqual(JSON.parse(calls[1].body).entitlements.products, [...complete.products, "command-center"]);
 });
 test("IP and email windows", async () => {
   for (let i=0; i<21; i++) await call("signup/trial", {}, {}, i<20 ? 400 : 429, { "CF-Connecting-IP":"192.0.2.1" });
@@ -171,7 +185,7 @@ test("Admin sync retries failed provisioning, links subscription once and applie
   await webhook("customer.subscription.updated", { ...sub, status:"active" }, "evt_4", env);
   await webhook("invoice.payment_failed", { parent:{subscription_details:{subscription:"sub_1"}} }, "evt_5", env);
   await webhook("customer.subscription.deleted", sub, "evt_6", env);
-  assert.equal(JSON.parse(calls[1].body).plan, "paid");
+  assert.equal(JSON.parse(calls[1].body).plan, "pro");
   assert.deepEqual(calls.slice(2).map(c => JSON.parse(c.body).status), ["active","suspended","revoked"]);
   assert.ok(calls.slice(2).every(c => c.url.endsWith("/licenses/lic_1/status")));
 });
@@ -222,6 +236,10 @@ test("subscription-first delivery and persistent event records", async t => {
   seen.delete("evt_first");
   assert.equal((await webhook("customer.subscription.created", sub, "evt_first", env)).duplicate, true);
   await webhook("checkout.session.completed", { subscription:sub.id, metadata }, "evt_checkout", env);
+  const request = JSON.parse(calls[0].body);
+  assert.equal(request.plan, "pro");
+  assert.equal(request.duration_days, 366);
+  assert.deepEqual(request.entitlements.products, ["pulse","vibe","bots","core","command-center"]);
   assert.equal(records.get("subscription:sub_first"), "lic_1");
   assert.equal(calls.length, 1);
 });
@@ -408,4 +426,22 @@ test("Blasto bridge rejects unknown operations instead of returning an empty suc
   assert.equal(invoke("signup", JSON.stringify({ invite: false, address: { value: "", size: 0 }, name: 0, company: 0 })), "INVITE_REQUIRED");
   assert.equal(invoke("location", JSON.stringify({ lang: "en", same: false, target: "/" })), "");
   assert.equal(invoke("signup", JSON.stringify({ invite: true, address: { value: "a@x.y", size: 5 }, name: 4, company: 4 })), "ok");
+});
+
+test("paid invoices renew linked licenses through the service period only", async t => {
+  const env = { ...stripe, ...admin, BILLING_KV: {
+    get: key => key === "subscription:sub_renew" ? "lic_renew" : null, put: async () => {},
+  } };
+  const calls = mock(t, () => ({ ok:true }));
+  const end = Math.floor(Date.now()/1000) + 86400 * 31;
+  const invoice = { parent:{ subscription_details:{ subscription:{ id:"sub_renew" } } },
+    period_end:end-86400, lines:{ data:[{ parent:{ type:"invoice_item_details" }, period:{ end:end+3600 } }, { period:{ end } }] } };
+  await webhook("invoice.payment_succeeded", invoice, "evt_renew", env);
+  assert.equal((await webhook("invoice.payment_succeeded", invoice, "evt_renew", env)).duplicate, true);
+  assert.deepEqual(JSON.parse(calls[0].body), { status:"active", expires_at:new Date(end*1000).toISOString() });
+  assert.ok(calls[0].url.endsWith("/licenses/lic_renew/status"));
+  await webhook("invoice.paid", { subscription:"sub_unknown", metadata:{ license_id:"unlinked" }, period_end:end }, randomUUID(), env, 503);
+  await webhook("invoice.paid", { subscription:"sub_renew", period_end:1 }, randomUUID(), env);
+  await webhook("invoice.paid", { period_end:end }, randomUUID(), env);
+  assert.equal(calls.length, 1);
 });

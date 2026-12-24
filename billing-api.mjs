@@ -39,12 +39,16 @@ async function upstream(url, options = {}, timeout = 8000) {
   if (!response.ok) throw new Error("Upstream status " + response.status);
   return response.json();
 }
+// Admin HTTP spreads fields at the root. Older adapters wrap them in data.
+function adminPayload(response) {
+  return { ...response?.data, ...response };
+}
 async function admin(env, segments, body) {
-  const { data } = await upstream([services(env).licenses, ...segments.map(encodeURIComponent)].join("/"), {
+  const response = await upstream([services(env).licenses, ...segments.map(encodeURIComponent)].join("/"), {
     method: "POST", body: JSON.stringify(body),
     headers: { Authorization: "Bearer " + env.BLASTO_ADMIN_API_KEY, "Content-Type": "application/json" },
   });
-  return facts(data, shapes.license);
+  return facts(adminPayload(response), shapes.license);
 }
 function address(base, query) {
   const url = new URL(base);
@@ -61,7 +65,7 @@ async function source(env) {
   let catalog;
   if (url) {
     try {
-      catalog = (await upstream(url, {}, 2500)).data;
+      catalog = adminPayload(await upstream(url, {}, 2500));
     } catch { /* The public catalog can be unavailable independently of provisioning. */ }
   }
   return { admin: Boolean(catalog), catalog: facts(catalog, shapes.catalog),
@@ -195,7 +199,7 @@ async function webhook(request, env, seen) {
   const signed = await verify(raw, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET);
   let event;
   try { if (signed) event = JSON.parse(raw); } catch { /* Blasto refuses an event without fields. */ }
-  const delivery = ask("delivery", { signed, live: services(env).live, event: facts(event, shapes.event) });
+  const delivery = ask("delivery", { signed, now: Date.now(), live: services(env).live, event: facts(event, shapes.event) });
   const { id, lock, event_key: key, ttl } = delivery;
   const store = billingStore(env);
   const persisted = await store?.get(key);

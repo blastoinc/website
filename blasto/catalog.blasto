@@ -60,7 +60,7 @@ export function included(id: string): string {
     if (is_product(id)) return id;
     if (id === "builder") return "pulse,vibe";
     if (id === "operations") return "vibe,bots";
-    return id === "complete" ? "pulse,vibe,bots,core" : "";
+    return id === "complete" ? "pulse,vibe,bots,core,command-center" : "";
 }
 
 export function built_in_cents(id: string): i64 {
@@ -127,13 +127,13 @@ export function admin_plans(facts: Facts, annual_discount: float): Plans {
     return { ok: items.length > 0, items: items };
 }
 
-// Add up the parts and take off the bundle discount. Blasto Core is included free.
+// Add up the parts and take off the bundle discount. Core and Command Center add no charge.
 export function priced_bundle(id: string, name: string, parts: string[], discount: string, plans: Plan[]): Plan {
     let monthly: i64 = 0;
     let annual: i64 = 0;
     let known = true;
     for (const part of parts) {
-        if (part === "core") continue;
+        if (part === "core" || part === "command-center") continue;
         if (const plan = plans.find(p => p.id === part)) {
             monthly += plan.monthly_cents;
             annual += plan.annual_cents;
@@ -173,6 +173,8 @@ export function admin_bundles(facts: Facts, plans: Plan[]): Plans {
         for (let k: i64 = 0; k < size; k++) {
             parts.push(text(facts, `${at}/products/${k}`));
         }
+        // Older Admin catalogs omit the installer entitlement.
+        if (id === "complete" && !parts.includes("command-center")) parts.push("command-center");
         const name = is_text(facts, at + "/name") ? text(facts, at + "/name") : built_in_name(id);
         const discount = fact(facts, at + "/bundle_discount_pct").stripPrefix("n");
         const bundle = priced_bundle(id, name, parts, discount, plans);

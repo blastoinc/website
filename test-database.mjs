@@ -65,7 +65,7 @@ for (const [name, start] of [["d1", d1], ["hyperdrive", mysql]]) {
     const calls = [];
     t.mock.method(globalThis, "fetch", async (url, options) => {
       calls.push([String(url), JSON.parse(options.body)]);
-      return Response.json({ data: { license: { id: "lic_1" } } });
+      return Response.json({ ok: true, license: { id: "lic_1" } });
     });
     // Each import has empty in-memory caches, like a new isolate.
     async function deliver(id, type, object) {
@@ -85,8 +85,15 @@ for (const [name, start] of [["d1", d1], ["hyperdrive", mysql]]) {
     assert.equal((await deliver("evt_1", "checkout.session.completed", session)).action, "provision");
     assert.equal((await deliver("evt_1", "checkout.session.completed", session)).duplicate, true);
     assert.equal((await deliver("evt_2", "invoice.payment_failed", { subscription: "sub_1" })).action, "suspended");
+    const end = Math.floor(Date.now() / 1000) + 366 * 86400;
+    const invoice = { subscription: "sub_1", period_end: end };
+    assert.equal((await deliver("evt_3", "invoice.paid", invoice)).action, "active");
+    assert.equal((await deliver("evt_3", "invoice.paid", invoice)).duplicate, true);
+    assert.equal(calls[0][1].plan, "pro");
+    assert.deepEqual(calls[2][1], { status: "active", expires_at: new Date(end * 1000).toISOString() });
     assert.deepEqual(calls.map(([url]) => url), [
       "https://admin.example.org/api/admin/licenses",
+      "https://admin.example.org/api/admin/licenses/lic_1/status",
       "https://admin.example.org/api/admin/licenses/lic_1/status",
     ]);
   });

@@ -61,6 +61,8 @@ function shapes(): string {
             ']'),
         pair("event", '[' +
             '"/id","/type","/data/object","/data/object/id","/data/object/status","/data/object/payment_status"' +
+            ',"/data/object/period_end","/data/object/lines/data","/data/object/lines/data/*/period/end"' +
+            ',"/data/object/lines/data/*/type","/data/object/lines/data/*/parent/type"' +
             ',"/data/object/subscription","/data/object/subscription/id"' +
             ',"/data/object/parent/subscription_details/subscription"' +
             ',"/data/object/parent/subscription_details/subscription/id","/data/object/customer_email"' +
@@ -120,7 +122,7 @@ enum Hook {
     Redemption(code: string, done: boolean),
     Signature(configured: boolean, header: string, now: i64),
     Event(kind: string, status: string, unpaid: boolean, invited: boolean),
-    Delivery(signed: boolean, live: boolean, event: Facts),
+    Delivery(signed: boolean, live: boolean, now: i64, event: Facts),
     Admit(seen: boolean, busy: boolean),
     Fulfill(delivery: Delivery, cached: string, stored: string),
     Linked(result: Facts),
@@ -198,7 +200,7 @@ function answer_hook(request: Hook): string {
         Hook.Redemption(code, done) => redemption(code, done),
         Hook.Signature(configured, header, now) => signature(configured, header, now),
         Hook.Event(kind, status, unpaid, invited) => action(kind, status, unpaid, invited),
-        Hook.Delivery(signed, live, event) => read_event(signed, live, event),
+        Hook.Delivery(signed, live, now, event) => read_event(signed, live, now, event),
         Hook.Admit(seen, busy) => admit(seen, busy),
         Hook.Fulfill(delivery, cached, stored) => fulfill(delivery, cached, stored),
         Hook.Linked(result) => linked_license(result),
@@ -361,7 +363,9 @@ test(negotiate("", "lang=", "en").lang === "en");
 test(discounted(1900 * 12, 20.0) === 18240);
 test(discounted(4800, 10.0) === 4320);
 test(discounted(55488, 10.0) === 49939);
-test(included("complete") === "pulse,vibe,bots,core");
+test(included("complete") === "pulse,vibe,bots,core,command-center");
+test(action("invoice.paid", "", false, false) === "active");
+test(action("invoice.payment_succeeded", "", false, false) === "active");
 test(included("core") === "");
 test(spanish_href("/#waitlist") === "/es/#waitlist");
 test(spanish_href("https://blasto.dev") === "https://blasto.dev/es/");
@@ -408,7 +412,7 @@ test(dispatch("services", '{"admin":"","api":"","key":true}').includes('"catalog
 test(plain(dispatch("services", '{"admin":"https://a.test/","api":"","key":true}')).includes('"catalog":"https://a.test/api/billing/catalog","live":true') === true);
 test(admit(true, true) === '{"duplicate":true}');
 test(admit(false, true) === '{"error":"sync_in_progress"}');
-test(read_event(false, true, { shards: [] }) === '{"error":"invalid_signature"}');
+test(read_event(false, true, 0, { shards: [] }) === '{"error":"invalid_signature"}');
 test(plain(portal_form("cus_1", "https://blasto.dev/signup/")).endsWith('"form":{"customer":"cus_1","return_url":"https://blasto.dev/signup/"}}') === true);
 // The dictionary keeps two maps in fields and any overflow in a list.
 test(dispatch("spanishText", '{"html":"<b>One</b><b>Two</b><b>Three</b><b>Four</b>","lexicon":{"first":{"One":"Uno"},"second":{"Two":"Dos"},"more":[{"Three":"Tres"}],"work":"","work_spanish":""}}') === "<b>Uno</b><b>Dos</b><b>Tres</b><b>Four</b>");
