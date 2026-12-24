@@ -18,8 +18,8 @@ runs:
     - shell: bash
       run: |
         # Use the published site compiler. The Worker runs from the committed Wasm.
-        curl --fail --location --retry 3 https://github.com/blastoinc/blasto/releases/download/v0.6.0/blasto-0.6.0-linux-x64.tar.gz -o "$RUNNER_TEMP/blasto.tgz"
-        echo "2d18e5c188ef8fb2635f4e3dec89493f9e2e1b07e0fe73f533fb2be72d7ff8b2  $RUNNER_TEMP/blasto.tgz" | sha256sum -c
+        curl --fail --location --retry 3 https://github.com/blastoinc/blasto/releases/download/v0.7.0/blasto-0.7.0-linux-x64.tar.gz -o "$RUNNER_TEMP/blasto.tgz"
+        echo "1ca8a7a9afa05469fb8f91125fc58b3922b23da6edd5c425700b66d4c4ebaa59  $RUNNER_TEMP/blasto.tgz" | sha256sum -c
         mkdir -p .blasto/target/release
         tar -xzf "$RUNNER_TEMP/blasto.tgz" -C .blasto/target/release blasto
         npm ci --ignore-scripts --prefix hyperdrive
