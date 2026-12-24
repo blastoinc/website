@@ -1,0 +1,37 @@
+[
+  {
+    "title": "From a Cloudflare Worker to a draft PR",
+    "story": "You can now write Cloudflare Workers in Blasto, an open-source programming language that compiles to WebAssembly. Software teams can also use Blasto to turn bug reports and feature requests into draft pull requests (PRs) automatically.",
+    "pr": 4
+  },
+  {
+    "title": "Empty the cart",
+    "story": "Build examples/migration/cart.blasto from the Blasto repository with the --emit=worker flag. Run the Worker locally with Wrangler and open /cart?price=5&quantity=3. Three $5 items cost $15. Change the quantity to zero and the total drops to $0.",
+    "pr": 4
+  },
+  {
+    "title": "What if the cart crashes instead?",
+    "story": "The telemetry demo uses a deliberately broken cart that divides by the quantity. Remove the last item and it divides by zero. Send the same monitoring alert twice and the demo records one incident and simulates a single draft PR.",
+    "pr": 24
+  },
+  {
+    "title": "Which change comes first?",
+    "story": "Connect crash reports, monitoring alerts and user feedback to one queue. Blasto assigns each bug and feature request a deterministic score, so the same inputs and rules always give the same ranking. In this example, the crash takes priority over a shopper’s request for an item count.",
+    "pr": 255
+  },
+  {
+    "title": "A fix for the crash",
+    "story": "With Auto PR enabled, a test must reproduce the division by zero before Blasto tries a fix. Blasto opens a draft PR only if the change passes both the original tests and your extra cases on native and WebAssembly builds.",
+    "pr": 20
+  },
+  {
+    "title": "A separate PR for the item count",
+    "story": "A shopper asks, “Can I see how many items are in my cart?” Blasto turns the request into a coding job and drafts a separate PR. Try three cans of the same soup. The cart should show three items even though they share one row.",
+    "pr": 255
+  },
+  {
+    "title": "Try a different price",
+    "story": "A cart that always charges $5 per item would pass both checks for the total. Try three $7 items and look for $21. Blasto stops at a draft. Your team reviews the code and tests and decides what to merge.",
+    "pr": 51
+  }
+]
