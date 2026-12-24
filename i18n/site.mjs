@@ -18,10 +18,6 @@ export function spanishPage(html) {
   return invoke("spanishText", withLexicon({ html: formatPublicationTimes(html, "es") }, lexicon()));
 }
 
-export function spanishVideos(html) {
-  return invoke("spanishVideos", JSON.stringify({ html }));
-}
-
 // Render the built English HTML for one language. The path has no /es prefix.
 // Live verification uses the same function to predict the deployed bytes.
 export function localizedPage(html, path, lang, search = "", siteKey = "") {
