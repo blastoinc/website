@@ -18,7 +18,7 @@ function content(): string {
     <div class="products">
       <section class="product"><h2>Choose a model for each job</h2><p>Use Claude, Codex or Grok for a task, including their latest models. Pick a speed mode where one is available. Take over in a live browser when a person needs to step in.</p></section>
       <section class="product"><h2>Recover interrupted work</h2><p>Pick up where you left off after an interruption. Blasto Core keeps your work safe and up to date.</p></section>
-      `, card("/node/", "Included free with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or Blasto programs on your computer."), `
+      `, card("/node/", "Works with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or Blasto programs on your computer."), `
       <section class="product"><h2>Manage account email</h2><p>Send account emails such as welcome messages, password resets, security alerts and invites.</p></section>
       <section class="product"><h2>Sign in once</h2><p>Use your Blasto Core account for Blasto Vibe, Blasto Bots, Blasto Pulse and Command Center on the web and in the desktop and mobile apps. Admins control which apps each person can use.</p></section>
       <section class="product"><h2>Switch between apps</h2><p>Use the switcher in the top header to jump between the Blasto apps you have access to, on the web and in the desktop apps.</p></section>

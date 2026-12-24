@@ -1,6 +1,6 @@
 export function menu_link(current: string, section: string, path: string, label: string): string {
     const active = current === section ? ` aria-current="page"` : "";
-    const title = section === "node" ? ` title="Included free with Blasto Core"` : "";
+    const title = section === "node" ? ` title="Works with Blasto Core"` : "";
     return [`<a href="`, html.escape(path), `"`, active, title, ">", html.escape(label), "</a>"].join("");
 }
 

@@ -96,8 +96,8 @@ for (const path of ["/docs", "/docs/", "/docs/language.md", "/docs/setup/core", 
 // CI checks the Worker before building the public site. Render the page in memory.
 const nodePage = execFileSync(compiler, ["run", "node.blasto"], { cwd: root, encoding: "utf8", timeout: 60000 });
 for (const [lang, ai, compute, intro] of [
-  ["en", "AI Worker Mode", "Regular Compute Node", "Blasto Node is included free with Blasto Core."],
-  ["es", "Modo de trabajo con IA", "Nodo de cómputo estándar", "Blasto Node se incluye gratis con Blasto Core."],
+  ["en", "AI Worker Mode", "Regular Compute Node", "Blasto Node works with Blasto Core."],
+  ["es", "Modo de trabajo con IA", "Nodo de cómputo estándar", "Blasto Node funciona con Blasto Core."],
 ]) {
   const alternate = lang === "es" ? "en" : "es";
   const request = new Request(new URL((lang === "es" ? "/es" : "") + "/node/?a=1&b=2", url), {

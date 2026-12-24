@@ -67,10 +67,10 @@ Vibe with all the research attached.
 Powering every product is Blasto Core, routing jobs across AI models, managing your
 
 00:01:50.787 --> 00:01:57.028
-worker fleet, and returning clean patches and pull requests. Blasto Node, included free with
+worker fleet, and returning clean patches and pull requests. Blasto Node works with
 
 00:01:57.028 --> 00:02:01.911
-Core, turns your own Mac, Windows, or Linux machine into an AI Worker or
+Core and turns your own Mac, Windows, or Linux machine into an AI Worker or
 
 00:02:01.911 --> 00:02:08.355
 Compute Node with simple browser sign-in. And Command Center, included with every package, acts
