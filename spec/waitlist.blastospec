@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "operation": "website.waitlist.v1",
+  "revision": 1,
+  "purpose": "Accept bilingual waitlist requests from the homepage and contact page.",
+  "routes": ["/api/v1/waitlist", "/api/waitlist"],
+  "invariants": [
+    "POST /api/v1/waitlist accepts a name and email, with optional company and use_case.",
+    "Keep POST /api/waitlist as an alias of the same handler.",
+    "Forward valid requests to Admin with the page language and source website.",
+    "Localize the form copy in English and formal Spanish."
+  ]
+}

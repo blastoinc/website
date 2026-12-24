@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import vm from "node:vm";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { root, compiler } from "./paths.mjs";
@@ -152,7 +153,7 @@ function checkVideos(page, files) {
   const players = page.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
   assert.equal(players.length, files.length);
   files.forEach((file, i) => {
-    assert.match(players[i], /^<video[^>]+ preload="none" controls playsinline /);
+    assert.match(players[i], /^<video[^>]+ preload="none" controls playsinline crossorigin="anonymous" /);
     assert.doesNotMatch(players[i], /autoplay/);
     for (const text of ['poster="/videos/' + file + '.jpg"',
       '<source src="https://videos.blasto.dev/' + file + '.mp4" type="video/mp4">',
@@ -192,6 +193,110 @@ for (const [path, page] of html) {
   assert.doesNotMatch(english + spanish, /blasto-inc-(?:long|extra-long)-v2-20261223/, path);
   assert.ok(english.includes('src="/videos.js"'), path);
   assert.doesNotMatch(english + spanish, /\u2014/u, path);
+}
+const filmScript = readFileSync(join(root, "public/videos.js"), "utf8");
+for (const text of ['history.replaceState(null, "", "#" + slug)', "hashchange", "prefers-reduced-motion",
+  'pitch: "short"', 'overview: "medium"', 'walkthrough: "long"', '"deep-dive": "extra-long"',
+  "scrollIntoView", "homePage()"]) {
+  assert.ok(filmScript.includes(text), text);
+}
+assert.doesNotMatch(filmScript, /\u2014/u);
+
+function filmHarness({ pathname = "/", hash = "", reduceMotion = false, chapters = false } = {}) {
+  const listeners = [];
+  const location = { pathname, hash };
+  const history = { replaceState(_state, _title, url) { location.hash = url; } };
+  const tabs = ["short", "medium", "long", "extra-long"].map((id, index) => {
+    const attrs = { "aria-selected": index === 0 ? "true" : "false" };
+    const handlers = {};
+    return {
+      id: "tab-" + id,
+      dataset: {
+        video: id,
+        src: "https://videos.blasto.dev/" + id + ".mp4",
+        poster: "/posters/" + id + ".jpg",
+        captions: (id === "long" || id === "extra-long" ? "https://videos.blasto.dev/" : "/videos/") + id + ".vtt"
+      },
+      tabIndex: index === 0 ? 0 : -1,
+      textContent: id,
+      getAttribute: name => attrs[name] ?? null,
+      setAttribute: (name, value) => { attrs[name] = String(value); },
+      addEventListener: (type, fn) => { handlers[type] = fn; },
+      focus() {},
+      click() { handlers.click(); }
+    };
+  });
+  const replaceTrack = next => { track = next; next.replaceWith = replaceTrack; };
+  let track = { replaceWith: replaceTrack };
+  const source = { src: "https://videos.blasto.dev/short.mp4" };
+  const player = {
+    pause() {}, load() { player.loaded = (player.loaded || 0) + 1; }, play() {},
+    addEventListener() {},
+    setAttribute(name, value) { player[name] = value; },
+    querySelector: sel => sel === "source" ? source : track
+  };
+  const chapterBox = chapters ? { hidden: true, addEventListener() {} } : null;
+  const library = {
+    scrolled: null,
+    querySelector(sel) {
+      if (sel === "video") return player;
+      if (sel === ".film-chapters") return chapterBox;
+      if (sel === "#film-panel") return { setAttribute() {} };
+      return null;
+    },
+    querySelectorAll: () => tabs,
+    scrollIntoView(opts) { library.scrolled = opts; }
+  };
+  vm.runInNewContext(filmScript, {
+    document: {
+      querySelector: sel => sel === ".film-library" ? library : null,
+      createElement: () => ({})
+    },
+    window: {
+      matchMedia: () => ({ matches: reduceMotion }),
+      addEventListener: (_type, fn) => listeners.push(fn)
+    },
+    location, history, decodeURIComponent
+  });
+  return {
+    tabs, player, source, location, library, chapterBox,
+    track: () => track,
+    hashchange(next) { location.hash = next; for (const fn of listeners) fn(); }
+  };
+}
+
+{
+  const pitch = filmHarness({ hash: "#Pitch" });
+  assert.equal(pitch.tabs[0].getAttribute("aria-selected"), "true");
+  assert.equal(pitch.location.hash, "#short");
+  assert.equal(pitch.library.scrolled.behavior, "smooth");
+  const overview = filmHarness({ pathname: "/es/", hash: "#overview", reduceMotion: true });
+  assert.equal(overview.tabs[1].getAttribute("aria-selected"), "true");
+  assert.equal(overview.source.src, "https://videos.blasto.dev/medium.mp4");
+  assert.equal(overview.track().src, "/videos/medium.vtt");
+  assert.equal(overview.player.poster, "/posters/medium.jpg");
+  assert.equal(overview.location.hash, "#medium");
+  assert.equal(overview.library.scrolled.behavior, "auto");
+  const walkthrough = filmHarness({ pathname: "/videos/", hash: "#WALKTHROUGH" });
+  assert.equal(walkthrough.tabs[2].getAttribute("aria-selected"), "true");
+  assert.equal(walkthrough.track().src, "https://videos.blasto.dev/long.vtt");
+  assert.equal(walkthrough.location.hash, "#long");
+  assert.equal(walkthrough.library.scrolled, null);
+  const deep = filmHarness({ pathname: "/es/videos/", hash: "#deep-dive", chapters: true });
+  assert.equal(deep.tabs[3].getAttribute("aria-selected"), "true");
+  assert.equal(deep.chapterBox.hidden, false);
+  assert.equal(deep.location.hash, "#extra-long");
+  const click = filmHarness();
+  click.tabs[3].click();
+  assert.equal(click.location.hash, "#extra-long");
+  assert.equal(click.source.src, "https://videos.blasto.dev/extra-long.mp4");
+  click.hashchange("#short");
+  assert.equal(click.tabs[0].getAttribute("aria-selected"), "true");
+  assert.equal(click.library.scrolled.behavior, "smooth");
+  const other = filmHarness({ hash: "#waitlist" });
+  assert.equal(other.tabs[0].getAttribute("aria-selected"), "true");
+  assert.equal(other.location.hash, "#waitlist");
+  assert.equal(other.library.scrolled, null);
 }
 assert.ok(html.get("/").indexOf("<video") < html.get("/").indexOf("<h1>"), "The promo leads the homepage");
 assert.ok(html.get("/").indexOf('href="#waitlist"') > html.get("/").indexOf("<video"), "The waitlist button follows the homepage player");

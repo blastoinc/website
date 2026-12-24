@@ -245,6 +245,10 @@ Leave off `--restaurant` on replay to see what the cart and greeting cover alone
 
 Keep the expected answers separate from the implementation. If the rules change, review the old and new decisions before updating the revision and tests. A passing test does not approve a change. The next candidate is the video player. Should leaving the film section always pause playback? That question is open.
 
+## Waitlist
+
+[waitlist.blastospec](waitlist.blastospec) records `POST /api/v1/waitlist` and the `/api/waitlist` alias. The Worker validates the request and forwards it to Admin.
+
 ## Signup and billing
 
 [signup-billing.blastospec](signup-billing.blastospec) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs, including Turnstile checks on public posts. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
@@ -258,4 +262,4 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 ## Homepage and videos
 
-[videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, the waitlist button under the homepage player and chapter seeking on the deep dive. Site checks cover the rendered players in both languages.
+[videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, shareable video hashes, the waitlist button under the homepage player and chapter seeking on the deep dive. Site checks cover the rendered players in both languages.

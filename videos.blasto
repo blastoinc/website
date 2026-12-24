@@ -24,6 +24,7 @@ test(content().includes(`src="/videos/blasto-inc-short-v2-20261223.vtt"`) === tr
 test(content().includes(`data-captions="/videos/blasto-inc-medium-v2-20261223.vtt"`) === true);
 test(content().includes(`data-start="670"`) === true);
 test(content().includes("12m 09s Deep Dive") === true);
+test(content().includes(`crossorigin="anonymous"`) === true);
 
 function main(): void {
     console.log(page_start("videos", "/videos/", "Videos · Blasto Inc", "Watch the Blasto Inc videos. Start with the short pitch, then open a longer overview, walkthrough or deep dive."));

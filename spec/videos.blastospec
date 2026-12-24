@@ -1,15 +1,16 @@
 {
   "version": 1,
   "operation": "website.videos.player.v1",
-  "revision": 2,
-  "purpose": "Let visitors watch the four English Blasto Inc videos on the homepage and /videos/, with captions, a length switcher and chapter seeking on the deep dive.",
-  "routes": ["/", "/videos/"],
-  "screens": ["index.html", "404.html"],
+  "revision": 3,
+  "purpose": "Let visitors watch the four English Blasto Inc videos on the homepage and /videos/, with captions, a length switcher, shareable video hashes and chapter seeking on the deep dive.",
+  "routes": ["/", "/es/", "/videos/", "/es/videos/"],
+  "screens": ["index.html", "videos/index.html", "404.html"],
   "invariants": [
     "Show one HTML5 video player on / and /videos/. Default to the 58s Pitch. Never embed YouTube.",
     "Offer four length tabs: 58s Pitch, 2m 46s Overview, 5m 01s Walkthrough and 12m 09s Deep Dive.",
     "Stream each MP4 from https://videos.blasto.dev/. Keep Short and Medium posters and English captions on this site. Load Long and Extra Long posters and English captions from https://videos.blasto.dev/.",
-    "Give the player a captions track with srclang en and label English. Use click-to-play with preload none, controls and playsinline.",
+    "Give the player a captions track with srclang en and label English. Use click-to-play with preload none, controls and playsinline. Set crossorigin anonymous on the player so hosted caption tracks from videos.blasto.dev render.",
+    "Open #short, #medium, #long or #extra-long, including the aliases #pitch, #overview, #walkthrough and #deep-dive, to select that tab and load its MP4, poster and captions. Matching is case-insensitive. Clicking a tab writes the canonical hash with history.replaceState. Listen for hashchange. On / and /es/, a recognized video hash scrolls to the player and respects prefers-reduced-motion.",
     "Place a waitlist button under the homepage player.",
     "On /videos/, list the eight deep-dive chapters. Choosing a chapter seeks that timestamp and plays.",
     "Keep the length tabs keyboard accessible with tab roles. Localize the visible labels in English and formal Spanish."

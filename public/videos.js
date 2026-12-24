@@ -4,10 +4,34 @@ if (library) {
   const source = player.querySelector("source");
   const tabs = [...library.querySelectorAll('[role="tab"]')];
   const chapters = library.querySelector(".film-chapters");
+  const hashes = {
+    short: "short", pitch: "short",
+    medium: "medium", overview: "medium",
+    long: "long", walkthrough: "long",
+    "extra-long": "extra-long", "deep-dive": "extra-long"
+  };
   let selected = tabs.find(tab => tab.getAttribute("aria-selected") === "true") || tabs[0];
 
   function showChapters(tab) {
     if (chapters) chapters.hidden = tab.dataset.video !== "extra-long";
+  }
+
+  function hashSlug() {
+    return hashes[decodeURIComponent(location.hash.slice(1)).toLowerCase()] || "";
+  }
+
+  function writeHash(slug) {
+    history.replaceState(null, "", "#" + slug);
+  }
+
+  function homePage() {
+    return /^\/(?:es\/?)?$/.test(location.pathname);
+  }
+
+  function scrollToPlayer() {
+    if (!homePage()) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    library.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
 
   function select(tab, playAfter) {
@@ -41,14 +65,28 @@ if (library) {
     showChapters(tab);
   }
 
+  function choose(tab, playAfter) {
+    select(tab, playAfter);
+    writeHash(tab.dataset.video);
+  }
+
+  function applyHash() {
+    const slug = hashSlug();
+    if (!slug) return;
+    const tab = tabs.find(item => item.dataset.video === slug);
+    if (tab && tab !== selected) select(tab);
+    if (decodeURIComponent(location.hash.slice(1)) !== slug) writeHash(slug);
+    scrollToPlayer();
+  }
+
   function move(index) {
     const tab = tabs[(index + tabs.length) % tabs.length];
-    select(tab);
+    choose(tab);
     tab.focus();
   }
 
   tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("click", () => choose(tab));
     tab.addEventListener("keydown", event => {
       if (event.key === "ArrowRight" || event.key === "ArrowDown") {
         event.preventDefault();
@@ -72,7 +110,7 @@ if (library) {
       if (!button) return;
       const start = Number(button.dataset.start);
       const deep = tabs.find(tab => tab.dataset.video === "extra-long");
-      if (selected !== deep) select(deep, start);
+      if (selected !== deep) choose(deep, start);
       else {
         player.currentTime = start;
         player.play();
@@ -80,5 +118,7 @@ if (library) {
     });
   }
 
+  window.addEventListener("hashchange", applyHash);
+  applyHash();
   showChapters(selected);
 }
