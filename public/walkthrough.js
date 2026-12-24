@@ -1,3 +1,6 @@
+import messages from "./i18n/playground.mjs";
+
+const t = key => messages[document.documentElement.lang][key];
 // This is an illustration only. All five panels are part of the static page.
 const steps = [...document.querySelectorAll(".tour-steps button")];
 const previous = document.getElementById("previous-step");
@@ -16,8 +19,8 @@ function show(index) {
     document.getElementById(button.getAttribute("aria-controls")).hidden = i !== index;
   }
   previous.disabled = index === 0;
-  next.textContent = index === steps.length - 1 ? "Replay ↻" : "Next →";
-  position.textContent = (index + 1) + " of " + steps.length;
+  next.textContent = index === steps.length - 1 ? t("playground.replay") : t("language.next");
+  position.textContent = t("playground.step").replace("{current}", index + 1).replace("{total}", steps.length);
 }
 
 steps.forEach((button, i) => button.addEventListener("click", () => show(i)));

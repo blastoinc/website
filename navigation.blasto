@@ -60,16 +60,52 @@ export function footer_menu(): string {
     ].join("\n");
 }
 
+// Every route, including articles and the 404, resolves the preference before CSS.
+// The blocking script is the branding head snippet served under script-src 'self'.
+export function document_start(current: string): string {
+    const product = current === "node" || current === "core-safety" ? "core" : current;
+    const signature = product === "core" || product === "vibe" || product === "pulse" || product === "bots"
+        ? [` data-module="`, product, `"`].join("") : "";
+    return [`<!doctype html>
+<html lang="en" dir="ltr"`, signature, `>
+<head>
+  <meta charset="utf-8">
+  <script src="/ui/theme-head.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/ui/blasto-ui.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/ui/blasto-ui.js" defer></script>
+  `].join("");
+}
+
+
 export function page_header(current: string): string {
-    return [`  <header class="wrap">
+    return [`  <div class="blasto-topbar">
+  <header class="wrap">
     <a class="wordmark" href="/"><img src="/mark.svg" width="39" height="35" alt="">Blasto Inc</a>
+    <button class="icon-btn menu-trigger" type="button" aria-label="Menu" aria-controls="site-menu" aria-expanded="false" hidden>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+    </button>
+    <div id="site-menu" aria-label="Menu">
+    <button class="icon-btn" type="button" data-blasto-nav-close aria-label="Close menu" hidden>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
     <nav aria-label="Main">`, menu(current), `</nav>
     <div class="languages" role="group" aria-label="Language"><a lang="en" href="?lang=en">English</a> / <a lang="es" href="?lang=es">Español</a></div>
+    <div class="theme-segmented" data-blasto-theme-control role="group" aria-label="Theme" hidden>
+      <button type="button" data-blasto-theme-value="system">System</button>
+      <button type="button" data-blasto-theme-value="light">Light</button>
+      <button type="button" data-blasto-theme-value="dark">Dark</button>
+    </div>
     <a class="git" href="https://github.com/blastoinc/blasto">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.1c-3.17.67-3.84-1.34-3.84-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.17 1.75 1.17 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.53-2.53-.29-5.2-1.27-5.2-5.64 0-1.24.45-2.26 1.18-3.06-.12-.28-.51-1.45.11-3.02 0 0 .96-.3 3.14 1.17a10.92 10.92 0 0 1 5.72 0c2.18-1.47 3.13-1.17 3.13-1.17.62 1.57.23 2.74.11 3.02.73.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.34-5.22 5.62.41.36.78 1.06.78 2.14v3.1c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"/></svg>
       GitHub <span aria-hidden="true"><svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
     </a>
+    </div>
   </header>
+  </div>
   <script src="/nav.js" defer></script>`].join("");
 }
 
@@ -87,18 +123,12 @@ export function site_footer(): string {
 }
 
 export function page_start(current: string, path: string, title: string, summary: string): string {
-    return [`<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>`, html.escape(title), `</title>
+    return [document_start(current), `<title>`, html.escape(title), `</title>
   <meta name="description" content="`, html.escape(summary), `">
   <meta property="og:title" content="`, html.escape(title), `">
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
   <link rel="canonical" href="https://blasto.dev`, html.escape(path), `">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
   `, current === "signup" ? `<link rel="stylesheet" href="/signup/signup.css"><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=blastoTurnstileReady" async defer></script><script type="module" src="/signup/signup.js"></script>` : "", `
   `, current === "home" || current === "videos" ? `<script src="/videos.js" defer></script>` : "", `
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml">
@@ -200,16 +230,16 @@ export function screenshot(name: string, width: string, height: string, alt: str
 }
 
 export function waitlist(): string {
-    return `<section id="waitlist" aria-labelledby="waitlist-title">
+    return `<section id="waitlist" class="card" aria-labelledby="waitlist-title">
       <h2 id="waitlist-title">Join the waitlist</h2>
       <p>Access is by invitation only. Join the waitlist to request an invitation.</p>
       <form method="post" action="/api/v1/waitlist">
-        <label>Name<input name="name" autocomplete="name" required></label>
-        <label>Email<input type="email" name="email" autocomplete="email" required></label>
-        <label>Company (optional)<input name="company" autocomplete="organization"></label>
-        <label>Use case (optional)<textarea name="use_case" rows="3"></textarea></label>
+        <label class="field">Name<input name="name" autocomplete="name" required></label>
+        <label class="field">Email<input type="email" name="email" autocomplete="email" required></label>
+        <label class="field">Company (optional)<input name="company" autocomplete="organization"></label>
+        <label class="field">Use case (optional)<textarea name="use_case" rows="3"></textarea></label>
         <div class="cf-turnstile" data-sitekey="" data-action="waitlist"></div>
-        <button class="button primary" type="submit" disabled>Request early access</button>
+        <button class="btn btn-primary" type="submit" disabled>Request early access</button>
         <noscript>Enable JavaScript to join the waitlist.</noscript>
         <div role="status" aria-live="polite">
           <p hidden data-state="loading">Sending your request...</p>

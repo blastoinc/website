@@ -107,7 +107,7 @@ for (const [lang, ai, compute, intro] of [
   const response = await edge.fetch(request, { ASSETS });
   assert.equal(response.headers.get("Content-Language"), lang);
   const page = await response.text();
-  assert.ok(page.includes('<html lang="' + lang + '" dir="ltr">'));
+  assert.ok(page.includes('<html lang="' + lang + '" dir="ltr" data-module="core">'));
   assert.ok(page.includes("<p>" + intro));
   assert.ok(page.includes('href="' + (lang === "es" ? "/es" : "") + '/#waitlist"'));
   assert.ok(page.includes("<h2>" + ai + "</h2>") && page.includes("<h2>" + compute + "</h2>"));

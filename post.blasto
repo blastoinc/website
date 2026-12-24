@@ -1,4 +1,4 @@
-import { page_header, site_footer } from "./navigation.blasto";
+import { document_start, page_header, site_footer } from "./navigation.blasto";
 import { valid_slug } from "./post-link.blasto";
 
 interface PostRow {
@@ -50,12 +50,7 @@ function opening(cover: PostRow, slug: string, day: string): string {
     const summary = cover.story;
     const page = title + " · Blasto";
     const url = "https://blasto.dev/blog/" + html.escape(slug) + "/";
-    return [`<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>`, html.template("{{ page }}"), `</title>
+    return [document_start(""), `<title>`, html.template("{{ page }}"), `</title>
   <meta name="description" content="`, html.escape(summary), `">
   <link rel="canonical" href="`, url, `">
   <meta property="og:type" content="article">
@@ -65,7 +60,6 @@ function opening(cover: PostRow, slug: string, day: string): string {
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/vibe/post.css">
 </head>
 <body>

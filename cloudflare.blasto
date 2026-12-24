@@ -1,4 +1,4 @@
-import { page_header, site_footer } from "./navigation.blasto";
+import { document_start, page_header, site_footer } from "./navigation.blasto";
 
 // The build prints this page. Only the button asks a Cloudflare Worker for a greeting.
 function main(): void {
@@ -10,18 +10,10 @@ function main(): void {
 }
 
 function cloudflare_page_start(): string {
-    return [`<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
-  <title>Where does Blasto run? · Blasto on Cloudflare</title>
+    return [document_start(""), `<title>Where does Blasto run? · Blasto on Cloudflare</title>
   <meta name="description" content="Run Blasto on a Cloudflare server, see where the reply came from and compare it with a browser demo and a static page.">
   <link rel="canonical" href="https://blasto.dev/cloudflare/">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/cloudflare/guide.css">
   <script type="module" src="/cloudflare/guide.js"></script>
 </head>
@@ -36,7 +28,7 @@ function live_demo(): string {
         <div class="eyebrow"><i></i> Blasto on Cloudflare</div>
         <h1 id="title">Where does<br>Blasto <em>run?</em></h1>
         <p>Ask Blasto for a greeting. A Cloudflare server will choose one based on the time and tell you which data center answered.</p>
-        <button class="button primary" id="greet" type="button" aria-controls="reply" disabled>
+        <button class="btn btn-primary" id="greet" type="button" aria-controls="reply" disabled>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1v14l12-7z"/></svg>
           <span>Run on Cloudflare</span>
         </button>
@@ -49,13 +41,13 @@ function live_demo(): string {
         </div>
         <div class="response">
           <svg class="globe" aria-hidden="true" viewBox="0 0 180 160" fill="none">
-            <g transform="rotate(-20 90 80)" stroke="#60645c">
+            <g transform="rotate(-20 90 80)" stroke="var(--blasto-line-strong)">
               <circle cx="90" cy="80" r="65"/>
               <ellipse cx="90" cy="80" rx="43" ry="65"/>
               <ellipse cx="90" cy="80" rx="16" ry="65"/>
               <path d="M25 80h130M33 49q57 18 114 0M33 111q57-18 114 0M48 30q42 12 84 0M48 130q42-12 84 0"/>
-              <ellipse cx="90" cy="80" rx="92" ry="24" stroke="#ff8454" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <circle cx="136" cy="101" r="6" fill="#ff8454" stroke="#232521" stroke-width="2"/>
+              <ellipse cx="90" cy="80" rx="92" ry="24" stroke="var(--blasto-accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <circle cx="136" cy="101" r="6" fill="var(--blasto-accent)" stroke="var(--blasto-surface)" stroke-width="2"/>
             </g>
           </svg>
           <div id="reply" role="status" aria-atomic="true">

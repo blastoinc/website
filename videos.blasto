@@ -74,7 +74,7 @@ function content(): string {
     </section>
 `, film_library(film_chapters(), `
       <div class="actions">
-        <a class="button primary" href="/#waitlist">Request early access</a>
+        <a class="btn btn-primary" href="/#waitlist">Request early access</a>
       </div>`), catalog(), `
   </main>`].join("");
 }

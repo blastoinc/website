@@ -5,7 +5,7 @@ function content(): string {
       <div class="eyebrow"><i></i>core-safety</div>
       <h1>AI safety checks <em>for any app.</em></h1>
       <p>Blasto Core uses core-safety to check what you ask, what the AI replies and what an AI agent tries to do with tools, like sending an email.</p>
-      <div class="actions"><a class="button primary" href="https://github.com/blastoinc/core-safety">View core-safety on GitHub</a><a class="button outline" href="https://github.com/blastoinc/core-safety/tree/main/docs">Read the project documentation</a></div>
+      <div class="actions"><a class="btn btn-primary" href="https://github.com/blastoinc/core-safety">View core-safety on GitHub</a><a class="btn btn-secondary" href="https://github.com/blastoinc/core-safety/tree/main/docs">Read the project documentation</a></div>
       <p>Open source under the Apache-2.0 license</p>
     </section>
     <div class="products">
