@@ -1,5 +1,12 @@
 [
   {
+    "through": "2026-12-23T22:01:19Z",
+    "topic": "Language",
+    "title": "Blasto 0.6.0 adds libraries, Rust crates and spec describe",
+    "summary": "You can install Blasto 0.6.0 from Homebrew or a prebuilt download. Programs can read files, call HTTP, query SQL, MongoDB, Redis and Memcached, and use crypto. Built-in modules also reach AWS, Google Cloud, Azure, DigitalOcean, Cloudflare, Bunny, Dropbox and Google Drive. You can link a crates.io library and write a safe rust block. blasto spec describe turns a .blastospec file into plain language, and coverage checks can be switched on.",
+    "pr": 296
+  },
+  {
     "through": "2026-12-21T12:01:16Z",
     "topic": "Blasto Spec",
     "title": "Are four seats enough for the ride home?",

@@ -280,6 +280,8 @@
   "cta.install": "Install Blasto →",
   "cta.guide": "Read the installation guide",
   "cta.browser": "Try the browser demos",
+  "updates.296.title": "Blasto 0.6.0 adds libraries, Rust crates and spec describe",
+  "updates.296.summary": "You can install Blasto 0.6.0 from Homebrew or a prebuilt download. Programs can read files, call HTTP, query SQL, MongoDB, Redis and Memcached, and use crypto. Built-in modules also reach AWS, Google Cloud, Azure, DigitalOcean, Cloudflare, Bunny, Dropbox and Google Drive. You can link a crates.io library and write a safe rust block. blasto spec describe turns a .blastospec file into plain language, and coverage checks can be switched on.",
   "updates.187.title": "Are four seats enough for the ride home?",
   "updates.187.summary": "Four guests ride to the museum with a guide. The booking app shows four seats for the ride home. Did the operator confirm that zero guides are riding back, or did someone leave the box blank? We removed the guide count from a test report and kept the total at four. Blasto Spec’s source preview flagged the missing count so the operator can check before booking.",
   "updates.147.title": "We rebuilt a seat counter without seeing its code",
