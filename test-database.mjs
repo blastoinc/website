@@ -89,10 +89,15 @@ for (const [name, start] of [["d1", d1], ["hyperdrive", mysql]]) {
     const invoice = { subscription: "sub_1", period_end: end };
     assert.equal((await deliver("evt_3", "invoice.paid", invoice)).action, "active");
     assert.equal((await deliver("evt_3", "invoice.paid", invoice)).duplicate, true);
+    assert.equal((await deliver("evt_4", "customer.subscription.deleted", { id: "sub_1" })).action, "revoked");
+    assert.equal((await deliver("evt_5", "invoice.paid", invoice)).action, "ignored");
+    assert.equal((await deliver("evt_6", "invoice.payment_succeeded", invoice)).action, "ignored");
+    assert.deepEqual(calls[3][1], { status: "revoked" });
     assert.equal(calls[0][1].plan, "pro");
     assert.deepEqual(calls[2][1], { status: "active", expires_at: new Date(end * 1000).toISOString() });
     assert.deepEqual(calls.map(([url]) => url), [
       "https://admin.example.org/api/admin/licenses",
+      "https://admin.example.org/api/admin/licenses/lic_1/status",
       "https://admin.example.org/api/admin/licenses/lic_1/status",
       "https://admin.example.org/api/admin/licenses/lic_1/status",
     ]);

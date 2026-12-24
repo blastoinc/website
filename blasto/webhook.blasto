@@ -58,6 +58,7 @@ export interface Buyer { email: string; valid: boolean; name: string; company: s
 // One signed event, reduced to what fulfillment needs.
 export interface Delivery {
     id: string; action: string; sync: boolean; checkout: boolean; subscription: string; lock: string; code: string;
+    revocation_key: string; revoke: boolean;
     event_key: string; license_key: string; invite_key: string; license: string; ttl: u32; expiry: string; buyer: Buyer;
 }
 
@@ -112,6 +113,7 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
         id: id, action: result, sync: live && result !== "pending" && result !== "ignored",
         checkout: kind.startsWith("checkout.session."), subscription: subscription,
         lock: subscription !== "" ? subscription : id, code: text(event, meta + "/invite_code#upper"),
+        revocation_key: "revoked:" + subscription, revoke: subscription !== "" && result === "revoked",
         event_key: "event:" + id, license_key: "subscription:" + subscription,
         invite_key: "invite-redeemed:" + subscription, ttl: 604800, expiry: expiry,
         // Renew only a known subscription link, never a license named by an invoice.
@@ -131,11 +133,17 @@ export function admit(seen: boolean, busy: boolean): string {
     return object([pair("duplicate", seen.toString())]);
 }
 
+// Cancellation is terminal for this subscription ID. Allow retries of the revocation itself.
+export function blocked_by_revocation(result: string, revoked: boolean): boolean {
+    return revoked && result !== "revoked";
+}
+
 // Decide what a delivery does with the linked license. This isolate's link wins over the
 // stored one, then the event's own. "save" asks the host to store a link it was missing.
 // "segments" is the path below the license endpoint.
-export function fulfill(delivery: Delivery, cached: string, stored: string): string {
+export function fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean): string {
     const d = delivery;
+    if (blocked_by_revocation(d.action, revoked)) return '{"step":"done","outcome":"ignored"}';
     const license = first_of(cached, stored, d.license);
     const link = [text_pair("license", license), pair("save", (license !== "" && stored === "" && d.subscription !== "").toString())].join(",");
     if (d.action !== "provision") {

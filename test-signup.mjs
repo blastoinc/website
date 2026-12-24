@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { handleBillingApi } from "./billing-api.mjs";
-import { copy, formatDate } from "./public/signup/signup.js";
+import { copy, formatDate, includedLabels } from "./public/signup/signup.js";
 
 const account = { invite_code: "CI-TEST", name: "Ana Ruiz", email: "ana@example.org", company: "Studio", selection: "pulse" };
 const turnstile = { TURNSTILE_SITE_KEY: "site-key", TURNSTILE_SECRET_KEY: "secret-key" };
@@ -103,6 +103,16 @@ test("admin trial sends entitlements and never exposes license key", async t => 
   assert.deepEqual(JSON.parse(calls[1].body), { plan:"trial", name:account.name, email:account.email, company:"Studio",
     duration_days:7, entitlements:{ products:["pulse","vibe","bots","core","command-center"] }, send_email:true });
 });
+test("Complete labels each included product on signup and trial forms", async () => {
+  const catalog = await call("billing/plans");
+  const complete = catalog.bundles.find(plan => plan.id === "complete");
+  for (const lang of ["en", "es"]) {
+    assert.equal(includedLabels(complete, catalog, lang),
+      "Blasto Pulse + Blasto Vibe + Blasto Bots + Blasto Core + Blasto Command Center");
+    assert.equal(includedLabels({ products:["new-product"] }, catalog, lang), "new-product");
+  }
+});
+
 test("top-level Admin catalog and license support older Complete product lists", async t => {
   const catalog = await call("billing/plans");
   const complete = catalog.bundles.find(b => b.id === "complete");
@@ -185,6 +195,8 @@ test("Admin sync retries failed provisioning, links subscription once and applie
   await webhook("customer.subscription.updated", { ...sub, status:"active" }, "evt_4", env);
   await webhook("invoice.payment_failed", { parent:{subscription_details:{subscription:"sub_1"}} }, "evt_5", env);
   await webhook("customer.subscription.deleted", sub, "evt_6", env);
+  const delayed = { subscription:sub.id, period_end:Math.floor(Date.now()/1000) + 86400 };
+  assert.equal((await webhook("invoice.paid", delayed, "evt_after_deletion", env)).action, "ignored");
   assert.equal(JSON.parse(calls[1].body).plan, "pro");
   assert.deepEqual(calls.slice(2).map(c => JSON.parse(c.body).status), ["active","suspended","revoked"]);
   assert.ok(calls.slice(2).every(c => c.url.endsWith("/licenses/lic_1/status")));

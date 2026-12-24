@@ -7,7 +7,7 @@ import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 // blasto/catalog.blasto, signup.blasto, invites.blasto, webhook.blasto, stripe.blasto
 // and replies.blasto.
 const trials = new Map(), limits = new Map(), events = new Set(), licenses = new Map();
-const syncing = new Set(), redeemed = new Set();
+const syncing = new Set(), redeemed = new Set(), revocations = new Set();
 const encoder = new TextEncoder();
 
 function respond({ status, body }, extra) {
@@ -177,10 +177,16 @@ async function redeemCheckout(env, { subscription, code, invite_key: key, ttl, b
 }
 
 async function sync(env, delivery) {
-  const { action, license_key: key } = delivery;
+  const { action, license_key: key, revocation_key: marker } = delivery;
   if (!delivery.sync) return action;
   const store = billingStore(env);
+  if (delivery.revoke) {
+    revocations.add(marker);
+    bound(revocations);
+    await store?.put(marker, "1");
+  }
   const { step, outcome, license, save, redeem, segments, body } = ask("fulfill", { delivery,
+    revoked: revocations.has(marker) || Boolean(await store?.get(marker)),
     cached: licenses.get(key) ?? "", stored: String(await store?.get(key) ?? "") });
   if (save) await store?.put(key, license);
   if (step === "done") return outcome;

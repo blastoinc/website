@@ -405,6 +405,8 @@
   "signup.web": "Abrir Blasto en la web",
   "signup.vibe": "Descargar la aplicación Blasto Vibe",
   "signup.bots": "Descargar la aplicación Blasto Bots",
+  "signup.core": "Blasto Core",
+  "signup.commandCenter": "Blasto Command Center",
   "signup.help": "Para ver los pasos de configuración, abra Ayuda y documentación en la aplicación.",
   "signup.month": "mes",
   "signup.year": "año",
