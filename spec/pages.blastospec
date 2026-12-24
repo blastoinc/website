@@ -1,0 +1,62 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-pages",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Render the public Blasto marketing pages from Blasto sources so visitors can read product, pricing, language and contact copy in English and Spanish.",
+  "runtime": ["blasto-compiler", "static-assets"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Add pages without removing published routes."]
+  },
+  "invariants": [
+    { "id": "home", "rule": "Serve / from home.blasto as public/index.html with the ecosystem story, film, waitlist and signup links.", "severity": "must" },
+    { "id": "products", "rule": "Serve /pulse/, /vibe/, /bots/, /core/, /node/ and /pricing/ from the matching Blasto sources.", "severity": "must" },
+    { "id": "language", "rule": "Serve /blasto/ as the language showcase and /cloudflare/ as a Blasto language demo linked from the language page, not the footer.", "severity": "must" },
+    { "id": "core-safety", "rule": "Keep /core-safety/ public with GitHub links. Show the safety summary on /core/.", "severity": "must" },
+    { "id": "contact", "rule": "Serve /contact/ with a waitlist form posting to /api/v1/waitlist.", "severity": "must" },
+    { "id": "not-found", "rule": "Unknown paths, /docs and /es/docs use the localized 404 from missing.blasto as public/404.html.", "severity": "must" },
+    { "id": "help-docs", "rule": "Tell customers to open Help and Docs in each product app. Do not publish those docs on this site.", "severity": "must" },
+    { "id": "install-note", "rule": "Show the short install note only on /, /core/ and /node/.", "severity": "must" },
+    { "id": "screens", "rule": "Built screens include public/index.html, public/pulse/index.html, public/vibe/index.html, public/bots/index.html, public/core/index.html, public/core-safety/index.html, public/node/index.html, public/blasto/index.html, public/pricing/index.html, public/contact/index.html, public/cloudflare/index.html and public/404.html.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.pages",
+      "api_version": "v1",
+      "capabilities": ["pages.read"],
+      "envelope": {
+        "success_fields": ["html"],
+        "error_fields": ["error"],
+        "content_type": "text/html"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        { "method": "GET", "path": "/", "auth": "none" },
+        { "method": "GET", "path": "/pulse/", "auth": "none" },
+        { "method": "GET", "path": "/vibe/", "auth": "none" },
+        { "method": "GET", "path": "/bots/", "auth": "none" },
+        { "method": "GET", "path": "/core/", "auth": "none" },
+        { "method": "GET", "path": "/core-safety/", "auth": "none" },
+        { "method": "GET", "path": "/node/", "auth": "none" },
+        { "method": "GET", "path": "/blasto/", "auth": "none" },
+        { "method": "GET", "path": "/pricing/", "auth": "none" },
+        { "method": "GET", "path": "/contact/", "auth": "none" },
+        { "method": "GET", "path": "/cloudflare/", "auth": "none" }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "service": "website-navigation",
+      "interface": "website.navigation",
+      "api_version": "v1",
+      "required_capabilities": ["chrome.render"],
+      "required_endpoints": [],
+      "fallback_behavior": "Do not publish a page that cannot import shared navigation."
+    }
+  ]
+}

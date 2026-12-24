@@ -255,3 +255,27 @@ Keep the expected answers separate from the implementation. If the rules change,
 note appears, which platform terms stay off the public pages and the commercial
 runtime requirements. Site checks cover the rendered copy in both languages. Product release checks for installation
 and Ed25519 enforcement belong to the respective runtimes.
+
+## Module contracts
+
+Existing operation drafts stay in place: [cart](cart.blastospec), [greeting](greeting.blastospec), [tour](tour.blastospec), [growth-reserve](growth-reserve.blastospec), [growth-build](growth-build.blastospec), [steakhouse](steakhouse.blastospec), [i18n](i18n.blastospec), [signup-billing](signup-billing.blastospec) and [deployment](deployment.blastospec). Version 5 service contracts cover the remaining modules:
+
+| Module | Spec |
+| --- | --- |
+| Whole site | [website.blastospec](website.blastospec) |
+| Worker routing | [edge.blastospec](edge.blastospec) |
+| Marketing pages | [pages.blastospec](pages.blastospec) |
+| Shared chrome | [navigation.blastospec](navigation.blastospec) |
+| Language runtime | [i18n-runtime.blastospec](i18n-runtime.blastospec) |
+| Waitlist API | [waitlist.blastospec](waitlist.blastospec) |
+| Billing APIs | [billing.blastospec](billing.blastospec) |
+| Signup pages | [signup.blastospec](signup.blastospec) |
+| Billing storage | [database.blastospec](database.blastospec) |
+| Turnstile | [turnstile.blastospec](turnstile.blastospec) |
+| Blog | [blog.blastospec](blog.blastospec) |
+| Updates | [updates.blastospec](updates.blastospec) |
+| Browser demos | [demos.blastospec](demos.blastospec) |
+| Videos | [videos.blastospec](videos.blastospec) |
+| Site build | [build.blastospec](build.blastospec) |
+
+Check a version 5 service file with `node spec/contracts.mjs check` from the Blasto toolchain. Check a version 2 operation file with `blasto spec check`.

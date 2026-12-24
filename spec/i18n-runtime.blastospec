@@ -1,0 +1,43 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-i18n-runtime",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Serve English pages on unprefixed paths and Spanish pages under /es/, using the path alone to choose language.",
+  "runtime": ["cloudflare-workers", "node"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep API fields backward-compatible and additive only."]
+  },
+  "invariants": [
+    { "id": "path-language", "rule": "Unprefixed paths are English. /es/ paths are Spanish. Cookies and Accept-Language never change a page language.", "severity": "must" },
+    { "id": "redirect-lang", "rule": "Redirect ?lang=es and ?lang=en to the matching path with 302.", "severity": "must" },
+    { "id": "catalogs", "rule": "Localize user-facing copy in i18n/locales/en.json and es.json with 100 percent nonempty key and placeholder parity.", "severity": "must" },
+    { "id": "spanish", "rule": "Use plain, neutral Latin American Spanish with formal usted. Avoid em dashes in both languages.", "severity": "must" },
+    { "id": "html-lang", "rule": "Synchronize HTML lang and ltr direction with the selected language.", "severity": "must" },
+    { "id": "dates", "rule": "Format dates and times through Intl.DateTimeFormat for en-US and es-ES. Never hardcode English-only formats.", "severity": "must" },
+    { "id": "links", "rule": "Prefix internal page links with /es on Spanish pages. Leave API, asset and external links unchanged.", "severity": "must" },
+    { "id": "canonical", "rule": "Add canonical and hreflang links for English, Spanish and x-default.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.i18n",
+      "api_version": "v1",
+      "capabilities": ["pages.localize"],
+      "envelope": {
+        "success_fields": ["html"],
+        "error_fields": ["error"],
+        "content_type": "text/html"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        { "method": "GET", "path": "/es/", "auth": "none" },
+        { "method": "GET", "path": "/es/{path}", "auth": "none" }
+      ]
+    }
+  ],
+  "consumes": []
+}

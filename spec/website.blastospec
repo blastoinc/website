@@ -1,0 +1,110 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Publish the Blasto Inc marketing site at blasto.dev so visitors can learn the products, try reviewed demos, request early access and start an invited trial or subscription.",
+  "runtime": ["cloudflare-workers", "static-assets", "browser"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "2026-12-01",
+    "supports_unupdated_clients": true,
+    "rules": [
+      "Keep public page paths and API fields additive.",
+      "English stays on unprefixed paths. Spanish stays under /es/."
+    ]
+  },
+  "invariants": [
+    { "id": "path-routes", "rule": "Serve every public marketing page on blasto.dev under path-based routes, with no separate product marketing subdomains.", "severity": "must" },
+    { "id": "blasto-pages", "rule": "Write public pages in Blasto and share chrome from navigation.blasto.", "severity": "must" },
+    { "id": "branding", "rule": "Use Blasto Inc branding. Keep blasto333 and legacy foreman names off user-facing surfaces.", "severity": "must" },
+    { "id": "no-public-docs", "rule": "Keep product Help and Docs out of the public build and navigation. Requests under /docs and /es/docs use the localized 404.", "severity": "must" },
+    { "id": "self-hosted-video", "rule": "Never embed YouTube iframes. Play self-hosted ad-free MP4 files.", "severity": "must" },
+    { "id": "customer-copy", "rule": "Describe what Blasto does for customers. Leave platform architecture off public product pages.", "severity": "must" },
+    { "id": "invite-only", "rule": "Link early access to /#waitlist or /contact/#waitlist. Invite holders use /signup/.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.public",
+      "api_version": "2026-12-01",
+      "capabilities": ["pages.read", "greeting.read", "waitlist.submit", "billing.read", "signup.write"],
+      "envelope": {
+        "success_fields": ["ok", "api_version"],
+        "error_fields": ["ok", "error"],
+        "content_type": "application/json"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        { "method": "GET", "path": "/", "auth": "none", "notes": "Home page. Screens: public/index.html. Spanish at /es/." },
+        { "method": "GET", "path": "/api/greeting", "auth": "none", "response_fields": { "greeting": { "type": "string" }, "utc": { "type": "string" }, "colo": { "type": "string" } } },
+        { "method": "POST", "path": "/api/v1/waitlist", "auth": "none", "request_fields": { "name": { "type": "string", "required": true }, "email": { "type": "string", "required": true } } },
+        { "method": "GET", "path": "/api/billing/plans", "auth": "none" },
+        { "method": "POST", "path": "/api/signup/trial", "auth": "none" },
+        { "method": "POST", "path": "/api/signup/checkout", "auth": "none" }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "service": "website-edge",
+      "interface": "website.edge",
+      "api_version": "2026-12-01",
+      "required_capabilities": ["route.request"],
+      "required_endpoints": [
+        { "method": "GET", "path": "/api/greeting", "required_response_fields": ["greeting"] }
+      ],
+      "fallback_behavior": "Serve the static 404 page when a path is unknown."
+    },
+    {
+      "service": "website-pages",
+      "interface": "website.pages",
+      "api_version": "v1",
+      "required_capabilities": ["pages.read"],
+      "required_endpoints": [
+        { "method": "GET", "path": "/" }
+      ],
+      "fallback_behavior": "Show the localized 404 page."
+    },
+    {
+      "service": "website-waitlist",
+      "interface": "website.waitlist",
+      "api_version": "1",
+      "required_capabilities": ["waitlist.submit"],
+      "required_endpoints": [
+        { "method": "POST", "path": "/api/v1/waitlist", "required_request_fields": ["name", "email", "cf-turnstile-response"] }
+      ],
+      "fallback_behavior": "Show a waitlist unavailable message and do not retry automatically."
+    },
+    {
+      "service": "website-billing",
+      "interface": "website.billing",
+      "api_version": "2026-12-01",
+      "required_capabilities": ["plans.read", "trial.create", "checkout.create"],
+      "required_endpoints": [
+        { "method": "GET", "path": "/api/billing/plans" },
+        { "method": "POST", "path": "/api/signup/trial" },
+        { "method": "POST", "path": "/api/signup/checkout" }
+      ],
+      "fallback_behavior": "Keep plan prices available from the built-in catalog when Admin is offline."
+    }
+  ],
+  "architecture": {
+    "boundaries": [
+      "edge.mjs routes API calls and localized assets.",
+      "Blasto pages compile ahead of time into public HTML.",
+      "Billing credentials and prices stay on the server."
+    ],
+    "storage": {
+      "durable_backends": ["hyperdrive-mysql", "d1", "BILLING_KV"],
+      "blob_backends": ["static-assets"],
+      "worker_local_rules": ["Keep mysql2 out of edge.mjs."]
+    },
+    "auth": {
+      "mechanisms": ["invite-code", "turnstile", "stripe-signature", "bearer-portal"],
+      "rbac_scopes": [],
+      "mfa_methods": [],
+      "invariants": ["Public forms never receive Admin or Stripe secrets."]
+    }
+  }
+}

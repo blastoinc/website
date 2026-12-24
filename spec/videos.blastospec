@@ -1,0 +1,42 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-videos",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Play self-hosted Blasto films with posters and captions, and swap Spanish cuts on Spanish pages.",
+  "runtime": ["browser", "static-assets"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep existing film filenames working."]
+  },
+  "invariants": [
+    { "id": "no-youtube", "rule": "Never embed YouTube iframes. Use self-hosted ad-free MP4 files.", "severity": "must" },
+    { "id": "host", "rule": "MP4s may load from videos.blasto.dev. Posters and captions stay same-origin under /videos/.", "severity": "must" },
+    { "id": "captions", "rule": "Each player includes a default captions track. Serve VTT as text/vtt.", "severity": "must" },
+    { "id": "spanish", "rule": "On Spanish pages, swap English cuts for matching -es MP4, poster and caption files, except on the unpublished videos library.", "severity": "must" },
+    { "id": "library", "rule": "Keep videos.blasto unpublished so /videos/ and /es/videos/ return the 404 page.", "severity": "must" },
+    { "id": "home-film", "rule": "The homepage is the marketing page that plays the Blasto Inc film on request.", "severity": "must" },
+    { "id": "csp", "rule": "Allow media from self and https://videos.blasto.dev.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.videos",
+      "api_version": "v1",
+      "capabilities": ["film.play"],
+      "envelope": {
+        "success_fields": ["media"],
+        "error_fields": ["error"],
+        "content_type": "video/mp4"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        { "method": "GET", "path": "/blasto.mp4", "auth": "none" },
+        { "method": "GET", "path": "/videos/{file}.vtt", "auth": "none" }
+      ]
+    }
+  ],
+  "consumes": []
+}

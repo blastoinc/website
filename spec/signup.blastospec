@@ -1,0 +1,59 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-signup",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Show bilingual invite signup, trial, success and cancel pages that call the billing APIs without collecting card details on this site.",
+  "runtime": ["browser", "blasto-compiler"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "2026-12-01",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep /signup/, /trial/, /signup/success/ and /signup/cancel/ in sync with the bilingual signup module."]
+  },
+  "invariants": [
+    { "id": "routes", "rule": "Serve /signup/ from signup.blasto, /trial/ from trial.blasto, /signup/success/ from signup-success.blasto and /signup/cancel/ from signup-cancel.blasto.", "severity": "must" },
+    { "id": "plan-query", "rule": "Accept optional ?plan= with pulse, vibe, bots, builder, operations or complete.", "severity": "must" },
+    { "id": "invite", "rule": "The form requires an invite code. Access remains invite-only.", "severity": "must" },
+    { "id": "hosted-checkout", "rule": "Hosted Checkout handles payment details. This site does not collect card numbers.", "severity": "must" },
+    { "id": "parity", "rule": "English and Spanish controls stay identical. Dates use en-US and es-ES in the visitor time zone.", "severity": "must" },
+    { "id": "turnstile", "rule": "Signup, trial, portal and cancel widgets load Turnstile. The Worker injects the public site key.", "severity": "must" },
+    { "id": "screens", "rule": "Built screens include public/signup/index.html, public/trial/index.html, public/signup/success/index.html and public/signup/cancel/index.html.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.signup",
+      "api_version": "2026-12-01",
+      "capabilities": ["signup.pages"],
+      "envelope": {
+        "success_fields": ["html"],
+        "error_fields": ["error"],
+        "content_type": "text/html"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        { "method": "GET", "path": "/signup/", "auth": "none" },
+        { "method": "GET", "path": "/trial/", "auth": "none" },
+        { "method": "GET", "path": "/signup/success/", "auth": "none" },
+        { "method": "GET", "path": "/signup/cancel/", "auth": "none" }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "service": "website-billing",
+      "interface": "website.billing",
+      "api_version": "2026-12-01",
+      "required_capabilities": ["plans.read", "trial.create", "checkout.create", "status.read", "portal.create"],
+      "required_endpoints": [
+        { "method": "GET", "path": "/api/billing/plans" },
+        { "method": "POST", "path": "/api/signup/trial" },
+        { "method": "POST", "path": "/api/signup/checkout" },
+        { "method": "GET", "path": "/api/signup/status" },
+        { "method": "POST", "path": "/api/billing/portal" }
+      ],
+      "fallback_behavior": "Show a billing error and keep the visitor on the signup pages."
+    }
+  ]
+}

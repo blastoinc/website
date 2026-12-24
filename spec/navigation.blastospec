@@ -1,0 +1,38 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-navigation",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Share the Blasto Inc header, menu, footer, cards, waitlist form and video player across public pages.",
+  "runtime": ["blasto-compiler"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep existing menu destinations working."]
+  },
+  "invariants": [
+    { "id": "menu", "rule": "The main menu links Home, Pulse, Vibe, Bots, Core, Safety, Node, Blasto, Pricing, Blog and Updates.", "severity": "must" },
+    { "id": "footer", "rule": "The footer links early access, invite signup, Contact and the Blasto GitHub project. It does not link /cloudflare/.", "severity": "must" },
+    { "id": "language-switch", "rule": "Header language links use ?lang=en and ?lang=es. The Worker rewrites them to matching paths.", "severity": "must" },
+    { "id": "waitlist-form", "rule": "The shared waitlist form posts to /api/v1/waitlist and requires Cloudflare Turnstile.", "severity": "must" },
+    { "id": "video-player", "rule": "The shared player uses a self-hosted MP4, poster and captions. Never embed YouTube.", "severity": "must" },
+    { "id": "brand", "rule": "The wordmark reads Blasto Inc and uses the warm Blasto palette.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.navigation",
+      "api_version": "v1",
+      "capabilities": ["chrome.render"],
+      "envelope": {
+        "success_fields": ["html"],
+        "error_fields": ["error"],
+        "content_type": "text/html"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": []
+    }
+  ],
+  "consumes": []
+}

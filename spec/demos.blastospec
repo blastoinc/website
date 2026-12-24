@@ -1,0 +1,40 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-demos",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Let visitors run reviewed Blasto WebAssembly demos in the browser without sending their code to an AI service.",
+  "runtime": ["browser", "webassembly"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep reviewed demo programs limited to hello, gate and cart."]
+  },
+  "invariants": [
+    { "id": "reviewed", "rule": "Compile only the reviewed hello, gate and cart programs to WebAssembly.", "severity": "must" },
+    { "id": "size", "rule": "Reject a demo larger than 256 KiB.", "severity": "must" },
+    { "id": "workers", "rule": "Launch dedicated workers from app.js and runner.js. Keep the restrictive worker policy in public/_headers.", "severity": "must" },
+    { "id": "cart-rule", "rule": "The cart demo follows spec/cart.blastospec: whole-dollar price times quantity.", "severity": "must" },
+    { "id": "no-ai", "rule": "Demos run locally in the browser. They do not send visitor code to an AI service.", "severity": "must" },
+    { "id": "csp", "rule": "Demo workers allow wasm-unsafe-eval and deny network connect-src.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.demos",
+      "api_version": "v1",
+      "capabilities": ["demo.run"],
+      "envelope": {
+        "success_fields": ["output"],
+        "error_fields": ["error"],
+        "content_type": "application/json"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        { "method": "GET", "path": "/demos/index.json", "auth": "none", "notes": "Reviewed demo catalog for the language page." }
+      ]
+    }
+  ],
+  "consumes": []
+}

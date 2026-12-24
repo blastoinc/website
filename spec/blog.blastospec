@@ -1,0 +1,51 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-blog",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Publish reviewed Blasto blog posts, including the featured last-table story, at stable dated addresses on blasto.dev.",
+  "runtime": ["blasto-compiler", "static-assets"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep published post addresses stable. Redirect retired slugs."]
+  },
+  "invariants": [
+    { "id": "index", "rule": "Serve /blog/ from blog.blasto as public/blog/index.html with post summaries.", "severity": "must" },
+    { "id": "featured", "rule": "Serve /blog/the-last-table/ from the reviewed D1 export blog/the-last-table.json. Refuse a different document under that revision.", "severity": "must" },
+    { "id": "posts", "rule": "Accept only YYYY-MM-DD-post-name.json files in blog/posts. Reject repeated slugs, including the-last-table.", "severity": "must" },
+    { "id": "dates", "rule": "Render publication dates with time datetime attributes and i18n/datetime.mjs. Never show raw ISO values.", "severity": "must" },
+    { "id": "redirect", "rule": "Redirect /blog/agent-foreman/ to /blog/coding-queue/.", "severity": "must" },
+    { "id": "screens", "rule": "Built screens include public/blog/index.html and public/blog/the-last-table/index.html.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.blog",
+      "api_version": "v1",
+      "capabilities": ["posts.read"],
+      "envelope": {
+        "success_fields": ["html"],
+        "error_fields": ["error"],
+        "content_type": "text/html"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        { "method": "GET", "path": "/blog/", "auth": "none" },
+        { "method": "GET", "path": "/blog/the-last-table/", "auth": "none" },
+        { "method": "GET", "path": "/blog/{slug}/", "auth": "none" }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "service": "website-navigation",
+      "interface": "website.navigation",
+      "api_version": "v1",
+      "required_capabilities": ["chrome.render"],
+      "required_endpoints": [],
+      "fallback_behavior": "Do not publish a blog page without shared navigation."
+    }
+  ]
+}

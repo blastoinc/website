@@ -1,0 +1,50 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-turnstile",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Verify Cloudflare Turnstile tokens on public waitlist, trial, Checkout and portal posts before Admin or Stripe work.",
+  "runtime": ["cloudflare-workers", "browser"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep Turnstile error codes stable."]
+  },
+  "invariants": [
+    { "id": "fail-closed", "rule": "Missing TURNSTILE_SITE_KEY or TURNSTILE_SECRET_KEY fails closed with 503 TURNSTILE_UNAVAILABLE.", "severity": "must" },
+    { "id": "required", "rule": "A missing, blank or oversized token returns 400 TURNSTILE_REQUIRED.", "severity": "must" },
+    { "id": "siteverify", "rule": "Reject tokens that fail siteverify, action or hostname checks with 403 TURNSTILE_FAILED.", "severity": "must" },
+    { "id": "hosts", "rule": "Accept blasto.dev, www.blasto.dev, BLASTO_SITE_URL host and TURNSTILE_HOSTNAMES.", "severity": "must" },
+    { "id": "actions", "rule": "Waitlist uses action waitlist. Trial uses trial. Checkout accepts signup or trial. Portal uses portal.", "severity": "must" },
+    { "id": "inject", "rule": "Inject the public site key into Turnstile widgets. Keep the secret off client assets.", "severity": "must" },
+    { "id": "csp", "rule": "Allow the Turnstile script and frame from challenges.cloudflare.com in public/_headers.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.turnstile",
+      "api_version": "v1",
+      "capabilities": ["challenge.verify"],
+      "envelope": {
+        "success_fields": ["ok"],
+        "error_fields": ["ok", "error"],
+        "content_type": "application/json"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": []
+    }
+  ],
+  "consumes": [
+    {
+      "service": "cloudflare-turnstile",
+      "interface": "turnstile.siteverify",
+      "api_version": "v0",
+      "required_capabilities": ["token.verify"],
+      "required_endpoints": [
+        { "method": "POST", "path": "/turnstile/v0/siteverify" }
+      ],
+      "fallback_behavior": "Treat a siteverify network failure as TURNSTILE_FAILED."
+    }
+  ]
+}

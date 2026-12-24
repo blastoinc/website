@@ -1,0 +1,83 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-waitlist",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Accept early-access requests from the bilingual waitlist form and forward a validated pending request to Blasto Admin.",
+  "runtime": ["cloudflare-workers"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep waitlist error codes and api_version 1 stable."]
+  },
+  "invariants": [
+    { "id": "json-post", "rule": "Accept POST JSON with required name and email. Optional company and use_case must be strings when present.", "severity": "must" },
+    { "id": "email", "rule": "Normalize email to lowercase. Reject addresses longer than 254 characters or without a dotted domain.", "severity": "must" },
+    { "id": "turnstile", "rule": "Require a Turnstile token with action waitlist before calling Admin.", "severity": "must" },
+    { "id": "forward", "rule": "Forward language and source website to Admin at ADMIN_API_URL, then BLASTO_ADMIN_URL, then https://admin.blasto.dev.", "severity": "must" },
+    { "id": "no-browser-creds", "rule": "Forward without browser Origin or credentials. Do not retry automatically after a lost response.", "severity": "must" },
+    { "id": "cors", "rule": "Allow CORS only for https://blasto.dev, https://www.blasto.dev and ALLOWED_ORIGINS. OPTIONS returns 204.", "severity": "must" },
+    { "id": "methods", "rule": "Reject methods other than POST and OPTIONS with 405 METHOD_NOT_ALLOWED.", "severity": "must" },
+    { "id": "alias", "rule": "Treat /api/waitlist as the same handler as /api/v1/waitlist.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.waitlist",
+      "api_version": "1",
+      "capabilities": ["waitlist.submit"],
+      "envelope": {
+        "success_fields": ["ok", "api_version", "data"],
+        "error_fields": ["ok", "api_version", "error", "message", "locale"],
+        "content_type": "application/json"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/v1/waitlist",
+          "auth": "none",
+          "request_fields": {
+            "name": { "type": "string", "required": true },
+            "email": { "type": "string", "required": true },
+            "company": { "type": "string", "required": false },
+            "use_case": { "type": "string", "required": false },
+            "language": { "type": "string", "required": false },
+            "cf-turnstile-response": { "type": "string", "required": true }
+          },
+          "response_fields": {
+            "ok": { "type": "boolean" },
+            "api_version": { "type": "string" }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/waitlist",
+          "auth": "none",
+          "notes": "Alias of POST /api/v1/waitlist."
+        }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "service": "admin",
+      "interface": "admin.waitlist",
+      "api_version": "1",
+      "required_capabilities": ["waitlist.accept"],
+      "required_endpoints": [
+        { "method": "POST", "path": "/api/v1/waitlist", "required_request_fields": ["name", "email"] }
+      ],
+      "fallback_behavior": "Return 502 WAITLIST_UNAVAILABLE. Admin owns pending requests and operator alerts."
+    },
+    {
+      "service": "website-turnstile",
+      "interface": "website.turnstile",
+      "api_version": "v1",
+      "required_capabilities": ["challenge.verify"],
+      "required_endpoints": [],
+      "fallback_behavior": "Fail closed with TURNSTILE_UNAVAILABLE or TURNSTILE_FAILED."
+    }
+  ]
+}

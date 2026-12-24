@@ -1,0 +1,134 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-billing",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Serve invite-only plans, no-card trials, Stripe Checkout, billing portal and signed webhooks for blasto.dev without exposing server prices or credentials.",
+  "runtime": ["cloudflare-workers"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "2026-12-01",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep billing API fields additive.", "Keep api_version 2026-12-01 on billing responses."]
+  },
+  "invariants": [
+    { "id": "server-prices", "rule": "Keep credentials and prices on the server. The browser never receives an Admin license key.", "severity": "must" },
+    { "id": "invite", "rule": "Both signup POSTs require invite_code or inviteCode. Redeem before trial provisioning and validate before Checkout, including mock sessions.", "severity": "must" },
+    { "id": "turnstile", "rule": "Public trial, Checkout and portal posts require Turnstile. Trusted portal callers may use BLASTO_PORTAL_API_KEY.", "severity": "must" },
+    { "id": "trial", "rule": "A valid invite starts a no-card trial for 14 days by default, with a workspace and license.", "severity": "must" },
+    { "id": "redirects", "rule": "Checkout return URLs must stay on the site origin or https://blasto.dev.", "severity": "must" },
+    { "id": "webhook", "rule": "Verify Stripe HMAC-SHA256 over timestamp and raw body. Reject signatures more than 300 seconds from server time. Acknowledge duplicates once processed.", "severity": "must" },
+    { "id": "fulfillment", "rule": "Signed Checkout fulfillment redeems the invite before provisioning and records redemption by subscription for retries.", "severity": "must" },
+    { "id": "catalog-fallback", "rule": "GET /api/billing/plans returns USD prices even if Blasto Admin is offline.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.billing",
+      "api_version": "2026-12-01",
+      "capabilities": ["plans.read", "trial.create", "checkout.create", "status.read", "portal.create", "webhook.receive"],
+      "envelope": {
+        "success_fields": ["ok", "api_version"],
+        "error_fields": ["ok", "api_version", "error"],
+        "content_type": "application/json"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/billing/plans",
+          "auth": "none",
+          "response_fields": {
+            "currency": { "type": "string" },
+            "products": { "type": "array" },
+            "bundles": { "type": "array" }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/signup/trial",
+          "auth": "none",
+          "request_fields": {
+            "email": { "type": "string", "required": true },
+            "name": { "type": "string", "required": true },
+            "company": { "type": "string", "required": true },
+            "selection": { "type": "string", "required": true },
+            "invite_code": { "type": "string", "required": true },
+            "cf-turnstile-response": { "type": "string", "required": true }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/signup/checkout",
+          "auth": "none",
+          "request_fields": {
+            "email": { "type": "string", "required": true },
+            "selection": { "type": "string", "required": true },
+            "interval": { "type": "string", "required": true },
+            "invite_code": { "type": "string", "required": true }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/signup/status",
+          "auth": "none",
+          "notes": "Requires session_id. A redirect alone grants no access."
+        },
+        {
+          "method": "POST",
+          "path": "/api/billing/portal",
+          "auth": "none",
+          "notes": "Public callers receive hosted login. Trusted servers may send Authorization Bearer."
+        },
+        {
+          "method": "POST",
+          "path": "/api/webhooks/stripe",
+          "auth": "none",
+          "notes": "Authenticate with the Stripe-Signature header, not a visitor session."
+        }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "service": "admin",
+      "interface": "admin.billing",
+      "api_version": "2026-12-01",
+      "required_capabilities": ["catalog.read", "licenses.write", "invites.check"],
+      "required_endpoints": [
+        { "method": "GET", "path": "/api/billing/catalog" },
+        { "method": "POST", "path": "/api/admin/licenses" },
+        { "method": "POST", "path": "/api/v1/invites/validate" },
+        { "method": "POST", "path": "/api/v1/invites/redeem" }
+      ],
+      "fallback_behavior": "Use the built-in catalog when Admin catalog is unavailable. Fail invite checks closed unless BLASTO_INVITE_CODES is set for offline CI."
+    },
+    {
+      "service": "stripe",
+      "interface": "stripe.billing",
+      "api_version": "2026-11-18.endive",
+      "required_capabilities": ["checkout.create", "portal.create", "subscription.read"],
+      "required_endpoints": [
+        { "method": "POST", "path": "/v1/checkout/sessions" },
+        { "method": "POST", "path": "/v1/billing_portal/sessions" }
+      ],
+      "fallback_behavior": "When STRIPE_SECRET_KEY is blank, return mock Checkout and portal sessions that still require invite validation."
+    },
+    {
+      "service": "website-database",
+      "interface": "website.database",
+      "api_version": "v1",
+      "required_capabilities": ["records.get", "records.put"],
+      "required_endpoints": [],
+      "fallback_behavior": "Use BILLING_KV when BLASTO_DATABASE is unset. Fail closed if a chosen backend binding is missing."
+    },
+    {
+      "service": "website-turnstile",
+      "interface": "website.turnstile",
+      "api_version": "v1",
+      "required_capabilities": ["challenge.verify"],
+      "required_endpoints": [],
+      "fallback_behavior": "Fail closed with 503 when Turnstile keys are missing."
+    }
+  ]
+}

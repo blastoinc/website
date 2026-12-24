@@ -1,0 +1,80 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-edge",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Route blasto.dev requests to the greeting, waitlist, billing APIs or localized static assets, and keep Worker source maps unpublished.",
+  "runtime": ["cloudflare-workers"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "2026-12-01",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep existing API paths and methods working."]
+  },
+  "invariants": [
+    { "id": "run-worker-first", "rule": "Run the Worker before static assets so language, API and 404 handling stay consistent.", "severity": "must" },
+    { "id": "greeting-route", "rule": "GET /api/greeting is the only live greeting route. Other methods return 405. Query strings return 400.", "severity": "must" },
+    { "id": "waitlist-route", "rule": "Send /api/v1/waitlist and /api/waitlist to the waitlist handler.", "severity": "must" },
+    { "id": "billing-route", "rule": "Send /api/billing/*, /api/signup/* and /api/webhooks/stripe to the billing API.", "severity": "must" },
+    { "id": "assets", "rule": "Forward remaining paths to the ASSETS binding through localizedAsset.", "severity": "must" },
+    { "id": "no-source-maps", "rule": "Keep upload_source_maps false and publish no source maps.", "severity": "must" },
+    { "id": "apex-only", "rule": "Bind the custom domain blasto.dev. Disable workers.dev and preview URLs.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.edge",
+      "api_version": "2026-12-01",
+      "capabilities": ["route.request", "greeting.read"],
+      "envelope": {
+        "success_fields": ["greeting", "utc", "colo"],
+        "error_fields": ["error"],
+        "content_type": "application/json"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/greeting",
+          "auth": "none",
+          "response_fields": {
+            "greeting": { "type": "string" },
+            "utc": { "type": "string" },
+            "colo": { "type": "string" }
+          },
+          "notes": "Only the server chooses the UTC hour. HEAD and POST return 405."
+        }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "service": "website-waitlist",
+      "interface": "website.waitlist",
+      "api_version": "1",
+      "required_capabilities": ["waitlist.submit"],
+      "required_endpoints": [
+        { "method": "POST", "path": "/api/v1/waitlist" }
+      ],
+      "fallback_behavior": "Return WAITLIST_UNAVAILABLE without retrying Admin."
+    },
+    {
+      "service": "website-billing",
+      "interface": "website.billing",
+      "api_version": "2026-12-01",
+      "required_capabilities": ["plans.read"],
+      "required_endpoints": [
+        { "method": "GET", "path": "/api/billing/plans" }
+      ],
+      "fallback_behavior": "Return the billing API error envelope."
+    },
+    {
+      "service": "website-i18n-runtime",
+      "interface": "website.i18n",
+      "api_version": "v1",
+      "required_capabilities": ["pages.localize"],
+      "required_endpoints": [],
+      "fallback_behavior": "Serve the English asset when the path is not under /es/."
+    }
+  ]
+}

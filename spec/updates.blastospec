@@ -1,0 +1,51 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-updates",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Publish daily Blasto product updates as HTML pages and an RSS feed from the reviewed updates.json list.",
+  "runtime": ["blasto-compiler", "static-assets"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep update addresses dated and additive."]
+  },
+  "invariants": [
+    { "id": "source", "rule": "Each updates.json entry has exactly through, topic, title, summary and pr.", "severity": "must" },
+    { "id": "cutoff", "rule": "through is a valid UTC timestamp YYYY-MM-DDTHH:mm:ssZ. The publication day is that instant in America/New_York.", "severity": "must" },
+    { "id": "limits", "rule": "Keep topic, title and summary within 36, 96 and 460 characters of single-line text.", "severity": "must" },
+    { "id": "pages", "rule": "Serve /updates/, /updates/YYYY-MM-DD/ and /updates/feed.xml from the same reviewed rows.", "severity": "must" },
+    { "id": "dates", "rule": "Show localized dates. Keep RFC feed dates machine-readable.", "severity": "must" },
+    { "id": "screens", "rule": "Built screens include public/updates/index.html.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.updates",
+      "api_version": "v1",
+      "capabilities": ["updates.read", "feed.read"],
+      "envelope": {
+        "success_fields": ["html"],
+        "error_fields": ["error"],
+        "content_type": "text/html"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        { "method": "GET", "path": "/updates/", "auth": "none" },
+        { "method": "GET", "path": "/updates/{day}/", "auth": "none" },
+        { "method": "GET", "path": "/updates/feed.xml", "auth": "none", "notes": "RSS feed of the same reviewed updates." }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "service": "website-navigation",
+      "interface": "website.navigation",
+      "api_version": "v1",
+      "required_capabilities": ["chrome.render"],
+      "required_endpoints": [],
+      "fallback_behavior": "Do not publish an updates page without shared navigation."
+    }
+  ]
+}

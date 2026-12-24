@@ -1,0 +1,45 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-database",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Store billing records for webhook idempotency, invite redemption and license links behind one get and put interface.",
+  "runtime": ["cloudflare-workers"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep Hyperdrive MySQL and D1 schemas equivalent."]
+  },
+  "invariants": [
+    { "id": "selector", "rule": "BLASTO_DATABASE selects hyperdrive or d1. Unset keeps BILLING_KV for existing installs.", "severity": "must" },
+    { "id": "fail-closed", "rule": "If BLASTO_DATABASE is unknown or its binding is missing, throw database_not_configured. Do not fall back to memory.", "severity": "must" },
+    { "id": "kv-migrate", "rule": "Reads may fall back to BILLING_KV so installs that move from KV keep subscription links.", "severity": "must" },
+    { "id": "schema", "rule": "Both backends store billing_records with record_key, record_value and expires_at. MySQL uses utf8mb4_bin so Stripe IDs stay case sensitive.", "severity": "must" },
+    { "id": "mysql2", "rule": "Load mysql2 only through hyperdrive/index.mjs. Keep mysql2 out of edge.mjs.", "severity": "must" },
+    { "id": "expiry", "rule": "Honor expirationTtl. A failed expiry cleanup must not fail the webhook write.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.database",
+      "api_version": "v1",
+      "capabilities": ["records.get", "records.put"],
+      "envelope": {
+        "success_fields": ["record_value"],
+        "error_fields": ["error"],
+        "content_type": "application/json"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": []
+    }
+  ],
+  "consumes": [],
+  "architecture": {
+    "storage": {
+      "durable_backends": ["hyperdrive-mysql", "d1", "BILLING_KV"],
+      "blob_backends": [],
+      "worker_local_rules": ["Keep both migrations/d1 and migrations/mysql schemas equivalent."]
+    }
+  }
+}

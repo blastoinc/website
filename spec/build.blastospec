@@ -1,0 +1,40 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "website-build",
+  "repo": "blastoinc/website",
+  "revision": 1,
+  "purpose": "Compile Blasto pages, demos and the greeting Worker into a deployable site without shipping source maps or repository checkouts.",
+  "runtime": ["node", "blasto-compiler"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Keep generated public routes aligned with ARCHITECTURE.md."]
+  },
+  "invariants": [
+    { "id": "pages", "rule": "build-site.mjs writes each Blasto page to its public route, plus blog posts, updates HTML and the RSS feed.", "severity": "must" },
+    { "id": "html", "rule": "Each compiled page must start with <!doctype html> and end with </html>.", "severity": "must" },
+    { "id": "blog-stdin", "rule": "Optional --blog-stdin requires bytes matching the reviewed last-table export.", "severity": "must" },
+    { "id": "demos", "rule": "build-demos.mjs compiles hello, gate and cart and records native answers.", "severity": "must" },
+    { "id": "greeting", "rule": "build-edge.mjs keeps the generated greeting Worker under generated/, outside the static directory.", "severity": "must" },
+    { "id": "videos-page", "rule": "videos.blasto stays in the repository but is not built, so /videos/ and /es/videos/ return 404.", "severity": "must" },
+    { "id": "compiled-only", "rule": "A release must not ship raw source, source maps, tests, specs or repository checkouts.", "severity": "must" },
+    { "id": "setup", "rule": "node setup.mjs writes BLASTO_DATABASE as hyperdrive or d1 in wrangler.jsonc without creating cloud resources.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "website.build",
+      "api_version": "v1",
+      "capabilities": ["site.compile"],
+      "envelope": {
+        "success_fields": ["ok"],
+        "error_fields": ["error"],
+        "content_type": "text/plain"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": []
+    }
+  ],
+  "consumes": []
+}
