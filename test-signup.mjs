@@ -454,13 +454,31 @@ test("paid invoices renew linked licenses through the service period only", asyn
   await webhook("invoice.payment_succeeded", invoice, "evt_renew", env);
   assert.equal((await webhook("invoice.payment_succeeded", invoice, "evt_renew", env)).duplicate, true);
   // This store only supplies the link, so the isolate must remember the renewal.
-  assert.equal((await webhook("invoice.paid", { subscription:"sub_renew", period_end:end-86400 }, randomUUID(), env)).action, "ignored");
+  assert.equal((await webhook("invoice.paid", { subscription:"sub_renew", period_end:end-86400 }, randomUUID(), env)).action, "active");
   assert.deepEqual(JSON.parse(calls[0].body), { status:"active", expires_at:new Date(end*1000).toISOString() });
   assert.ok(calls[0].url.endsWith("/licenses/lic_renew/status"));
   await webhook("invoice.paid", { subscription:"sub_unknown", metadata:{ license_id:"unlinked" }, period_end:end }, randomUUID(), env, 503);
   await webhook("invoice.paid", { subscription:"sub_renew", period_end:1 }, randomUUID(), env);
   await webhook("invoice.paid", { period_end:end }, randomUUID(), env);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(JSON.parse(calls[1].body), { status:"active" });
+});
+
+test("payment recovery restores active status for the same service period", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_recovery");
+  const calls = mock(t, () => ({ ok:true }));
+  const period_end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const expiry = new Date(period_end * 1000).toISOString();
+  const invoice = { subscription, period_end };
+
+  await webhook("invoice.paid", invoice, randomUUID(), env);
+  await webhook("invoice.payment_failed", invoice, randomUUID(), env);
+  assert.equal((await webhook("invoice.payment_succeeded", invoice, randomUUID(), env)).action, "active");
+  assert.deepEqual(calls.map(c => JSON.parse(c.body)), [
+    { status:"active", expires_at:expiry }, { status:"suspended" }, { status:"active" },
+  ]);
+  assert.equal(records.get("renewed-until:" + subscription), expiry);
 });
 
 test("paid renewals only advance the expiration, including after a Worker restart", async t => {
@@ -473,14 +491,20 @@ test("paid renewals only advance the expiration, including after a Worker restar
     { subscription, period_end:end(days) }, randomUUID(), env);
 
   assert.equal((await pay(handleBillingApi, 365)).action, "active");
-  assert.equal((await pay(handleBillingApi, 10)).action, "ignored");
+  assert.equal((await pay(handleBillingApi, 10)).action, "active");
   const { handleBillingApi: restarted } = await import("./billing-api.mjs?restart");
-  assert.equal((await pay(restarted, 10)).action, "ignored");
-  assert.equal((await pay(restarted, 365)).action, "ignored");
+  assert.equal((await pay(restarted, 10)).action, "active");
+  assert.equal((await pay(restarted, 365)).action, "active");
   assert.equal((await pay(restarted, 730)).action, "active");
-  assert.equal((await pay(handleBillingApi, 400)).action, "ignored");
-  assert.deepEqual(calls.map(c => JSON.parse(c.body).expires_at),
-    [365, 730].map(days => new Date(end(days) * 1000).toISOString()));
+  assert.equal((await pay(handleBillingApi, 400)).action, "active");
+  const expiry = days => new Date(end(days) * 1000).toISOString();
+  assert.deepEqual(calls.map(c => JSON.parse(c.body)), [
+    { status:"active", expires_at:expiry(365) },
+    { status:"active" }, { status:"active" }, { status:"active" },
+    { status:"active", expires_at:expiry(730) },
+    { status:"active" },
+  ]);
+  assert.equal(records.get("renewed-until:" + subscription), expiry(730));
 });
 
 test("a failed Admin update leaves the paid renewal retryable", async t => {

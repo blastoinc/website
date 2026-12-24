@@ -152,7 +152,7 @@ export function stale_renewal(expiry: string, cached: string, stored: string): b
 // "segments" is the path below the license endpoint.
 export function fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean, cachedExpiry: string, storedExpiry: string): string {
     const d = delivery;
-    if (blocked_by_revocation(d.action, revoked) || stale_renewal(d.renewal.expiry, cachedExpiry, storedExpiry)) {
+    if (blocked_by_revocation(d.action, revoked)) {
         return '{"step":"done","outcome":"ignored"}';
     }
     const license = first_of(cached, stored, d.license);
@@ -160,7 +160,9 @@ export function fulfill(delivery: Delivery, cached: string, stored: string, revo
     if (d.action !== "provision") {
         if (license === "") return problem("license_not_linked");
         let fields = [text_pair("status", d.action)];
-        if (d.renewal.expiry !== "") fields.push(text_pair("expires_at", d.renewal.expiry));
+        // A successful payment can restore access even when it adds no paid time.
+        const expiry = d.renewal.expiry;
+        if (expiry !== "" && !stale_renewal(expiry, cachedExpiry, storedExpiry)) fields.push(text_pair("expires_at", expiry));
         return object([text_pair("step", "status"), text_pair("outcome", d.action), link,
             pair("segments", JSON.stringify([license, "status"])), pair("body", object(fields))]);
     }

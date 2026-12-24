@@ -177,7 +177,7 @@ async function redeemCheckout(env, { subscription, code, invite_key: key, ttl, b
 }
 
 async function sync(env, delivery) {
-  const { action, license_key: key, revocation_key: marker, renewal: { key: renewal, expiry } } = delivery;
+  const { action, license_key: key, revocation_key: marker, renewal: { key: renewal } } = delivery;
   if (!delivery.sync) return action;
   const store = billingStore(env);
   if (delivery.revoke) {
@@ -194,7 +194,8 @@ async function sync(env, delivery) {
   if (step === "done") return outcome;
   if (redeem) await redeemCheckout(env, delivery);
   const result = await admin(env, segments, body);
-  if (renewal) {
+  if (renewal && body.expires_at) {
+    const expiry = body.expires_at;
     await store?.put(renewal, expiry);
     renewals.set(renewal, expiry);
     bound(renewals);
