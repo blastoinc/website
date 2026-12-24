@@ -75,13 +75,6 @@ export function card(path: string, label: string, title: string, detail: string)
 // MP4 files stream from videos.blasto.dev. Short and Medium keep posters and
 // captions on this site. Long and Extra Long v3 load those files from the
 // video host as well.
-function film_still(file: string, ext: string, hosted: string): string {
-    const name = html.escape(file);
-    return hosted === "true"
-        ? ["https://videos.blasto.dev/", name, ".", ext].join("")
-        : ["/videos/", name, ".", ext].join("");
-}
-
 export function video_player(name: string, label: string, lang: string): string {
     const file = html.escape(name);
     const captions = lang === "es" ? `srclang="es" label="Español"` : `srclang="en" label="English"`;
@@ -94,7 +87,9 @@ export function video_player(name: string, label: string, lang: string): string 
 
 export function film_tab(id: string, file: string, label: string, selected: string, hosted: string): string {
     const on = selected === "true";
-    return [`<button type="button" role="tab" id="tab-`, id, `" aria-controls="film-player" aria-selected="`, selected, `" tabindex="`, on ? "0" : "-1", `" data-video="`, id, `" data-src="https://videos.blasto.dev/`, file, `.mp4" data-poster="`, film_still(file, "jpg", hosted), `" data-captions="`, film_still(file, "vtt", hosted), `" data-label="`, html.escape(label), `">`, html.escape(label), `</button>`].join("");
+    const poster = hosted === "true" ? ["https://videos.blasto.dev/", file, ".jpg"].join("") : ["/videos/", file, ".jpg"].join("");
+    const captions = hosted === "true" ? ["https://videos.blasto.dev/", file, ".vtt"].join("") : ["/videos/", file, ".vtt"].join("");
+    return [`<button type="button" role="tab" id="tab-`, id, `" aria-controls="film-player" aria-selected="`, selected, `" tabindex="`, on ? "0" : "-1", `" data-video="`, id, `" data-src="https://videos.blasto.dev/`, file, `.mp4" data-poster="`, poster, `" data-captions="`, captions, `" data-label="`, html.escape(label), `">`, html.escape(label), `</button>`].join("");
 }
 
 export function film_chapters(): string {
