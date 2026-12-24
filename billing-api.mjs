@@ -193,7 +193,8 @@ async function checkout(env, body, account, plan, data, deal, origin, code) {
     interval: typeof interval === "string" ? interval.toWellFormed() : "", supported: data.trial.card_upfront_supported,
     trial: include_trial === true ? "yes" : include_trial === false ? "no" : "invalid",
   }));
-  if (error) fail(error);
+  const checkoutErrors = ["invalid_interval", "invalid_trial"];
+  if (error !== "ok") fail(checkoutErrors.includes(error) ? error : "policy_error", checkoutErrors.includes(error) ? 400 : 500);
   const amount = Math.round(plan[interval + "_cents"] * (100 - (deal?.discount_pct ?? 0)) / 100);
   const duration = include_trial ? data.trial.default_days : 0;
   const site = origin + (account.locale === "es" ? "/es" : "");
@@ -298,6 +299,7 @@ async function sync(env, event, sub) {
     kind: event.type, status: typeof obj.status === "string" ? obj.status : "",
     unpaid: obj.payment_status === "unpaid", invited: meta.invite_required === "true",
   }));
+  if (!["pending", "ignored", "provision", "suspended", "revoked", "active"].includes(action)) fail("policy_error", 500);
   if (action === "pending" || action === "ignored") return action;
   if (!env.BLASTO_ADMIN_URL || !env.BLASTO_ADMIN_API_KEY) return action;
   const key = "subscription:" + sub;
@@ -398,7 +400,8 @@ export async function handleBillingApi(request, env = {}, seen = events, action 
       invite: typeof invite === "string" && Boolean(invite.trim()), address: address(body.email),
       name: fieldSize(body.name), company: fieldSize(body.company),
     }));
-    if (error) fail(error);
+    const invalid = ["INVITE_REQUIRED", "invalid_email", "invalid_name", "invalid_company"];
+    if (error !== "ok") fail(invalid.includes(error) ? error : "policy_error", invalid.includes(error) ? 400 : 500);
     const code = invite.trim().toUpperCase();
     const account = { email: body.email.trim().toLowerCase(), name: body.name.trim(), company: body.company.trim(),
       selection: body.selection, locale: body.locale === undefined ? "en" : body.locale };

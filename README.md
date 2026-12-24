@@ -19,7 +19,7 @@ npx --yes wrangler@4.176.0 dev --local
 
 Try `/api/billing/plans` or `/api/greeting` on the local server. Build the site below for HTML and browser demos. Hyperdrive also needs `npm ci --ignore-scripts --prefix hyperdrive`.
 
-To change Worker policy, use Blasto 0.7.0 with the Rust WASI target installed. The script checks `BLASTO_BIN`, then `/tmp/blasto-worker-port-compiler/target/release/blasto`, then `blasto` on PATH.
+To change Worker policy, use Blasto 0.7.0 with the Rust WASI target installed. The script uses `BLASTO_BIN` when set, otherwise `blasto` on PATH.
 
 ```sh
 rustup target add wasm32-wasip1

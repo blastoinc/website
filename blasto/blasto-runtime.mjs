@@ -79,7 +79,10 @@ export function invoke(op, input = "") {
   }
   output += decoder.decode();
   if (!output.endsWith("\n")) throw new Error("Missing output");
-  return output.slice(0, -1);
+  const result = output.slice(0, -1);
+  // An unknown operation is a server fault, never a valid decision.
+  if (result === "err:unknown_op") throw new Error("Unknown Blasto operation: " + op);
+  return result;
 }
 
 export function decide(op, fields) {

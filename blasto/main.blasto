@@ -77,14 +77,15 @@ function signup(s: Signup): string {
     if (!email(s.address)) return "invalid_email";
     if (s.name === 0 || s.name > 120) return "invalid_name";
     if (s.company === 0 || s.company > 120) return "invalid_company";
-    return "";
+    // "ok" is explicit so a missing or unknown result never looks like success.
+    return "ok";
 }
 
 interface Checkout { interval: string; trial: string; supported: boolean; }
 function checkout(c: Checkout): string {
     if (c.interval !== "monthly" && c.interval !== "annual") return "invalid_interval";
     if (c.trial !== "no" && !(c.trial === "yes" && c.supported)) return "invalid_trial";
-    return "";
+    return "ok";
 }
 
 interface Destination { value: string; origin: string; site: string; credentials: boolean; }
@@ -250,7 +251,8 @@ function dispatch(op: string, input: string): string {
         const p: Page = JSON.parse(input);
         return JSON.stringify(page(p));
     }
-    return "";
+    // Unknown operations get a sentinel that no operation returns on success.
+    return "err:unknown_op";
 }
 
 test(dispatch("route", '{"path":"/api/signup/trial","method":"POST","extra":false}') === "trial");
@@ -309,3 +311,9 @@ test(redirectFor("/estimate/", "") === "");
 function main(op: string, input: string): void {
     console.log(dispatch(op, input));
 }
+test(dispatch("signup", '{"invite":true,"address":{"value":"a@x.y","size":5},"name":4,"company":4}') === "ok");
+test(dispatch("checkout", '{"interval":"monthly","trial":"no","supported":false}') === "ok");
+test(dispatch("checkout", '{"interval":"annual","trial":"yes","supported":true}') === "ok");
+test(dispatch("unknown", "") === "err:unknown_op");
+test(dispatch("", "") === "err:unknown_op");
+test(dispatch("Signup", '{"invite":true,"address":{"value":"a@x.y","size":5},"name":4,"company":4}') === "err:unknown_op");
