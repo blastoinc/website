@@ -262,4 +262,4 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 ## Homepage and videos
 
-[videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, shareable video hashes, the waitlist button under the homepage player and chapter seeking on the deep dive. Site checks cover the rendered players in both languages.
+[videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, shareable video hashes, the waitlist button under the homepage player, chapter seeking on the deep dive, per-product walkthroughs and the categorized catalog on `/videos/`. Site checks cover the rendered players in both languages.

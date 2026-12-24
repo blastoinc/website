@@ -124,6 +124,36 @@ export function film_library(chapters: string, cta: string): string {
 `].join("");
 }
 
+// Product walkthroughs stream MP4, poster and English captions from the video host.
+export function product_player(name: string, label: string): string {
+    const file = html.escape(name);
+    return [`<video controls playsinline preload="metadata" crossorigin="anonymous" poster="https://videos.blasto.dev/`, file, `.jpg" aria-label="`, html.escape(label), `"><source src="https://videos.blasto.dev/`, file, `.mp4" type="video/mp4"><track kind="captions" src="https://videos.blasto.dev/`, file, `.vtt" srclang="en" label="English" default></video>`].join("");
+}
+
+export function product_film(name: string, heading: string, runtime: string, label: string): string {
+    return [`    <section class="product-film">
+      <div class="product-film-head">
+        <h2>`, html.escape(heading), `</h2>
+        <span class="film-runtime">`, html.escape(runtime), `</span>
+      </div>
+      <figure class="film">
+        `, product_player(name, label), `
+      </figure>
+      <p class="product-film-more"><a href="/videos/">See all videos</a></p>
+    </section>
+`].join("");
+}
+
+export function film_card(topic: string, runtime: string, category: string, title: string, detail: string, poster: string, src: string, captions: string): string {
+    return [`<button type="button" class="film-card" data-topic="`, html.escape(topic), `" data-poster="`, html.escape(poster), `" data-src="`, html.escape(src), `" data-captions="`, html.escape(captions), `">
+          <img src="`, html.escape(poster), `" alt="" width="640" height="360" loading="lazy">
+          <span class="film-runtime">`, html.escape(runtime), `</span>
+          <span class="film-category">`, html.escape(category), `</span>
+          <strong>`, html.escape(title), `</strong>
+          <span class="film-card-detail">`, html.escape(detail), `</span>
+        </button>`].join("");
+}
+
 // The Worker also swaps these English captures for the -es files.
 export function screenshot(name: string, width: string, height: string, alt: string, caption: string): string {
     return [`<figure><img src="/screenshots/`, html.escape(name), `-en.webp" width="`, width, `" height="`, height, `" loading="lazy" alt="`, html.escape(alt), `"><figcaption>`, html.escape(caption), `</figcaption></figure>`].join("");

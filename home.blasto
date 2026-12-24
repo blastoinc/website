@@ -1,5 +1,5 @@
 import { install_note, storage_note } from "./deployment.blasto";
-import { page_start, site_footer, card, screenshot, waitlist, film_library } from "./navigation.blasto";
+import { page_start, site_footer, card, screenshot, waitlist, film_library, product_film } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="hero film-first">
@@ -56,6 +56,11 @@ function content(): string {
         `</div>
       <div class="actions"><a class="button primary" href="/blasto/#projects">Try the seat rule →</a><a class="button outline" href="/blasto/#examples">Run live demos</a></div>
     </section>
+    <section class="block" id="command-center">
+      <div class="eyebrow"><i></i> Command Center</div>
+      <p>See what needs you, ask in plain language and keep approvals in one calm view.</p>
+`, product_film("blasto-product-command-center-v3-20261223", "See Command Center in action", "1:26", "Command Center walkthrough"), `
+    </section>
 `, storage_note(), `
 `, install_note(), `
 `, waitlist(), `
@@ -69,6 +74,8 @@ test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v3-2026
 test(content().includes("https://videos.blasto.dev/blasto-inc-long-v3-20261223.jpg") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.vtt") === true);
 test(content().includes(`crossorigin="anonymous"`) === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-command-center-v3-20261223.mp4") === true);
+test(content().includes(`id="command-center"`) === true);
 test(content().includes("Files can stay on your own computer out of the box") === true);
 test(content().includes("/screenshots/01-vibe-web-idea-generator-en.webp") === true);
 

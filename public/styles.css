@@ -303,6 +303,40 @@ footer.wrap{gap:12px 20px}
 .film-chapters button:hover{border-color:var(--accent)}
 .film-chapters span{font:600 13px var(--mono);color:var(--accent)}
 .film-library>.actions{margin-top:4px}
+.product-film{margin:8px 0 32px;display:grid;gap:12px}
+.product-film-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.product-film-head h2{margin:0;font-size:clamp(24px,2.4vw,34px);letter-spacing:-.04em}
+.film-runtime{display:inline-flex;align-items:center;min-height:28px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;font:600 12px var(--mono);color:var(--accent);background:var(--surface)}
+.product-film-more{margin:0}
+.product-film-more a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.film-catalog{margin-top:48px;display:grid;gap:28px}
+.film-catalog>h2{margin:0;font-size:clamp(28px,3vw,40px);letter-spacing:-.04em}
+.film-catalog>p{max-width:68ch}
+.film-catalog-tools{display:grid;gap:16px}
+.film-search{display:grid;gap:6px;font-weight:600}
+.film-search input{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.film-topics{display:flex;flex-wrap:wrap;gap:8px}
+.film-topic{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:14px;font-weight:600}
+.film-topic[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fffefa}
+.film-topic:hover{border-color:var(--accent)}
+.film-catalog-group h3{margin:0 0 6px;font-size:24px;letter-spacing:-.03em}
+.film-catalog-group>p{margin:0 0 16px}
+.film-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.film-card{display:grid;gap:8px;align-content:start;text-align:left;padding:0 0 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.film-card[hidden],.film-catalog-group[hidden],.film-empty[hidden]{display:none}
+.film-card:hover{border-color:var(--accent)}
+.film-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0b0b0f}
+.film-card .film-runtime,.film-card .film-category,.film-card strong,.film-card-detail{margin-inline:14px}
+.film-card .film-runtime{justify-self:start;margin-top:12px}
+.film-category{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.film-card strong{font:700 20px/1.2 Space,Arial,sans-serif;letter-spacing:-.03em}
+.film-card-detail{color:var(--muted);font-size:15px;line-height:1.45}
+.film-empty{margin:0}
+.film-modal{width:min(920px,92vw);padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink)}
+.film-modal::backdrop{background:#1f1e1dcc}
+.film-modal-bar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.film-modal-bar h2{margin:0;font-size:22px;letter-spacing:-.03em}
+.film-modal-close{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:600}
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
 .shots .product{display:grid;align-content:center}
 .shots figure{margin:0;min-width:0}
@@ -337,7 +371,7 @@ a.product:hover{border-color:var(--accent)}
 @media(prefers-color-scheme:dark){
  :root{color-scheme:dark;--paper:#1f1e1d;--ink:#f7f6f2;--muted:#c2c3b9;--line:#42433c;--accent:#f29a75;--surface:#282725;--code:#10110f}
  header.wrap [aria-current],.product small,.quickstart a,body a:hover,#story a,.projects small,.textlink,.reader #toc [aria-current],.reader article p a{color:#ff976a}
- .primary,.primary:hover,.booking-demo input:checked+label,.vibe-sample input:checked+label,.film-tabs [role=tab][aria-selected=true]{color:#191914;background:#ff976a}
+ .primary,.primary:hover,.booking-demo input:checked+label,.vibe-sample input:checked+label,.film-tabs [role=tab][aria-selected=true],.film-topic[aria-pressed=true]{color:#191914;background:#ff976a}
  .outline:hover,.git:hover,#site-spec,.booking-demo{background:var(--surface)}
  #vibe{color:var(--ink)}
 }

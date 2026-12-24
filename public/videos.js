@@ -122,3 +122,91 @@ if (library) {
   applyHash();
   showChapters(selected);
 }
+
+const catalog = document.querySelector(".film-catalog");
+if (catalog) {
+  const search = catalog.querySelector("#film-search");
+  const topics = [...catalog.querySelectorAll(".film-topic")];
+  const groups = [...catalog.querySelectorAll(".film-catalog-group")];
+  const cards = [...catalog.querySelectorAll(".film-card")];
+  const empty = catalog.querySelector(".film-empty");
+  const modal = catalog.querySelector("#film-modal");
+  const player = catalog.querySelector("#film-modal-player");
+  const title = catalog.querySelector("#film-modal-title");
+  const close = catalog.querySelector(".film-modal-close");
+  let topic = "all";
+
+  function cardText(card) {
+    return card.textContent.replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function applyFilters() {
+    const query = (search.value || "").trim().toLowerCase();
+    let visible = 0;
+    for (const card of cards) {
+      const topicOk = topic === "all" || card.dataset.topic === topic;
+      const textOk = !query || cardText(card).includes(query);
+      const show = topicOk && textOk;
+      card.hidden = !show;
+      if (show) visible += 1;
+    }
+    for (const group of groups) {
+      group.hidden = ![...group.querySelectorAll(".film-card")].some(card => !card.hidden);
+    }
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  function setTrack(src) {
+    const next = document.createElement("track");
+    next.kind = "captions";
+    next.srclang = "en";
+    next.label = "English";
+    next.src = src;
+    next.default = true;
+    const current = player.querySelector("track");
+    if (current) current.replaceWith(next);
+    else player.appendChild(next);
+  }
+
+  function openCard(card) {
+    const heading = card.querySelector("strong");
+    if (title && heading) title.textContent = heading.textContent;
+    player.pause();
+    player.setAttribute("poster", card.dataset.poster);
+    player.setAttribute("crossorigin", "anonymous");
+    let source = player.querySelector("source");
+    if (!source) {
+      source = document.createElement("source");
+      source.type = "video/mp4";
+      player.appendChild(source);
+    }
+    source.src = card.dataset.src;
+    setTrack(card.dataset.captions);
+    player.load();
+    if (typeof modal.showModal === "function") modal.showModal();
+    else modal.setAttribute("open", "");
+    player.play();
+  }
+
+  function closeModal() {
+    player.pause();
+    if (typeof modal.close === "function") modal.close();
+    else modal.removeAttribute("open");
+  }
+
+  topics.forEach(button => {
+    button.addEventListener("click", () => {
+      topic = button.dataset.topic;
+      for (const item of topics) item.setAttribute("aria-pressed", String(item === button));
+      applyFilters();
+    });
+  });
+  search.addEventListener("input", applyFilters);
+  cards.forEach(card => card.addEventListener("click", () => openCard(card)));
+  close.addEventListener("click", closeModal);
+  modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+  });
+  modal.addEventListener("close", () => player.pause());
+  applyFilters();
+}
