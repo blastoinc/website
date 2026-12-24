@@ -147,7 +147,6 @@ enum Site {
     Localize(page: PageRequest),
     SpanishText(html: string, lexicon: Lexicon),
     SpanishVideos(html: string),
-    SpanishTargets(html: string, path: string, links: boolean),
     SiteKey(html: string, key: string),
     Updates(list: Facts),
     Update(number: u32, previous: string, date: Facts, entry: Facts),
@@ -228,7 +227,6 @@ function answer_site(request: Site): string {
         Site.Localize(page) => localized_page(page),
         Site.SpanishText(html, lexicon) => spanish_text(html, lexicon),
         Site.SpanishVideos(html) => spanish_targets(html, true, false),
-        Site.SpanishTargets(html, path, links) => spanish_targets(html, path !== "/videos" && !path.startsWith("/videos/"), links),
         Site.SiteKey(html, key) => with_site_key(html, key),
         Site.Updates(list) => update_list(list),
         Site.Update(number, previous, date, entry) => update(number, previous, date, entry),
@@ -415,4 +413,5 @@ test(plain(portal_form("cus_1", "https://blasto.dev/signup/")).endsWith('"form":
 // The dictionary keeps two maps in fields and any overflow in a list.
 test(dispatch("spanishText", '{"html":"<b>One</b><b>Two</b><b>Three</b><b>Four</b>","lexicon":{"first":{"One":"Uno"},"second":{"Two":"Dos"},"more":[{"Three":"Tres"}],"work":"","work_spanish":""}}') === "<b>Uno</b><b>Dos</b><b>Tres</b><b>Four</b>");
 test(spanish_targets("<p><a href=\"/core/\">Core</a></p>", false, true) === "<p><a href=\"/es/core/\">Core</a></p>");
+test(dispatch("localize", '{"page":{"html":"<pre><a href=\\"/core/\\">Core</a></pre><a href=\\"/core/\\">Core</a>","path":"/","lang":"es","search":"","site_key":"","english_label":"English","spanish_label":"Español","lexicon":{"first":{"Core":"Núcleo"},"second":{},"more":[],"work":"","work_spanish":""}}}') === '<pre><a href="/es/core/">Core</a></pre><a href="/es/core/">Núcleo</a>');
 test(dispatch("lexicon", '{"english":[{"a":"One"},{"b":"Two"},{"c":"Three"}],"spanish":[{"a":"Uno"},{"b":"Dos"},{"c":"Tres"}]}') === '{"first":{"One":"Uno"},"second":{"Two":"Dos"},"more":[{"Three":"Tres"}],"work":"","work_spanish":""}');

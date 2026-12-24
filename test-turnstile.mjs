@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { injectTurnstileSiteKey, turnstileToken, verifyTurnstile } from "./turnstile.mjs";
+import { localizedPage } from "./i18n/site.mjs";
+import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 
 const env = { TURNSTILE_SITE_KEY: "site-key", TURNSTILE_SECRET_KEY: "secret-key" };
 
@@ -24,9 +25,9 @@ test("reads the Turnstile token from the form field", () => {
 
 test("injects the public site key into widgets", () => {
   const html = '<div class="cf-turnstile" data-sitekey="" data-action="waitlist"></div>';
-  assert.equal(injectTurnstileSiteKey(html, "site-key"),
+  assert.equal(localizedPage(html, "/", "en", "", "site-key"),
     '<div class="cf-turnstile" data-sitekey="site-key" data-action="waitlist"></div>');
-  assert.equal(injectTurnstileSiteKey(html, ""), html);
+  assert.equal(localizedPage(html, "/", "en", "", ""), html);
 });
 
 test("accepts a valid token for the expected action and hostname", async t => {

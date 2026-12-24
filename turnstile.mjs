@@ -1,13 +1,9 @@
-import { decide, facts, invoke, shapes } from "./blasto/blasto-runtime.mjs";
+import { decide, facts, shapes } from "./blasto/blasto-runtime.mjs";
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 // blasto/turnstile.blasto holds the token, action and hostname rules.
 export function turnstileToken(body) {
   return decide("token", { body: facts(body, shapes.token) });
-}
-
-export function injectTurnstileSiteKey(html, siteKey) {
-  return invoke("siteKey", JSON.stringify({ html, key: typeof siteKey === "string" ? siteKey : "" }));
 }
 
 function hostname(url) {

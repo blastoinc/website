@@ -194,6 +194,70 @@ export function translate_markup(markup: Markup, words: Lexicon): string {
     return out.join("");
 }
 
+export function tag_name(tag: string): string {
+    if (!tag.startsWith("<") || tag.startsWith("</") || !tag.endsWith(">")) return "";
+    const data = Bytes.fromString(tag);
+    let stop: u32 = 1;
+    while (stop < data.length && data[stop] >= 97 && data[stop] <= 122) stop++;
+    const name = Bytes.toString(data.slice(1, stop)) ?? "";
+    const next = Bytes.toString(data.slice(stop, stop + 1)) ?? "";
+    return name !== "" && name_ends(next) ? name : "";
+}
+
+export function rewrite_tag(tag: string, videos: boolean, links: boolean): string {
+    const name = tag_name(tag);
+    let next = tag;
+    if (videos && (name === "video" || name === "source" || name === "track")) next = spanish_video(next);
+    if (links && name === "a") next = spanish_anchor(next);
+    return next;
+}
+
+// Translate and rewrite in one walk. A second full copy of a large page panics
+// the Worker program after the translation pass.
+export function walk_markup(markup: Markup, words: Lexicon, videos: boolean, links: boolean): string {
+    const size = markup.data.length;
+    let out: string[] = [];
+    let recent = "";
+    let pieces = 0;
+    let at: u32 = 0;
+    let hold = "";
+    while (at < size) {
+        let end = at + 1;
+        let piece = "";
+        if (markup.data[at] === 60) {
+            while (end < size && markup.data[end] !== 62) end++;
+            if (end >= size || end === at + 1) {
+                end = at + 1;
+                piece = "<";
+            } else {
+                end++;
+                piece = part_of(markup, at, end);
+                if (hold === "") {
+                    const name = verbatim_name(piece);
+                    if (name !== "" && after_closing(markup, end, name) > 0) hold = name;
+                    else piece = translate_tag(words, piece);
+                } else if (piece.toLowerCase() === "</" + hold + ">") {
+                    hold = "";
+                }
+                piece = rewrite_tag(piece, videos, links);
+            }
+        } else {
+            while (end < size && markup.data[end] !== 60) end++;
+            piece = part_of(markup, at, end);
+            if (hold === "") piece = translate(words, piece);
+        }
+        recent += piece;
+        pieces++;
+        if (pieces % 64 === 0) {
+            out.push(recent);
+            recent = "";
+        }
+        at = end;
+    }
+    out.push(recent);
+    return out.join("");
+}
+
 // Point the product players at the Spanish cuts. Only these asset URLs change.
 export function spanish_cut(url: string): string {
     for (const folder of ["https://videos.blasto.dev/blasto-", "/videos/blasto-"]) {
@@ -363,10 +427,14 @@ export function with_site_key(html: string, site_key: string): string {
     return html.replaceAll(widget + '"', widget + escaped + '"');
 }
 
-// Render built HTML for one language. The path has no /es prefix.
-// Spanish text and links are rewritten in earlier calls so a long guide stays
-// inside the iteration budget. This step writes the language switch, canonical
-// links and optional site key.
+// Render built English HTML for one language. The path has no /es prefix.
 export function localized_page(r: PageRequest): string {
-    return with_site_key(share_link(canonical_links(language_link(r.html, r), r.lang), r.lang), r.site_key);
+    let html = r.html;
+    if (r.lang === "es") {
+        // The video library intentionally lists both languages.
+        const library = r.path === "/videos" || r.path.startsWith("/videos/");
+        html = walk_markup({ data: Bytes.fromString(html) }, r.lexicon, !library, true);
+    }
+    // Write the alternate destination after the links so English stays unprefixed.
+    return with_site_key(share_link(canonical_links(language_link(html, r), r.lang), r.lang), r.site_key);
 }
