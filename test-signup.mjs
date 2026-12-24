@@ -464,13 +464,75 @@ test("paid invoices renew linked licenses through the service period only", asyn
   assert.deepEqual(JSON.parse(calls[1].body), { status:"active" });
 });
 
+test("only the failed invoice or a later paid period can lift suspension across restarts", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_failed");
+  let unavailable = false;
+  const calls = mock(t, () => {
+    if (unavailable) throw new Error("Admin unavailable");
+    return { ok:true };
+  });
+  const end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const a = { id:"in_A", subscription, period_end:end };
+  const b = { id:"in_B", subscription, period_end:end, lines:{ data:[{ period:{ end:end + 86400 } }] } };
+  const key = "suspended:" + subscription;
+  await webhook("invoice.paid", a, randomUUID(), env);
+  await webhook("invoice.payment_failed", b, randomUUID(), env);
+  assert.deepEqual(JSON.parse(records.get(key)), { id:b.id, end:end + 86400 });
+  assert.equal((await webhook("invoice.payment_succeeded", a, randomUUID(), env)).action, "ignored");
+
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?failed");
+  const pay = (invoice, id = randomUUID(), status = 200) =>
+    signedWebhook(restarted, "invoice.paid", invoice, id, env, status);
+  assert.equal((await pay(a)).action, "ignored");
+  assert.equal((await pay({ ...b, id:"in_other" })).action, "ignored");
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["active", "suspended"]);
+
+  unavailable = true;
+  const retry = randomUUID();
+  await pay(b, retry, 502);
+  assert.equal((await pay(a)).action, "ignored");
+  unavailable = false;
+  assert.equal((await pay(b, retry)).action, "active");
+  assert.equal(records.get(key), "");
+  assert.deepEqual(JSON.parse(calls.at(-1).body), {
+    status:"active", expires_at:new Date((end + 86400) * 1000).toISOString(),
+  });
+
+  await webhook("invoice.payment_failed", b, randomUUID(), env);
+  assert.equal((await pay({ ...a, id:"in_C", period_end:end + 172800 })).action, "active");
+  assert.equal(records.get(key), "");
+  assert.equal((await webhook("invoice.payment_succeeded", a, randomUUID(), env)).action, "active");
+  assert.deepEqual(JSON.parse(calls.at(-1).body), { status:"active" });
+});
+
+test("subscription suspensions block delayed payments in memory", async t => {
+  const { records, env, session: { subscription } } = checkoutFixture();
+  records.set("subscription:" + subscription, "lic_past_due");
+  env.BILLING_KV.put = () => {};
+  const calls = mock(t, () => ({ ok:true }));
+  const period_end = Math.floor(Date.now() / 1000) + 31 * 86400;
+  const invoice = { subscription, id:"in_old", period_end };
+  for (const status of ["past_due", "unpaid"]) {
+    await webhook("customer.subscription.updated", { id:subscription, status,
+      latest_invoice:{ id:"in_due" }, items:{ data:[{ current_period_end:period_end }] } }, randomUUID(), env);
+    assert.equal((await webhook("invoice.paid", invoice, randomUUID(), env)).action, "ignored");
+    assert.equal((await webhook("invoice.paid", { ...invoice, id:"in_due" }, randomUUID(), env)).action, "active");
+  }
+  await webhook("customer.subscription.updated", { id:subscription, status:"paused",
+    latest_invoice:invoice.id, current_period_end:period_end }, randomUUID(), env);
+  assert.equal((await webhook("invoice.paid", invoice, randomUUID(), env)).action, "ignored");
+  await webhook("customer.subscription.updated", { id:subscription, status:"active" }, randomUUID(), env);
+  assert.equal(calls.length, 6);
+});
+
 test("payment recovery restores active status for the same service period", async t => {
   const { records, env, session: { subscription } } = checkoutFixture();
   records.set("subscription:" + subscription, "lic_recovery");
   const calls = mock(t, () => ({ ok:true }));
   const period_end = Math.floor(Date.now() / 1000) + 31 * 86400;
   const expiry = new Date(period_end * 1000).toISOString();
-  const invoice = { subscription, period_end };
+  const invoice = { id:"in_recovery", subscription, period_end };
 
   await webhook("invoice.paid", invoice, randomUUID(), env);
   await webhook("invoice.payment_failed", invoice, randomUUID(), env);

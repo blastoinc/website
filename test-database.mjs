@@ -84,9 +84,9 @@ for (const [name, start] of [["d1", d1], ["hyperdrive", mysql]]) {
       email: "ana@example.org", workspace_name: "Studio", selection: "pulse" } };
     assert.equal((await deliver("evt_1", "checkout.session.completed", session)).action, "provision");
     assert.equal((await deliver("evt_1", "checkout.session.completed", session)).duplicate, true);
-    assert.equal((await deliver("evt_2", "invoice.payment_failed", { subscription: "sub_1" })).action, "suspended");
+    assert.equal((await deliver("evt_2", "invoice.payment_failed", { id: "in_1", subscription: "sub_1" })).action, "suspended");
     const end = Math.floor(Date.now() / 1000) + 366 * 86400;
-    const invoice = { subscription: "sub_1", period_end: end };
+    const invoice = { id: "in_1", subscription: "sub_1", period_end: end };
     assert.equal((await deliver("evt_3", "invoice.paid", invoice)).action, "active");
     assert.equal((await deliver("evt_3", "invoice.paid", invoice)).duplicate, true);
     assert.equal((await deliver("evt_4", "customer.subscription.deleted", { id: "sub_1" })).action, "revoked");

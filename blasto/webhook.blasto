@@ -55,7 +55,8 @@ export function action(kind: string, status: string, unpaid: boolean, invited: b
 
 export interface Buyer { email: string; valid: boolean; name: string; company: string; selection: string; interval: string; }
 
-export interface Renewal { key: string; expiry: string; }
+export interface Invoice { id: string; end: i64; }
+export interface Renewal { suspension_key: string; invoice: Invoice; key: string; expiry: string; }
 
 // One signed event, reduced to what fulfillment needs.
 export interface Delivery {
@@ -96,10 +97,27 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
     const subscription = kind.startsWith("customer.subscription.") ? scalar(event, at + "/id") : reference(event, invoice);
     const unpaid = text(event, at + "/payment_status") === "unpaid";
     const invited = text(event, meta + "/invite_required") === "true";
-    let result = action(kind, text(event, at + "/status"), unpaid, invited);
+    const status = text(event, at + "/status");
+    let result = action(kind, status, unpaid, invited);
+    const isInvoice = kind.startsWith("invoice.");
+    let end: i64 = 0;
+    let invoiceId = "";
+    if (isInvoice) {
+        invoiceId = text(event, at + "/id");
+        end = renewal_end(event);
+    } else if (result === "suspended") {
+        // A pause can name an already paid invoice. Its duplicate is not a resumption.
+        if (status !== "paused") invoiceId = reference(event, at + "/latest_invoice");
+        end = whole(event, at + "/current_period_end", 0);
+        const items = at + "/items/data";
+        const size = count(event, items);
+        for (let i: i64 = 0; i < size; i++) {
+            const until = whole(event, `${items}/${i}/current_period_end`, 0);
+            if (until > end) end = until;
+        }
+    }
     let expiry = "";
-    if (kind.startsWith("invoice.") && result === "active") {
-        const end = renewal_end(event);
+    if (isInvoice && result === "active") {
         if (subscription === "" || end <= now / 1000 || end > 253402300799) {
             result = "ignored";
         } else {
@@ -115,8 +133,12 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
         id: id, action: result, sync: live && result !== "pending" && result !== "ignored",
         checkout: kind.startsWith("checkout.session."), subscription: subscription,
         lock: subscription !== "" ? subscription : id, code: text(event, meta + "/invite_code#upper"),
+        renewal: {
+            suspension_key: subscription !== "" && (result === "active" || result === "suspended") ? "suspended:" + subscription : "",
+            invoice: { id: invoiceId, end: end },
+            key: expiry === "" ? "" : "renewed-until:" + subscription, expiry: expiry,
+        },
         revocation_key: "revoked:" + subscription, revoke: subscription !== "" && result === "revoked",
-        renewal: { key: expiry === "" ? "" : "renewed-until:" + subscription, expiry: expiry },
         event_key: "event:" + id, license_key: "subscription:" + subscription,
         invite_key: "invite-redeemed:" + subscription, ttl: 604800,
         // Renew only a known subscription link, never a license named by an invoice.
@@ -147,10 +169,20 @@ export function stale_renewal(expiry: string, cached: string, stored: string): b
     return expiry !== "" && (expiry <= cached || expiry <= stored);
 }
 
+// Missing IDs never match. Without a known period, require the invoice itself.
+export function recovers(id: string, end: i64, marker: string): boolean {
+    if (marker === "") return true;
+    if (const failed: Invoice = JSON.parse(marker)) {
+        return (id !== "" && id === failed.id) || (failed.end > 0 && end > failed.end);
+    } else {
+        return false;
+    }
+}
+
 // Decide what a delivery does with the linked license. This isolate's link wins over the
 // stored one, then the event's own. "save" asks the host to store a link it was missing.
 // "segments" is the path below the license endpoint.
-export function fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean, cachedExpiry: string, storedExpiry: string): string {
+export function fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean, cachedExpiry: string, storedExpiry: string, suspension: string): string {
     const d = delivery;
     if (blocked_by_revocation(d.action, revoked)) {
         return '{"step":"done","outcome":"ignored"}';
@@ -160,11 +192,23 @@ export function fulfill(delivery: Delivery, cached: string, stored: string, revo
     if (d.action !== "provision") {
         if (license === "") return problem("license_not_linked");
         let fields = [text_pair("status", d.action)];
-        // A successful payment can restore access even when it adds no paid time.
         const expiry = d.renewal.expiry;
+        if (expiry !== "" && !recovers(d.renewal.invoice.id, d.renewal.invoice.end, suspension)) return '{"step":"done","outcome":"ignored"}';
+        // Apply the marker only after Admin accepts. An empty value clears it
+        // even for billing stores that fall back to a legacy KV record.
+        let response = [text_pair("step", "status"), text_pair("outcome", d.action), link];
+        if (d.renewal.suspension_key !== "" && d.action === "suspended") {
+            // A sparse subscription update must not erase a known failure.
+            if (suspension === "" || d.renewal.invoice.id !== "" || d.renewal.invoice.end > 0) {
+                response.push(text_pair("suspension", JSON.stringify(d.renewal.invoice)));
+            }
+        } else if (d.action === "active" && suspension !== "") {
+            response.push(text_pair("suspension", ""));
+        }
         if (expiry !== "" && !stale_renewal(expiry, cachedExpiry, storedExpiry)) fields.push(text_pair("expires_at", expiry));
-        return object([text_pair("step", "status"), text_pair("outcome", d.action), link,
-            pair("segments", JSON.stringify([license, "status"])), pair("body", object(fields))]);
+        response.push(pair("segments", JSON.stringify([license, "status"])));
+        response.push(pair("body", object(fields)));
+        return object(response);
     }
     if (license !== "") return object([text_pair("step", "done"), text_pair("outcome", "linked"), link]);
     const products = included(d.buyer.selection);

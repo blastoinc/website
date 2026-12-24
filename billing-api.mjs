@@ -7,7 +7,7 @@ import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 // blasto/catalog.blasto, signup.blasto, invites.blasto, webhook.blasto, stripe.blasto
 // and replies.blasto.
 const trials = new Map(), limits = new Map(), events = new Set(), licenses = new Map();
-const syncing = new Set(), redeemed = new Set(), revocations = new Set(), renewals = new Map();
+const syncing = new Set(), redeemed = new Set(), revocations = new Set(), renewals = new Map(), suspensions = new Map();
 const encoder = new TextEncoder();
 
 function respond({ status, body }, extra) {
@@ -177,7 +177,7 @@ async function redeemCheckout(env, { subscription, code, invite_key: key, ttl, b
 }
 
 async function sync(env, delivery) {
-  const { action, license_key: key, revocation_key: marker, renewal: { key: renewal } } = delivery;
+  const { action, license_key: key, revocation_key: marker, renewal: { key: renewal, suspension_key: suspensionKey } } = delivery;
   if (!delivery.sync) return action;
   const store = billingStore(env);
   if (delivery.revoke) {
@@ -185,8 +185,9 @@ async function sync(env, delivery) {
     bound(revocations);
     await store?.put(marker, "1");
   }
-  const { step, outcome, license, save, redeem, segments, body } = ask("fulfill", { delivery,
+  const { step, outcome, license, save, redeem, segments, body, suspension } = ask("fulfill", { delivery,
     revoked: revocations.has(marker) || Boolean(await store?.get(marker)),
+    suspension: suspensionKey ? String(await store?.get(suspensionKey) ?? suspensions.get(suspensionKey) ?? "") : "",
     cachedExpiry: renewals.get(renewal) ?? "",
     storedExpiry: renewal ? String(await store?.get(renewal) ?? "") : "",
     cached: licenses.get(key) ?? "", stored: String(await store?.get(key) ?? "") });
@@ -199,6 +200,11 @@ async function sync(env, delivery) {
     await store?.put(renewal, expiry);
     renewals.set(renewal, expiry);
     bound(renewals);
+  }
+  if (suspension !== undefined) {
+    suspensions.set(suspensionKey, suspension);
+    bound(suspensions);
+    await store?.put(suspensionKey, suspension);
   }
   if (step === "provision") {
     const linked = ask("linked", { result }).license;
