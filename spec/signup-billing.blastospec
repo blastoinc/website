@@ -1,10 +1,10 @@
 {
   "version": 5,
   "operation": "website.signup.status.v1",
-  "revision": 3,
-  "purpose": "Serve self-service billing API 2026-12-01 with identical English and Spanish controls and locale-specific dates. Require Cloudflare Turnstile on public trial, Checkout and portal posts.",
+  "revision": 4,
+  "purpose": "Serve self-service billing API 2026-12-01 with identical English and Spanish controls and locale-specific dates. Require Cloudflare Turnstile on public trial, Checkout, invoice and portal posts.",
   "inputs": {
-    "request": { "min": 1, "max": 18, "unit": "request_id" }
+    "request": { "min": 1, "max": 25, "unit": "request_id" }
   },
   "output": { "min": 100, "max": 599, "unit": "http_status" },
   "examples": [
@@ -18,13 +18,20 @@
     { "id": "expired", "rule": "Reject a Stripe signature more than 300 seconds from server time.", "inputs": { "request": 8 }, "expected": 400 },
     { "id": "portal", "rule": "POST /api/billing/portal returns a hosted login or an authorized customer session.", "inputs": { "request": 9 }, "expected": 200 },
     { "id": "status", "rule": "GET /api/signup/status verifies completed Checkout and reports subscription dates for en-US and es-ES display.", "inputs": { "request": 10 }, "expected": 200 },
-    { "id": "required", "rule": "Both signup POSTs reject missing or blank invite_code (alias inviteCode) with INVITE_REQUIRED.", "inputs": { "request": 11 }, "expected": 400 },
+    { "id": "required", "rule": "Trial and Checkout POSTs reject missing or blank invite_code (alias inviteCode) with INVITE_REQUIRED.", "inputs": { "request": 11 }, "expected": 400 },
     { "id": "invalid", "rule": "Return INVITE_INVALID for unknown codes. Offline or CI only, BLASTO_INVITE_CODES replaces Admin checks with a comma-separated allowlist and warns once per isolate.", "inputs": { "request": 12 }, "expected": 404 },
     { "id": "unavailable", "rule": "Without the override, missing BLASTO_INVITE_SERVICE_SECRET or unavailable Admin returns INVITE_SERVICE_UNAVAILABLE. Send the secret only on server-side redemption.", "inputs": { "request": 13 }, "expected": 503 },
     { "id": "gone", "rule": "Preserve INVITE_REVOKED, INVITE_EXPIRED and INVITE_EXHAUSTED from Admin.", "inputs": { "request": 14 }, "expected": 410 },
     { "id": "throttled", "rule": "Preserve Admin RATE_LIMITED and Retry-After when supplied.", "inputs": { "request": 15 }, "expected": 429 },
     { "id": "turnstile-required", "rule": "Reject a public trial, Checkout or portal POST with a missing Turnstile token.", "inputs": { "request": 16 }, "expected": 400 },
     { "id": "turnstile-failed", "rule": "Reject a Turnstile token that fails siteverify, action or hostname checks before Admin or Stripe.", "inputs": { "request": 17 }, "expected": 403 },
-    { "id": "turnstile-unconfigured", "rule": "Fail closed with 503 when TURNSTILE_SITE_KEY or TURNSTILE_SECRET_KEY is missing.", "inputs": { "request": 18 }, "expected": 503 }
+    { "id": "turnstile-unconfigured", "rule": "Fail closed with 503 when TURNSTILE_SITE_KEY or TURNSTILE_SECRET_KEY is missing.", "inputs": { "request": 18 }, "expected": 503 },
+    { "id": "invoice", "rule": "POST /api/signup/invoice creates a send_invoice annual subscription from catalog prices with optional products, seats, workers, PO and billing contact. Return hosted invoice, subscription, amount and due fields. Blank Stripe key returns a deterministic mock.", "inputs": { "request": 19 }, "expected": 200 },
+    { "id": "annual", "rule": "Reject missing or nonannual billing_cycle, trial requests and product mismatches.", "inputs": { "request": 20 }, "expected": 400 },
+    { "id": "terms", "rule": "Accept net_15, net_30, net_45 or net_60 or the matching integer days_until_due, default 30. Reject conflicting or unsupported terms.", "inputs": { "request": 21 }, "expected": 400 },
+    { "id": "invoice-access", "rule": "Require Turnstile and a valid invite even in mock mode unless a trusted server supplies BLASTO_INVOICE_API_KEY. Apply IP and email limits.", "inputs": { "request": 22 }, "expected": 400 },
+    { "id": "invoice-open", "rule": "invoice.finalized and invoice.sent sync open to POST /api/admin/invoices/sync-stripe only with Admin credentials and tenant. Neither they nor active send_invoice subscription events provision unpaid access.", "inputs": { "request": 23 }, "expected": 200 },
+    { "id": "invoice-paid", "rule": "invoice.paid and invoice.payment_succeeded sync paid and provision a first commercial license or update its status without rotating the key, shortening expiry, clearing newer failures or lifting permanent revocation.", "inputs": { "request": 24 }, "expected": 200 },
+    { "id": "invoice-unpaid", "rule": "invoice.payment_failed, invoice.marked_uncollectible and invoice.voided sync past_due, uncollectible and void. Track failure time and outstanding periods and set suspended_unpaid unless revoked or a void is covered by an equal or newer payment.", "inputs": { "request": 25 }, "expected": 200 }
   ]
 }

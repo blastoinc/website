@@ -171,8 +171,8 @@ const seen = new Set();
 function webhook(type, object, id, env = stripe, status = 200, age = 0, bad = false) {
   return signedWebhook(handleBillingApi, type, object, id, env, status, age, bad);
 }
-function signedWebhook(handler, type, object, id, env, status = 200, age = 0, bad = false) {
-  const raw = JSON.stringify({ id, type, data:{ object } }, null, 2);
+function signedWebhook(handler, type, object, id, env, status = 200, age = 0, bad = false, created) {
+  const raw = JSON.stringify({ id, type, created, data:{ object } }, null, 2);
   const time = Math.floor(Date.now()/1000) - age;
   const sig = createHmac("sha256", stripe.STRIPE_WEBHOOK_SECRET).update(time+"."+raw).digest("hex");
   return call("webhooks/stripe", raw, env, status, { "Stripe-Signature":"t="+time+",v1="+(bad ? "0".repeat(64) : sig) }, seen, handler);
@@ -201,7 +201,7 @@ test("Admin sync retries failed provisioning, links subscription once and applie
   const delayed = { subscription:sub.id, period_end:Math.floor(Date.now()/1000) + 86400 };
   assert.equal((await webhook("invoice.paid", delayed, "evt_after_deletion", env)).action, "ignored");
   assert.equal(JSON.parse(calls[1].body).plan, "pro");
-  assert.deepEqual(calls.slice(2).map(c => JSON.parse(c.body).status), ["active","suspended","revoked"]);
+  assert.deepEqual(calls.slice(2).map(c => JSON.parse(c.body).status), ["active","suspended_unpaid","revoked"]);
   assert.ok(calls.slice(2).every(c => c.url.endsWith("/licenses/lic_1/status")));
 });
 test("portal mock, validation, public login and authorized Stripe session", async t => {
@@ -486,7 +486,7 @@ test("only the failed invoice or a later paid period can lift suspension across 
     signedWebhook(restarted, "invoice.paid", invoice, id, env, status);
   assert.equal((await pay(a)).action, "ignored");
   assert.equal((await pay({ ...b, id:"in_other" })).action, "ignored");
-  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["active", "suspended"]);
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["active", "suspended_unpaid"]);
 
   unavailable = true;
   const retry = randomUUID();
@@ -518,7 +518,7 @@ test("an older failure and its payment cannot clear a newer failure across resta
 
   const { handleBillingApi: restarted } = await import("./billing-api.mjs?outstanding");
   assert.equal((await signedWebhook(restarted, "invoice.paid", a, randomUUID(), env)).action, "ignored");
-  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["suspended", "suspended"]);
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["suspended_unpaid", "suspended_unpaid"]);
   assert.deepEqual(JSON.parse(records.get("suspended:" + subscription)), { id:b.id, end:b.period_end });
   assert.equal((await webhook("invoice.paid", b, randomUUID(), env)).action, "active");
 });
@@ -536,7 +536,7 @@ test("equal-period failures each require payment across restarts", async t => {
   assert.equal((await webhook("invoice.paid", b, randomUUID(), env)).action, "ignored");
   const { handleBillingApi: restarted } = await import("./billing-api.mjs?equal");
   assert.equal((await signedWebhook(restarted, "invoice.payment_succeeded", a, randomUUID(), env)).action, "active");
-  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["suspended", "suspended", "active"]);
+  assert.deepEqual(calls.map(c => JSON.parse(c.body).status), ["suspended_unpaid", "suspended", "active"]);
 });
 
 test("subscription suspensions block delayed payments in memory", async t => {
@@ -571,7 +571,7 @@ test("payment recovery restores active status for the same service period", asyn
   await webhook("invoice.payment_failed", invoice, randomUUID(), env);
   assert.equal((await webhook("invoice.payment_succeeded", invoice, randomUUID(), env)).action, "active");
   assert.deepEqual(calls.map(c => JSON.parse(c.body)), [
-    { status:"active", expires_at:expiry }, { status:"suspended" }, { status:"active" },
+    { status:"active", expires_at:expiry }, { status:"suspended_unpaid" }, { status:"active" },
   ]);
   assert.equal(records.get("renewed-until:" + subscription), expiry);
 });
@@ -615,4 +615,118 @@ test("a failed Admin update leaves the paid renewal retryable", async t => {
   await webhook("invoice.paid", invoice, id, env, 502);
   assert.equal((await webhook("invoice.paid", invoice, id, env)).action, "active");
   assert.equal(calls.length, 2);
+});
+
+const commercial = { email:"contracts@example.org", name:"Ana", company:"Studio", plan:"pulse",
+  products:["pulse"], seats:10, workers:2, billing_cycle:"annual", po_number:"PO-88" };
+const server = { BLASTO_INVOICE_API_KEY:randomUUID() };
+const bearer = { Authorization:"Bearer " + server.BLASTO_INVOICE_API_KEY };
+test("annual invoices use signup gates and catalog pricing even in mock mode", async () => {
+  const path = "signup/invoice";
+  await call(path, undefined, {}, 405);
+  await call(path, commercial, server, 400, { Authorization:"Bearer wrong" });
+  await call(path, { ...commercial, invite_code:"bad" }, {}, 404);
+  await call(path, { ...commercial, "cf-turnstile-response":"" }, server, 400);
+  const body = { ...commercial, invite_code:"CI-TEST", net_terms:"net_45" };
+  const invoice = await call(path, body);
+  assert.equal(invoice.mode, "mock");
+  assert.equal(invoice.amount_cents, 18240);
+  assert.equal(invoice.days_until_due, 45);
+  assert.equal(invoice.po_number, "PO-88");
+  assert.deepEqual(await call(path, body), invoice);
+  for (const fields of [{billing_cycle:"monthly"}, {days_until_due:20}, {net_terms:"net_90"},
+    {net_terms:"net_60", days_until_due:30}, {products:["bots"]}, {workers:-1}, {seats:1.5}]) {
+    await call(path, { ...commercial, email:randomUUID()+"@example.org", ...fields }, server, 400, bearer);
+  }
+  const trusted = { ...commercial, email:"trusted@example.org", "cf-turnstile-response":"" };
+  assert.equal((await call(path, trusted, server, 200, bearer)).net_terms, "net_30");
+  for (let i=0; i<7; i++) await call(path, trusted, server, 200, bearer);
+  await call(path, trusted, server, 429, bearer);
+});
+
+test("Stripe annual subscriptions finalize and send the hosted invoice", async t => {
+  const open = { id:"in_contract", status:"open", number:"C-1", amount_due:18240,
+    currency:"usd", hosted_invoice_url:"https://invoice.stripe.com/example", due_date:1900000000 };
+  const calls = mock(t, url => {
+    if (url.endsWith("/customers")) return { id:"cus_contract" };
+    if (url.endsWith("/products")) return { id:"prod_contract" };
+    if (url.endsWith("/subscriptions")) return { id:"sub_contract", latest_invoice:{ id:open.id, status:"draft" } };
+    return open;
+  });
+  const result = await call("signup/invoice", { ...commercial, email:"live@example.org", days_until_due:15 },
+    { ...stripe, ...server }, 200, bearer);
+  assert.deepEqual(calls.map(c=>new URL(c.url).pathname), ["/v1/customers", "/v1/products", "/v1/subscriptions",
+    "/v1/invoices/in_contract/finalize", "/v1/invoices/in_contract/send"]);
+  const form = calls[2].body;
+  assert.equal(form.get("collection_method"), "send_invoice");
+  assert.equal(form.get("items[0][price_data][recurring][interval]"), "year");
+  assert.equal(form.get("metadata[po_number]"), "PO-88");
+  assert.equal(form.get("metadata[workers]"), "2");
+  assert.equal(form.get("days_until_due"), "15");
+  assert.equal(result.net_terms, "net_15");
+  assert.equal(result.invoice_id, open.id);
+  assert.equal(result.due_at, new Date(open.due_date*1000).toISOString());
+});
+
+test("send_invoice waits for payment, persists tenant links and syncs each invoice state", async t => {
+  const { env, records, session:{ subscription } } = checkoutFixture();
+  const metadata = { payment_mode:"invoice", plan:"pulse", company:"Studio", name:"Ana", email:commercial.email,
+    billing_cycle:"annual", po_number:"PO-88", net_terms:"net_60" };
+  const now = Math.floor(Date.now()/1000);
+  const invoice = { id:"in_first", parent:{ subscription_details:{ subscription, metadata } },
+    hosted_invoice_url:"https://invoice.stripe.com/test", number:"A-1", currency:"usd", amount_due:18240,
+    created:now, due_date:now+60*86400, period_end:now+365*86400 };
+  let fail = true;
+  const calls = mock(t, url => {
+    if (url.endsWith("/licenses")) return license;
+    if (url.endsWith("/sync-stripe") && fail) { fail = false; throw Error("offline"); }
+    return { ok:true };
+  });
+  const sub = { id:subscription, status:"active", metadata };
+  for (const kind of ["created","updated"]) await webhook("customer.subscription."+kind, sub, randomUUID(), env);
+  await webhook("invoice.finalized", invoice, randomUUID(), env);
+  assert.equal(calls.length, 0);
+  const retry = randomUUID();
+  await webhook("invoice.paid", invoice, retry, env, 502);
+  assert.equal(records.get("subscription:"+subscription), "lic_1");
+  assert.equal(JSON.parse(calls[0].body).expires_at, new Date(invoice.period_end*1000).toISOString());
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?invoice-restart");
+  await signedWebhook(restarted, "invoice.paid", invoice, retry, env);
+  const later = { ...invoice, id:"in_later", period_end:invoice.period_end+365*86400 };
+  for (const type of ["finalized","sent","payment_failed","marked_uncollectible","voided"]) {
+    await webhook("invoice."+type, later, randomUUID(), env);
+  }
+  assert.equal((await webhook("invoice.paid", invoice, randomUUID(), env)).action, "ignored");
+  await webhook("invoice.payment_succeeded", later, randomUUID(), env);
+  assert.equal((await webhook("invoice.voided", invoice, randomUUID(), env)).action, "ignored");
+  await webhook("customer.subscription.deleted", sub, randomUUID(), env);
+  assert.equal((await webhook("invoice.paid", later, randomUUID(), env)).action, "ignored");
+  assert.equal(calls.filter(c=>c.url.endsWith("/licenses")).length, 1);
+  const reports = calls.filter(c=>c.url.endsWith("/api/admin/invoices/sync-stripe"));
+  assert.equal(reports[0].headers.Authorization, "Bearer "+env.BLASTO_ADMIN_API_KEY);
+  const bodies = reports.map(c=>JSON.parse(c.body));
+  assert.deepEqual(bodies.map(b=>b.status), ["paid","paid","open","open","past_due","uncollectible","void","paid","paid","void","paid"]);
+  assert.equal(bodies[2].tenant_id, "ws_1");
+  assert.equal(bodies[2].po_number, "PO-88");
+  assert.equal(bodies[2].days_until_due, 60);
+  assert.deepEqual(calls.filter(c=>c.url.endsWith("/status")).map(c=>JSON.parse(c.body).status),
+    ["active","suspended_unpaid","suspended_unpaid","suspended_unpaid","active","revoked"]);
+});
+
+test("a delayed success cannot clear a newer failure before first provisioning", async t => {
+  const { env, records, session:{ subscription } } = checkoutFixture();
+  const now = Math.floor(Date.now()/1000);
+  const invoice = { id:"in_before", subscription, collection_method:"send_invoice", period_end:now+365*86400,
+    subscription_details:{ metadata:{ ...commercial, payment_mode:"invoice", tenant_id:"ws_1" } } };
+  const calls = mock(t, url => url.endsWith("/licenses") ? license : { ok:true });
+  await signedWebhook(handleBillingApi, "invoice.marked_uncollectible", invoice, randomUUID(), env, 200, 0, false, now);
+  assert.equal(records.get("failed-at:"+subscription), String(now));
+  const { handleBillingApi: restarted } = await import("./billing-api.mjs?late-payment");
+  const pay = created => signedWebhook(restarted, "invoice.payment_succeeded", invoice, randomUUID(), env, 200, 0, false, created);
+  assert.equal((await pay(now-10)).action, "ignored");
+  assert.equal(records.has("subscription:"+subscription), false);
+  assert.equal((await pay(now+1)).action, "active");
+  assert.equal(records.get("failed-at:"+subscription), "");
+  assert.equal(records.get("subscription:"+subscription), "lic_1");
+  assert.equal(calls.filter(c=>c.url.endsWith("/licenses")).length, 1);
 });

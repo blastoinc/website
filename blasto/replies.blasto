@@ -62,6 +62,6 @@ export function license_request(plan: string, email: string, name: string, compa
 
 // Which billing actions take a signup form. Anything else is an error code.
 export function billing_route(action: string): string {
-    if (action === "trial" || action === "checkout" || action === "portal") return "ok";
+    if (action === "invoice" || action === "trial" || action === "checkout" || action === "portal") return "ok";
     return action === "method_not_allowed" ? action : "not_found";
 }

@@ -58,7 +58,7 @@ Keep complete Blasto text nodes in sync with the unique English values in `i18n/
 
 ## Signup
 
-The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` use signup-form.blasto and external bilingual assets. The Worker serves `/api/billing/plans`, `/api/billing/portal` and `/api/signup/{trial,checkout,status}`. Public waitlist, trial, Checkout and portal posts require Cloudflare Turnstile. No-card trials provision directly with Blasto Admin. Stripe fulfillment requires signed events at `/api/webhooks/stripe`. [database.mjs](database.mjs) stores billing records in Hyperdrive with MySQL or D1, selected by `BLASTO_DATABASE`, and falls back to `BILLING_KV` when it is unset. The MySQL driver loads only through the `hyperdrive/index.mjs` entry. See [database setup](docs/SETUP.md#database) and [configuration and state boundaries](docs/STRIPE_SIGNUP.md).
+The Blasto routes `/signup/`, `/trial/`, `/signup/success/` and `/signup/cancel/` use signup-form.blasto and external bilingual assets. The Worker serves `/api/billing/plans`, `/api/billing/portal` and `/api/signup/{trial,checkout,invoice,status}`. Public waitlist, trial, Checkout, invoice and portal posts require Cloudflare Turnstile. No-card trials provision directly with Blasto Admin. Stripe fulfillment requires signed events at `/api/webhooks/stripe`. [database.mjs](database.mjs) stores billing records in Hyperdrive with MySQL or D1, selected by `BLASTO_DATABASE`, and falls back to `BILLING_KV` when it is unset. The MySQL driver loads only through the `hyperdrive/index.mjs` entry. See [database setup](docs/SETUP.md#database) and [configuration and state boundaries](docs/STRIPE_SIGNUP.md).
 
 ## Install note
 

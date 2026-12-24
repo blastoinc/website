@@ -49,17 +49,18 @@ export function check_form(body: Facts): string {
     return is_object(body, "") ? "{}" : problem("invalid_request");
 }
 
-export function read_account(body: Facts, path: string): string {
+export function read_account(body: Facts, path: string, endpoint: string, trusted: boolean): string {
     const invite = present(body, "/invite_code") ? "/invite_code" : "/inviteCode";
     const code = text(body, invite + "#upper");
     const address = address_at(body, "/email");
-    const result = signup(code !== "", address, field_size(body, "/name"), field_size(body, "/company"));
+    const invoice = endpoint === "invoice";
+    const result = signup((invoice && trusted) || code !== "", address, field_size(body, "/name"), field_size(body, "/company"));
     if (result !== "ok") return problem(result);
     const locale = fact(body, "/locale") === "" ? "en" : text(body, "/locale");
     const applicant: Applicant = {
         account: {
             email: address.value, name: text(body, "/name#trim"), company: text(body, "/company#trim"),
-            locale: locale, selection: text(body, "/selection"), code: code,
+            locale: locale, selection: invoice && present(body, "/plan") ? text(body, "/plan") : text(body, "/selection"), code: code,
         },
         issue: locale === "en" || locale === "es" ? "" : "invalid_locale",
         limit_key: path + ":" + address.value,
@@ -119,6 +120,10 @@ export function quote(endpoint: string, account: Account, source: Source, body: 
         if (!trial_days_allowed(days)) return problem("invalid_trial_days");
     } else {
         interval = text(body, "/interval");
+        if (endpoint === "invoice") {
+            if (text(body, "/billing_cycle") !== "annual" || (interval !== "" && interval !== "annual")) return problem("invalid_billing_cycle");
+            interval = "annual";
+        }
         const wanted = fact(body, "/include_trial");
         const choice = wanted === "btrue" ? "yes" : wanted === "bfalse" || wanted === "" ? "no" : "invalid";
         const issue = checkout(interval, choice, catalog.card_upfront);
@@ -275,9 +280,10 @@ export function access(endpoint: string, path: string, ip: string, configured: s
     if (allowed !== "ok") return problem(allowed);
     const site = configured !== "" ? configured : own;
     if (supplied && origin !== site) return problem("invalid_origin");
-    const server = endpoint === "portal" && trusted;
+    const server = (endpoint === "portal" || endpoint === "invoice") && trusted;
     let actions = JSON.stringify([endpoint]);
     if (endpoint === "checkout") actions = '["signup","trial"]';
+    if (endpoint === "invoice") actions = '["invoice","signup"]';
     if (server) actions = "[]";
     return object([text_pair("site", site), pair("trusted", server.toString()), pair("actions", actions),
         text_pair("limit_key", ip === "" ? "" : path + ":" + ip)]);
