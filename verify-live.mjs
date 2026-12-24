@@ -8,7 +8,7 @@ const origin = "https://blasto.dev/";
 const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
   .flatMap(name => [name, name + "-es"])
   .flatMap(name => ["jpg", "vtt"].map(type => "videos/blasto-" + name + "-20261222." + type))
-  .concat(["short", "medium", "long", "extra-long"]
+  .concat(["short", "medium"]
     .flatMap(name => ["jpg", "vtt"].map(type => "videos/blasto-inc-" + name + "-v2-20261223." + type)));
 const screenshots = (await readdir(new URL("public/screenshots/", import.meta.url))).map(file => "screenshots/" + file);
 const assets = [
@@ -32,6 +32,7 @@ async function verify(file, path = file.replace(/index\.html$/, "")) {
   const policy = result.headers.get("content-security-policy") || "";
   if (!path) {
     assert.match(policy, /worker-src 'self'/);
+    assert.match(policy, /img-src 'self' data: https:\/\/videos\.blasto\.dev/);
     assert.match(policy, /media-src 'self' https:\/\/videos\.blasto\.dev/);
     assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com/);
     assert.match(policy, /connect-src 'self' https:\/\/challenges\.cloudflare\.com/);

@@ -161,21 +161,35 @@ function checkVideos(page, files) {
     }
   });
 }
-const cuts = ["short", "medium", "long", "extra-long"].map(name => "blasto-inc-" + name + "-v2-20261223");
+const cuts = [
+  { file: "blasto-inc-short-v2-20261223", hosted: false },
+  { file: "blasto-inc-medium-v2-20261223", hosted: false },
+  { file: "blasto-inc-long-v3-20261223", hosted: true },
+  { file: "blasto-inc-extra-long-v3-20261223", hosted: true }
+];
 for (const [path, page] of html) {
   const english = localizedPage(page, path, "en");
   const spanish = localizedPage(page, path, "es");
   const featured = path === "/" || path === "/videos/";
-  checkVideos(english, featured ? [cuts[0]] : []);
-  checkVideos(spanish, featured ? [cuts[0]] : []);
+  checkVideos(english, featured ? [cuts[0].file] : []);
+  checkVideos(spanish, featured ? [cuts[0].file] : []);
   if (!featured) continue;
   assert.match(english, /role="tablist"/);
   assert.equal((english.match(/role="tab"/g) ?? []).length, 4);
-  for (const file of cuts) {
-    assert.ok(english.includes('data-src="https://videos.blasto.dev/' + file + '.mp4"'), path + " " + file);
+  for (const cut of cuts) {
+    const file = cut.file;
+    const poster = cut.hosted ? "https://videos.blasto.dev/" + file + ".jpg" : "/videos/" + file + ".jpg";
+    const captions = cut.hosted ? "https://videos.blasto.dev/" + file + ".vtt" : "/videos/" + file + ".vtt";
+    for (const view of [english, spanish]) {
+      assert.ok(view.includes('data-src="https://videos.blasto.dev/' + file + '.mp4"'), path + " " + file);
+      assert.ok(view.includes('data-poster="' + poster + '"'), path + " " + poster);
+      assert.ok(view.includes('data-captions="' + captions + '"'), path + " " + captions);
+    }
+    if (cut.hosted) continue;
     assert.ok(statSync(join(assets, "videos/" + file + ".jpg"), { throwIfNoEntry: false })?.isFile(), file + ".jpg");
     assert.ok(statSync(join(assets, "videos/" + file + ".vtt"), { throwIfNoEntry: false })?.isFile(), file + ".vtt");
   }
+  assert.doesNotMatch(english + spanish, /blasto-inc-(?:long|extra-long)-v2-20261223/, path);
   assert.ok(english.includes('src="/videos.js"'), path);
   assert.doesNotMatch(english + spanish, /\u2014/u, path);
 }

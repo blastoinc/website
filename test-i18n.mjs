@@ -254,6 +254,9 @@ for (const [path, name] of [["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", 
 const current = player("blasto-inc-short-v2-20261223");
 assert.equal(await visit("/", current), current);
 assert.equal(await visit("/videos/", current), current);
+const hosted = '<button data-src="https://videos.blasto.dev/blasto-inc-long-v3-20261223.mp4" data-poster="https://videos.blasto.dev/blasto-inc-long-v3-20261223.jpg" data-captions="https://videos.blasto.dev/blasto-inc-long-v3-20261223.vtt"></button>';
+assert.equal(await visit("/", hosted), hosted);
+assert.equal(await visit("/videos/", hosted), hosted);
 for (const other of ['<video poster="/blasto-film.jpg"><source src="/blasto.mp4"></video>',
   '<track srclang="en" label="English" src="/other.vtt">', "<p>/videos/blasto-vibe-20261222.mp4</p>"]) {
   assert.equal(await visit("/", other), other);

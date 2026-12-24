@@ -65,7 +65,9 @@ function content(): string {
 test(content().includes("/blasto/#projects") === true);
 test(content().includes("/api/v1/waitlist") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-short-v2-20261223.mp4") === true);
-test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v2-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-long-v3-20261223.jpg") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.vtt") === true);
 test(content().includes("Files can stay on your own computer out of the box") === true);
 test(content().includes("/screenshots/01-vibe-web-idea-generator-en.webp") === true);
 
