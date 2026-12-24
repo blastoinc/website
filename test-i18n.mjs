@@ -113,6 +113,17 @@ for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "nod
   for (const match of source.matchAll(/card\("[^"]+", "([^"]+)", "([^"]+)", "([^"]+)"\)/g)) match.slice(1).forEach(check);
   for (const match of source.matchAll(/screenshot\("[^"]+", "\d+", "\d+", "([^"]+)", "([^"]+)"\)/g)) match.slice(1).forEach(check);
 }
+for (const text of ["Video length", "58s Pitch", "2m 46s Overview", "5m 01s Walkthrough", "12m 09s Deep Dive", "Chapters",
+  "The Big Picture: People and AI Teammates Across the Lifecycle",
+  "Blasto Vibe: From Idea to Reviewed Software",
+  "Blasto Bots: Side-by-Side AI Teammates & Live Browser Control",
+  "Blasto Pulse: Finding Problems Worth Solving",
+  "Command Center: Your Calm Chief of Staff",
+  "Blasto Core & Blasto Node: The Engine & Your Worker Fleet",
+  "Admin, Blasto Stack Installer & Flexible Hosting",
+  "Platforms, Localization & How to Join"]) {
+  assert.ok(known.has(text), "missing translation for " + text);
+}
 for (const item of JSON.parse(read("updates.json"))) {
   for (const field of ["title", "summary"]) assert.equal(en["updates." + item.pr + "." + field], item[field]);
 }
@@ -227,18 +238,22 @@ for (const [lang, own] of [["en", "/vibe/"], ["es", "/es/vibe/"]]) {
     '<meta property="og:url" content="https://blasto.dev' + own + '">']) assert.ok(head.includes(text), text);
 }
 
-// Spanish visitors get the Spanish cuts everywhere except the bilingual library.
+// Spanish visitors get the Spanish cuts of the older product films. The current
+// Blasto Inc videos stay in English, including on /es/ and /es/videos/.
 const player = name => '<video poster="/videos/' + name + '.jpg"><source src="https://videos.blasto.dev/' + name +
   '.mp4"><track srclang="en" label="English" src="/videos/' + name + '.vtt" default></video>';
 const visit = async (path, body) => (await localizedAsset(new Request("https://blasto.dev/es" + path),
   { fetch: () => new Response(body, { headers: { "Content-Type": "text/html" } }) })).text();
-for (const [path, name] of [["/", "inc-short"], ["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", "pulse"], ["/node/", "node"]]) {
+for (const [path, name] of [["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", "pulse"], ["/node/", "node"]]) {
   const english = player("blasto-" + name + "-20261222");
   const spanish = player("blasto-" + name + "-es-20261222").replace('srclang="en" label="English"', 'srclang="es" label="Español"');
   assert.equal(await visit(path, english), spanish);
   assert.equal(await visit(path, spanish), spanish);
   assert.equal(await visit("/videos/", english), english);
 }
+const current = player("blasto-inc-short-v2-20261223");
+assert.equal(await visit("/", current), current);
+assert.equal(await visit("/videos/", current), current);
 for (const other of ['<video poster="/blasto-film.jpg"><source src="/blasto.mp4"></video>',
   '<track srclang="en" label="English" src="/other.vtt">', "<p>/videos/blasto-vibe-20261222.mp4</p>"]) {
   assert.equal(await visit("/", other), other);

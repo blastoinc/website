@@ -27,7 +27,7 @@ npx --yes wrangler@4.176.0 deploy --dry-run --config wrangler.jsonc
 
 To reuse a checkout, set `BLASTO_TOOLCHAIN` to its path and optionally set `BLASTO_BIN` to the release executable. Relative overrides resolve from this repository. A binary alone cannot supply the example programs.
 
-Preview with `npx --yes wrangler@4.176.0 dev --local`. Check the video on the homepage, the seat selector and live programs on `/blasto/`, the Vibe task selector and the greeting on `/cloudflare/`. For the cart, change quantity to zero and confirm the displayed total changes to zero.
+Preview with `npx --yes wrangler@4.176.0 dev --local`. Check the four-length video player on the homepage and `/videos/`, the seat selector and live programs on `/blasto/`, the Vibe task selector and the greeting on `/cloudflare/`. For the cart, change quantity to zero and confirm the displayed total changes to zero.
 
 Pushes and pull requests run the same checks in GitHub Actions. Keep authored assets in `public/` and commit the Blasto sources for generated pages.
 

@@ -1,12 +1,12 @@
 import { install_note } from "./deployment.blasto";
-import { page_start, site_footer, card, screenshot, waitlist, video_player } from "./navigation.blasto";
+import { page_start, site_footer, card, screenshot, waitlist, film_library } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="hero film-first">
-      <figure class="film" id="film">
-        `, video_player("blasto-inc-short-20261222", "Meet Blasto Inc", "en"), `
-        <figcaption><span>Meet Blasto Inc</span><a href="#projects">Follow one business rule <span aria-hidden="true">↓</span></a></figcaption>
-      </figure>
+`, film_library("", `
+      <div class="actions">
+        <a class="button primary" href="#waitlist">Request early access</a>
+      </div>`), `
       <div>
         <div class="eyebrow"><i></i> Blasto Inc</div>
         <h1>Find the problem.<br><em>Ship the fix.</em></h1>
@@ -63,7 +63,8 @@ function content(): string {
 
 test(content().includes("/blasto/#projects") === true);
 test(content().includes("/api/v1/waitlist") === true);
-test(content().includes("https://videos.blasto.dev/blasto-inc-short-20261222.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-short-v2-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v2-20261223.mp4") === true);
 test(content().includes("/screenshots/01-vibe-web-idea-generator-en.webp") === true);
 
 function main(): void {

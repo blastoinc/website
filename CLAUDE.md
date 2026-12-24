@@ -13,7 +13,7 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 - `/blasto/` (`blasto.blasto`) · Blasto programming language, specs, benchmarks & live WASM demos
 - `/pricing/` (`pricing.blasto`) · 3-product plans, bundles, and trials
 - `/es/...` · Spanish version of every page. `i18n/site.mjs` renders it from the English asset. The path alone selects the language, and `?lang=` redirects to the matching path. Write internal links without `/es`. The Worker adds it.
-- `/blog/`, `/updates/`, `/cloudflare/`, `/contact/`, `/404.html`, and `/api/greeting`
+- `/blog/`, `/updates/`, `/videos/`, `/cloudflare/`, `/contact/`, `/404.html`, and `/api/greeting`
 
 ## Hard Rules
 - **Blasto Language:** Keep all pages written in `.blasto` importing shared chrome from `navigation.blasto` with inline `test(...)` checks.
