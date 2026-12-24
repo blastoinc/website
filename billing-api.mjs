@@ -7,7 +7,7 @@ import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 // blasto/catalog.blasto, signup.blasto, invites.blasto, webhook.blasto, stripe.blasto
 // and replies.blasto.
 const trials = new Map(), limits = new Map(), events = new Set(), licenses = new Map();
-const syncing = new Set(), redeemed = new Set(), revocations = new Set();
+const syncing = new Set(), redeemed = new Set(), revocations = new Set(), renewals = new Map();
 const encoder = new TextEncoder();
 
 function respond({ status, body }, extra) {
@@ -177,7 +177,7 @@ async function redeemCheckout(env, { subscription, code, invite_key: key, ttl, b
 }
 
 async function sync(env, delivery) {
-  const { action, license_key: key, revocation_key: marker } = delivery;
+  const { action, license_key: key, revocation_key: marker, renewal: { key: renewal, expiry } } = delivery;
   if (!delivery.sync) return action;
   const store = billingStore(env);
   if (delivery.revoke) {
@@ -187,11 +187,18 @@ async function sync(env, delivery) {
   }
   const { step, outcome, license, save, redeem, segments, body } = ask("fulfill", { delivery,
     revoked: revocations.has(marker) || Boolean(await store?.get(marker)),
+    cachedExpiry: renewals.get(renewal) ?? "",
+    storedExpiry: renewal ? String(await store?.get(renewal) ?? "") : "",
     cached: licenses.get(key) ?? "", stored: String(await store?.get(key) ?? "") });
   if (save) await store?.put(key, license);
   if (step === "done") return outcome;
   if (redeem) await redeemCheckout(env, delivery);
   const result = await admin(env, segments, body);
+  if (renewal) {
+    await store?.put(renewal, expiry);
+    renewals.set(renewal, expiry);
+    bound(renewals);
+  }
   if (step === "provision") {
     const linked = ask("linked", { result }).license;
     licenses.set(key, linked);

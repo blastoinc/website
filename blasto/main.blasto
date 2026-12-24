@@ -10,7 +10,7 @@ import { Onboarding, billing_failure } from "./replies.blasto";
 import { Account, Address, Link, Quote, access, attempt, check_form, checkout, completed, destination, email, find_session, only_customer, plans, portal, portal_form, portal_reply, quote, read_account, reserve, session_form, session_reply, signup, status_reply, summary, trial_license, trial_reply, valid_session } from "./signup.blasto";
 import { challenge, challenge_token, verification } from "./turnstile.blasto";
 import { update, update_list } from "./updates.blasto";
-import { Delivery, action, admit, blocked_by_revocation, fulfill, linked_license, read_event, receipt, signature } from "./webhook.blasto";
+import { Delivery, action, admit, blocked_by_revocation, fulfill, linked_license, read_event, receipt, signature, stale_renewal } from "./webhook.blasto";
 
 // Every Worker decision enters here as one operation name and one input. Modules hold
 // the rules. JavaScript performs the I/O that the answers ask for.
@@ -124,7 +124,7 @@ enum Hook {
     Event(kind: string, status: string, unpaid: boolean, invited: boolean),
     Delivery(signed: boolean, live: boolean, now: i64, event: Facts),
     Admit(seen: boolean, busy: boolean),
-    Fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean),
+    Fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean, cachedExpiry: string, storedExpiry: string),
     Linked(result: Facts),
     Receipt(action: string, duplicate: boolean),
 }
@@ -202,7 +202,7 @@ function answer_hook(request: Hook): string {
         Hook.Event(kind, status, unpaid, invited) => action(kind, status, unpaid, invited),
         Hook.Delivery(signed, live, now, event) => read_event(signed, live, now, event),
         Hook.Admit(seen, busy) => admit(seen, busy),
-        Hook.Fulfill(delivery, cached, stored, revoked) => fulfill(delivery, cached, stored, revoked),
+        Hook.Fulfill(delivery, cached, stored, revoked, cachedExpiry, storedExpiry) => fulfill(delivery, cached, stored, revoked, cachedExpiry, storedExpiry),
         Hook.Linked(result) => linked_license(result),
         Hook.Receipt(action, duplicate) => receipt(action, duplicate),
     };
@@ -367,6 +367,11 @@ test(included("complete") === "pulse,vibe,bots,core,command-center");
 test(blocked_by_revocation("active", true) === true);
 test(blocked_by_revocation("active", false) === false);
 test(blocked_by_revocation("revoked", true) === false);
+test(stale_renewal("2027-01-10", "", "") === false);
+test(stale_renewal("2027-01-10", "2027-12-31", "") === true);
+test(stale_renewal("2027-01-10", "2027-01-01", "2027-01-10") === true);
+test(stale_renewal("2028-01-10", "2027-12-31", "2027-01-10") === false);
+test(stale_renewal("", "2027-12-31", "") === false);
 test(action("invoice.paid", "", false, false) === "active");
 test(action("invoice.payment_succeeded", "", false, false) === "active");
 test(included("core") === "");

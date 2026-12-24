@@ -55,11 +55,13 @@ export function action(kind: string, status: string, unpaid: boolean, invited: b
 
 export interface Buyer { email: string; valid: boolean; name: string; company: string; selection: string; interval: string; }
 
+export interface Renewal { key: string; expiry: string; }
+
 // One signed event, reduced to what fulfillment needs.
 export interface Delivery {
     id: string; action: string; sync: boolean; checkout: boolean; subscription: string; lock: string; code: string;
     revocation_key: string; revoke: boolean;
-    event_key: string; license_key: string; invite_key: string; license: string; ttl: u32; expiry: string; buyer: Buyer;
+    event_key: string; license_key: string; invite_key: string; license: string; ttl: u32; renewal: Renewal; buyer: Buyer;
 }
 
 export function reference(event: Facts, path: string): string {
@@ -114,8 +116,9 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
         checkout: kind.startsWith("checkout.session."), subscription: subscription,
         lock: subscription !== "" ? subscription : id, code: text(event, meta + "/invite_code#upper"),
         revocation_key: "revoked:" + subscription, revoke: subscription !== "" && result === "revoked",
+        renewal: { key: expiry === "" ? "" : "renewed-until:" + subscription, expiry: expiry },
         event_key: "event:" + id, license_key: "subscription:" + subscription,
-        invite_key: "invite-redeemed:" + subscription, ttl: 604800, expiry: expiry,
+        invite_key: "invite-redeemed:" + subscription, ttl: 604800,
         // Renew only a known subscription link, never a license named by an invoice.
         license: expiry === "" ? scalar(event, meta + "/license_id") : "",
         buyer: {
@@ -138,18 +141,26 @@ export function blocked_by_revocation(result: string, revoked: boolean): boolean
     return revoked && result !== "revoked";
 }
 
+// iso_time emits fixed-width UTC timestamps, so string order is chronological.
+// Either the isolate or the billing store may have seen a later renewal.
+export function stale_renewal(expiry: string, cached: string, stored: string): boolean {
+    return expiry !== "" && (expiry <= cached || expiry <= stored);
+}
+
 // Decide what a delivery does with the linked license. This isolate's link wins over the
 // stored one, then the event's own. "save" asks the host to store a link it was missing.
 // "segments" is the path below the license endpoint.
-export function fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean): string {
+export function fulfill(delivery: Delivery, cached: string, stored: string, revoked: boolean, cachedExpiry: string, storedExpiry: string): string {
     const d = delivery;
-    if (blocked_by_revocation(d.action, revoked)) return '{"step":"done","outcome":"ignored"}';
+    if (blocked_by_revocation(d.action, revoked) || stale_renewal(d.renewal.expiry, cachedExpiry, storedExpiry)) {
+        return '{"step":"done","outcome":"ignored"}';
+    }
     const license = first_of(cached, stored, d.license);
     const link = [text_pair("license", license), pair("save", (license !== "" && stored === "" && d.subscription !== "").toString())].join(",");
     if (d.action !== "provision") {
         if (license === "") return problem("license_not_linked");
         let fields = [text_pair("status", d.action)];
-        if (d.expiry !== "") fields.push(text_pair("expires_at", d.expiry));
+        if (d.renewal.expiry !== "") fields.push(text_pair("expires_at", d.renewal.expiry));
         return object([text_pair("step", "status"), text_pair("outcome", d.action), link,
             pair("segments", JSON.stringify([license, "status"])), pair("body", object(fields))]);
     }
