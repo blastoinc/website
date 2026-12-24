@@ -1,6 +1,11 @@
 /.blasto/
 /target/
-/generated/
+/generated/*
+!/generated/blasto/
+!/generated/greeting/
+/generated/greeting/*
+!/generated/greeting/program.wasm
+!/generated/greeting/worker.mjs
 /.wrangler/
 /.deploy-*.json
 node_modules/

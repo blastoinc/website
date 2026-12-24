@@ -24,7 +24,7 @@ for (const lang of SUPPORTED_LANGUAGES) {
 }
 publish("i18n/cloud.mjs", "export default " + JSON.stringify(messages) + ";\n");
 
-// Build trusted pages ahead of time. Only the separate greeting runs on request.
+// Build trusted pages ahead of time. The Worker and greeting have separate WASI builds.
 for (const [file, destination] of [
   ["home.blasto", "index.html"],
   ["pulse.blasto", "pulse/index.html"],

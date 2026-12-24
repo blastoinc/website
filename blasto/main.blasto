@@ -1,0 +1,311 @@
+// Only typed request facts cross the bridge. The host owns I/O and credentials.
+interface Route { path: string; method: string; extra: boolean; }
+function route(r: Route): string {
+    const p = r.path;
+    if (p === "/api/v1/waitlist" || p === "/api/waitlist") {
+        if (r.method === "OPTIONS") return "preflight";
+        return r.method === "POST" ? "waitlist" : "waitlistMethod";
+    }
+    if (p === "/api/greeting") {
+        if (r.method !== "GET") return "greetingMethod";
+        return r.extra ? "invalidGreeting" : "greeting";
+    }
+    if (p === "/api/signup/status" || p === "/api/billing/plans") {
+        if (r.method !== "GET") return "method_not_allowed";
+        return p === "/api/signup/status" ? "status" : "plans";
+    }
+    let action = "";
+    if (p === "/api/signup/trial") action = "trial";
+    if (p === "/api/signup/checkout") action = "checkout";
+    if (p === "/api/billing/portal") action = "portal";
+    if (p === "/api/webhooks/stripe") action = "stripe";
+    if (action !== "") return r.method === "POST" ? action : "method_not_allowed";
+    if (p.startsWith("/api/billing/") || p.startsWith("/api/signup/")) return "not_found";
+    return "asset";
+}
+
+// A caller supplies a normalized primary subtag. Ignore unsupported languages.
+function language(selected: string, fallback: string): string {
+    return selected === "es" || selected === "en" ? selected : fallback;
+}
+
+interface Session { configured: boolean; id: string; }
+function validSession(s: Session): boolean {
+    if (!s.configured || !s.id.startsWith("cs_")) return false;
+    const length = s.id.length;
+    if (length < 15 || length > 203) return false;
+    for (let i = 3; i < length; i++) {
+        if (!"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_".includes(s.id.charAt(i))) return false;
+    }
+    return true;
+}
+
+interface Outcome { live: boolean; days: u32; }
+function summary(o: Outcome): string {
+    const mode = o.live ? "stripe" : "mock";
+    return `{"ok":true,"mode":"${mode}","currency":"usd","trial_days":${o.days}}`;
+}
+
+interface Page { path: string; selected: string; }
+interface Asset { lang: string; path: string; redirect: string; }
+function page(p: Page): Asset {
+    const spanish = p.path === "/es" || p.path.startsWith("/es/");
+    const lang = spanish ? "es" : "en";
+    let start: i64 = spanish ? 3 : 0;
+    const end = p.path.chars();
+    while (start + 32 <= end && p.path.slice(start, start + 32) === "/".repeat(32)) start += 32;
+    while (start < end && p.path.charAt(u32(start)) === "/") start++;
+    const path = "/" + p.path.slice(start, end);
+    const target = language(p.selected, lang);
+    const move = p.path === "/es" || target !== lang;
+    return { lang: lang, path: path, redirect: move ? (target === "es" ? "/es" : "") + path : "" };
+}
+
+interface Duration { days: u32; }
+interface Address { value: string; size: u32; }
+function email(a: Address): boolean {
+    if (a.size > 254 || a.value.includes(" ")) return false;
+    const parts = a.value.split("@");
+    if (parts.length !== 2 || parts[0] === "") return false;
+    const domain = parts[1];
+    return domain.includes(".") && !domain.startsWith(".") && !domain.endsWith(".") && !domain.includes("..");
+}
+
+interface Signup { invite: boolean; address: Address; name: u32; company: u32; }
+function signup(s: Signup): string {
+    if (!s.invite) return "INVITE_REQUIRED";
+    if (!email(s.address)) return "invalid_email";
+    if (s.name === 0 || s.name > 120) return "invalid_name";
+    if (s.company === 0 || s.company > 120) return "invalid_company";
+    return "";
+}
+
+interface Checkout { interval: string; trial: string; supported: boolean; }
+function checkout(c: Checkout): string {
+    if (c.interval !== "monthly" && c.interval !== "annual") return "invalid_interval";
+    if (c.trial !== "no" && !(c.trial === "yes" && c.supported)) return "invalid_trial";
+    return "";
+}
+
+interface Destination { value: string; origin: string; site: string; credentials: boolean; }
+function destination(d: Destination): boolean {
+    return (d.value.startsWith("/") || d.value.startsWith("https://") || d.value.startsWith("http://"))
+        && !d.credentials && (d.origin === d.site || d.origin === "https://blasto.dev");
+}
+
+interface Challenge { configured: boolean; size: u32; actions: string[]; }
+function challenge(c: Challenge): string {
+    if (!c.configured) return '{"ok":false,"status":503,"error":"TURNSTILE_UNAVAILABLE"}';
+    if (c.size === 0 || c.size > 2048) return '{"ok":false,"status":400,"error":"TURNSTILE_REQUIRED"}';
+    if (c.actions.length === 0) return '{"ok":false,"status":503,"error":"TURNSTILE_UNAVAILABLE"}';
+    return '{"ok":true}';
+}
+
+interface Verification { success: boolean; action: string; actions: string[]; host: string; hosts: string[]; }
+function verification(v: Verification): string {
+    if (v.success && v.actions.includes(v.action) &&
+        (v.host === "blasto.dev" || v.host === "www.blasto.dev" || v.hosts.includes(v.host))) return '{"ok":true}';
+    return '{"ok":false,"status":403,"error":"TURNSTILE_FAILED"}';
+}
+
+interface Cors { caller: string; allowed: string[]; }
+function cors(c: Cors): boolean {
+    return c.caller !== "" && c.caller !== "*" &&
+        (c.caller === "https://blasto.dev" || c.caller === "https://www.blasto.dev" || c.allowed.includes(c.caller));
+}
+
+interface Waitlist { name: boolean; address: Address; fields: boolean; }
+interface Admin { version: string; status: u32; success: boolean; pending: boolean; id: boolean; failure: boolean; locale: string; }
+function accept(a: Admin): boolean {
+    if (a.version !== "1") return false;
+    if (a.status === 200) return a.success && a.pending && a.id;
+    return a.status >= 400 && a.failure && (a.locale === "en" || a.locale === "es");
+}
+
+interface Event { kind: string; status: string; unpaid: boolean; invited: boolean; }
+function action(e: Event): string {
+    if (e.kind === "checkout.session.completed") return e.unpaid ? "pending" : "provision";
+    if (e.kind === "checkout.session.async_payment_succeeded") return "provision";
+    if (e.kind === "invoice.payment_failed") return "suspended";
+    if (e.kind === "customer.subscription.deleted") return "revoked";
+    const created = e.kind === "customer.subscription.created";
+    if (!created && e.kind !== "customer.subscription.updated") return "ignored";
+    if (created && e.invited) return "pending";
+    if (e.status === "incomplete" || e.status === "incomplete_expired") return "pending";
+    if (e.status === "past_due" || e.status === "unpaid" || e.status === "paused") return "suspended";
+    if (e.status === "canceled") return "revoked";
+    return created ? "provision" : "active";
+}
+
+function inviteStatus(code: string): string {
+    if (code === "INVITE_INVALID") return "404";
+    if (code === "INVITE_REVOKED" || code === "INVITE_EXPIRED" || code === "INVITE_EXHAUSTED") return "410";
+    if (code === "RATE_LIMITED") return "429";
+    return "0";
+}
+
+interface Access { origin: string; site: string; supplied: boolean; trusted: boolean; endpoint: string; }
+function access(a: Access): string {
+    if (a.supplied && a.origin !== a.site) return "invalid_origin";
+    if (a.endpoint === "portal" && a.trusted) return "[]";
+    if (a.endpoint === "checkout") return '["signup","trial"]';
+    return JSON.stringify([a.endpoint]);
+}
+
+interface Location { lang: string; same: boolean; target: string; }
+function location(l: Location): string {
+    if (l.lang === "es" && l.same) return "/es" + l.target;
+    return "";
+}
+
+function waitFailure(error: string): string {
+    if (error === "METHOD_NOT_ALLOWED") return '{"status":405,"key":"method"}';
+    if (error === "INVALID_INPUT") return '{"status":400,"key":"invalid"}';
+    if (error === "TURNSTILE_UNAVAILABLE") return '{"status":503,"key":"unavailable"}';
+    if (error === "TURNSTILE_REQUIRED") return '{"status":400,"key":"challenge"}';
+    if (error === "TURNSTILE_FAILED") return '{"status":403,"key":"challenge"}';
+    return '{"status":502,"key":"error"}';
+}
+
+function dispatch(op: string, input: string): string {
+    if (op === "policy") return '{"default_trial_days":14,"annual_discount_pct":20,"payment_offline_grace_days":7,"cancel_at_period_end":true,"new_annual_refund_days":14}';
+    if (op === "summary") {
+        const o: Outcome = JSON.parse(input);
+        return summary(o);
+    }
+    if (op === "session") {
+        const s: Session = JSON.parse(input);
+        return JSON.stringify(validSession(s));
+    }
+    if (op === "locale") return language(input, "");
+    if (op === "contentType") {
+        const media = input.split(";");
+        return JSON.stringify(media[0].trim().toLowerCase() === "application/json");
+    }
+    if (op === "waitFailure") return waitFailure(input);
+    if (op === "location") {
+        const l: Location = JSON.parse(input);
+        return location(l);
+    }
+    if (op === "access") {
+        const a: Access = JSON.parse(input);
+        return access(a);
+    }
+    if (op === "headers") return '{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}';
+    if (op === "corsHeaders") return '{"Vary":"Origin","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type"}';
+    if (op === "html") return '{"cache":"private, no-store","remove":["Content-Length","Content-Encoding","ETag","Last-Modified"]}';
+    if (op === "billing") return '{"api_version":"2026-12-01"}';
+    if (op === "billingError") return '{"ok":false,"error":{"code":' + JSON.stringify(input) + '}}';
+    if (op === "waitError") return '{"ok":false,"api_version":"1","error":' + JSON.stringify(input) + '}';
+    if (op === "inviteStatus") return inviteStatus(input);
+    if (op === "days") {
+        const duration: Duration = JSON.parse(input);
+        return JSON.stringify(duration.days >= 1 && duration.days <= 60);
+    }
+    if (op === "email") {
+        const a: Address = JSON.parse(input);
+        return JSON.stringify(email(a));
+    }
+    if (op === "signup") {
+        const s: Signup = JSON.parse(input);
+        return signup(s);
+    }
+    if (op === "checkout") {
+        const c: Checkout = JSON.parse(input);
+        return checkout(c);
+    }
+    if (op === "destination") {
+        const d: Destination = JSON.parse(input);
+        return JSON.stringify(destination(d));
+    }
+    if (op === "challenge") {
+        const c: Challenge = JSON.parse(input);
+        return challenge(c);
+    }
+    if (op === "verification") {
+        const v: Verification = JSON.parse(input);
+        return verification(v);
+    }
+    if (op === "cors") {
+        const c: Cors = JSON.parse(input);
+        return JSON.stringify(cors(c));
+    }
+    if (op === "waitlist") {
+        const w: Waitlist = JSON.parse(input);
+        return JSON.stringify(w.fields && w.name && email(w.address));
+    }
+    if (op === "admin") {
+        const a: Admin = JSON.parse(input);
+        return JSON.stringify(accept(a));
+    }
+    if (op === "event") {
+        const e: Event = JSON.parse(input);
+        return action(e);
+    }
+    if (op === "route") {
+        const r: Route = JSON.parse(input);
+        return route(r);
+    }
+    if (op === "page") {
+        const p: Page = JSON.parse(input);
+        return JSON.stringify(page(p));
+    }
+    return "";
+}
+
+test(dispatch("route", '{"path":"/api/signup/trial","method":"POST","extra":false}') === "trial");
+
+test(dispatch("route", '{"path":"/api/greeting","method":"GET","extra":true}') === "invalidGreeting");
+test(dispatch("route", '{"path":"/api/greeting","method":"HEAD","extra":false}') === "greetingMethod");
+test(dispatch("route", '{"path":"/es/api/greeting","method":"GET","extra":false}') === "asset");
+test(dispatch("route", '{"path":"/api/waitlist","method":"OPTIONS","extra":false}') === "preflight");
+test(dispatch("route", '{"path":"/api/v1/waitlist","method":"POST","extra":false}') === "waitlist");
+test(dispatch("route", '{"path":"/api/billing/plans","method":"POST","extra":false}') === "method_not_allowed");
+test(dispatch("route", '{"path":"/api/signup/unknown","method":"GET","extra":false}') === "not_found");
+test(dispatch("route", '{"path":"/api/webhooks/stripe","method":"POST","extra":false}') === "stripe");
+test(dispatch("location", '{"lang":"es","same":false,"target":"/"}') === "");
+test(dispatch("location", '{"lang":"es","same":true,"target":"/blog/?q=a"}') === "/es/blog/?q=a");
+test(dispatch("access", '{"origin":"x","site":"y","supplied":true,"trusted":true,"endpoint":"portal"}') === "invalid_origin");
+test(dispatch("access", '{"origin":"x","site":"x","supplied":true,"trusted":true,"endpoint":"portal"}') === "[]");
+test(dispatch("access", '{"origin":"","site":"x","supplied":false,"trusted":true,"endpoint":"checkout"}') === '["signup","trial"]');
+test(dispatch("signup", '{"invite":false,"address":{"value":"","size":0},"name":0,"company":0}') === "INVITE_REQUIRED");
+test(dispatch("signup", '{"invite":true,"address":{"value":"a@x.y","size":5},"name":121,"company":1}') === "invalid_name");
+test(dispatch("waitlist", '{"name":true,"fields":true,"address":{"value":"a@x.y","size":254}}') === "true");
+test(dispatch("email", '{"value":"a@x.y","size":255}') === "false");
+test(dispatch("email", '{"value":"a@x..y","size":6}') === "false");
+test(dispatch("email", '{"value":"a@@x.y","size":6}') === "false");
+test(dispatch("email", '{"value":"a@x.","size":4}') === "false");
+test(dispatch("days", '{"days":60}') === "true");
+test(dispatch("days", '{"days":61}') === "false");
+test(dispatch("checkout", '{"interval":"annual","trial":"yes","supported":false}') === "invalid_trial");
+test(dispatch("checkout", '{"interval":"daily","trial":"no","supported":true}') === "invalid_interval");
+test(dispatch("destination", '{"value":"//other","origin":"other","site":"site","credentials":false}') === "false");
+test(dispatch("cors", '{"caller":"*","allowed":["*"]}') === "false");
+test(dispatch("cors", '{"caller":"https://blasto.dev","allowed":[]}') === "true");
+test(dispatch("challenge", '{"configured":true,"size":2048,"actions":["trial"]}') === '{"ok":true}');
+test(dispatch("challenge", '{"configured":true,"size":2049,"actions":["trial"]}') === '{"ok":false,"status":400,"error":"TURNSTILE_REQUIRED"}');
+test(dispatch("verification", '{"success":true,"action":"trial","actions":["portal"],"host":"blasto.dev","hosts":[]}') === '{"ok":false,"status":403,"error":"TURNSTILE_FAILED"}');
+test(dispatch("event", '{"kind":"customer.subscription.created","status":"active","invited":true,"unpaid":false}') === "pending");
+test(dispatch("event", '{"kind":"customer.subscription.updated","status":"paused","invited":false,"unpaid":false}') === "suspended");
+test(dispatch("event", '{"kind":"checkout.session.completed","status":"","invited":false,"unpaid":true}') === "pending");
+test(inviteStatus("INVITE_REVOKED") === "410");
+test(inviteStatus("UNKNOWN") === "0");
+test(dispatch("session", '{"configured":true,"id":"cs_abcde1234567"}') === "true");
+test(dispatch("session", '{"configured":true,"id":"cs_abcde123456?"}') === "false");
+test(dispatch("contentType", "Application/JSON; charset=utf-8") === "true");
+test(dispatch("contentType", "application/jsonp") === "false");
+test(dispatch("summary", '{"live":false,"days":14}') === '{"ok":true,"mode":"mock","currency":"usd","trial_days":14}');
+test(dispatch("billingError", "invalid_email") === '{"ok":false,"error":{"code":"invalid_email"}}');
+
+function redirectFor(path: string, selected: string): string {
+    const request: Page = { path: path, selected: selected };
+    return page(request).redirect;
+}
+test(redirectFor("/es", "") === "/es/");
+test(redirectFor("/es///blog/", "en") === "/blog/");
+test(redirectFor("//example.org/", "es") === "/es/example.org/");
+test(redirectFor("/estimate/", "") === "");
+
+function main(op: string, input: string): void {
+    console.log(dispatch(op, input));
+}

@@ -202,3 +202,29 @@ console.log("Checked all 24 Blasto greetings, the public endpoint, static file f
     globalThis.fetch = original;
   }
 }
+
+// Exercise billing through the public dispatcher as well as its direct adapter.
+for (const [path, method, status, code] of [
+  ["/api/billing/plans", "GET", 200],
+  ["/api/billing/plans", "POST", 405, "method_not_allowed"],
+  ["/api/signup/status", "GET", 400, "invalid_session"],
+  ["/api/signup/unknown", "GET", 404, "not_found"],
+  ["/api/webhooks/stripe", "POST", 400, "invalid_signature"],
+]) {
+  const response = await edge.fetch(new Request(new URL(path, url), { method }), {});
+  assert.equal(response.status, status, path);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  const body = await response.json();
+  assert.equal(body.api_version, "2026-12-01");
+  assert.equal(body.error?.code, code);
+}
+
+for (const origin of ["*", "https://partner.test", "https://partner.test.invalid"]) {
+  const response = await edge.fetch(new Request(new URL("/api/waitlist?lang=es", url), {
+    method: "POST", headers: { Origin: origin, "Content-Type": "application/jsonp" },
+  }), { ALLOWED_ORIGINS: "*, https://partner.test" });
+  assert.equal(response.status, 400);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin === "https://partner.test" ? origin : null);
+  assert.equal((await response.json()).locale, "es");
+}

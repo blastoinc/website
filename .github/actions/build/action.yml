@@ -1,12 +1,12 @@
 name: Build and check blasto.dev
-description: Compile the public toolchain and validate the private site
+description: Verify the compiled Worker and build the private site
 runs:
   using: composite
   steps:
     - uses: actions/checkout@v4
       with:
         repository: blastoinc/blasto
-        ref: main
+        ref: d8a2137686c0390c8759579bb8550ff1898ffc59 # Examples for the advertised 0.6.0 release
         path: .blasto
         persist-credentials: false
     - uses: actions/setup-node@v4
@@ -15,13 +15,15 @@ runs:
     - uses: dtolnay/rust-toolchain@1.88.0
       with:
         targets: wasm32-wasip1
-    - uses: Swatinem/rust-cache@v2
-      with:
-        workspaces: .blasto
     - shell: bash
       run: |
+        # Use the published site compiler. The Worker runs from the committed Wasm.
+        curl --fail --location --retry 3 https://github.com/blastoinc/blasto/releases/download/v0.6.0/blasto-0.6.0-linux-x64.tar.gz -o "$RUNNER_TEMP/blasto.tgz"
+        echo "2d18e5c188ef8fb2635f4e3dec89493f9e2e1b07e0fe73f533fb2be72d7ff8b2  $RUNNER_TEMP/blasto.tgz" | sha256sum -c
+        mkdir -p .blasto/target/release
+        tar -xzf "$RUNNER_TEMP/blasto.tgz" -C .blasto/target/release blasto
         npm ci --ignore-scripts --prefix hyperdrive
-        cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto
+        node scripts/build-blasto.mjs --check
         git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check
         node build-edge.mjs
         node test-edge.mjs
