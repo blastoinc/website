@@ -13,6 +13,8 @@ function content(): string {
       <section class="product"><h2>See who did what</h2><p>Bots post attributed activity in Vibe and mark individual items. Switch on the optional system-wide bot view to see work across spaces.</p></section>
       <section class="product"><h2>Take the controls</h2><p>Watch a live browser as a bot tests a booking. Take over to choose a departure, then hand the task back.</p></section>
       <section class="product"><h2>Stay in the conversation</h2><p>Use voice mode to talk through a task. Email notifications let you know when a decision needs your attention.</p></section>
+      <section class="product"><h2>Share the files that matter</h2><p>Attach multiple files in chats and shared spaces, including documents, spreadsheets, PDFs and archives.</p></section>
+      <section class="product"><h2>Schedule a task</h2><p>Create scheduled tasks from a chat or in the Schedules view.</p></section>
     </div>
     <p class="mobile-note">Join a voice conversation on the go with the Blasto Bots app for iOS and Android.</p>
     `, card("/core/", "Next step", "Core", "See how Blasto Core works with the AI models you choose."), `
@@ -20,6 +22,8 @@ function content(): string {
 }
 
 test(content().includes("See who did what") === true);
+test(content().includes("Attach multiple files") === true);
+test(content().includes("Schedules view") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-bots-v3-20261223.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-bots-v3-20261223.vtt") === true);
 test(content().includes(`preload="metadata"`) === true);
