@@ -367,3 +367,14 @@ test("public billing posts require a valid Turnstile token", async t => {
   await call("signup/trial", { ...body, email: "ok-turnstile@example.org" }, {}, 201);
   assert.equal(calls.some(call => String(call.url).includes("/turnstile/")), false);
 });
+
+test("Blasto bridge rejects unknown operations instead of returning an empty success", async () => {
+  const { invoke } = await import("./blasto/blasto-runtime.mjs");
+  assert.throws(() => invoke("unknown"), /Unknown Blasto operation: unknown/);
+  assert.throws(() => invoke("Signup", "{}"), /Unknown Blasto operation/);
+  assert.equal(invoke("signup", JSON.stringify({ invite: true, address: { value: "a@x.y", size: 5 }, name: 4, company: 4 })), "ok");
+  assert.equal(invoke("checkout", JSON.stringify({ interval: "monthly", trial: "no", supported: false })), "ok");
+  assert.equal(invoke("signup", JSON.stringify({ invite: false, address: { value: "", size: 0 }, name: 0, company: 0 })), "INVITE_REQUIRED");
+  assert.equal(invoke("location", JSON.stringify({ lang: "en", same: false, target: "/" })), "");
+  assert.equal(invoke("signup", JSON.stringify({ invite: true, address: { value: "a@x.y", size: 5 }, name: 4, company: 4 })), "ok");
+});

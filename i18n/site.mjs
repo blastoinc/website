@@ -1,7 +1,7 @@
+import { decide, invoke } from "../blasto/blasto-runtime.mjs";
 import en from "./locales/en.json" with { type: "json" };
 import es from "./locales/es.json" with { type: "json" };
 import { formatPublicationTimes } from "./datetime.mjs";
-import { normalizeLanguage } from "./languages.mjs";
 import { injectTurnstileSiteKey } from "../turnstile.mjs";
 
 const escape = text => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -83,13 +83,12 @@ export function localizedPage(html, path, lang, search = "") {
 // asset at the same path without the prefix.
 export async function localizedAsset(request, assets, env = {}) {
   const url = new URL(request.url);
-  const lang = /^\/es(?:\/|$)/.test(url.pathname) ? "es" : "en";
-  // Collapse leading slashes so a switcher link can never name another host.
-  const path = (lang === "es" ? url.pathname.slice(3) : url.pathname).replace(/^\/*/, "/");
-  const selected = normalizeLanguage(url.searchParams.get("lang"));
-  if (url.pathname === "/es" || (selected && selected !== lang)) {
+  const { lang, path, redirect } = decide("page", {
+    path: url.pathname, selected: url.searchParams.get("lang")?.trim().toLowerCase().split("-")[0] || "",
+  });
+  if (redirect) {
     url.searchParams.delete("lang");
-    url.pathname = ((selected ?? lang) === "es" ? "/es" : "") + path;
+    url.pathname = redirect;
     return Response.redirect(url.href, 302);
   }
 
@@ -102,8 +101,11 @@ export async function localizedAsset(request, assets, env = {}) {
   // Asset redirects, such as adding a trailing slash, must stay in Spanish.
   if (lang === "es" && headers.has("Location")) {
     const target = new URL(headers.get("Location"), url);
-    if (target.origin === url.origin) {
-      headers.set("Location", "/es" + target.pathname + target.search + target.hash);
+    const location = invoke("location", JSON.stringify({
+      lang, same: target.origin === url.origin, target: target.pathname + target.search + target.hash,
+    }));
+    if (location) {
+      headers.set("Location", location);
       return new Response(response.body, { status: response.status, headers });
     }
   }
@@ -111,8 +113,9 @@ export async function localizedAsset(request, assets, env = {}) {
       ![200, 404].includes(response.status)) return response;
 
   headers.set("Content-Language", lang);
-  headers.set("Cache-Control", "private, no-store");
-  for (const key of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified"]) headers.delete(key);
+  const policy = JSON.parse(invoke("html"));
+  headers.set("Cache-Control", policy.cache);
+  for (const key of policy.remove) headers.delete(key);
   url.searchParams.delete("lang");
   const body = response.body && injectTurnstileSiteKey(localizedPage(await response.text(), path, lang, url.search), env.TURNSTILE_SITE_KEY);
   return new Response(body, { status: response.status, headers });

@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "imports": {
+    "#program": {
+      "workerd": "./blasto-program.mjs",
+      "node": "./blasto-node.mjs",
+      "default": "./blasto-program.mjs"
+    }
+  }
+}

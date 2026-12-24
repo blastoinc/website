@@ -1,8 +1,9 @@
+import { decide } from "./blasto/blasto-runtime.mjs";
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-const TOKEN_MAX = 2048;
+
 
 function hosts(env) {
-  const allowed = new Set(["blasto.dev", "www.blasto.dev"]);
+  const allowed = new Set();
   if (env.BLASTO_SITE_URL) {
     try { allowed.add(new URL(env.BLASTO_SITE_URL).hostname); } catch { /* Ignore a malformed site URL. */ }
   }
@@ -33,12 +34,10 @@ export function injectTurnstileSiteKey(html, siteKey) {
 export async function verifyTurnstile(token, env, ip, expectedAction) {
   const siteKey = env.TURNSTILE_SITE_KEY?.trim();
   const secret = env.TURNSTILE_SECRET_KEY?.trim();
-  if (!siteKey || !secret) return { ok: false, status: 503, error: "TURNSTILE_UNAVAILABLE" };
-  if (typeof token !== "string" || !token || token.length > TOKEN_MAX) {
-    return { ok: false, status: 400, error: "TURNSTILE_REQUIRED" };
-  }
-  const expected = actions(expectedAction);
-  if (!expected.size) return { ok: false, status: 503, error: "TURNSTILE_UNAVAILABLE" };
+  const expected = [...actions(expectedAction)].filter(value => typeof value === "string");
+  const check = decide("challenge", { configured: Boolean(siteKey && secret),
+    size: typeof token === "string" ? token.length : 0, actions: expected });
+  if (!check.ok) return check;
 
   let result;
   try {
@@ -53,10 +52,11 @@ export async function verifyTurnstile(token, env, ip, expectedAction) {
     if (!response.ok) throw new Error("siteverify " + response.status);
     result = await response.json();
   } catch {
-    return { ok: false, status: 403, error: "TURNSTILE_FAILED" };
+    result = null;
   }
-  if (result?.success !== true || !expected.has(result.action) || !hosts(env).has(String(result.hostname || "").toLowerCase())) {
-    return { ok: false, status: 403, error: "TURNSTILE_FAILED" };
-  }
-  return { ok: true };
+  return decide("verification", {
+    success: result?.success === true, actions: expected,
+    action: typeof result?.action === "string" ? result.action : "",
+    hosts: [...hosts(env)], host: String(result?.hostname || "").toLowerCase(),
+  });
 }

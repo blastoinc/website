@@ -10,9 +10,14 @@ This guide is for people who build and deploy blasto.dev. Customers installing B
 - Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for production deploys via `deploy.mjs`
 
 ## Local Build & Verification
+
+The Worker ships precompiled. See [Worker development](../README.md#worker-development) to test or rebuild its policy with Blasto 0.7.0. The following steps use the site’s 0.6.0 examples.
+
 1. Clone `blastoinc/blasto` (the public Blasto compiler repository):
    ```sh
-   git clone --depth 1 --branch main https://github.com/blastoinc/blasto.git .blasto
+   git init .blasto
+   git -C .blasto fetch --depth 1 https://github.com/blastoinc/blasto.git d8a2137686c0390c8759579bb8550ff1898ffc59
+   git -C .blasto checkout --detach FETCH_HEAD
    rustup toolchain install 1.88.0 --target wasm32-wasip1
    export RUSTUP_TOOLCHAIN=1.88.0
    cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto

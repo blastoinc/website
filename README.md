@@ -4,12 +4,40 @@ This private repository builds [blasto.dev](https://blasto.dev/). Blasto program
 
 See the [route and architecture guide](ARCHITECTURE.md), [deployment guide](DEPLOYMENT.md) and [example specifications](spec/README.md).
 
+## Worker development
+
+The Worker policy lives in `blasto/main.blasto`. The root `.blasto` files still build the site and the independent UTC greeting. The repository includes the compiled Worker and greeting so you can check the Worker or run Wrangler without a compiler.
+
+```sh
+node scripts/build-blasto.mjs --check
+node test-i18n.mjs
+node test-signup.mjs
+node test-turnstile.mjs
+npx --yes wrangler@4.176.0 deploy --dry-run --config wrangler.jsonc
+npx --yes wrangler@4.176.0 dev --local
+```
+
+Try `/api/billing/plans` or `/api/greeting` on the local server. Build the site below for HTML and browser demos. Hyperdrive also needs `npm ci --ignore-scripts --prefix hyperdrive`.
+
+To change Worker policy, use Blasto 0.7.0 with the Rust WASI target installed. The script uses `BLASTO_BIN` when set, otherwise `blasto` on PATH.
+
+```sh
+rustup target add wasm32-wasip1
+node scripts/build-blasto.mjs --test-only
+node scripts/build-blasto.mjs
+node scripts/build-blasto.mjs --check
+```
+
+The test command runs `blasto test blasto/main.blasto` both natively and with `--target wasm32-wasip1`. The build uses `--target wasm32-wasip1 --release`. Commit the source together with `generated/blasto/program.wasm` and `generated/blasto/SHA256SUMS`. CI checks the recorded hashes and exercises the committed binary. The separate page and demo build uses the published 0.6.0 CLI and matching examples. Rust 1.88.0 is still required for those builds.
+
 ## Local build
 
 Use Node 24, Git and Rust 1.88.0 with rustup. Run these commands from the site root. The public checkout supplies the CLI, example programs and WASI test harness.
 
 ```sh
-git clone --depth 1 --branch main https://github.com/blastoinc/blasto.git .blasto
+git init .blasto
+git -C .blasto fetch --depth 1 https://github.com/blastoinc/blasto.git d8a2137686c0390c8759579bb8550ff1898ffc59
+git -C .blasto checkout --detach FETCH_HEAD
 rustup toolchain install 1.88.0 --target wasm32-wasip1
 export RUSTUP_TOOLCHAIN=1.88.0
 cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto

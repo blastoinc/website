@@ -11,7 +11,7 @@ The manual **Publish blasto.dev** workflow runs the same build and Wrangler 4.17
 
 The Worker is `blasto-dev`. The custom domain is the apex only. Worker previews and workers.dev are disabled. The script checks for conflicting routes, DNS records and domain bindings before uploading. Wrangler uploads the assets and Worker without changing routes. The Cloudflare API then binds the domain if necessary.
 
-If the initial upload succeeds but binding fails, inspect the existing Worker and DNS ownership before retrying. For a regression, revert the site change on main and run the workflow again. Record the public compiler revision from the checkout log when comparing builds because the toolchain tracks main.
+If the initial upload succeeds but binding fails, inspect the existing Worker and DNS ownership before retrying. For a regression, revert the site change on main and run the workflow again. When comparing builds, check the site compiler and examples pinned in `.github/actions/build/action.yml` and the Worker checksums in `generated/blasto/SHA256SUMS`.
 
 ## Product deployment options
 
