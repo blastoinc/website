@@ -283,8 +283,8 @@ for (const [lang, own] of [["en", "/vibe/"], ["es", "/es/vibe/"]]) {
 
 // Spanish visitors get the Spanish cuts of the older product films. The current
 // Blasto Inc videos stay in English, including on /es/ and /es/videos/.
-const player = name => '<video poster="/videos/' + name + '.jpg"><source src="https://videos.blasto.dev/' + name +
-  '.mp4"><track srclang="en" label="English" src="/videos/' + name + '.vtt" default></video>';
+const player = (name, query = "") => '<video poster="/videos/' + name + '.jpg"><source src="https://videos.blasto.dev/' + name +
+  '.mp4' + query + '"><track srclang="en" label="English" src="/videos/' + name + '.vtt" default></video>';
 const visit = async (path, body) => (await localizedAsset(new Request("https://blasto.dev/es" + path),
   { fetch: () => new Response(body, { headers: { "Content-Type": "text/html" } }) })).text();
 for (const [path, name] of [["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", "pulse"], ["/node/", "node"]]) {
@@ -294,7 +294,7 @@ for (const [path, name] of [["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", 
   assert.equal(await visit(path, spanish), spanish);
   assert.equal(await visit("/videos/", english), english);
 }
-const current = player("blasto-inc-short-v2-20261223");
+const current = player("blasto-inc-short-v2-20261223", "?v=2");
 assert.equal(await visit("/", current), current);
 assert.equal(await visit("/videos/", current), current);
 const product = '<video controls playsinline preload="metadata" crossorigin="anonymous" poster="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.jpg"><source src="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.mp4" type="video/mp4"><track kind="captions" src="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.vtt" srclang="en" label="English" default></video>';

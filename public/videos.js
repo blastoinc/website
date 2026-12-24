@@ -34,7 +34,15 @@ if (library) {
     library.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
 
-  function select(tab, playAfter) {
+  function play(start = 0) {
+    // Before metadata arrives, currentTime sets the default playback start.
+    player.currentTime = start;
+    player.play().catch(() => {});
+  }
+
+  function select(tab, playAfter, userGesture = false) {
+    if (tab === selected) return;
+    const wasPlaying = !player.paused && !player.ended;
     selected = tab;
     for (const item of tabs) {
       const on = item === tab;
@@ -47,26 +55,21 @@ if (library) {
     const panel = library.querySelector("#film-panel");
     if (panel) panel.setAttribute("aria-labelledby", tab.id);
     source.src = tab.dataset.src;
+    const track = player.querySelector("track");
     const next = document.createElement("track");
     next.kind = "captions";
-    next.srclang = "en";
-    next.label = "English";
+    next.srclang = track.srclang;
+    next.label = track.label;
     next.src = tab.dataset.captions;
     next.default = true;
-    player.querySelector("track").replaceWith(next);
-    const start = () => {
-      if (typeof playAfter === "number") {
-        player.currentTime = playAfter;
-        player.play();
-      }
-    };
-    player.addEventListener("loadedmetadata", start, { once: true });
+    track.replaceWith(next);
     player.load();
+    if (userGesture || wasPlaying || typeof playAfter === "number") play(playAfter);
     showChapters(tab);
   }
 
   function choose(tab, playAfter) {
-    select(tab, playAfter);
+    select(tab, playAfter, true);
     writeHash(tab.dataset.video);
   }
 
@@ -111,10 +114,7 @@ if (library) {
       const start = Number(button.dataset.start);
       const deep = tabs.find(tab => tab.dataset.video === "extra-long");
       if (selected !== deep) choose(deep, start);
-      else {
-        player.currentTime = start;
-        player.play();
-      }
+      else play(start);
     });
   }
 
