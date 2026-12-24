@@ -1,34 +1,20 @@
-export const SUPPORTED_LANGUAGES = ["en", "es"];
-export const DEFAULT_LANGUAGE = "en";
-export const INTL_LOCALES = { en: "en-US", es: "es-ES" };
-export const atTimeWord = { en: "at", es: "a las" };
+import { decide, invoke } from "../blasto/blasto-runtime.mjs";
+import { DEFAULT_LANGUAGE, INTL_LOCALES } from "./browser-languages.mjs";
+export { atTimeWord, DEFAULT_LANGUAGE, INTL_LOCALES, SUPPORTED_LANGUAGES } from "./browser-languages.mjs";
 
+// blasto/language.blasto holds the rules. An empty answer means unsupported.
 export function normalizeLanguage(tag) {
-  const primary = typeof tag === "string" && tag.trim().toLowerCase().split("-")[0];
-  return SUPPORTED_LANGUAGES.includes(primary) ? primary : null;
+  return typeof tag === "string" && invoke("language", JSON.stringify({ tag })) || null;
 }
 
 export const localeFor = lang => INTL_LOCALES[normalizeLanguage(lang) ?? DEFAULT_LANGUAGE];
 
 export function languageFromAcceptLanguage(header) {
-  let best = null, weight = 0;
-  for (const entry of (header ?? "").split(",")) {
-    const [tag, ...params] = entry.split(";");
-    const lang = normalizeLanguage(tag);
-    const quality = params.find(param => /^\s*q\s*=/i.test(param));
-    const q = quality === undefined ? 1 : Number(quality.split("=")[1]);
-    if (lang && q > weight && q <= 1) {
-      best = lang;
-      weight = q;
-    }
-  }
-  return best;
+  return invoke("acceptLanguage", JSON.stringify({ header: header ?? "" })) || null;
 }
 
 export function requestLanguage(request) {
-  const selected = normalizeLanguage(new URL(request.url).searchParams.get("lang"));
-  const cookie = request.headers.get("cookie")?.match(/(?:^|;\s*)lang=([^;]+)/)?.[1];
-  const lang = selected ?? normalizeLanguage(cookie)
-    ?? languageFromAcceptLanguage(request.headers.get("accept-language")) ?? DEFAULT_LANGUAGE;
-  return { lang, selected };
+  const { lang, selected } = decide("negotiate", { query: new URL(request.url).searchParams.get("lang") ?? "",
+    cookie: request.headers.get("cookie") ?? "", accept: request.headers.get("accept-language") ?? "" });
+  return { lang, selected: selected || null };
 }

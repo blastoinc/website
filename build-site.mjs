@@ -15,8 +15,8 @@ function publish(file, text) {
   writeFileSync(path, text);
 }
 // Share the same Intl helpers and only the live demo messages with the browser.
-for (const file of ["languages.mjs", "datetime.mjs"]) {
-  publish("i18n/" + file, readFileSync(join(root, "i18n", file)));
+for (const [file, source] of [["languages.mjs", "browser-languages.mjs"], ["datetime.mjs", "datetime.mjs"]]) {
+  publish("i18n/" + file, readFileSync(join(root, "i18n", source)));
 }
 const messages = {};
 const playground = {};

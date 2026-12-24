@@ -1,0 +1,77 @@
+import { tidy } from "./text.blasto";
+
+// A caller supplies a normalized primary subtag. Ignore unsupported languages.
+export function language(selected: string, fallback: string): string {
+    return selected === "es" || selected === "en" ? selected : fallback;
+}
+
+// Read the primary subtag of a language tag, or "" when it is unsupported.
+export function primary_language(tag: string): string {
+    const value = tidy(tag).toLowerCase();
+    if (value === "es" || value.startsWith("es-")) return "es";
+    return value === "en" || value.startsWith("en-") ? "en" : "";
+}
+
+// The weight in "q=0.9". Text that is not a number never wins.
+export function quality(parameter: string): float {
+    const parts = parameter.split("=");
+    const value = tidy(parts[1] ?? "");
+    return float(value.startsWith(".") ? "0" + value : value) ?? 0.0;
+}
+
+export function accepted_language(header: string): string {
+    let best = "";
+    let weight = 0.0;
+    // A real browser sends a few entries. Ignore an oversized header.
+    if (header.length > 1000) return best;
+    const entries = header.split(",");
+    for (const entry of entries) {
+        const parts = entry.split(";");
+        let q = 1.0;
+        for (let i = 1; i < parts.length; i++) {
+            const name = parts[i].split("=");
+            if (name.length > 1 && tidy(name[0]).toLowerCase() === "q") {
+                q = quality(parts[i]);
+                break;
+            }
+        }
+        const lang = primary_language(parts[0]);
+        if (lang !== "" && q > weight && q <= 1.0) {
+            best = lang;
+            weight = q;
+        }
+    }
+    return best;
+}
+
+export function cookie_language(header: string): string {
+    let rest = ";" + header;
+    while (rest !== "") {
+        if (const at = rest.indexOf("lang=")) {
+            const before = tidy(rest.slice(0, i64(at)));
+            rest = rest.slice(i64(at) + 5, rest.chars());
+            if (before.endsWith(";")) {
+                if (const end = rest.indexOf(";")) {
+                    // Skip an empty value. A later cookie may hold the choice.
+                    if (end > 0) return rest.slice(0, i64(end));
+                } else {
+                    return rest;
+                }
+            }
+        } else {
+            return "";
+        }
+    }
+    return "";
+}
+
+export interface Choice { lang: string; selected: string; }
+
+// An explicit query wins, then a saved cookie, then the browser preference.
+export function negotiate(query: string, cookie: string, accept: string): Choice {
+    const selected = primary_language(query);
+    if (selected !== "") return { lang: selected, selected: selected };
+    const saved = primary_language(cookie_language(cookie));
+    if (saved !== "") return { lang: saved, selected: "" };
+    return { lang: language(accepted_language(accept), "en"), selected: "" };
+}

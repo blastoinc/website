@@ -1,0 +1,63 @@
+import { parse_whole } from "./facts.blasto";
+import { digits } from "./text.blasto";
+
+export function two(value: i64): string {
+    return value.toString().padStart(2, "0");
+}
+
+// Write UTC milliseconds since 1970 as 2026-12-20T21:10:17.000Z.
+export function iso_time(ms: i64): string {
+    const seconds = ms / 1000;
+    const time = seconds % 86400;
+    const shifted = seconds / 86400 + 719468;
+    const era = shifted / 146097;
+    const day_of_era = shifted % 146097;
+    const year_of_era = (day_of_era - day_of_era / 1460 + day_of_era / 36524 - day_of_era / 146096) / 365;
+    const day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    const part = (5 * day_of_year + 2) / 153;
+    const day = day_of_year - (153 * part + 2) / 5 + 1;
+    const month = part < 10 ? part + 3 : part - 9;
+    const year = year_of_era + era * 400 + (month <= 2 ? 1 : 0);
+    const date = year.toString().padStart(4, "0") + "-" + two(month) + "-" + two(day);
+    const clock = two(time / 3600) + ":" + two(time % 3600 / 60) + ":" + two(time % 60);
+    return date + "T" + clock + "." + (ms % 1000).toString().padStart(3, "0") + "Z";
+}
+
+export function number_at(value: string, start: i64, end: i64): i64 {
+    return parse_whole(value.slice(start, end), -1);
+}
+
+// A real calendar day written as YYYY-MM-DD.
+export function valid_day(value: string): boolean {
+    if (value.length !== 10 || value.slice(4, 5) !== "-" || value.slice(7, 8) !== "-") return false;
+    if (!digits(value.slice(0, 4) + value.slice(5, 7) + value.slice(8, 10))) return false;
+    const year = number_at(value, 0, 4);
+    const month = number_at(value, 5, 7);
+    const day = number_at(value, 8, 10);
+    if (month < 1 || month > 12 || day < 1) return false;
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    if (month === 2) return day <= (leap ? 29 : 28);
+    return day <= (month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31);
+}
+
+// A real UTC second written as YYYY-MM-DDTHH:mm:ssZ.
+export function valid_stamp(value: string): boolean {
+    if (value.length !== 20 || value.slice(10, 11) !== "T" || !value.endsWith("Z")) return false;
+    if (value.slice(13, 14) !== ":" || value.slice(16, 17) !== ":" || !valid_day(value.slice(0, 10))) return false;
+    if (!digits(value.slice(11, 13) + value.slice(14, 16) + value.slice(17, 19))) return false;
+    return number_at(value, 11, 13) < 24 && number_at(value, 14, 16) < 60 && number_at(value, 17, 19) < 60;
+}
+
+// The RFC 822 date that feed readers expect, from a valid stamp after year 0.
+export function feed_date(stamp: string): string {
+    const month = number_at(stamp, 5, 7);
+    const day = number_at(stamp, 8, 10);
+    const year = number_at(stamp, 0, 4) - (month <= 2 ? 1 : 0);
+    const shifted = (153 * (month > 2 ? month - 3 : month + 9) + 2) / 5 + day - 1;
+    const days = 365 * year + year / 4 - year / 100 + year / 400 + shifted;
+    // Day 0 of this count is a Wednesday.
+    const weekday = days % 7 * 3;
+    const name = "WedThuFriSatSunMonTue".slice(weekday, weekday + 3);
+    const label = "JanFebMarAprMayJunJulAugSepOctNovDec".slice(month * 3 - 3, month * 3);
+    return `${name}, ${stamp.slice(8, 10)} ${label} ${stamp.slice(0, 4)} ${stamp.slice(11, 19)} GMT`;
+}

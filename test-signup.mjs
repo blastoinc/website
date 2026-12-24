@@ -368,6 +368,37 @@ test("public billing posts require a valid Turnstile token", async t => {
   assert.equal(calls.some(call => String(call.url).includes("/turnstile/")), false);
 });
 
+test("Retry-After from the invite service reaches the visitor only for a rate limit", async t => {
+  let code, status;
+  t.mock.method(globalThis, "fetch", async (url, options) => isSiteverify(url) ? Response.json(siteverify(options))
+    : Response.json({ ok:false, error:code }, { status, headers:{ "Retry-After":"30" } }));
+  for ([code, status] of [["RATE_LIMITED", 429], ["INVITE_EXPIRED", 410]]) {
+    const response = await handleBillingApi(new Request("https://blasto.dev/api/signup/trial", { method:"POST",
+      body:JSON.stringify({ ...account, email:"retry@example.org", turnstile:"ok:trial" }) }), { ...turnstile, ...inviteEnv });
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get("Retry-After"), code === "RATE_LIMITED" ? "30" : null);
+  }
+});
+
+test("portal login fills in the email and Stripe lookups are limited and encoded", async t => {
+  const calls = mock(t, url => url.includes("customers?") ? { data:[{ id:"cus_a" }, { id:"cus_b" }] } : {});
+  const env = { ...stripe, BLASTO_PORTAL_API_KEY:randomUUID(), STRIPE_PORTAL_LOGIN_URL:"https://billing.stripe.com/p/login/example" };
+  const login = await call("billing/portal", { email:"ana+test@example.org" }, env);
+  assert.equal(login.portal_url, "https://billing.stripe.com/p/login/example?prefilled_email=ana%2Btest%40example.org");
+  const result = await call("billing/portal", { email:"ana+test@example.org" }, env, 409, { Authorization:"Bearer " + env.BLASTO_PORTAL_API_KEY });
+  assert.equal(result.error.code, "ambiguous_customer");
+  assert.deepEqual(calls.map(c => [c.url, c.method]), [["https://api.stripe.com/v1/customers?limit=2&email=ana%2Btest%40example.org", undefined]]);
+  assert.ok(calls[0].headers["Stripe-Version"]);
+});
+
+test("a license named in a subscription is stored and used", async t => {
+  const { records, env } = checkoutFixture();
+  const calls = mock(t, () => license);
+  await webhook("customer.subscription.updated", { id:"sub_meta", status:"active", metadata:{ license_id:"lic/meta" } }, randomUUID(), env);
+  assert.equal(records.get("subscription:sub_meta"), "lic/meta");
+  assert.ok(calls[0].url.endsWith("/api/admin/licenses/lic%2Fmeta/status"));
+});
+
 test("Blasto bridge rejects unknown operations instead of returning an empty success", async () => {
   const { invoke } = await import("./blasto/blasto-runtime.mjs");
   assert.throws(() => invoke("unknown"), /Unknown Blasto operation: unknown/);

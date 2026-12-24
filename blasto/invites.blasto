@@ -1,0 +1,56 @@
+import { Facts, fact, object, pair, problem, text, text_pair } from "./facts.blasto";
+import { tidy } from "./text.blasto";
+
+export function invite_status(code: string): string {
+    if (code === "INVITE_INVALID") return "404";
+    if (code === "INVITE_REVOKED" || code === "INVITE_EXPIRED" || code === "INVITE_EXHAUSTED") return "410";
+    if (code === "RATE_LIMITED") return "429";
+    return "0";
+}
+
+export function listed(codes: string, code: string): boolean {
+    let rest = codes;
+    while (rest !== "") {
+        if (const at = rest.indexOf(",")) {
+            if (tidy(rest.slice(0, i64(at))) === code) return true;
+            rest = rest.slice(i64(at) + 1, rest.chars());
+        } else {
+            return tidy(rest) === code;
+        }
+    }
+    return false;
+}
+
+// "allowlist" is the CI override. An empty redeem email only validates the code.
+export function check_invite(allowlist: string, secret: boolean, code: string, redeemer: string): string {
+    const offline = tidy(allowlist).toUpperCase();
+    if (offline !== "") return listed(offline, code) ? '{"mode":"offline"}' : problem("INVITE_INVALID");
+    if (!secret) return problem("INVITE_SERVICE_UNAVAILABLE");
+    const redeem = redeemer !== "";
+    let body = [text_pair("code", code)];
+    if (redeem) {
+        body.push(text_pair("email", redeemer));
+        body.push(text_pair("product", "website"));
+    }
+    return object([
+        text_pair("mode", redeem ? "redeem" : "validate"),
+        text_pair("path", "/api/v1/invites/" + (redeem ? "redeem" : "validate")), pair("body", object(body)),
+    ]);
+}
+
+// A service that did not answer arrives as status 0 without a result. "retry" is its Retry-After header.
+export function invite_answer(accepted: boolean, status: u32, result: Facts, retry: string): string {
+    if (accepted && fact(result, "/ok") === "btrue" && fact(result, "/data/valid") !== "bfalse") return "{}";
+    const nested = text(result, "/error/code");
+    const code = nested !== "" ? nested : text(result, "/error");
+    // An unexpected pairing of code and status is not a trustworthy answer.
+    if (code === "" || invite_status(code) !== status.toString()) return problem("INVITE_SERVICE_UNAVAILABLE");
+    const wait = code === "RATE_LIMITED" && retry !== "";
+    return object([text_pair("error", code), pair("headers", wait ? object([text_pair("Retry-After", retry)]) : "{}")]);
+}
+
+// Before a paid Checkout is provisioned. "done" means this subscription already redeemed its invite.
+export function redemption(code: string, done: boolean): string {
+    if (code === "") return problem("INVITE_REQUIRED");
+    return object([pair("done", done.toString())]);
+}

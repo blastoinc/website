@@ -1,0 +1,107 @@
+// Unicode rules that match the JavaScript text semantics the APIs promised.
+export function is_space(code: u32): boolean {
+    if (code < 128) return code === 32 || (code >= 9 && code <= 13);
+    if (code >= 8192 && code <= 8202) return true;
+    return code === 160 || code === 5760 || code === 8232 || code === 8233 || code === 8239 ||
+        code === 8287 || code === 12288 || code === 65279;
+}
+
+// Control, format, line and paragraph separators, plus two noncharacters.
+export function is_hidden(code: u32): boolean {
+    if (code < 32 || (code >= 127 && code < 160)) return true;
+    if (code < 1536) return code === 173;
+    if (code < 8203) {
+        return code <= 1541 || code === 1564 || code === 1757 || code === 1807 ||
+            code === 2192 || code === 2193 || code === 2274 || code === 6158;
+    }
+    if (code < 65279) {
+        return code <= 8207 || (code >= 8232 && code <= 8238) || (code >= 8288 && code <= 8303 && code !== 8293);
+    }
+    if (code < 69821) {
+        return code === 65279 || (code >= 65529 && code <= 65531) || code === 65534 || code === 65535;
+    }
+    if (code < 113824) return code === 69821 || code === 69837 || (code >= 78896 && code <= 78911);
+    return code <= 113827 || (code >= 119155 && code <= 119162) ||
+        code === 917505 || (code >= 917536 && code <= 917631);
+}
+
+export function has_code(value: string, hidden: boolean): boolean {
+    const data = Bytes.fromString(value);
+    let code: u32 = 0;
+    let left: u32 = 0;
+    for (const byte of data) {
+        const n = u32(byte);
+        if (n < 128) {
+            code = n;
+            left = 0;
+        } else if (n >= 240) {
+            code = n - 240;
+            left = 3;
+        } else if (n >= 224) {
+            code = n - 224;
+            left = 2;
+        } else if (n >= 192) {
+            code = n - 192;
+            left = 1;
+        } else {
+            code = code * 64 + (n - 128);
+            left = left - 1;
+        }
+        if (left === 0 && (hidden ? is_hidden(code) : is_space(code))) return true;
+    }
+    return false;
+}
+
+export function has_space(value: string): boolean {
+    return has_code(value, false);
+}
+
+export function has_hidden(value: string): boolean {
+    return has_code(value, true);
+}
+
+export function has_control(value: string): boolean {
+    const data = Bytes.fromString(value);
+    for (const byte of data) {
+        if (byte < 32) return true;
+    }
+    return false;
+}
+
+// Trim every space JavaScript trims, not only the ASCII ones.
+export function tidy(value: string): string {
+    let result = value.trim();
+    while (result !== "") {
+        if (has_space(result.slice(0, 1))) {
+            result = result.slice(1, result.chars()).trim();
+        } else if (has_space(result.slice(-1, result.chars()))) {
+            result = result.slice(0, -1).trim();
+        } else {
+            break;
+        }
+    }
+    return result;
+}
+
+export function only(value: string, allowed: string): boolean {
+    for (let i = 0; i < value.length; i++) {
+        if (!allowed.includes(value.charAt(i))) return false;
+    }
+    return true;
+}
+
+export function digits(value: string): boolean {
+    return value !== "" && only(value, "0123456789");
+}
+
+export function escape_html(value: string): string {
+    return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+export function trim_slashes(value: string): string {
+    let result = value;
+    while (result.endsWith("/")) {
+        result = result.stripSuffix("/");
+    }
+    return result;
+}
