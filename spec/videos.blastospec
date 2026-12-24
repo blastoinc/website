@@ -4,7 +4,7 @@
   "revision": 1,
   "purpose": "Let visitors watch the four English Blasto Inc videos on the homepage and /videos/, with captions, a length switcher and chapter seeking on the deep dive.",
   "routes": ["/", "/videos/"],
-  "screens": ["index.html"],
+  "screens": ["index.html", "404.html"],
   "invariants": [
     "Show one HTML5 video player on / and /videos/. Default to the 58s Pitch. Never embed YouTube.",
     "Offer four length tabs: 58s Pitch, 2m 46s Overview, 5m 01s Walkthrough and 12m 09s Deep Dive.",

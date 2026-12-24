@@ -19,7 +19,9 @@ if (library) {
     }
     player.pause();
     player.setAttribute("poster", tab.dataset.poster);
-    player.setAttribute("aria-label", tab.dataset.label);
+    player.setAttribute("aria-label", tab.textContent.trim());
+    const panel = library.querySelector("#film-panel");
+    if (panel) panel.setAttribute("aria-labelledby", tab.id);
     source.src = tab.dataset.src;
     const next = document.createElement("track");
     next.kind = "captions";

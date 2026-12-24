@@ -84,7 +84,7 @@ export function video_player(name: string, label: string, lang: string): string 
         </video>`].join("");
 }
 
-function film_tab(id: string, file: string, label: string, selected: string): string {
+export function film_tab(id: string, file: string, label: string, selected: string): string {
     const on = selected === "true";
     return [`<button type="button" role="tab" id="tab-`, id, `" aria-controls="film-player" aria-selected="`, selected, `" tabindex="`, on ? "0" : "-1", `" data-video="`, id, `" data-src="https://videos.blasto.dev/`, file, `.mp4" data-poster="/videos/`, file, `.jpg" data-captions="/videos/`, file, `.vtt" data-label="`, html.escape(label), `">`, html.escape(label), `</button>`].join("");
 }
@@ -113,7 +113,7 @@ export function film_library(chapters: string, cta: string): string {
         `, film_tab("long", "blasto-inc-long-v2-20261223", "5m 01s Walkthrough", "false"), `
         `, film_tab("extra-long", "blasto-inc-extra-long-v2-20261223", "12m 09s Deep Dive", "false"), `
       </div>
-      <figure class="film">
+      <figure class="film" role="tabpanel" id="film-panel" aria-labelledby="tab-short">
         `, video_player("blasto-inc-short-v2-20261223", "58s Pitch", "en"), `
       </figure>
 `, chapters, cta, `
