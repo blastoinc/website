@@ -11,6 +11,8 @@ function main(): void {
     console.log(errors());
     console.log(testing());
     console.log(library());
+    console.log(builtins());
+    console.log(error_codes());
     console.log(workers());
     console.log(cheatsheet());
     console.log(guide_end());
@@ -45,6 +47,10 @@ test(example("a", "a.blasto", "1", "").includes("guide-output") === false);
 test(example("a", "a.blasto", "1", "A & B").includes("<pre>A &amp; B</pre>") === true);
 test(terminal("a", "blasto").includes(`data-copy="code-run-a"`) === true);
 test(guide_start().includes(`<a href="/blasto/guide/" aria-current="page">Language Guide</a>`) === true);
+test(guide_start().includes(`<a href="#cli">CLI reference</a>`) === true);
+test(library().includes("<!--BLASTO_STDLIB_REFERENCE-->") === true);
+test(cheatsheet().includes(`id="cli"`) === true);
+test(cheatsheet().includes("<!--BLASTO_CLI_REFERENCE-->") === true);
 
 function guide_start(): string {
     return [page_start("guide", "/blasto/guide/", "Blasto Language Guide · Blasto", "Learn Blasto 0.7.0 with short, working examples. Covers types, functions, errors, tests, the standard library, Cloudflare Workers and the command line."), `
@@ -63,11 +69,14 @@ function guide_start(): string {
           <li><a href="#errors">Error handling</a></li>
           <li><a href="#testing">Testing</a></li>
           <li><a href="#library">Standard library</a></li>
+          <li><a href="#builtins">Built-in functions and types</a></li>
+          <li><a href="#errors-reference">Error codes</a></li>
           <li><a href="#workers">Cloudflare Workers and WASI</a></li>
-          <li><a href="#cli">CLI cheatsheet</a></li>
+          <li><a href="#cli">CLI reference</a></li>
         </ol>
       </nav>
-      <div class="guide-body">`].join("");
+      <div class="guide-body">
+`, reference_tools()].join("");
 }
 
 function quick_start(): string {
@@ -94,7 +103,7 @@ function syntax(): string {
           <li><code>;</code> <span>ends every declaration, call, assignment and return.</span></li>
           <li><code>console.log(value);</code> <span>prints one line.</span></li>
         </ul>
-        <h3>Types</h3>
+        <h3 id="types-title">Types</h3>
         <div class="guide-table" tabindex="0" role="region" aria-label="Types"><table>
           <thead><tr><th scope="col">Type</th><th scope="col">Use it for</th></tr></thead>
           <tbody>
@@ -201,27 +210,44 @@ function library(): string {
 `, example("drinks", "drinks.blasto", example_drinks(), "Tea, hot costs 3\nMilk costs 2"), `        <h3>Call a web service</h3>
         <p>Replace the address with your own. The first build downloads Rust packages and can take a few minutes.</p>
 `, example("http", "menu.blasto", example_http(), ""), `        <p>Keep keys in environment variables. Give Blasto only the name of the variable.</p>
-`, example("secret", "menu.blasto", example_secret(), ""), `        <h3>Choose a module</h3>
-        <div class="guide-table" tabindex="0" role="region" aria-label="Choose a module"><table>
-          <thead><tr><th scope="col">Module</th><th scope="col">What it does</th><th scope="col">In a Worker</th></tr></thead>
-          <tbody>
-            <tr><td><code>blasto:http</code></td><td>Sends requests to web services.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:sql</code></td><td>Reads and changes rows in a SQL database.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:fs</code></td><td>Reads and saves files.</td><td>No</td></tr>
-            <tr><td><code>blasto:path</code></td><td>Works with file and folder names.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:env</code></td><td>Reads settings from the environment.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:time</code></td><td>Tells the time and writes dates.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:json</code></td><td>Finds one value in JSON text.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:regex</code></td><td>Finds and replaces text with a pattern.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:url</code></td><td>Builds web addresses or takes them apart.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:crypto</code></td><td>Encrypts text, protects passwords and makes random values. Password hashing is not available in a Worker.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:csv</code> <code>blasto:yaml</code> <code>blasto:toml</code></td><td>Read and write spreadsheets and settings files.</td><td>Yes</td></tr>
-            <tr><td><code>blasto:process</code></td><td>Runs another program and sets the exit code.</td><td>No</td></tr>
-          </tbody>
-        </table></div>
-        <p>There are also modules for databases, email, payments, cloud storage and AI services. List every module and function in your version with this command.</p>
-        <p><code>blasto doc --stdlib</code></p>
+`, example("secret", "menu.blasto", example_secret(), ""), `        <h3>Complete module reference</h3>
+        <p>Every standard library module from the compiler is listed below, including databases, email, payments, cloud storage and AI services. Search by module, function or example. SQLite, PostgreSQL and MySQL programs can use blasto:sql, and dedicated modules cover PostgreSQL, MySQL, MongoDB and Redis.</p>
+        <p>Reference descriptions come from the compiler metadata.</p>
+        <!--BLASTO_STDLIB_REFERENCE-->
       </section>`].join("");
+}
+
+function builtins(): string {
+    return [`      <section id="builtins" aria-labelledby="builtins-title">
+        <h2 id="builtins-title">Built-in functions and types</h2>
+        <p>These types and functions are always available. Each function lists its signature, a short description and a runnable example from the compiler.</p>
+        <!--BLASTO_BUILTIN_REFERENCE-->
+      </section>`].join("");
+}
+
+function error_codes(): string {
+    return [`      <section id="errors-reference" aria-labelledby="errors-reference-title">
+        <h2 id="errors-reference-title">Error codes</h2>
+        <p>When a command fails, JSON output includes one of these codes. Each code has a description and a command that can produce it.</p>
+        <!--BLASTO_ERROR_REFERENCE-->
+      </section>`].join("");
+}
+
+function reference_tools(): string {
+    return [`        <div class="guide-ref-tools">
+          <label class="guide-search">Search the language reference
+            <input type="search" id="guide-search" autocomplete="off">
+          </label>
+          <div class="guide-ref-kinds" role="group" aria-label="Reference sections">
+            <button type="button" class="guide-ref-kind" data-guide-kind="all" aria-pressed="true">All entries</button>
+            <button type="button" class="guide-ref-kind" data-guide-kind="cli" aria-pressed="false">CLI commands</button>
+            <button type="button" class="guide-ref-kind" data-guide-kind="stdlib" aria-pressed="false">Standard library modules</button>
+            <button type="button" class="guide-ref-kind" data-guide-kind="builtins" aria-pressed="false">Built-in functions</button>
+            <button type="button" class="guide-ref-kind" data-guide-kind="types" aria-pressed="false">Language types</button>
+            <button type="button" class="guide-ref-kind" data-guide-kind="errors" aria-pressed="false">Error codes</button>
+          </div>
+          <p id="guide-search-empty" hidden>Nothing in the reference matched that search.</p>
+        </div>`].join("");
 }
 
 function workers(): string {
@@ -247,28 +273,12 @@ function workers(): string {
 
 function cheatsheet(): string {
     return [`      <section id="cli" aria-labelledby="cli-title">
-        <h2 id="cli-title">CLI cheatsheet</h2>
-        <p>Most commands use src/main.blasto when you leave out the file. Add --json to check, test and doc for output that tools can read.</p>
-        <div class="guide-table" tabindex="0" role="region" aria-label="CLI cheatsheet"><table>
-          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
-          <tbody>
-            <tr><td><code>blasto new hello</code></td><td>Create a project.</td></tr>
-            <tr><td><code>blasto doctor</code></td><td>Check that your tools are ready.</td></tr>
-            <tr><td><code>blasto check main.blasto</code></td><td>Check types without running the program.</td></tr>
-            <tr><td><code>blasto check main.blasto --json --suggest</code></td><td>Show a possible fix without changing your file.</td></tr>
-            <tr><td><code>blasto run main.blasto -- 5 3</code></td><td>Compile and run with inputs.</td></tr>
-            <tr><td><code>blasto test main.blasto</code></td><td>Run the tests.</td></tr>
-            <tr><td><code>blasto build main.blasto --release</code></td><td>Build an optimized program.</td></tr>
-            <tr><td><code>blasto serve main.blasto --port 3000</code></td><td>Serve your routes on this computer.</td></tr>
-            <tr><td><code>blasto build main.blasto --emit=server --release</code></td><td>Build a standalone web server.</td></tr>
-            <tr><td><code>blasto build main.blasto --emit=worker --release</code></td><td>Build a Cloudflare Worker.</td></tr>
-            <tr><td><code>blasto build main.blasto --emit=browser --function total</code></td><td>Build a function that JavaScript can call.</td></tr>
-            <tr><td><code>blasto doc main.blasto</code></td><td>Show the functions, types and comments in a file.</td></tr>
-            <tr><td><code>blasto map --find total</code></td><td>Find a function in a project.</td></tr>
-          </tbody>
-        </table></div>
+        <h2 id="cli-title">CLI reference</h2>
+        <p>Every compiler command from blasto --help and blasto spec --help is listed below, grouped by category, with flags and runnable examples. Most commands use src/main.blasto when you leave out the file. Add --json to check, test and doc for output that tools can read.</p>
         <p>Working with an AI assistant? These commands print a short writing guide and the full function lists. They work offline and never call a model.</p>
-`, terminal("agent", example_run_agent()), `        <p><a href="https://github.com/blastoinc/blasto/tree/main/docs/language">Read the full language reference on GitHub</a></p>
+`, terminal("agent", example_run_agent()), `
+        <!--BLASTO_CLI_REFERENCE-->
+        <p><a href="https://github.com/blastoinc/blasto/tree/main/docs/language">Read the full language reference on GitHub</a></p>
       </section>`].join("");
 }
 

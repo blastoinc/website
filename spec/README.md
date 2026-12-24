@@ -17,6 +17,7 @@ Understand the three projects, try a real program without an account, see what g
 | Reserve link and private test build | [Four examples per rule](#check-the-reserve-link-and-a-private-build) |
 | Last table at Alder & Ember | [Three counts on native and WASI](#count-confirmations-for-the-last-table) |
 | Language guide and its Markdown copy | [Guide programs, output and sections](../test-guide.mjs) |
+| Complete compiler reference on `/blasto/guide/` | [Guide contract](guide.blastospec) |
 | No public product documentation assets or links, localized 404s for `/docs` and `/es/docs` | [Site tests](../test-site.mjs) and [Worker tests](../test-edge.mjs) |
 | Homepage, links, programs and examples | [Page tests](../test-pages.mjs) and browser checks |
 | Video, keyboard controls and small screens | [Playback and layout review](../README.md) |
@@ -271,6 +272,10 @@ suite checks footer contrast at 390 and 1440 pixels and overflow at six widths.
 note and storage note appear, which platform terms stay off the public pages and the commercial
 runtime requirements. Site checks cover the rendered copy in both languages. Product release checks for installation
 and Ed25519 enforcement belong to the respective runtimes.
+
+## Language guide
+
+[guide.blastospec](guide.blastospec) records the complete compiler reference on `/blasto/guide/` and `/es/blasto/guide/`, including the `#cli` anchor, searchable standard library modules and generated CLI, builtin and error listings. Refresh the catalog with `node scripts/sync-blasto-guide.mjs`.
 
 ## Homepage and videos
 

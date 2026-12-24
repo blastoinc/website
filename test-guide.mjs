@@ -6,8 +6,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { root, compiler } from "./paths.mjs";
+import { GUIDE_MD_MARK, injectGuideReference, loadReference } from "./guide-reference.mjs";
 
 const guide = readFileSync(join(root, "public/blasto/guide.md"), "utf8").replaceAll("\r\n", "\n");
+const tutorial = guide.split(GUIDE_MD_MARK)[0];
 const index = readFileSync(join(root, "public/llms.txt"), "utf8");
 const cwd = mkdtempSync(join(tmpdir(), "blasto-guide-"));
 const options = { cwd, encoding: "utf8", timeout: 120000 };
@@ -18,9 +20,12 @@ const decode = text => text.replaceAll("&lt;", "<").replaceAll("&gt;", ">").repl
 const inputs = [["main(price: u32, quantity: u32)", ["5", "3"]], ["main(bags: u16)", ["3"]]];
 
 try {
-  const html = execFileSync(compiler, ["run", "guide.blasto"], { cwd: root, encoding: "utf8", timeout: 60000 });
-  const blocks = [...guide.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)].map(([, type, text]) => ({ type, text }));
-  const shown = [...html.matchAll(/<pre(?: id="code-[\w-]+" tabindex="0")?>([\s\S]*?)<\/pre>/g)].map(match => decode(match[1]));
+  const compiled = execFileSync(compiler, ["run", "guide.blasto"], { cwd: root, encoding: "utf8", timeout: 60000 });
+  const html = injectGuideReference(compiled);
+  const blocks = [...tutorial.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)].map(([, type, text]) => ({ type, text }));
+  const shown = [...html.matchAll(/<pre(?: id="code-[\w-]+" tabindex="0")?(?: data-guide-example)?>([\s\S]*?)<\/pre>/g)]
+    .filter(match => !match[0].includes("data-guide-example"))
+    .map(match => decode(match[1]));
   assert.deepEqual(blocks.map(block => block.text), shown, "The page and the Markdown guide show different code");
 
   let programs = 0;
@@ -44,14 +49,37 @@ try {
 
   const headings = text => [...text.matchAll(/<h2 id="[\w-]+-title">([^<]+)<\/h2>/g)].map(match => match[1]);
   const sections = ["Quick start", "Syntax and types", "Functions and modules", "Error handling", "Testing",
-    "Standard library", "Cloudflare Workers and WASI", "CLI cheatsheet"];
+    "Standard library", "Built-in functions and types", "Error codes", "Cloudflare Workers and WASI", "CLI reference"];
   assert.deepEqual(headings(html), sections);
-  assert.deepEqual([...guide.matchAll(/^## (.+)$/gm)].map(match => match[1]), ["Rules for writing Blasto", ...sections]);
-  assert.deepEqual([...html.matchAll(/<li><a href="#[\w-]+">([^<]+)<\/a><\/li>/g)].map(match => match[1]), sections);
+  assert.deepEqual([...tutorial.matchAll(/^## (.+)$/gm)].map(match => match[1]), ["Rules for writing Blasto", ...sections]);
+  assert.deepEqual([...html.matchAll(/<li><a href="#[\w-]+">([^<]+)<\/a><\/li>/g)].map(match => match[1]).slice(0, sections.length), sections);
   for (const link of ["/blasto/guide.md", "/llms.txt"]) assert.ok(html.includes('<a href="' + link + '">'), link);
   assert.doesNotMatch(html, /<style\b|\s(?:style|on\w+)\s*=|<script\b(?![^>]*\bsrc=)/i);
   assert.doesNotMatch(html + guide + index, /\u2014/u);
   assert.doesNotMatch(guide.replace(/^```[\s\S]*?^```$/gm, "").replace(/`[^`\n]+`/g, ""), /<\/?[a-z][^>]*>/i, "Keep HTML out of guide.md");
+
+  const reference = loadReference();
+  assert.ok(html.includes('id="cli"'));
+  assert.ok(html.includes('id="guide-search"'));
+  assert.equal(reference.modules.length >= 110, true);
+  for (const name of ["blasto:mysql", "blasto:mongodb", "blasto:postgres", "blasto:sql", "blasto:redis"]) {
+    assert.ok(reference.modules.some(module => module.name === name), name);
+    assert.ok(html.includes("<code>" + name + "</code>"), name);
+  }
+  assert.match(html, /SQLite/);
+  for (const command of reference.commands) {
+    assert.ok(html.includes(command.command.replaceAll("<", "&lt;").replaceAll(">", "&gt;")), command.command);
+  }
+  for (const command of ["blasto spec --help", "blasto spec check", "blasto spec describe", "blasto spec ask"]) {
+    assert.ok(html.includes(command), command);
+  }
+  assert.equal((html.match(/data-guide-item="stdlib"/g) ?? []).length >= reference.modules.length, true);
+  assert.equal((html.match(/data-guide-item="builtins"/g) ?? []).length, reference.builtins.length);
+  assert.equal((html.match(/data-guide-item="errors"/g) ?? []).length, reference.errors.length);
+  assert.equal((html.match(/data-guide-item="cli"/g) ?? []).length, reference.commands.length);
+  assert.ok(guide.includes(GUIDE_MD_MARK));
+  assert.ok(guide.includes("blasto:mysql"));
+  assert.ok(guide.includes("blasto spec ask"));
 
   // llms.txt is a title, a summary and lists of links.
   assert.match(index, /^# Blasto\n\n> [^\n]+\n/);
