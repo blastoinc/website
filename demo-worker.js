@@ -41,6 +41,11 @@ async function run(message) {
       return 0;
     },
     environ_get() { return 0; },
+    clock_time_get(id, precision, time) {
+      // Newer Rust builds import the clock. Report nanoseconds since the Unix epoch.
+      new DataView(memory()).setBigUint64(time, BigInt(Date.now()) * 1000000n, true);
+      return 0;
+    },
     fd_write(fd, vectors, count, written) {
       if (fd !== 1) return 8; // EBADF. Only stdout is available.
       const view = new DataView(memory());
