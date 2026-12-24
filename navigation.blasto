@@ -74,11 +74,11 @@ export function card(path: string, label: string, title: string, detail: string)
 
 // MP4 files stream from videos.blasto.dev. Short and Medium keep posters and
 // captions on this site. Long and Extra Long v3 load those files from the
-// video host as well.
+// video host as well. crossorigin lets the hosted caption tracks render.
 export function video_player(name: string, label: string, lang: string): string {
     const file = html.escape(name);
     const captions = lang === "es" ? `srclang="es" label="Español"` : `srclang="en" label="English"`;
-    return [`<video id="film-player" width="1920" height="1080" preload="none" controls playsinline poster="/videos/`, file, `.jpg" aria-label="`, html.escape(label), `">
+    return [`<video id="film-player" width="1920" height="1080" preload="none" controls playsinline crossorigin="anonymous" poster="/videos/`, file, `.jpg" aria-label="`, html.escape(label), `">
           <source src="https://videos.blasto.dev/`, file, `.mp4" type="video/mp4">
           <track kind="captions" `, captions, ` src="/videos/`, file, `.vtt" default>
           <a href="https://videos.blasto.dev/`, file, `.mp4">Download the video</a>
