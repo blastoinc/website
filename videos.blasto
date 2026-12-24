@@ -20,7 +20,7 @@ function catalog(): string {
         <h3>Start Here</h3>
         <p>The fastest way to understand Blasto Inc.</p>
         <div class="film-catalog-grid">
-        `, film_card("start", "0:58", "Start Here", "58s Pitch", "A short introduction to Blasto Inc, from finding a problem to shipping a fix with people and AI teammates.", "/videos/blasto-inc-short-v2-20261223.jpg", "https://videos.blasto.dev/blasto-inc-short-v2-20261223.mp4", "/videos/blasto-inc-short-v2-20261223.vtt"), `
+        `, film_card("start", "0:58", "Start Here", "58s Pitch", "A short introduction to Blasto Inc, from finding a problem to shipping a fix with people and AI teammates.", "/videos/blasto-inc-short-v2-20261223.jpg", "https://videos.blasto.dev/blasto-inc-short-v2-20261223.mp4?v=2", "/videos/blasto-inc-short-v2-20261223.vtt"), `
         `, film_card("start", "2:46", "Start Here", "2m 46s Overview", "A short overview of how Blasto Vibe, Blasto Bots, Blasto Pulse and Blasto Core work together.", "/videos/blasto-inc-medium-v2-20261223.jpg", "https://videos.blasto.dev/blasto-inc-medium-v2-20261223.mp4", "/videos/blasto-inc-medium-v2-20261223.vtt"), `
         `, film_card("start", "5:01", "Start Here", "5m 01s Walkthrough", "A five-minute tour of the product flow, from finding a problem through daily work with people and bots.", "https://videos.blasto.dev/blasto-inc-long-v3-20261223.jpg", "https://videos.blasto.dev/blasto-inc-long-v3-20261223.mp4", "https://videos.blasto.dev/blasto-inc-long-v3-20261223.vtt"), `
         `, film_card("start", "12:09", "Start Here", "12m 09s Deep Dive", "The full walkthrough, including Command Center, Blasto Node, Blasto Admin and how to join.", "https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.jpg", "https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.mp4", "https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.vtt"), `
@@ -79,7 +79,7 @@ function content(): string {
   </main>`].join("");
 }
 
-test(content().includes("https://videos.blasto.dev/blasto-inc-short-v2-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-short-v2-20261223.mp4?v=2") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-medium-v2-20261223.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-long-v3-20261223.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.mp4") === true);

@@ -208,11 +208,12 @@ for (const href of ["/core/", "/#waitlist", "/signup/?plan=complete", "/pricing/
 function checkVideos(page, files) {
   const players = page.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
   assert.equal(players.length, files.length);
-  files.forEach((file, i) => {
+  files.forEach(({ file, query = "" }, i) => {
     assert.match(players[i], /^<video[^>]+ preload="none" controls playsinline crossorigin="anonymous" /);
     assert.doesNotMatch(players[i], /autoplay/);
     for (const text of ['poster="/videos/' + file + '.jpg"',
-      '<source src="https://videos.blasto.dev/' + file + '.mp4" type="video/mp4">',
+      '<source src="https://videos.blasto.dev/' + file + '.mp4' + query + '" type="video/mp4">',
+      'href="https://videos.blasto.dev/' + file + '.mp4' + query + '"',
       '<track kind="captions" srclang="en" label="English" src="/videos/' + file + '.vtt" default>']) {
       assert.ok(players[i].includes(text), text);
     }
@@ -234,7 +235,7 @@ function checkProductVideo(page, file) {
   }
 }
 const cuts = [
-  { file: "blasto-inc-short-v2-20261223", hosted: false },
+  { file: "blasto-inc-short-v2-20261223", query: "?v=2", hosted: false },
   { file: "blasto-inc-medium-v2-20261223", hosted: false },
   { file: "blasto-inc-long-v3-20261223", hosted: true },
   { file: "blasto-inc-extra-long-v3-20261223", hosted: true }
@@ -253,7 +254,7 @@ for (const [path, page] of html) {
   if (featured) {
     for (const view of [english, spanish]) {
       const featuredPlayer = (view.match(/<video\b[\s\S]*?<\/video>/g) ?? [])[0] ?? "";
-      checkVideos(featuredPlayer, [cuts[0].file]);
+      checkVideos(featuredPlayer, [cuts[0]]);
     }
   } else if (productFilms[path]) {
     assert.equal((english.match(/<video\b/g) ?? []).length, 1, path);
@@ -280,7 +281,8 @@ for (const [path, page] of html) {
     const poster = cut.hosted ? "https://videos.blasto.dev/" + file + ".jpg" : "/videos/" + file + ".jpg";
     const captions = cut.hosted ? "https://videos.blasto.dev/" + file + ".vtt" : "/videos/" + file + ".vtt";
     for (const view of [english, spanish]) {
-      assert.ok(view.includes('data-src="https://videos.blasto.dev/' + file + '.mp4"'), path + " " + file);
+      const src = 'data-src="https://videos.blasto.dev/' + file + '.mp4' + (cut.query || "") + '"';
+      assert.equal(view.split(src).length - 1, path === "/videos/" ? 2 : 1, path + " " + file);
       assert.ok(view.includes('data-poster="' + poster + '"'), path + " " + poster);
       assert.ok(view.includes('data-captions="' + captions + '"'), path + " " + captions);
     }
@@ -321,19 +323,29 @@ function filmHarness({ pathname = "/", hash = "", reduceMotion = false, chapters
       setAttribute: (name, value) => { attrs[name] = String(value); },
       addEventListener: (type, fn) => { handlers[type] = fn; },
       focus() {},
+      keydown(key) { handlers.keydown({ key, preventDefault() {} }); },
       click() { handlers.click(); }
     };
   });
   const replaceTrack = next => { track = next; next.replaceWith = replaceTrack; };
-  let track = { replaceWith: replaceTrack };
+  let track = { srclang: "en", label: "English", replaceWith: replaceTrack };
   const source = { src: "https://videos.blasto.dev/short.mp4" };
   const player = {
-    pause() {}, load() { player.loaded = (player.loaded || 0) + 1; }, play() {},
-    addEventListener() {},
+    paused: true, ended: false, currentTime: 0, loaded: 0, plays: [],
+    pause() { this.paused = true; },
+    load() { this.loaded++; this.currentSrc = source.src; this.currentTime = 0; },
+    play() {
+      this.paused = false;
+      this.plays.push([this.currentSrc, this.currentTime]);
+      return Promise.resolve();
+    },
     setAttribute(name, value) { player[name] = value; },
     querySelector: sel => sel === "source" ? source : track
   };
-  const chapterBox = chapters ? { hidden: true, addEventListener() {} } : null;
+  const chapterBox = chapters ? {
+    hidden: true,
+    addEventListener(type, handler) { this[type] = handler; }
+  } : null;
   const library = {
     scrolled: null,
     querySelector(sel) {
@@ -372,6 +384,7 @@ function filmHarness({ pathname = "/", hash = "", reduceMotion = false, chapters
   assert.equal(overview.tabs[1].getAttribute("aria-selected"), "true");
   assert.equal(overview.source.src, "https://videos.blasto.dev/medium.mp4");
   assert.equal(overview.track().src, "/videos/medium.vtt");
+  assert.equal(overview.player.paused, true);
   assert.equal(overview.player.poster, "/posters/medium.jpg");
   assert.equal(overview.location.hash, "#medium");
   assert.equal(overview.library.scrolled.behavior, "auto");
@@ -384,13 +397,24 @@ function filmHarness({ pathname = "/", hash = "", reduceMotion = false, chapters
   assert.equal(deep.tabs[3].getAttribute("aria-selected"), "true");
   assert.equal(deep.chapterBox.hidden, false);
   assert.equal(deep.location.hash, "#extra-long");
+  deep.chapterBox.click({ target: { closest: () => ({ dataset: { start: "80" } }) } });
+  assert.deepEqual(deep.player.plays, [[deep.source.src, 80]]);
   const click = filmHarness();
   click.tabs[3].click();
   assert.equal(click.location.hash, "#extra-long");
   assert.equal(click.source.src, "https://videos.blasto.dev/extra-long.mp4");
+  assert.deepEqual(click.player.plays, [[click.source.src, 0]]);
+  click.player.currentTime = 42;
+  click.tabs[3].click();
+  assert.equal(click.player.loaded, 1);
+  assert.equal(click.player.currentTime, 42);
   click.hashchange("#short");
+  assert.deepEqual(click.player.plays[1], [click.tabs[0].dataset.src, 0]);
   assert.equal(click.tabs[0].getAttribute("aria-selected"), "true");
   assert.equal(click.library.scrolled.behavior, "smooth");
+  click.player.pause();
+  click.tabs[0].keydown("ArrowRight");
+  assert.deepEqual(click.player.plays[2], [click.tabs[1].dataset.src, 0]);
   const other = filmHarness({ hash: "#waitlist" });
   assert.equal(other.tabs[0].getAttribute("aria-selected"), "true");
   assert.equal(other.location.hash, "#waitlist");
