@@ -363,14 +363,10 @@ export function with_site_key(html: string, site_key: string): string {
     return html.replaceAll(widget + '"', widget + escaped + '"');
 }
 
-// Render built English HTML for one language. The path has no /es prefix.
+// Render built HTML for one language. The path has no /es prefix.
+// Spanish text and links are rewritten in earlier calls so a long guide stays
+// inside the iteration budget. This step writes the language switch, canonical
+// links and optional site key.
 export function localized_page(r: PageRequest): string {
-    let html = r.html;
-    if (r.lang === "es") {
-        // The video library intentionally lists both languages.
-        const library = r.path === "/videos" || r.path.startsWith("/videos/");
-        html = spanish_targets(spanish_text(html, r.lexicon), !library, true);
-    }
-    // Write the alternate destination after the links so English stays unprefixed.
-    return with_site_key(share_link(canonical_links(language_link(html, r), r.lang), r.lang), r.site_key);
+    return with_site_key(share_link(canonical_links(language_link(r.html, r), r.lang), r.lang), r.site_key);
 }

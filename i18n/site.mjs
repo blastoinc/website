@@ -4,7 +4,8 @@ import es from "./locales/es.json" with { type: "json" };
 import { formatPublicationTimes } from "./datetime.mjs";
 
 // blasto/pages.blasto translates text and rewrites links, players and metadata.
-// Build its escaped word list from the catalogs once per isolate.
+// Spanish pages run those passes separately so a long guide stays inside Blasto's
+// iteration budget. Build the escaped word list from the catalogs once per isolate.
 let words;
 function lexicon() {
   return words ??= invoke("lexicon", JSON.stringify({ english: shards(Object.entries(en)),
@@ -22,13 +23,22 @@ export function spanishVideos(html) {
   return invoke("spanishVideos", JSON.stringify({ html }));
 }
 
+export function spanishTargets(html, path, links) {
+  return invoke("spanishTargets", JSON.stringify({ html, path, links }));
+}
+
 // Render the built English HTML for one language. The path has no /es prefix.
 // Live verification uses the same function to predict the deployed bytes.
 export function localizedPage(html, path, lang, search = "", siteKey = "") {
   const spanish = lang === "es";
-  const page = { html: spanish ? formatPublicationTimes(html, "es") : html, path, lang, search,
+  let body = html;
+  if (spanish) {
+    body = spanishPage(html);
+    body = spanishTargets(body, path, true);
+  }
+  const page = { html: body, path, lang, search,
     site_key: siteKey, english_label: es["nav.english"], spanish_label: en["nav.spanish"] };
-  return invoke("localize", '{"page":' + withLexicon(page, spanish ? lexicon() : noWords) + "}");
+  return invoke("localize", '{"page":' + withLexicon(page, noWords) + "}");
 }
 
 // The path alone selects the language. Every /es/ page renders the English
