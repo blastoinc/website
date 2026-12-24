@@ -115,11 +115,18 @@ for (const [lang, ai, compute, intro] of [
 console.log("Checked all 24 Blasto greetings, the public endpoint, static file fallback and bilingual Node page.");
 
 {
-  const endpoint = "https://example.test/api/v1/waitlist";
+  const endpoint = "https://blasto.dev/api/v1/waitlist";
+  const turnstile = { TURNSTILE_SITE_KEY: "site-key", TURNSTILE_SECRET_KEY: "secret-key" };
   const send = (data, env = {}) => edge.fetch(new Request(endpoint, {
     method: "POST", body: JSON.stringify(data),
     headers: { "Content-Type": "application/json", Origin: "https://blasto.dev", Cookie: "blasto_session=private" },
-  }), env);
+  }), { ...turnstile, ...env });
+  const siteverify = options => {
+    const token = new URLSearchParams(options?.body).get("response") || "";
+    if (!token.startsWith("ok:")) return { success: false };
+    const [, action, hostname] = token.split(":");
+    return { success: true, action, hostname: hostname || "blasto.dev" };
+  };
   const preflight = await edge.fetch(new Request(endpoint, { method: "OPTIONS" }), {});
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), null);
@@ -130,9 +137,10 @@ console.log("Checked all 24 Blasto greetings, the public endpoint, static file f
   const original = globalThis.fetch;
   const calls = [];
   const success = { api_version: "1", ok: true, data: { request: { id: "123", status: "pending" } } };
-  const valid = { name: " Ana ", email: " ANA@example.org " };
+  const valid = { name: " Ana ", email: " ANA@example.org ", "cf-turnstile-response": "ok:waitlist" };
   try {
     globalThis.fetch = async (url, options) => {
+      if (String(url).includes("/turnstile/v0/siteverify")) return Response.json(siteverify(options));
       calls.push(new Request(url, options));
       return Response.json(success);
     };
@@ -160,18 +168,36 @@ console.log("Checked all 24 Blasto greetings, the public endpoint, static file f
     assert.equal(calls[2].url, "https://admin.blasto.dev/api/v1/waitlist");
     assert.equal((await calls[2].json()).language, "en");
     const failure = { ok: false, api_version: "1", error: "INVALID_INPUT", message: "Invalid input.", locale: "en" };
-    globalThis.fetch = async () => Response.json(failure, { status: 400 });
+    globalThis.fetch = async (url, options) => String(url).includes("/turnstile/v0/siteverify")
+      ? Response.json(siteverify(options)) : Response.json(failure, { status: 400 });
     const rejected = await send(valid);
     assert.equal(rejected.status, 400);
     assert.deepEqual(await rejected.json(), failure);
-    globalThis.fetch = async () => Response.json(failure, { status: 307, headers: { Location: "/other" } });
+    globalThis.fetch = async (url, options) => String(url).includes("/turnstile/v0/siteverify")
+      ? Response.json(siteverify(options)) : Response.json(failure, { status: 307, headers: { Location: "/other" } });
     const redirect = await send(valid);
     assert.equal(redirect.status, 502);
     assert.equal((await redirect.json()).error, "WAITLIST_UNAVAILABLE");
-    globalThis.fetch = async () => { throw new Error("offline"); };
+    globalThis.fetch = async (url, options) => {
+      if (String(url).includes("/turnstile/v0/siteverify")) return Response.json(siteverify(options));
+      throw new Error("offline");
+    };
     const offline = await send({ ...valid, language: "es" });
     assert.equal(offline.status, 502);
     assert.equal((await offline.json()).locale, "es");
+    globalThis.fetch = async (url, options) => {
+      if (String(url).includes("/turnstile/v0/siteverify")) return Response.json(siteverify(options));
+      calls.push(new Request(url, options));
+      return Response.json(success);
+    };
+    const before = calls.length;
+    assert.equal((await send({ ...valid, "cf-turnstile-response": "" })).status, 400);
+    assert.equal((await send({ ...valid, "cf-turnstile-response": "bad" })).status, 403);
+    assert.equal((await send({ ...valid, "cf-turnstile-response": "ok:signup" })).status, 403);
+    assert.equal((await send({ ...valid, "cf-turnstile-response": "ok:waitlist:evil.test" })).status, 403);
+    assert.equal((await send(valid, { TURNSTILE_SECRET_KEY: "" })).status, 503);
+    assert.equal((await send(valid, { TURNSTILE_SITE_KEY: "" })).status, 503);
+    assert.equal(calls.length, before);
   } finally {
     globalThis.fetch = original;
   }

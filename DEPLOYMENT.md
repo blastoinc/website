@@ -5,7 +5,7 @@ The manual **Publish blasto.dev** workflow runs the same build and Wrangler 4.17
 ## Production
 
 1. Configure the repository secret `CLOUDFLARE_API_TOKEN` for the active blasto.dev zone. The deploy script needs zone and DNS read access, Worker script deployment and access to inspect routes and manage the custom domain. It discovers the account ID from the zone.
-2. Choose a database with `node setup.mjs`, apply its schema and commit `wrangler.jsonc`. Hyperdrive with MySQL is recommended and D1 is supported. See [Database](docs/SETUP.md#database). Existing installs can skip this step.
+2. Choose a database with `node setup.mjs`, apply its schema and commit `wrangler.jsonc`. Hyperdrive with MySQL is recommended and D1 is supported. See [Database](docs/SETUP.md#database). Existing installs can skip this step. Set `TURNSTILE_SITE_KEY` and the `TURNSTILE_SECRET_KEY` Worker secret before publishing. See [Turnstile bot protection](docs/SETUP.md#turnstile-bot-protection).
 3. Select the reviewed `main` revision in Actions and enable **deploy**. Only the publish step receives the token. The workflow skips publication on other branches.
 4. Confirm that `verify-live.mjs` passes. It compares deployed bytes with the build, checks the 404 and security headers and verifies the greeting against UTC. For a new domain, allow time for DNS and TLS.
 

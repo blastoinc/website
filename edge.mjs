@@ -4,6 +4,7 @@ import { normalizeLanguage, requestLanguage } from "./i18n/languages.mjs";
 import { localizedAsset } from "./i18n/site.mjs";
 import { handleBillingApi } from "./billing-api.mjs";
 import { handle } from "./generated/greeting/worker.mjs";
+import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 
 function json(status, body) {
   const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -18,7 +19,7 @@ export default {
     if (pathname.startsWith("/api/billing/") || pathname.startsWith("/api/signup/") || pathname === "/api/webhooks/stripe") {
       return handleBillingApi(request, env);
     }
-    if (pathname !== "/api/greeting") return localizedAsset(request, env.ASSETS);
+    if (pathname !== "/api/greeting") return localizedAsset(request, env.ASSETS, env);
     if (request.method !== "GET") return json(405, { error: "method_not_allowed" });
     if (search || request.body) return json(400, { error: "invalid_request" });
 
@@ -72,6 +73,12 @@ async function waitlist(request, env) {
   if (!body.name || !body.email || body.email.length > 254 ||
       !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(body.email)) return invalid();
   body.email = body.email.toLowerCase();
+
+  const challenge = await verifyTurnstile(turnstileToken(input), env, request.headers.get("CF-Connecting-IP"), "waitlist");
+  if (!challenge.ok) {
+    const key = challenge.error === "TURNSTILE_UNAVAILABLE" ? "unavailable" : "challenge";
+    return fail(challenge.status, challenge.error, key);
+  }
 
   const origin = env.ADMIN_API_URL || env.BLASTO_ADMIN_URL || "https://admin.blasto.dev";
   try {

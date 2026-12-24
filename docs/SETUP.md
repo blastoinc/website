@@ -22,6 +22,8 @@ This guide is for people who build and deploy blasto.dev. Customers installing B
    ```sh
    node build-edge.mjs
    node test-edge.mjs
+   node test-signup.mjs
+   node test-turnstile.mjs
    node build-demos.mjs
    node test-demos.mjs
    node build-site.mjs
@@ -81,6 +83,16 @@ For local development, `wrangler dev` provides D1 after `d1 migrations apply bla
 
 ## Production Deployment
 Trigger the **Deploy blasto.dev** workflow (`.github/workflows/deploy.yml`) via `workflow_dispatch` with `publish: true` once `CLOUDFLARE_API_TOKEN` is configured in repository secrets.
+
+## Turnstile bot protection
+
+Public forms on blasto.dev require Cloudflare Turnstile. Set `TURNSTILE_SITE_KEY` as a plain Worker var and `TURNSTILE_SECRET_KEY` as a Worker secret. Keep the secret out of client assets and git. Optional `TURNSTILE_HOSTNAMES` adds comma-separated hostnames to the default allowlist of `blasto.dev` and `www.blasto.dev`.
+
+```sh
+npx --yes wrangler@4.176.0 secret put TURNSTILE_SECRET_KEY
+```
+
+The Worker injects the site key into each `.cf-turnstile` widget. POST `/api/v1/waitlist`, `/api/signup/trial`, `/api/signup/checkout` and public `/api/billing/portal` verify `cf-turnstile-response` with Cloudflare siteverify before Admin or Stripe. Missing keys return 503. A missing token returns 400. A failed check, wrong action or unexpected hostname returns 403. Trusted portal calls with `BLASTO_PORTAL_API_KEY` skip the widget. Stripe webhooks stay on signature checks.
 
 ## Invite-only signup
 

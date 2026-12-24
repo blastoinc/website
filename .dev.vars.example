@@ -1,4 +1,9 @@
 # Copy to .dev.vars for local configuration. Preview signup still requires an invite.
+# Turnstile is required. Missing keys fail closed on public form posts.
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+# Optional extra hostnames, comma-separated. Production defaults to blasto.dev and www.blasto.dev.
+TURNSTILE_HOSTNAMES=
 # Run node setup.mjs to choose hyperdrive (recommended) or d1. It saves BLASTO_DATABASE in wrangler.jsonc.
 STRIPE_SECRET_KEY=
 STRIPE_PUBLISHABLE_KEY=

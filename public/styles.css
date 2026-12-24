@@ -344,5 +344,5 @@ html:lang(en) .languages [lang=en],html:lang(es) .languages [lang=es]{color:var(
 #waitlist button:disabled{cursor:default;opacity:.7}
 @media(min-width:760px){
  #waitlist form{grid-template-columns:repeat(2,minmax(0,1fr))}
- #waitlist label:nth-child(n+3),#waitlist [role=status]{grid-column:1/-1}
+ #waitlist label:nth-child(n+3),#waitlist .cf-turnstile,#waitlist [role=status]{grid-column:1/-1}
 }

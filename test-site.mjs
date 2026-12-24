@@ -101,7 +101,8 @@ const installNote = /<section class="product">\s*<h2>(?:Install Blasto your way|
 for (const path of new Set([...deployment.products, ...deployment.note, "/cloudflare/"])) {
   const content = mainContent(path);
   for (const [lang, view] of [["en", content], ["es", spanishPage(content)]]) {
-    const text = view.replace(/<svg\b[\s\S]*?<\/svg>/g, "");
+    const text = view.replace(/<svg\b[\s\S]*?<\/svg>/g, "")
+      .replace(/<script src="https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js[^"]*"[^>]*><\/script>/g, "");
     assert.doesNotMatch(text, platformTerm, path + " " + lang);
     const notes = [...text.matchAll(installNote)].map(match => match[1]);
     assert.deepEqual(notes, !deployment.note.includes(path) ? [] : [lang === "en"
@@ -183,6 +184,10 @@ for (const suffix of ["", "-es"]) {
 for (const path of ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"]) {
   const page = html.get(path);
   assert.match(page, /<script type="module" src="\/signup\/signup\.js"><\/script>/);
+  if (path === "/signup/" || path === "/trial/" || path === "/signup/cancel/") {
+    assert.ok(page.includes('class="cf-turnstile"'), path);
+    assert.ok(page.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"), path);
+  }
   assert.ok(page.includes('href="/signup/signup.css"'));
   assert.doesNotMatch(page, /<style\b|\s(?:style|on\w+)\s*=|<script\b(?![^>]*\bsrc=)/i);
 }
@@ -193,6 +198,9 @@ for (const path of ["/", "/contact/"]) {
   assert.ok(content.includes('id="waitlist"'));
   assert.ok(content.includes('action="/api/v1/waitlist"'));
   assert.ok(content.includes('src="/waitlist.js"'));
+  assert.ok(content.includes('class="cf-turnstile"'));
+  assert.ok(content.includes('data-action="waitlist"'));
+  assert.ok(content.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"));
   for (const field of ["name", "email", "company", "use_case"]) {
     assert.ok(content.includes('name="' + field + '"'));
   }

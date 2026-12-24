@@ -7,8 +7,9 @@ export function heading(view: string, title: string): string {
       <noscript>Enable JavaScript to continue. Active JavaScript para continuar.</noscript>`].join("");
 }
 
-export function signup_form(): string {
-    return `<form id="account">
+export function signup_form(view: string): string {
+    const action = view === "trial" ? "trial" : "signup";
+    return [`<form id="account">
       <div class="switch" id="modes">
         <button type="button" id="free" data-copy="free">Start Free Trial</button>
         <button type="button" id="paid" data-copy="paid">Subscribe via Stripe</button>
@@ -37,6 +38,7 @@ export function signup_form(): string {
           <label for="name" data-copy="name">Full name</label><input required id="name" name="name" autocomplete="name" maxlength="120">
           <label for="email" data-copy="email">Work email</label><input required type="email" id="email" name="email" autocomplete="email" maxlength="254">
           <label for="company" data-copy="company">Company or workspace name</label><input required id="company" name="company" autocomplete="organization" maxlength="120">
+          <div class="cf-turnstile" data-sitekey="" data-action="`, action, `"></div>
           <button class="go" id="submit" disabled data-copy="next">Continue</button>
           <p role="alert" id="message"></p>
         </section>
@@ -46,7 +48,8 @@ export function signup_form(): string {
       <h2 data-copy="billing">Manage existing billing</h2>
       <label for="customer" data-copy="email">Work email</label>
       <div class="row"><input id="customer" type="email" name="email" required autocomplete="email"><button data-copy="portal">Manage billing</button></div>
+      <div class="cf-turnstile" data-sitekey="" data-action="portal"></div>
       <p role="status" id="notice"></p>
-    </form></section></main>`;
+    </form></section></main>`].join("");
 }
 

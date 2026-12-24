@@ -2,7 +2,7 @@ import { page_start, site_footer } from "./navigation.blasto";
 import { heading, signup_form } from "./signup-form.blasto";
 
 function content(): string {
-    return [heading("trial", "Start your 14-day free trial"), signup_form()].join("");
+    return [heading("trial", "Start your 14-day free trial"), signup_form("trial")].join("");
 }
 
 test(content().includes("Start Free Trial") === true);

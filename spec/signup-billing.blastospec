@@ -1,10 +1,10 @@
 {
   "version": 5,
   "operation": "website.signup.status.v1",
-  "revision": 2,
-  "purpose": "Serve self-service billing API 2026-12-01 with identical English and Spanish controls and locale-specific dates.",
+  "revision": 3,
+  "purpose": "Serve self-service billing API 2026-12-01 with identical English and Spanish controls and locale-specific dates. Require Cloudflare Turnstile on public trial, Checkout and portal posts.",
   "inputs": {
-    "request": { "min": 1, "max": 15, "unit": "request_id" }
+    "request": { "min": 1, "max": 18, "unit": "request_id" }
   },
   "output": { "min": 100, "max": 599, "unit": "http_status" },
   "examples": [
@@ -22,6 +22,9 @@
     { "id": "invalid", "rule": "Return INVITE_INVALID for unknown codes. Offline or CI only, BLASTO_INVITE_CODES replaces Admin checks with a comma-separated allowlist and warns once per isolate.", "inputs": { "request": 12 }, "expected": 404 },
     { "id": "unavailable", "rule": "Without the override, missing BLASTO_INVITE_SERVICE_SECRET or unavailable Admin returns INVITE_SERVICE_UNAVAILABLE. Send the secret only on server-side redemption.", "inputs": { "request": 13 }, "expected": 503 },
     { "id": "gone", "rule": "Preserve INVITE_REVOKED, INVITE_EXPIRED and INVITE_EXHAUSTED from Admin.", "inputs": { "request": 14 }, "expected": 410 },
-    { "id": "throttled", "rule": "Preserve Admin RATE_LIMITED and Retry-After when supplied.", "inputs": { "request": 15 }, "expected": 429 }
+    { "id": "throttled", "rule": "Preserve Admin RATE_LIMITED and Retry-After when supplied.", "inputs": { "request": 15 }, "expected": 429 },
+    { "id": "turnstile-required", "rule": "Reject a public trial, Checkout or portal POST with a missing Turnstile token.", "inputs": { "request": 16 }, "expected": 400 },
+    { "id": "turnstile-failed", "rule": "Reject a Turnstile token that fails siteverify, action or hostname checks before Admin or Stripe.", "inputs": { "request": 17 }, "expected": 403 },
+    { "id": "turnstile-unconfigured", "rule": "Fail closed with 503 when TURNSTILE_SITE_KEY or TURNSTILE_SECRET_KEY is missing.", "inputs": { "request": 18 }, "expected": 503 }
   ]
 }

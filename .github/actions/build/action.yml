@@ -26,6 +26,7 @@ runs:
         node build-edge.mjs
         node test-edge.mjs
         node test-signup.mjs
+        node test-turnstile.mjs
         node build-demos.mjs
         node test-demos.mjs
         node build-site.mjs
