@@ -23,7 +23,7 @@ Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specifi
 - `paths.mjs` keeps site outputs separate from the public compiler checkout. `build-site.mjs` writes route indexes and the RSS feed. The optional `--blog-stdin` mode requires bytes matching the reviewed export.
 - `build-demos.mjs` compiles hello, gate and cart to WebAssembly and records the native answers. The browser uses `app.js` and `runner.js` to launch dedicated workers. Keep the restrictive worker policy in `public/_headers`.
 - `build-edge.mjs` checks the generated greeting route and keeps the Worker module under `generated/`, outside the static directory. The adapter in `edge.mjs` supplies server time and delegates billing to billing-api.mjs. It forwards remaining paths to the ASSETS binding.
-- `videos.blasto` builds `/videos/`. The four current MP4s stream from videos.blasto.dev. Matching posters and English captions live in `public/videos`, because the video host sends no CORS headers for text tracks.
+- `videos.blasto` builds `/videos/`. The four current MP4s stream from videos.blasto.dev. Short and Medium posters and English captions live in `public/videos`. Long and Extra Long posters and English captions load from videos.blasto.dev.
 - When adding a page, add its Blasto tests, include it in the renderer and site checks, then update the shared navigation and live verification list. Store prices in the pricing page only once approved.
 
 ## Languages and publication dates

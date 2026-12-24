@@ -14,9 +14,14 @@ function content(): string {
 
 test(content().includes("https://videos.blasto.dev/blasto-inc-short-v2-20261223.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-medium-v2-20261223.mp4") === true);
-test(content().includes("https://videos.blasto.dev/blasto-inc-long-v2-20261223.mp4") === true);
-test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v2-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-long-v3-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-long-v3-20261223.jpg") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.jpg") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-long-v3-20261223.vtt") === true);
+test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v3-20261223.vtt") === true);
 test(content().includes(`src="/videos/blasto-inc-short-v2-20261223.vtt"`) === true);
+test(content().includes(`data-captions="/videos/blasto-inc-medium-v2-20261223.vtt"`) === true);
 test(content().includes(`data-start="670"`) === true);
 test(content().includes("12m 09s Deep Dive") === true);
 
