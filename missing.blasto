@@ -23,3 +23,11 @@ function main(): void {
 }
 
 test(page_header("missing").includes(`href="/pricing/"`) === true);
+test(page_header("missing").includes(`aria-controls="nav-products">Products<`) === true);
+test(page_header("node").includes(`aria-controls="nav-products" aria-current="true">Products<`) === true);
+test(page_header("blasto").includes(`<a href="/blasto/" aria-current="page">Blasto Language</a>`) === true);
+test(page_header("guide").includes(`<a href="/blasto/guide/" aria-current="page">Language Guide</a>`) === true);
+test(page_header("guide").includes(`aria-controls="nav-products" aria-current="true">Products<`) === true);
+test(site_footer().includes(`<a href="/blasto/guide/">Language Guide</a>`) === true);
+test(page_header("missing").includes(`>Home</a>`) === false);
+test(site_footer().includes(`<a href="/">Home</a>`) === true);

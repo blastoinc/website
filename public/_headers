@@ -10,3 +10,9 @@
 
 /videos/*.vtt
   Content-Type: text/vtt; charset=utf-8
+
+/blasto/guide.md
+  Content-Type: text/markdown; charset=utf-8
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

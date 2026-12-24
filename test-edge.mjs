@@ -78,7 +78,7 @@ for (const [path, status] of [["/", 200], ["/missing", 404]]) {
   assert.equal(await edge.fetch(request, { ASSETS }), asset);
 }
 // Retired paths use the same ASSETS 404 as any missing page. Only the path selects the language.
-for (const path of ["/docs", "/docs/", "/docs/language.md", "/docs/setup/core", "/es/docs", "/es/docs/", "/es/docs/setup/core", "/llms.txt", "/missing", "/es/missing", "/es/api/greeting"]) {
+for (const path of ["/docs", "/docs/", "/docs/language.md", "/docs/setup/core", "/es/docs", "/es/docs/", "/es/docs/setup/core", "/llms-full.txt", "/missing", "/es/missing", "/es/api/greeting"]) {
   const [lang, heading] = path.startsWith("/es/") ? ["es", "Página no encontrada"] : ["en", "Page not found"];
   for (const preference of ["en", "es"]) {
     const request = new Request(new URL(path, url), { headers: { "Accept-Language": preference, Cookie: "lang=" + preference } });

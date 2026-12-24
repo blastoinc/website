@@ -1,6 +1,6 @@
 # Site architecture
 
-Each request for a page resolves to a static asset. The build runs Blasto ahead of time, including the examples that depend on the seat calculation. Shared navigation, page framing and cards live in [navigation.blasto](navigation.blasto). [sample.blasto](sample.blasto) renders the restaurant task selector. The radio controls use CSS.
+Each request for a page resolves to a static asset. The build runs Blasto ahead of time, including the examples that depend on the seat calculation. Shared navigation, page framing and cards live in [navigation.blasto](navigation.blasto). The header menu has five items, with product pages grouped under Products. `public/nav.js` opens and closes that group. The footer lists every page. [sample.blasto](sample.blasto) renders the restaurant task selector. The radio controls use CSS.
 
 | URL | Blasto source | Input |
 | --- | --- | --- |
@@ -8,6 +8,8 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 | `/videos/` | videos.blasto | Same four-length player, chapter seeking on the 12m 09s deep dive, and a categorized walkthrough catalog |
 | `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/node/`, `/pricing/` | Matching root filename | Product details, plan coverage and the matching product walkthrough |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
+| `/blasto/guide/` | guide.blasto, guide-examples.blasto | Language guide. `public/guide.js` runs the copy buttons |
+| `/blasto/guide.md`, `/llms.txt` | Static Markdown and text in public | The same guide and a site index for AI agents |
 | `/blog/`, `/blog/the-last-table/` | blog.blasto | Post summaries and reviewed D1 export |
 | `/blog/<slug>/` | post.blasto | Dated JSON in blog/posts |
 | `/updates/`, `/updates/YYYY-MM-DD/`, `/updates/feed.xml` | updates.blasto | updates.json |
@@ -16,7 +18,7 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 | Unknown paths | missing.blasto | public/404.html |
 | `/api/greeting` | greeting.blasto | Worker UTC hour |
 
-Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specific Help & Docs. Keep documentation out of the public build and navigation. Requests under `/docs` and `/es/docs` use the standard localized 404 from the ASSETS binding. The repository’s `docs/` directory contains internal setup notes only.
+Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specific Help & Docs. Keep that product documentation out of the public build and navigation. The open-source language guide at `/blasto/guide/` is public. When you change it, update `public/blasto/guide.md` too. `test-guide.mjs` runs its programs and checks that both copies match. Requests under `/docs` and `/es/docs` use the standard localized 404 from the ASSETS binding. The repository’s `docs/` directory contains internal setup notes only.
 
 ## Build boundaries
 

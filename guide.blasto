@@ -1,0 +1,284 @@
+import { page_start, site_footer } from "./navigation.blasto";
+import { example_run_install, example_total, example_run_run, example_badge, example_affordable, example_order, example_votes, example_price, example_lunch, example_snacks, example_last, example_prices, example_market, example_guest, example_ticket, example_quantity, example_reason, example_wheels, example_cart, example_seats, example_run_testing, example_file, example_drinks, example_http, example_secret, example_greeting, example_run_serve, example_menu, example_run_worker, example_run_wasi, example_run_agent } from "./guide-examples.blasto";
+
+// Keep public/blasto/guide.md in step with this page. Prose stays in whole text
+// nodes so i18n/site.mjs can translate it. Programs live in guide-examples.blasto.
+function main(): void {
+    console.log(guide_start());
+    console.log(quick_start());
+    console.log(syntax());
+    console.log(functions());
+    console.log(errors());
+    console.log(testing());
+    console.log(library());
+    console.log(workers());
+    console.log(cheatsheet());
+    console.log(guide_end());
+}
+
+// Each Copy button names the block it copies. public/guide.js shows the buttons.
+function source_block(id: string, title: string, source: string): string {
+    const block = html.escape(id);
+    return [`<div class="pane-head">`, title, `<button type="button" data-copy="code-`, block, `" aria-live="polite" hidden>Copy</button></div>
+          <pre id="code-`, block, `" tabindex="0">`, html.escape(source), `</pre>`].join("");
+}
+
+function example(id: string, file: string, source: string, result: string): string {
+    const title = ["<code>", html.escape(file), "</code>"].join("");
+    const printed = result === "" ? "" : [`
+          <div class="guide-output"><span>Output</span><pre>`, html.escape(result), `</pre></div>`].join("");
+    return [`        <div class="commands">
+          `, source_block(id, title, source), printed, `
+        </div>
+`].join("");
+}
+
+function terminal(id: string, source: string): string {
+    return [`        <div class="commands">
+          `, source_block(["run-", id].join(""), "<span>Terminal</span>", source), `
+        </div>
+`].join("");
+}
+
+test(example("a", "a.blasto", "1 < 2", "").includes(`<pre id="code-a" tabindex="0">1 &lt; 2</pre>`) === true);
+test(example("a", "a.blasto", "1", "").includes("guide-output") === false);
+test(example("a", "a.blasto", "1", "A & B").includes("<pre>A &amp; B</pre>") === true);
+test(terminal("a", "blasto").includes(`data-copy="code-run-a"`) === true);
+test(guide_start().includes(`<a href="/blasto/guide/" aria-current="page">Language Guide</a>`) === true);
+
+function guide_start(): string {
+    return [page_start("guide", "/blasto/guide/", "Blasto Language Guide · Blasto", "Learn Blasto 0.7.0 with short, working examples. Covers types, functions, errors, tests, the standard library, Cloudflare Workers and the command line."), `
+    <section class="guide-intro">
+      <h1>Blasto Language Guide</h1>
+      <p>Blasto looks like TypeScript and compiles to a native program or WebAssembly. This guide takes you from your first file to a working web service. Every example is a complete program unless we say otherwise.</p>
+      <p class="guide-agents"><strong>For AI agents:</strong> <a href="/blasto/guide.md"><code>/blasto/guide.md</code></a> · <a href="/llms.txt"><code>/llms.txt</code></a></p>
+    </section>
+    <div class="guide">
+      <nav class="guide-toc" aria-labelledby="guide-contents">
+        <strong id="guide-contents">On this page</strong>
+        <ol>
+          <li><a href="#quick-start">Quick start</a></li>
+          <li><a href="#syntax">Syntax and types</a></li>
+          <li><a href="#functions">Functions and modules</a></li>
+          <li><a href="#errors">Error handling</a></li>
+          <li><a href="#testing">Testing</a></li>
+          <li><a href="#library">Standard library</a></li>
+          <li><a href="#workers">Cloudflare Workers and WASI</a></li>
+          <li><a href="#cli">CLI cheatsheet</a></li>
+        </ol>
+      </nav>
+      <div class="guide-body">`].join("");
+}
+
+function quick_start(): string {
+    return [`      <section id="quick-start" aria-labelledby="quick-start-title">
+        <h2 id="quick-start-title">Quick start</h2>
+        <p>You need Rust 1.88 or later and a native linker. Install Blasto with npm, which also needs Node.js 22 or later, then check your tools.</p>
+`, terminal("install", example_run_install()), `        <p><a href="/blasto/#install">See every way to install Blasto</a></p>
+        <p>This guide covers Blasto 0.7.0. Other installers may still offer an older version without some of these features.</p>
+        <h3>Write your first program</h3>
+        <p>Three tickets at $5 each cost $15. Save this as main.blasto.</p>
+`, example("total", "main.blasto", example_total(), "15"), `        <p>The program starts at main. Its inputs come from the command line, in order. Blasto reads and checks them for you.</p>
+        <p>Check the file, then run it. Put the inputs after the two dashes.</p>
+`, terminal("run", example_run_run()), `      </section>`].join("");
+}
+
+function syntax(): string {
+    return [`      <section id="syntax" aria-labelledby="syntax-title">
+        <h2 id="syntax-title">Syntax and types</h2>
+        <p>If you know TypeScript, most of this will look familiar. Blasto is stricter. Types never mix by accident and a calculation that does not fit its type stops the program.</p>
+        <ul>
+          <li><code>const</code> <span>for a value that stays the same.</span></li>
+          <li><code>let</code> <span>for a value that changes.</span></li>
+          <li><code>===</code> <code>!==</code> <span>compare two values of the same type.</span></li>
+          <li><code>;</code> <span>ends every declaration, call, assignment and return.</span></li>
+          <li><code>console.log(value);</code> <span>prints one line.</span></li>
+        </ul>
+        <h3>Types</h3>
+        <div class="guide-table" tabindex="0" role="region" aria-label="Types"><table>
+          <thead><tr><th scope="col">Type</th><th scope="col">Use it for</th></tr></thead>
+          <tbody>
+            <tr><td><code>u8 u16 u32 u64</code></td><td>Whole numbers from zero up. Use u32 for counts.</td></tr>
+            <tr><td><code>i8 i16 i32 i64</code></td><td>Whole numbers that can be negative.</td></tr>
+            <tr><td><code>float</code></td><td>Numbers with a fraction. Write 3.0, not 3. Keep money in whole cents.</td></tr>
+            <tr><td><code>string</code></td><td>Text.</td></tr>
+            <tr><td><code>boolean</code></td><td>True or false.</td></tr>
+            <tr><td><code>bytes</code></td><td>Raw data.</td></tr>
+            <tr><td><code>u32[]</code></td><td>A list of one type.</td></tr>
+            <tr><td><code>Map&lt;string, u32&gt;</code></td><td>A value for each key, sorted by key.</td></tr>
+            <tr><td><code>Set&lt;string&gt;</code></td><td>One of each value.</td></tr>
+            <tr><td><code>interface</code></td><td>Named fields that belong together.</td></tr>
+            <tr><td><code>enum</code></td><td>One choice from a fixed list.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Put values in text</h3>
+        <p>Use backticks to place a value inside text.</p>
+`, example("badge", "badge.blasto", example_badge(), "Welcome, Sam!"), `        <h3>Loops and conditions</h3>
+        <p>Count the menu items that cost $5 or less. The lines that start with test check the answer.</p>
+`, example("affordable", "affordable.blasto", example_affordable(), "2"), `        <h3>Records and lists</h3>
+        <p>An interface describes a record. Records can hold other records and lists. The same types read and write JSON.</p>
+`, example("order", "order.blasto", example_order(), "Lima\nCake\n10\ntrue"), `        <p>A value inside another one is a copy. To change it, replace the whole item.</p>
+        <h3>Count with a map</h3>
+        <p>A key may be missing, so give a fallback after the two question marks.</p>
+`, example("votes", "votes.blasto", example_votes(), "Cake 1\nTea 2"), `        <h3>Handle every case</h3>
+        <p>An enum lists the choices and match picks an answer for each one. If you forget a case, the program does not compile.</p>
+`, example("price", "price.blasto", example_price(), "8"), `      </section>`].join("");
+}
+
+function functions(): string {
+    return [`      <section id="functions" aria-labelledby="functions-title">
+        <h2 id="functions-title">Functions and modules</h2>
+        <p>Give every input a type and write the result type after the parentheses. Use void when there is no result.</p>
+`, example("lunch", "lunch.blasto", example_lunch(), "9"), `        <h3>Work with lists</h3>
+        <p>Pass a short function to keep, change or total items. Here you buy two of each snack that costs $5 or less.</p>
+`, example("snacks", "snacks.blasto", example_snacks(), "18"), `        <p>List methods such as sort and reverse return a new list and leave the old one alone.</p>
+        <h3>One helper for many types</h3>
+        <p>A type parameter stands for a type you choose later.</p>
+`, example("last", "last.blasto", example_last(), "Jo\n5"), `        <h3>Share code between files</h3>
+        <p>Export what other files need. This file holds an order and its price calculation.</p>
+`, example("prices", "prices.blasto", example_prices(), ""), `        <p>Import each name at the top of the entry file. Give it 3 bags as input and it prints 375.</p>
+`, example("market", "main.blasto", example_market(), "375"), `        <ul>
+          <li>Keep main, tests and routes in the entry file.</li>
+          <li>Start each path with ./ and stay in the same folder or a subfolder.</li>
+          <li>Give each function and interface a unique name across the program.</li>
+        </ul>
+      </section>`].join("");
+}
+
+function errors(): string {
+    return [`      <section id="errors" aria-labelledby="errors-title">
+        <h2 id="errors-title">Error handling</h2>
+        <p>Blasto has no exceptions to catch. When something can fail, choose what happens next.</p>
+        <ul>
+          <li><strong>Stop.</strong> <span>Use the call by itself. If it fails, the program stops and prints the reason.</span></li>
+          <li><strong>Use a fallback.</strong> <span>Add two question marks and another value.</span></li>
+          <li><strong>Decide.</strong> <span>Use if with const for success and else for failure.</span></li>
+        </ul>
+        <h3>When nothing matches</h3>
+        <p>No name starts with J, so this prints the fallback.</p>
+`, example("guest", "guest.blasto", example_guest(), "Guest"), `        <h3>Check JSON before you use it</h3>
+        <p>The first branch gets a complete ticket. Missing fields, extra fields and wrong types all go to else.</p>
+`, example("ticket", "ticket.blasto", example_ticket(), "Seat 7\nCheck your ticket."), `        <h3>Read a number from text</h3>
+        <p>Someone types a quantity. Accept a whole number or ask them to try again.</p>
+`, example("quantity", "quantity.blasto", example_quantity(), "12"), `        <h3>Show the reason</h3>
+        <p>Some calls explain what went wrong. Name the reason in else.</p>
+`, example("reason", "reason.blasto", example_reason(), "the text is not valid hex"), `        <p>To end a command with an error, call fail with a short message inside main.</p>
+        <h3>Common mistakes</h3>
+        <div class="guide-table" tabindex="0" role="region" aria-label="Common mistakes"><table>
+          <thead><tr><th scope="col">If you wrote</th><th scope="col">Write this</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><td><code>name.upper()</code></td><td><code>name.toUpperCase()</code></td><td>Blasto uses the JavaScript names.</td></tr>
+            <tr><td><code>"Seat " + number</code></td><td><code>\`Seat \${number}\`</code></td><td>Numbers never turn into text by themselves.</td></tr>
+            <tr><td><code>names[names.length - 1]</code></td><td><code>names.at(-1) ?? "Empty"</code></td><td>An empty list has no last item.</td></tr>
+            <tr><td><code>names.sort();</code></td><td><code>const sorted = names.sort();</code></td><td>Sorting returns a new list.</td></tr>
+            <tr><td><code>2.5 * count</code></td><td><code>2.5 * float(count)</code></td><td>A float never mixes with a whole number.</td></tr>
+          </tbody>
+        </table></div>
+      </section>`].join("");
+}
+
+function testing(): string {
+    return [`      <section id="testing" aria-labelledby="testing-title">
+        <h2 id="testing-title">Testing</h2>
+        <p>Write tests in the same file, outside your functions. Running the program skips them and testing skips main.</p>
+`, example("wheels", "wheels.blasto", example_wheels(), "6"), `        <h3>Test a whole range</h3>
+        <p>An empty cart costs nothing at any price. This checks prices from 0 through 15 and reports 17 passed tests.</p>
+`, example("cart", "cart.blasto", example_cart(), "0"), `        <h3>Test your comments</h3>
+        <p>Put an example in a comment above a function. It documents the function and you can run it too. Save this one as tickets.blasto.</p>
+`, example("seats", "tickets.blasto", example_seats(), "4"), `        <p>Run the tests, see which functions they reach, then run the examples in comments.</p>
+`, terminal("testing", example_run_testing()), `        <p>Tests stay offline. Network and file calls fail in tests, so test your fallback instead.</p>
+      </section>`].join("");
+}
+
+function library(): string {
+    return [`      <section id="library" aria-labelledby="library-title">
+        <h2 id="library-title">Standard library</h2>
+        <p>Text, list and JSON functions are built in. For files, web services and more, import a module by name. It comes with the compiler.</p>
+        <h3>Save and read a file</h3>
+        <p>This writes a menu to a file and reads it back.</p>
+`, example("file", "menu.blasto", example_file(), "Mint tea"), `        <h3>Read a spreadsheet</h3>
+        <p>Turn CSV text into typed records.</p>
+`, example("drinks", "drinks.blasto", example_drinks(), "Tea, hot costs 3\nMilk costs 2"), `        <h3>Call a web service</h3>
+        <p>Replace the address with your own. The first build downloads Rust packages and can take a few minutes.</p>
+`, example("http", "menu.blasto", example_http(), ""), `        <p>Keep keys in environment variables. Give Blasto only the name of the variable.</p>
+`, example("secret", "menu.blasto", example_secret(), ""), `        <h3>Choose a module</h3>
+        <div class="guide-table" tabindex="0" role="region" aria-label="Choose a module"><table>
+          <thead><tr><th scope="col">Module</th><th scope="col">What it does</th><th scope="col">In a Worker</th></tr></thead>
+          <tbody>
+            <tr><td><code>blasto:http</code></td><td>Sends requests to web services.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:sql</code></td><td>Reads and changes rows in a SQL database.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:fs</code></td><td>Reads and saves files.</td><td>No</td></tr>
+            <tr><td><code>blasto:path</code></td><td>Works with file and folder names.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:env</code></td><td>Reads settings from the environment.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:time</code></td><td>Tells the time and writes dates.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:json</code></td><td>Finds one value in JSON text.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:regex</code></td><td>Finds and replaces text with a pattern.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:url</code></td><td>Builds web addresses or takes them apart.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:crypto</code></td><td>Encrypts text, protects passwords and makes random values. Password hashing is not available in a Worker.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:csv</code> <code>blasto:yaml</code> <code>blasto:toml</code></td><td>Read and write spreadsheets and settings files.</td><td>Yes</td></tr>
+            <tr><td><code>blasto:process</code></td><td>Runs another program and sets the exit code.</td><td>No</td></tr>
+          </tbody>
+        </table></div>
+        <p>There are also modules for databases, email, payments, cloud storage and AI services. List every module and function in your version with this command.</p>
+        <p><code>blasto doc --stdlib</code></p>
+      </section>`].join("");
+}
+
+function workers(): string {
+    return [`      <section id="workers" aria-labelledby="workers-title">
+        <h2 id="workers-title">Cloudflare Workers and WASI</h2>
+        <p>Add a route above a function to answer web requests. The same file runs on your computer, as a standalone server or as a Cloudflare Worker. Save this as greeting.blasto.</p>
+`, example("greeting", "greeting.blasto", example_greeting(), "Hello, Blasto!"), `        <p>Start a local server and open 127.0.0.1:3000 in your browser. The reply is JSON with a message field.</p>
+`, terminal("serve", example_run_serve()), `        <h3>Read an input</h3>
+        <p>A route input comes from the web address. This one answers /menu?position=1 with the soup. An invalid number gets HTTP 400 before your function runs.</p>
+`, example("menu", "menu.blasto", example_menu(), "Soup\nNo item here."), `        <ul>
+          <li>Route inputs can be u8, u16 or u32. A route returns one of those types or a string.</li>
+          <li>Routes answer GET requests only.</li>
+          <li>Every route is public. Keep private data out of replies and web addresses.</li>
+        </ul>
+        <h3>Build a Worker</h3>
+        <p>Check your file, build it and try it on your computer. You need Node.js 22.19 or later for the last command, but no Cloudflare account. Open 127.0.0.1:8844 to see the reply.</p>
+`, terminal("worker", example_run_worker()), `        <p>The build makes a new folder with the WebAssembly program and a Wrangler configuration. Choose a new name each time.</p>
+        <p><a href="/cloudflare/">Try a live Worker</a></p>
+        <h3>Build for WASI</h3>
+        <p>WASI runs a command-line program as WebAssembly. Run the file in any WASI Preview 1 runtime. Of the modules above, only CSV, YAML and TOML work in this build.</p>
+`, terminal("wasi", example_run_wasi()), `      </section>`].join("");
+}
+
+function cheatsheet(): string {
+    return [`      <section id="cli" aria-labelledby="cli-title">
+        <h2 id="cli-title">CLI cheatsheet</h2>
+        <p>Most commands use src/main.blasto when you leave out the file. Add --json to check, test and doc for output that tools can read.</p>
+        <div class="guide-table" tabindex="0" role="region" aria-label="CLI cheatsheet"><table>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>blasto new hello</code></td><td>Create a project.</td></tr>
+            <tr><td><code>blasto doctor</code></td><td>Check that your tools are ready.</td></tr>
+            <tr><td><code>blasto check main.blasto</code></td><td>Check types without running the program.</td></tr>
+            <tr><td><code>blasto check main.blasto --json --suggest</code></td><td>Show a possible fix without changing your file.</td></tr>
+            <tr><td><code>blasto run main.blasto -- 5 3</code></td><td>Compile and run with inputs.</td></tr>
+            <tr><td><code>blasto test main.blasto</code></td><td>Run the tests.</td></tr>
+            <tr><td><code>blasto build main.blasto --release</code></td><td>Build an optimized program.</td></tr>
+            <tr><td><code>blasto serve main.blasto --port 3000</code></td><td>Serve your routes on this computer.</td></tr>
+            <tr><td><code>blasto build main.blasto --emit=server --release</code></td><td>Build a standalone web server.</td></tr>
+            <tr><td><code>blasto build main.blasto --emit=worker --release</code></td><td>Build a Cloudflare Worker.</td></tr>
+            <tr><td><code>blasto build main.blasto --emit=browser --function total</code></td><td>Build a function that JavaScript can call.</td></tr>
+            <tr><td><code>blasto doc main.blasto</code></td><td>Show the functions, types and comments in a file.</td></tr>
+            <tr><td><code>blasto map --find total</code></td><td>Find a function in a project.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Working with an AI assistant? These commands print a short writing guide and the full function lists. They work offline and never call a model.</p>
+`, terminal("agent", example_run_agent()), `        <p><a href="https://github.com/blastoinc/blasto/tree/main/docs/language">Read the full language reference on GitHub</a></p>
+      </section>`].join("");
+}
+
+// guide.js reads its two messages from the page so they follow the page language.
+function guide_end(): string {
+    return [`      </div>
+    </div>
+    <span id="copy-done" hidden>Copied!</span>
+    <span id="copy-failed" hidden>Select and copy</span>
+    <script src="/guide.js" defer></script>
+  </main>
+`, site_footer()].join("");
+}

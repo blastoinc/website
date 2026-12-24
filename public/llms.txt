@@ -1,0 +1,29 @@
+# Blasto
+
+> Blasto is an open-source programming language with TypeScript-style syntax. It compiles to native programs and WebAssembly. Blasto Inc also makes products that help teams find problems, plan work and ship software.
+
+To write Blasto code, read the language guide in Markdown first. It has the syntax, tested examples and commands for Blasto 0.7.0 in one file.
+
+## Blasto language
+
+- [Language guide in Markdown](https://blasto.dev/blasto/guide.md): Types, functions, errors, tests, standard library, Workers and CLI
+- [Language guide](https://blasto.dev/blasto/guide/): The same guide as a web page
+- [Blasto language](https://blasto.dev/blasto/): Overview, browser examples and installation
+- [Source code](https://github.com/blastoinc/blasto): Compiler, full documentation and examples
+
+## Products
+
+- [Home](https://blasto.dev/): Everything Blasto Inc makes
+- [Blasto Vibe](https://blasto.dev/vibe/): Turn an idea into reviewed software
+- [Blasto Bots](https://blasto.dev/bots/): AI teammates that work alongside people
+- [Blasto Pulse](https://blasto.dev/pulse/): Find problems worth solving
+- [Blasto Core](https://blasto.dev/core/): Model choice, recovery and account email
+- [Blasto Node](https://blasto.dev/node/): Run work on your own computers
+- [Pricing](https://blasto.dev/pricing/): Plans, bundles and trials
+
+## Optional
+
+- [Videos](https://blasto.dev/videos/): Product walkthroughs
+- [Blog](https://blasto.dev/blog/): Stories about building with Blasto
+- [Updates](https://blasto.dev/updates/): Daily release notes
+- [Spanish site](https://blasto.dev/es/): Every page in Spanish

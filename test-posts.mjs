@@ -124,7 +124,7 @@ function checkArticle(cwd) {
   assert.ok(escaped.includes("<h1>Tea &amp; Cake</h1>") && escaped.includes("<h2>Tea &amp; Cake</h2>"));
   assert.ok(escaped.includes('content="A &quot;café&quot; &lt;script&gt; &amp; tea"'));
   assert.ok(escaped.includes("<p>A &quot;café&quot; &lt;script&gt; &amp; tea</p>"));
-  assert.doesNotMatch(escaped, /<script|&amp;amp;/);
+  assert.doesNotMatch(escaped.replace('<script src="/nav.js" defer></script>', ""), /<script|&amp;amp;/);
 
   const longest = [...rows, ...Array(8).fill({ ...rows[2], pr: 4294967295 })];
   const full = render(JSON.stringify(longest));
