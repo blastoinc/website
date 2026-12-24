@@ -6,7 +6,7 @@ function content(): string {
       <div>
         <div class="eyebrow"><i></i>macOS · Windows · Linux</div>
         <h1>Blasto Node</h1>
-        <p>Blasto Node is included free with Blasto Core. Put your own computer to work for your team from the desktop app or the command line.</p>
+        <p>Blasto Node works with Blasto Core. Put your own computer to work for your team from the desktop app or the command line.</p>
         <div class="actions">
           <a class="btn btn-primary" href="/#waitlist">Request early access</a>
           <a class="btn btn-secondary" href="/signup/?plan=complete">Have an invite code? Sign up</a>
@@ -112,7 +112,7 @@ test(content().includes(`preload="metadata"`) === true);
 test(content().includes("Files can stay on your own computer out of the box") === true);
 
 function main(): void {
-    console.log(page_start("node", "/node/", "Blasto Node · Included free with Blasto Core", "Blasto Node is included free with Blasto Core. Put your own computer to work for your team from the desktop app or the command line."));
+    console.log(page_start("node", "/node/", "Blasto Node · Works with Blasto Core", "Blasto Node works with Blasto Core. Put your own computer to work for your team from the desktop app or the command line."));
     console.log(content());
     console.log(site_footer());
 }

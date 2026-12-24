@@ -198,8 +198,8 @@ for (const [prefix, core, safety] of [
 assert.ok(spanishPage(coreContent).includes("Controles de seguridad en cada solicitud"));
 assert.ok(spanishPage(safetyContent).includes("Apoyo en momentos de crisis"));
 assert.ok(coreContent.includes('href="/node/"'));
-assert.ok(coreContent.includes("<small>Included free with Blasto Core</small>"));
-assert.ok(spanishPage(coreContent).includes("<small>Incluido gratis con Blasto Core</small>"));
+assert.ok(coreContent.includes("<small>Works with Blasto Core</small>"));
+assert.ok(spanishPage(coreContent).includes("<small>Funciona con Blasto Core</small>"));
 assert.doesNotMatch(html.get("/node/"), /href="\/docs/);
 const nodeContent = mainContent("/node/");
 for (const href of ["/core/", "/#waitlist", "/signup/?plan=complete", "/pricing/"]) {

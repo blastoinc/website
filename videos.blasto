@@ -47,7 +47,7 @@ function catalog(): string {
         <p>Install Blasto and manage access for your team.</p>
         <div class="film-catalog-grid">
         `, film_card("infra", "0:34", "Infrastructure & Deployment", "Blasto Core", "Choose the models you want, keep work safe and up to date, and step in when a decision needs you.", "https://videos.blasto.dev/blasto-product-core-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-core-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-core-v3-20261223.vtt"), `
-        `, film_card("infra", "0:53", "Infrastructure & Deployment", "Blasto Node", "Included free with Blasto Core. Run AI models or Blasto programs on your own computer and sign in through the browser.", "https://videos.blasto.dev/blasto-product-node-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-node-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-node-v3-20261223.vtt"), `
+        `, film_card("infra", "0:53", "Infrastructure & Deployment", "Blasto Node", "Works with Blasto Core. Run AI models or Blasto programs on your own computer and sign in through the browser.", "https://videos.blasto.dev/blasto-product-node-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-node-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-node-v3-20261223.vtt"), `
         `, film_card("infra", "1:50", "Infrastructure & Deployment", "Blasto Admin, Stack Installer & Hosting", "Install Blasto with the Stack Installer, sign in through the browser and manage access from Blasto Admin.", "https://videos.blasto.dev/blasto-product-admin-v3-20261223.jpg", "https://videos.blasto.dev/blasto-product-admin-v3-20261223.mp4", "https://videos.blasto.dev/blasto-product-admin-v3-20261223.vtt"), `
         </div>
       </div>

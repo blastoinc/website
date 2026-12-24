@@ -412,5 +412,6 @@ test(read_event(false, true, { shards: [] }) === '{"error":"invalid_signature"}'
 test(plain(portal_form("cus_1", "https://blasto.dev/signup/")).endsWith('"form":{"customer":"cus_1","return_url":"https://blasto.dev/signup/"}}') === true);
 // The dictionary keeps two maps in fields and any overflow in a list.
 test(dispatch("spanishText", '{"html":"<b>One</b><b>Two</b><b>Three</b><b>Four</b>","lexicon":{"first":{"One":"Uno"},"second":{"Two":"Dos"},"more":[{"Three":"Tres"}],"work":"","work_spanish":""}}') === "<b>Uno</b><b>Dos</b><b>Tres</b><b>Four</b>");
+test(spanish_targets("<p><a href=\"/core/\">Core</a></p>", false, true) === "<p><a href=\"/es/core/\">Core</a></p>");
 test(dispatch("localize", '{"page":{"html":"<pre><a href=\\"/core/\\">Core</a></pre><a href=\\"/core/\\">Core</a>","path":"/","lang":"es","search":"","site_key":"","english_label":"English","spanish_label":"Español","lexicon":{"first":{"Core":"Núcleo"},"second":{},"more":[],"work":"","work_spanish":""}}}') === '<pre><a href="/es/core/">Core</a></pre><a href="/es/core/">Núcleo</a>');
 test(dispatch("lexicon", '{"english":[{"a":"One"},{"b":"Two"},{"c":"Three"}],"spanish":[{"a":"Uno"},{"b":"Dos"},{"c":"Tres"}]}') === '{"first":{"One":"Uno"},"second":{"Two":"Dos"},"more":[{"Three":"Tres"}],"work":"","work_spanish":""}');

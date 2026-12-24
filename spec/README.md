@@ -48,7 +48,7 @@ Expect `Blasto Spec checked 3 tour examples on native and WASI.` These checks co
 
 Four guests visit a museum. Two guides work the trip, but one meets them there. Counting everyone on the staff list books six seats. Counting only tickets books four. **Book five seats** for the four guests and the guide who rides.
 
-The [second draft](https://github.com/blastoinc/blasto/blob/main/spec/tour-riders.json) records both guides assigned to the trip and how many ride. The [Blasto program](../tour-riders.blasto) asks you to check the numbers if more guides ride than were assigned. Otherwise it passes the number riding to the same seat calculation the language page uses.
+The [second draft](https://github.com/blastoinc/blasto/blob/main/spec/tour-riders.blastospec) records both guides assigned to the trip and how many ride. The [Blasto program](../tour-riders.blasto) asks you to check the numbers if more guides ride than were assigned. Otherwise it passes the number riding to the same seat calculation the language page uses.
 
 With the source build above, run the program from the repository root. The last three numbers mean guests, guides assigned and guides riding.
 

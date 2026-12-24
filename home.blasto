@@ -45,7 +45,7 @@ function content(): string {
         screenshot("13-command-center-desktop-attention", "1280", "820", "Command Center details for a blocked inventory bot, with buttons to direct, redirect, resolve or pause it", "Attention Queue"),
         `</div>
       <div class="shots">`,
-        card("/node/", "Included free with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or Blasto programs on your computer."),
+        card("/node/", "Works with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or Blasto programs on your computer."),
         screenshot("17-node-macos-mode-choice", "1080", "840", "Blasto Node setup on macOS with a choice between AI Worker Mode and Regular Compute Node", "Pick your mode"),
         screenshot("19-node-macos-status", "1080", "840", "Blasto Node dashboard on macOS showing a connected AI worker, hardware use and available models", "Node status"),
         `</div>
