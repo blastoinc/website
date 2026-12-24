@@ -1,0 +1,43 @@
+import { feed_date, valid_stamp } from "./clock.blasto";
+import { Facts, count, fact, object, problem, text, text_pair, whole } from "./facts.blasto";
+import { has_hidden, tidy } from "./text.blasto";
+
+export interface TextLimit { name: string; size: u32; }
+
+export function update_list(list: Facts): string {
+    return count(list, "") > 0 ? "{}" : problem("Expected a nonempty list of updates");
+}
+
+// The host reads the time zone database. Write its New York calendar parts as
+// YYYY-MM-DD, or "" when there is no date from year 1 on.
+export function calendar_day(date: Facts): string {
+    if (text(date, "/era") !== "AD") return "";
+    return text(date, "/year").padStart(4, "0") + "-" + text(date, "/month") + "-" + text(date, "/day");
+}
+
+// Check one release note. Entries run from the newest New York day to the oldest.
+export function update(number: u32, previous: string, date: Facts, entry: Facts): string {
+    const day = calendar_day(date);
+    const name = `Update ${number}`;
+    let complete = fact(entry, "") === "o5";
+    for (const field of ["through", "topic", "title", "summary", "pr"]) {
+        if (fact(entry, "/" + field) === "") complete = false;
+    }
+    if (!complete) return problem(name + " must have exactly through, topic, title, summary, pr");
+    const pr = whole(entry, "/pr", 0);
+    if (pr < 1 || pr > 2147483647) return problem(name + " has an invalid PR number");
+    const limits: TextLimit[] = [{ name: "topic", size: 36 }, { name: "title", size: 96 }, { name: "summary", size: 460 }];
+    for (const limit of limits) {
+        // Preserve plain text for escaping once in the HTML and XML templates.
+        const value = text(entry, "/" + limit.name);
+        const intact = fact(entry, "/" + limit.name).startsWith("s");
+        if (!intact || value === "" || value.length > limit.size || tidy(value) !== value || has_hidden(value)) {
+            return problem(`${name} needs single-line ${limit.name} text of 1 to ${limit.size} characters`);
+        }
+    }
+    const through = text(entry, "/through");
+    if (!valid_stamp(through)) return problem(name + " needs a valid UTC cutoff in through (YYYY-MM-DDTHH:mm:ssZ)");
+    if (day === "") return problem(name + " needs a positive New York calendar year");
+    if (previous !== "" && day >= previous) return problem(name + " must be an earlier New York day");
+    return object([text_pair("day", day), text_pair("rfc", feed_date(through))]);
+}

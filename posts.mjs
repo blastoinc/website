@@ -1,65 +1,48 @@
 import { readFileSync, readdirSync, lstatSync } from "node:fs";
 import { join } from "node:path";
+import { decide, facts, shapes } from "./blasto/blasto-runtime.mjs";
+
+// This file reads the blog directories. blasto/posts.blasto decides names, dates, order,
+// sizes and what may be published.
+function check(op, input) {
+  const answer = decide(op, input);
+  if (answer.error) throw new Error(answer.error);
+  return answer;
+}
 
 // Only reviewed, dated files can become output directories. The Blasto
 // compiler checks the original document before we read its summary.
 export function readPosts(directory) {
-  const seen = new Set(["the-last-table"]);
-  const posts = [];
   if (!lstatSync(directory).isDirectory()) throw new Error("Expected a blog directory");
-  for (const file of readdirSync(directory).sort().reverse()) {
-    if (!file.endsWith(".json")) continue;
-    const match = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(file);
-    if (!match) throw new Error("Expected YYYY-MM-DD-post-name.json in " + directory);
-    const [, day, slug] = match;
-    const date = new Date(day + "T00:00:00Z");
-    if (day.startsWith("0000") || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
-      throw new Error("Invalid publication date in " + file);
-    }
-    if (slug.length > 70 || seen.has(slug)) throw new Error("Invalid or repeated blog address in " + file);
-    seen.add(slug);
+  return check("posts", { directory, files: readdirSync(directory) }).posts.map(({ file, day, slug }) => {
     const path = join(directory, file);
     const stats = lstatSync(path);
-    if (!stats.isFile() || stats.size > 32768) throw new Error("Expected a regular file up to 32 KiB at " + path);
+    check("postFile", { path, regular: stats.isFile(), size: stats.size });
     const source = new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(path)).replaceAll("\r\n", "\n");
-    posts.push({ day, slug, source });
-  }
-  return posts;
+    return { day, slug, source };
+  });
 }
 
 export function summaries(feature, posts) {
-  const [cover] = JSON.parse(feature);
-  const featured = { day: "2026-12-20", slug: "the-last-table", title: cover.title, story: cover.story,
-    series: cover.when, caption: cover.tech };
-  return [featured, ...posts.map(({ day, slug, source }) => {
-    const [{ title, story }] = JSON.parse(source);
-    return { day, slug, title, story, series: "", caption: "" };
-  })];
+  const rows = source => facts(JSON.parse(source), shapes.rows);
+  return [decide("featured", { rows: rows(feature) }),
+    ...posts.map(({ day, slug, source }) => decide("postSummary", { day, slug, rows: rows(source) }))];
 }
 
-// Refuse stale pages and links in a reused build directory. Only the reviewed
-// article directories and generated index files belong in this part of the site.
+// List a reused build directory so Blasto can refuse stale pages and links.
 export function checkBlogOutput(directory, posts) {
-  const expected = new Set(["the-last-table", ...posts.map(post => post.slug)]);
+  const kind = stats => stats.isFile() ? "file" : stats.isDirectory() ? "directory" : "other";
   const root = lstatSync(directory, { throwIfNoEntry: false });
   if (!root) return;
-  if (!root.isDirectory()) throw new Error("Expected a blog output directory");
-  const checkIndex = path => {
-    const file = lstatSync(path);
-    if (!file.isFile() || file.nlink !== 1) throw new Error("Unsafe blog output at " + path);
-  };
-  for (const name of readdirSync(directory)) {
-    const path = join(directory, name);
-    if (name === "index.html") {
-      checkIndex(path);
-      continue;
-    }
-    if (!expected.has(name) || !lstatSync(path).isDirectory()) {
-      throw new Error("Unexpected blog output at " + path + ". Check the directory or use a clean build.");
-    }
-    for (const child of readdirSync(path)) {
-      if (child !== "index.html") throw new Error("Unexpected blog file in " + path);
-      checkIndex(join(path, child));
+  const items = [];
+  function list(folder, parent) {
+    for (const name of readdirSync(folder)) {
+      const path = join(folder, name);
+      const stats = lstatSync(path);
+      items.push({ path, parent, name, kind: kind(stats), links: stats.nlink });
+      if (!parent && stats.isDirectory()) list(path, name);
     }
   }
+  if (root.isDirectory()) list(directory, "");
+  check("blogOutput", { kind: kind(root), slugs: posts.map(post => post.slug), items });
 }

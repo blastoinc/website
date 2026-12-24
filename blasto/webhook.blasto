@@ -1,0 +1,136 @@
+import { included } from "./catalog.blasto";
+import { Facts, is_object, is_text, object, pair, parse_whole, present, problem, scalar, text, text_pair } from "./facts.blasto";
+import { address_at, email } from "./signup.blasto";
+import { billing_reply, first_of, license_request } from "./replies.blasto";
+import { digits, only, tidy } from "./text.blasto";
+
+// "prefix" goes before the raw body in the signed text.
+export interface SignatureParts { prefix: string; signatures: string[]; }
+
+// Accept Stripe timestamps within 300 seconds. The host checks the HMAC itself.
+export function signature(configured: boolean, header: string, now: i64): string {
+    if (!configured || header === "" || header.length > 4096) return problem("invalid_signature");
+    let time = "";
+    let found = false;
+    let signatures: string[] = [];
+    let rest = header;
+    while (rest !== "") {
+        let part = rest;
+        if (const at = rest.indexOf(",")) {
+            part = rest.slice(0, i64(at));
+            rest = rest.slice(i64(at) + 1, rest.chars());
+        } else {
+            rest = "";
+        }
+        part = tidy(part);
+        if (part.startsWith("t=") && !found) {
+            time = part.stripPrefix("t=");
+            found = true;
+        }
+        const name = part.slice(0, 3);
+        const hex = part.slice(3, part.chars()).toLowerCase();
+        if ((name === "v1=" || name === "V1=") && hex.length === 64 && only(hex, "0123456789abcdef")) signatures.push(hex);
+    }
+    const sent = digits(time) ? parse_whole(time, -1) : -1;
+    if (sent < 0 || sent > 9007199254740991 || Math.abs(now / 1000 - sent) > 300) return problem("invalid_signature");
+    const result: SignatureParts = { prefix: time + ".", signatures: signatures };
+    return JSON.stringify(result);
+}
+
+export function action(kind: string, status: string, unpaid: boolean, invited: boolean): string {
+    if (kind === "checkout.session.completed") return unpaid ? "pending" : "provision";
+    if (kind === "checkout.session.async_payment_succeeded") return "provision";
+    if (kind === "invoice.payment_failed") return "suspended";
+    if (kind === "customer.subscription.deleted") return "revoked";
+    const created = kind === "customer.subscription.created";
+    if (!created && kind !== "customer.subscription.updated") return "ignored";
+    if (created && invited) return "pending";
+    if (status === "incomplete" || status === "incomplete_expired") return "pending";
+    if (status === "past_due" || status === "unpaid" || status === "paused") return "suspended";
+    if (status === "canceled") return "revoked";
+    return created ? "provision" : "active";
+}
+
+export interface Buyer { email: string; valid: boolean; name: string; company: string; selection: string; interval: string; }
+
+// One signed event, reduced to what fulfillment needs.
+export interface Delivery {
+    id: string; action: string; sync: boolean; checkout: boolean; subscription: string; lock: string; code: string;
+    event_key: string; license_key: string; invite_key: string; license: string; ttl: u32; buyer: Buyer;
+}
+
+export function reference(event: Facts, path: string): string {
+    const id = scalar(event, path + "/id");
+    return id !== "" ? id : scalar(event, path);
+}
+
+// "signed" is the result of the HMAC check. "live" means the Worker can provision licenses.
+export function read_event(signed: boolean, live: boolean, event: Facts): string {
+    if (!signed) return problem("invalid_signature");
+    const id = text(event, "/id");
+    const kind = text(event, "/type");
+    if (id === "" || !is_text(event, "/type") || !is_object(event, "/data/object")) return problem("invalid_event");
+    const at = "/data/object";
+    const meta = at + "/metadata";
+    const invoice = present(event, at + "/subscription") ? at + "/subscription" : at + "/parent/subscription_details/subscription";
+    const subscription = kind.startsWith("customer.subscription.") ? scalar(event, at + "/id") : reference(event, invoice);
+    const unpaid = text(event, at + "/payment_status") === "unpaid";
+    const invited = text(event, meta + "/invite_required") === "true";
+    const result = action(kind, text(event, at + "/status"), unpaid, invited);
+    let contact = meta + "/email";
+    if (text(event, at + "/customer_email") !== "") contact = at + "/customer_email";
+    if (text(event, at + "/customer_details/email") !== "") contact = at + "/customer_details/email";
+    const address = address_at(event, contact);
+    const company = text(event, meta + "/workspace_name");
+    const delivery: Delivery = {
+        id: id, action: result, sync: live && result !== "pending" && result !== "ignored",
+        checkout: kind.startsWith("checkout.session."), subscription: subscription,
+        lock: subscription !== "" ? subscription : id, code: text(event, meta + "/invite_code#upper"),
+        event_key: "event:" + id, license_key: "subscription:" + subscription,
+        invite_key: "invite-redeemed:" + subscription, license: scalar(event, meta + "/license_id"), ttl: 604800,
+        buyer: {
+            email: address.value, valid: email(address), company: company,
+            name: first_of(text(event, meta + "/name"), text(event, at + "/customer_details/name"), company),
+            selection: text(event, meta + "/selection"), interval: text(event, meta + "/interval"),
+        },
+    };
+    return JSON.stringify(delivery);
+}
+
+// Acknowledge an event once and handle one event per subscription at a time.
+export function admit(seen: boolean, busy: boolean): string {
+    if (!seen && busy) return problem("sync_in_progress");
+    return object([pair("duplicate", seen.toString())]);
+}
+
+// Decide what a delivery does with the linked license. This isolate's link wins over the
+// stored one, then the event's own. "save" asks the host to store a link it was missing.
+// "segments" is the path below the license endpoint.
+export function fulfill(delivery: Delivery, cached: string, stored: string): string {
+    const d = delivery;
+    const license = first_of(cached, stored, d.license);
+    const link = [text_pair("license", license), pair("save", (license !== "" && stored === "" && d.subscription !== "").toString())].join(",");
+    if (d.action !== "provision") {
+        if (license === "") return problem("license_not_linked");
+        return object([text_pair("step", "status"), text_pair("outcome", d.action), link,
+            pair("segments", JSON.stringify([license, "status"])), pair("body", object([text_pair("status", d.action)]))]);
+    }
+    if (license !== "") return object([text_pair("step", "done"), text_pair("outcome", "linked"), link]);
+    const products = included(d.buyer.selection);
+    if (products === "" || d.subscription === "" || d.buyer.company === "") return '{"step":"done","outcome":"ignored"}';
+    if (!d.buyer.valid) return problem("invalid_email");
+    const days: i64 = d.buyer.interval === "annual" ? 366 : 31;
+    return object([
+        text_pair("step", "provision"), text_pair("outcome", d.action), pair("redeem", d.checkout.toString()), pair("segments", "[]"),
+        pair("body", license_request("paid", d.buyer.email, d.buyer.name, d.buyer.company, days, products.split(","))),
+    ]);
+}
+
+export function linked_license(result: Facts): string {
+    const id = scalar(result, "/license/id");
+    return id === "" ? problem("provision_failed") : object([text_pair("license", id)]);
+}
+
+export function receipt(result: string, duplicate: boolean): string {
+    return billing_reply(200, pair("received", "true") + "," + (duplicate ? pair("duplicate", "true") : text_pair("action", result)));
+}

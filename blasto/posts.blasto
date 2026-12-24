@@ -1,0 +1,101 @@
+import { valid_day } from "./clock.blasto";
+import { Facts, object, pair, problem, text, text_pair } from "./facts.blasto";
+import { only } from "./text.blasto";
+
+// The feature article has its own page and source. No dated post may take its address.
+export function featured_slug(): string {
+    return "the-last-table";
+}
+
+export interface PostName { file: string; day: string; slug: string; issue: string; }
+
+// Split YYYY-MM-DD-post-name.json. "issue" says which part is wrong.
+export function post_name(file: string): PostName {
+    const day = file.slice(0, 10);
+    const slug = file.stripSuffix(".json").slice(11, file.chars());
+    const shaped = file.endsWith(".json") && file.slice(10, 11) === "-" && slug !== "" &&
+        only(slug, "abcdefghijklmnopqrstuvwxyz0123456789-") && !slug.startsWith("-") && !slug.endsWith("-") && !slug.includes("--");
+    const dashed = day.slice(4, 5) === "-" && day.slice(7, 8) === "-" && only(day, "0123456789-") &&
+        day.replaceAll("-", "").length === 8;
+    let issue = "";
+    if (!shaped || !dashed) {
+        issue = "name";
+    } else if (day.startsWith("0000") || !valid_day(day)) {
+        issue = "date";
+    } else if (slug.length > 70) {
+        issue = "slug";
+    }
+    return { file: file, day: day, slug: slug, issue: issue };
+}
+
+// Choose the posts in a directory listing. Other file types, such as a guide, are ignored.
+export function list_posts(directory: string, files: string[]): string {
+    let seen = [featured_slug()];
+    let posts: string[] = [];
+    // Put the newest file first. Names start with their date.
+    let names: string[] = [];
+    for (const file of files) {
+        if (!file.endsWith(".json")) continue;
+        let next: string[] = [];
+        let placed = false;
+        for (const other of names) {
+            if (!placed && file > other) {
+                next.push(file);
+                placed = true;
+            }
+            next.push(other);
+        }
+        if (!placed) next.push(file);
+        names = next;
+    }
+    for (const file of names) {
+        const post = post_name(file);
+        if (post.issue === "name") return problem("Expected YYYY-MM-DD-post-name.json in " + directory);
+        if (post.issue === "date") return problem("Invalid publication date in " + file);
+        if (post.issue !== "" || seen.includes(post.slug)) return problem("Invalid or repeated blog address in " + file);
+        seen.push(post.slug);
+        posts.push(object([text_pair("file", file), text_pair("day", post.day), text_pair("slug", post.slug)]));
+    }
+    return object([pair("posts", "[" + posts.join(",") + "]")]);
+}
+
+export function post_file(path: string, regular: boolean, size: i64): string {
+    return regular && size <= 32768 ? "{}" : problem("Expected a regular file up to 32 KiB at " + path);
+}
+
+export function archive_entry(day: string, slug: string, rows: Facts, series: string, caption: string): string {
+    return object([
+        text_pair("day", day), text_pair("slug", slug), text_pair("title", text(rows, "/0/title")),
+        text_pair("story", text(rows, "/0/story")), text_pair("series", series), text_pair("caption", caption),
+    ]);
+}
+
+// The archive entry of the feature article, from its first section.
+export function featured(rows: Facts): string {
+    return archive_entry("2026-12-20", featured_slug(), rows, text(rows, "/0/when"), text(rows, "/0/tech"));
+}
+
+export function post_summary(day: string, slug: string, rows: Facts): string {
+    return archive_entry(day, slug, rows, "", "");
+}
+
+// One item in the generated blog. "parent" is empty at the top level. "kind" is file, directory or other.
+export interface OutputItem { path: string; parent: string; name: string; kind: string; links: i64; }
+
+// Refuse stale pages and links in a reused build directory. Only article directories
+// and generated index files belong there.
+export function blog_output(kind: string, slugs: string[], items: OutputItem[]): string {
+    if (kind !== "directory") return problem("Expected a blog output directory");
+    for (const item of items) {
+        if (item.name === "index.html") {
+            if (item.kind !== "file" || item.links !== 1) return problem("Unsafe blog output at " + item.path);
+            continue;
+        }
+        if (item.parent !== "") return problem("Unexpected blog file at " + item.path);
+        const expected = item.name === featured_slug() || slugs.includes(item.name);
+        if (!expected || item.kind !== "directory") {
+            return problem("Unexpected blog output at " + item.path + ". Check the directory or use a clean build.");
+        }
+    }
+    return "{}";
+}

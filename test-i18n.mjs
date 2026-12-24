@@ -3,6 +3,7 @@ import vm from "node:vm";
 import { readFileSync, readdirSync } from "node:fs";
 import { DEFAULT_LANGUAGE, INTL_LOCALES, SUPPORTED_LANGUAGES, atTimeWord, languageFromAcceptLanguage,
   normalizeLanguage, requestLanguage } from "./i18n/languages.mjs";
+import * as browserLanguages from "./i18n/browser-languages.mjs";
 import { formatPublicationTimes, formatDate, formatTime, formatDateTime, formatRelativeTime } from "./i18n/datetime.mjs";
 import { localizedAsset, localizedPage, spanishPage } from "./i18n/site.mjs";
 import { prepareUpdates } from "./updates.mjs";
@@ -145,6 +146,13 @@ for (const item of JSON.parse(read("updates.json"))) {
 for (const tag of ["es-MX", "ES", "es-419"]) assert.equal(normalizeLanguage(tag), "es");
 assert.equal(normalizeLanguage("en-GB"), "en");
 assert.equal(normalizeLanguage("de"), null);
+// Browsers get their own copy because they cannot load the Worker's Wasm. Keep both the same.
+for (const name of ["SUPPORTED_LANGUAGES", "DEFAULT_LANGUAGE", "INTL_LOCALES", "atTimeWord"]) {
+  assert.deepEqual(browserLanguages[name], { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, INTL_LOCALES, atTimeWord }[name], name);
+}
+for (const tag of ["es", " ES-mx ", "en-GB", "EN", "de", "est", "english", "es_MX", "-es", "", "\u00a0es", null, undefined, 5]) {
+  assert.equal(browserLanguages.normalizeLanguage(tag), normalizeLanguage(tag), String(tag));
+}
 assert.equal(languageFromAcceptLanguage("fr, en;q=0.2, es-MX;q=0.9"), "es");
 assert.equal(languageFromAcceptLanguage("es;q=.5,en;q=.5"), "es");
 assert.equal(languageFromAcceptLanguage("es;q=0,fr,*"), null);

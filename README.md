@@ -6,7 +6,7 @@ See the [route and architecture guide](ARCHITECTURE.md), [deployment guide](DEPL
 
 ## Worker development
 
-The Worker policy lives in `blasto/main.blasto`. The root `.blasto` files still build the site and the independent UTC greeting. The repository includes the compiled Worker and greeting so you can check the Worker or run Wrangler without a compiler.
+The Worker logic lives in the `blasto/` modules, with `blasto/main.blasto` as the entry point. The `.mjs` files only perform I/O. The root `.blasto` files still build the site and the independent UTC greeting. The repository includes the compiled Worker and greeting so you can check the Worker or run Wrangler without a compiler.
 
 ```sh
 node scripts/build-blasto.mjs --check

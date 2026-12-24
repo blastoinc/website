@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, chmodSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, chmodSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
@@ -18,8 +18,10 @@ function run(...args) {
 }
 
 const manifest = "generated/blasto/SHA256SUMS";
+// The entry file imports the other modules in blasto/. Record every source.
+const sources = readdirSync("blasto").filter(file => file.endsWith(".blasto")).sort().map(file => "blasto/" + file);
 function checksums() {
-  return [entry, output].map(path =>
+  return [...sources, output].map(path =>
     createHash("sha256").update(readFileSync(path)).digest("hex") + "  " + path + "\n").join("");
 }
 

@@ -1,0 +1,376 @@
+import { object, pair, text_pair } from "./facts.blasto";
+import { language, primary_language } from "./language.blasto";
+import { digits, escape_html, only, tidy } from "./text.blasto";
+
+export interface Asset { lang: string; path: string; redirect: string; status: u32; }
+export function page(path: string, selected: string): Asset {
+    const spanish = path === "/es" || path.startsWith("/es/");
+    const lang = spanish ? "es" : "en";
+    let start: i64 = spanish ? 3 : 0;
+    const end = path.chars();
+    while (start + 32 <= end && path.slice(start, start + 32) === "/".repeat(32)) start += 32;
+    while (start < end && path.charAt(u32(start)) === "/") start++;
+    const place = "/" + path.slice(start, end);
+    const target = language(primary_language(selected), lang);
+    const move = path === "/es" || target !== lang;
+    return { lang: lang, path: place, redirect: move ? (target === "es" ? "/es" : "") + place : "", status: 302 };
+}
+
+export function location(lang: string, same: boolean, target: string): string {
+    if (lang === "es" && same) return "/es" + target;
+    return "";
+}
+
+// Only HTML pages and the HTML 404 are rendered. Every other asset passes through.
+export function rendered(type_name: string, status: u32): boolean {
+    const media = type_name.toLowerCase();
+    const next = media.slice(9, 10);
+    const word = next !== "" && "abcdefghijklmnopqrstuvwxyz0123456789_".includes(next);
+    return media.startsWith("text/html") && !word && (status === 200 || status === 404);
+}
+
+// How the host treats an asset response. A rendered page depends on the request, so no
+// cache may share it, and the headers that described the original bytes no longer apply.
+export function render_policy(type_name: string, status: u32, lang: string): string {
+    return object([
+        pair("render", rendered(type_name, status).toString()),
+        pair("set", object([text_pair("Content-Language", lang), text_pair("Cache-Control", "private, no-store")])),
+        pair("remove", '["Content-Length","Content-Encoding","ETag","Last-Modified"]'),
+    ]);
+}
+
+// Escaped English text and its escaped Spanish equivalent. A map in a field is read in
+// place, while a map in a list is copied for each lookup. Keep the catalog in the two
+// fields. The list holds any overflow.
+export interface Lexicon { first: Map<string, string>; second: Map<string, string>; more: Map<string, string>[]; work: string; work_spanish: string; }
+
+export function lexicon(english: Map<string, string>[], spanish: Map<string, string>[]): Lexicon {
+    let first = new Map<string, string>();
+    let second = new Map<string, string>();
+    let more: Map<string, string>[] = [];
+    let work = "";
+    let work_spanish = "";
+    for (let i = 0; i < english.length; i++) {
+        const translations = new Map<string, string>();
+        const other_words = spanish[i];
+        for (const [key, value] of english[i]) {
+            const other = other_words.get(key) ?? value;
+            translations.set(escape_html(value), escape_html(other));
+            if (key === "updates.work") {
+                work = value;
+                work_spanish = other;
+            }
+        }
+        if (i === 0) {
+            first = translations;
+        } else if (i === 1) {
+            second = translations;
+        } else {
+            more.push(translations);
+        }
+    }
+    return { first: first, second: second, more: more, work: work, work_spanish: work_spanish };
+}
+
+export function lookup(words: Lexicon, value: string): string {
+    const found = words.first.get(value) ?? words.second.get(value) ?? "";
+    if (found !== "") return found;
+    for (const shard of words.more) {
+        if (shard.has(value)) return shard.get(value) ?? "";
+    }
+    return "";
+}
+
+// Match a whole escaped text node. Authored articles, links and code stay intact.
+export function translate(words: Lexicon, node: string): string {
+    const value = tidy(node).stripSuffix(" ↗");
+    if (value === "") return node;
+    const prefix = words.work.stripSuffix("{{number}}");
+    const number = prefix !== "" && value.startsWith(prefix) ? value.stripPrefix(prefix) : "";
+    const translated = digits(number) ? escape_html(words.work_spanish.replace("{{number}}", number)) : lookup(words, value);
+    return translated === "" ? node : node.replace(value, translated);
+}
+
+export function name_ends(next: string): boolean {
+    return !"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_".includes(next);
+}
+
+// The element name when its content must stay verbatim.
+export function verbatim_name(tag: string): string {
+    const start = tag.slice(0, 8).toLowerCase();
+    for (const name of ["script", "style", "code", "pre"]) {
+        const size = i64(name.length) + 1;
+        if (start.startsWith("<" + name) && name_ends(start.slice(size, size + 1))) return name;
+    }
+    return "";
+}
+
+// Screenshots carry their language in the file name.
+export function spanish_shot(path: string): string {
+    if (!path.startsWith("/screenshots/") || !path.endsWith("-en.webp")) return path;
+    const name = path.stripPrefix("/screenshots/").stripSuffix("-en.webp");
+    return name === "" || name.includes("/") || name.includes(".") ? path : "/screenshots/" + name + "-es.webp";
+}
+
+export function translate_tag(words: Lexicon, tag: string): string {
+    if (tag.startsWith("<html ")) return tag.replace('lang="en"', 'lang="es"');
+    if (!tag.includes('="')) return tag;
+    // Odd parts are attribute values.
+    let parts = tag.split('"');
+    for (let i = 1; i < parts.length; i += 2) {
+        const before = parts[i - 1];
+        if (before.endsWith(" aria-label=") || before.endsWith(" alt=") || before.endsWith(" content=") || before.endsWith(" title=")) {
+            parts[i] = translate(words, parts[i]);
+        } else if (before.endsWith(" src=")) {
+            parts[i] = spanish_shot(parts[i]);
+        }
+    }
+    return parts.join('"');
+}
+
+// The page as bytes. Record fields are read in place, while a bytes value is copied
+// each time it is passed or sliced, which adds up over thousands of tags.
+export interface Markup { data: bytes; }
+
+export function part_of(markup: Markup, start: u32, end: u32): string {
+    return Bytes.toString(markup.data.slice(start, end)) ?? "";
+}
+
+// The position after the next closing tag with this name, or 0.
+export function after_closing(markup: Markup, from: u32, name: string): u32 {
+    const closing = "</" + name + ">";
+    const size = closing.length;
+    let at = from;
+    while (at + size <= markup.data.length) {
+        if (markup.data[at] === 60 && markup.data[at + 1] === 47 && part_of(markup, at, at + size).toLowerCase() === closing) return at + size;
+        at++;
+    }
+    return 0;
+}
+
+export function spanish_text(html: string, words: Lexicon): string {
+    return translate_markup({ data: Bytes.fromString(html) }, words);
+}
+
+export function translate_markup(markup: Markup, words: Lexicon): string {
+    const size = markup.data.length;
+    let out: string[] = [];
+    let recent = "";
+    let pieces = 0;
+    let at: u32 = 0;
+    while (at < size) {
+        let end = at + 1;
+        let piece = "";
+        if (markup.data[at] === 60) {
+            while (end < size && markup.data[end] !== 62) end++;
+            if (end >= size || end === at + 1) {
+                end = at + 1;
+                piece = "<";
+            } else {
+                end++;
+                piece = part_of(markup, at, end);
+                const name = verbatim_name(piece);
+                const close = name === "" ? 0 : after_closing(markup, end, name);
+                if (close > 0) {
+                    end = close;
+                    piece = part_of(markup, at, end);
+                } else {
+                    piece = translate_tag(words, piece);
+                }
+            }
+        } else {
+            while (end < size && markup.data[end] !== 60) end++;
+            piece = translate(words, part_of(markup, at, end));
+        }
+        recent += piece;
+        pieces++;
+        if (pieces % 64 === 0) {
+            out.push(recent);
+            recent = "";
+        }
+        at = end;
+    }
+    out.push(recent);
+    return out.join("");
+}
+
+// Point the product players at the Spanish cuts. Only these asset URLs change.
+export function spanish_cut(url: string): string {
+    for (const folder of ["https://videos.blasto.dev/blasto-", "/videos/blasto-"]) {
+        for (const name of ["inc-short", "vibe", "bots", "pulse", "node"]) {
+            const start = folder + name;
+            const type = url.stripPrefix(start);
+            if (type === "-20261222.mp4" || type === "-20261222.jpg" || type === "-20261222.vtt") return start + "-es" + type;
+        }
+    }
+    return url;
+}
+
+export function spanish_video(tag: string): string {
+    let parts = tag.split('"');
+    let changed = false;
+    for (let i = 1; i < parts.length; i += 2) {
+        const cut = spanish_cut(parts[i]);
+        if (parts[i - 1].endsWith("=") && cut !== parts[i]) {
+            parts[i] = cut;
+            changed = true;
+        }
+    }
+    const swapped = parts.join('"');
+    // A caption track changes language only when its file was swapped.
+    return changed ? swapped.replace('srclang="en" label="English"', 'srclang="es" label="Español"') : swapped;
+}
+
+// Files with an extension, API routes and other hosts have no Spanish path.
+export function spanish_href(href: string): string {
+    const site = "https://blasto.dev";
+    const hosted = href === site || href.startsWith(site + "/");
+    const path = hosted ? href.stripPrefix(site) : href;
+    if (href === "" || (path !== "" && !path.startsWith("/")) || path.startsWith("//")) return href;
+    const query = path.indexOf("?") ?? path.length;
+    const fragment = path.indexOf("#") ?? path.length;
+    const place = path.slice(0, i64(query < fragment ? query : fragment));
+    for (const root of ["/api", "/es"]) {
+        if (place === root || place.startsWith(root + "/")) return href;
+    }
+    const names = place.split(".");
+    const extension = names.at(-1) ?? "";
+    const word = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
+    if (names.length > 1 && extension !== "" && !extension.includes("/") && only(extension, word)) return href;
+    return (hosted ? site : "") + "/es" + (path === "" ? "/" : path);
+}
+
+export function spanish_anchor(tag: string): string {
+    let parts = tag.split('"');
+    for (let i = 1; i < parts.length; i += 2) {
+        if (parts[i - 1].endsWith(" href=")) {
+            parts[i] = spanish_href(parts[i]);
+            break;
+        }
+    }
+    return parts.join('"');
+}
+
+// Rewrite players and links everywhere, including inside code samples.
+export function spanish_targets(html: string, videos: boolean, links: boolean): string {
+    return rewrite_markup({ data: Bytes.fromString(html) }, videos, links);
+}
+
+export function rewrite_markup(markup: Markup, videos: boolean, links: boolean): string {
+    const size = markup.data.length;
+    let out: string[] = [];
+    let recent = "";
+    let pieces = 0;
+    let copied: u32 = 0;
+    let at: u32 = 0;
+    while (at < size) {
+        if (markup.data[at] !== 60) {
+            at++;
+            continue;
+        }
+        const next = markup.data[at + 1] ?? 0;
+        // Only a, source, track and video matter here.
+        if (next !== 97 && next !== 115 && next !== 116 && next !== 118) {
+            at++;
+            continue;
+        }
+        let stop = at + 1;
+        while (stop < size && markup.data[stop] >= 97 && markup.data[stop] <= 122) stop++;
+        const name = part_of(markup, at + 1, stop);
+        const media = name === "video" || name === "source" || name === "track" || name === "a";
+        let end = stop;
+        if (media && name_ends(part_of(markup, stop, stop + 1))) {
+            while (end < size && markup.data[end] !== 62) end++;
+        } else {
+            end = size;
+        }
+        if (end >= size) {
+            at++;
+            continue;
+        }
+        end++;
+        let tag = part_of(markup, at, end);
+        if (videos) tag = spanish_video(tag);
+        if (links && name === "a") tag = spanish_anchor(tag);
+        recent += part_of(markup, copied, at);
+        recent += tag;
+        pieces++;
+        if (pieces % 64 === 0) {
+            out.push(recent);
+            recent = "";
+        }
+        copied = end;
+        at = end;
+    }
+    out.push(recent);
+    out.push(part_of(markup, copied, size));
+    return out.join("");
+}
+
+export interface PageRequest {
+    html: string; path: string; lang: string; search: string; site_key: string;
+    english_label: string; spanish_label: string; lexicon: Lexicon;
+}
+
+// The footer link to the same page in the other language.
+export function language_link(html: string, r: PageRequest): string {
+    const opening = '<a lang="es" href="?lang=es">';
+    if (const at = html.indexOf(opening)) {
+        const rest = html.slice(i64(at), html.chars()).stripPrefix(opening);
+        const label = rest.slice(0, i64(rest.indexOf("<") ?? 0));
+        if (!rest.stripPrefix(label).startsWith("</a>")) return html;
+        const spanish = r.lang !== "es";
+        const link = `<a lang="${spanish ? "es" : "en"}" href="${escape_html((spanish ? "/es" : "") + r.path + r.search)}">` +
+            escape_html(spanish ? r.spanish_label : r.english_label);
+        return html.slice(0, i64(at)) + link + rest.stripPrefix(label);
+    } else {
+        return html;
+    }
+}
+
+export function head_link(attributes: string, path: string): string {
+    return "<link " + attributes + ' href="https://blasto.dev' + path + '">';
+}
+
+// Name the canonical page and both language alternates.
+export function canonical_links(html: string, lang: string): string {
+    const opening = '<link rel="canonical" href="https://blasto.dev';
+    if (const at = html.indexOf(opening)) {
+        const rest = html.slice(i64(at), html.chars()).stripPrefix(opening);
+        const path = rest.slice(0, i64(rest.indexOf('"') ?? 0));
+        const tail = rest.stripPrefix(path);
+        if (!path.startsWith("/") || !tail.startsWith('">')) return html;
+        const links = [
+            head_link('rel="canonical"', (lang === "es" ? "/es" : "") + path), head_link('rel="alternate" hreflang="en"', path),
+            head_link('rel="alternate" hreflang="es"', "/es" + path), head_link('rel="alternate" hreflang="x-default"', path),
+        ];
+        return html.slice(0, i64(at)) + links.join("\n  ") + tail.stripPrefix('">');
+    } else {
+        return html;
+    }
+}
+
+export function share_link(html: string, lang: string): string {
+    const opening = '<meta property="og:url" content="https://blasto.dev';
+    return lang === "es" ? html.replace(opening + "/", opening + "/es/") : html;
+}
+
+export function with_site_key(html: string, site_key: string): string {
+    const key = tidy(site_key);
+    if (key === "") return html;
+    const escaped = key.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+    const widget = 'class="cf-turnstile" data-sitekey="';
+    return html.replaceAll(widget + '"', widget + escaped + '"');
+}
+
+// Render built English HTML for one language. The path has no /es prefix.
+export function localized_page(r: PageRequest): string {
+    let html = r.html;
+    if (r.lang === "es") {
+        // The video library intentionally lists both languages.
+        const library = r.path === "/videos" || r.path.startsWith("/videos/");
+        html = spanish_targets(spanish_text(html, r.lexicon), !library, true);
+    }
+    // Write the alternate destination after the links so English stays unprefixed.
+    return with_site_key(share_link(canonical_links(language_link(html, r), r.lang), r.lang), r.site_key);
+}
