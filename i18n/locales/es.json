@@ -280,6 +280,8 @@
   "cta.install": "Instalar Blasto →",
   "cta.guide": "Lea la guía de instalación",
   "cta.browser": "Pruebe las demos en el navegador",
+  "updates.296.title": "Blasto 0.6.0 añade bibliotecas, crates de Rust y descripción de especificaciones",
+  "updates.296.summary": "Puede instalar Blasto 0.6.0 desde Homebrew o con una descarga ya compilada. Los programas pueden leer archivos, llamar a HTTP, consultar SQL, MongoDB, Redis y Memcached, y usar criptografía. Los módulos incluidos también llegan a AWS, Google Cloud, Azure, DigitalOcean, Cloudflare, Bunny, Dropbox y Google Drive. Puede enlazar una biblioteca de crates.io y escribir un bloque rust seguro. blasto spec describe convierte un archivo .blastospec en lenguaje claro, y las comprobaciones de cobertura se pueden activar.",
   "updates.187.title": "¿Bastan cuatro plazas para el viaje de vuelta?",
   "updates.187.summary": "Cuatro visitantes van al museo con un guía. La aplicación de reservas muestra cuatro plazas para la vuelta. ¿Confirmó el operador que no viaja ningún guía o se dejó la casilla en blanco? Quitamos el número de guías de un informe de prueba y mantuvimos el total en cuatro. La versión preliminar de Blasto Spec señaló el dato ausente para que el operador lo compruebe antes de reservar.",
   "updates.147.title": "Reconstruimos un contador de plazas sin ver su código",
