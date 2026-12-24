@@ -58,7 +58,7 @@ export function page_start(current: string, path: string, title: string, summary
   <link rel="canonical" href="https://blasto.dev`, html.escape(path), `">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
-  `, current === "signup" ? `<link rel="stylesheet" href="/signup/signup.css"><script type="module" src="/signup/signup.js"></script>` : "", `
+  `, current === "signup" ? `<link rel="stylesheet" href="/signup/signup.css"><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=blastoTurnstileReady" async defer></script><script type="module" src="/signup/signup.js"></script>` : "", `
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml">
 </head>
 <body>
@@ -96,15 +96,19 @@ export function waitlist(): string {
         <label>Email<input type="email" name="email" autocomplete="email" required></label>
         <label>Company (optional)<input name="company" autocomplete="organization"></label>
         <label>Use case (optional)<textarea name="use_case" rows="3"></textarea></label>
+        <div class="cf-turnstile" data-sitekey="" data-action="waitlist"></div>
         <button class="button primary" type="submit" disabled>Request early access</button>
         <noscript>Enable JavaScript to join the waitlist.</noscript>
         <div role="status" aria-live="polite">
           <p hidden data-state="loading">Sending your request...</p>
           <p hidden data-state="success">You are on the waitlist. We have received your request for an invitation.</p>
           <p hidden data-state="invalid">Check your name and email address.</p>
+          <p hidden data-state="challenge">Complete the bot check and try again.</p>
+          <p hidden data-state="unavailable">Bot protection is unavailable right now.</p>
           <p hidden data-state="error">We could not confirm your request. Check your connection and try again.</p>
         </div>
       </form>
     </section>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=blastoTurnstileReady" async defer></script>
     <script type="module" src="/waitlist.js"></script>`;
 }

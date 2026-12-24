@@ -16,6 +16,7 @@ cargo build --release --locked --manifest-path .blasto/Cargo.toml --bin blasto
 node build-edge.mjs
 node test-edge.mjs
 node test-signup.mjs
+node test-turnstile.mjs
 node build-demos.mjs
 node test-demos.mjs
 node build-site.mjs
@@ -52,4 +53,4 @@ Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holde
 
 Set the same `BLASTO_INVITE_SERVICE_SECRET` Worker secret on Admin and the website. Keep it out of client assets. For offline development or CI only, `BLASTO_INVITE_CODES` accepts a comma-separated allowlist instead of calling the invite service. It logs one warning per isolate and does not track uses. Leave it unset in production.
 
-The bilingual form posts JSON to `/api/v1/waitlist`. The Worker validates name and email, accepts optional company and use_case, and forwards the page language and source `website` to the same path on Admin. Set `ADMIN_API_URL` or `BLASTO_ADMIN_URL` in that order of precedence. The default is `https://admin.blasto.dev`. Admin owns pending requests and operator alerts. Forward without browser Origin or credentials and avoid automatic retries. Admin alerts once per normalized email until deletion.
+The bilingual form posts JSON to `/api/v1/waitlist`. The Worker validates name and email, accepts optional company and use_case, requires a Turnstile token, and forwards the page language and source `website` to the same path on Admin. Set `ADMIN_API_URL` or `BLASTO_ADMIN_URL` in that order of precedence. The default is `https://admin.blasto.dev`. Admin owns pending requests and operator alerts. Forward without browser Origin or credentials and avoid automatic retries. Admin alerts once per normalized email until deletion.

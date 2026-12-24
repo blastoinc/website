@@ -2,6 +2,7 @@ import en from "./locales/en.json" with { type: "json" };
 import es from "./locales/es.json" with { type: "json" };
 import { formatPublicationTimes } from "./datetime.mjs";
 import { normalizeLanguage } from "./languages.mjs";
+import { injectTurnstileSiteKey } from "../turnstile.mjs";
 
 const escape = text => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -80,7 +81,7 @@ export function localizedPage(html, path, lang, search = "") {
 
 // The path alone selects the language. Every /es/ page renders the English
 // asset at the same path without the prefix.
-export async function localizedAsset(request, assets) {
+export async function localizedAsset(request, assets, env = {}) {
   const url = new URL(request.url);
   const lang = /^\/es(?:\/|$)/.test(url.pathname) ? "es" : "en";
   // Collapse leading slashes so a switcher link can never name another host.
@@ -113,6 +114,6 @@ export async function localizedAsset(request, assets) {
   headers.set("Cache-Control", "private, no-store");
   for (const key of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified"]) headers.delete(key);
   url.searchParams.delete("lang");
-  const body = response.body && localizedPage(await response.text(), path, lang, url.search);
+  const body = response.body && injectTurnstileSiteKey(localizedPage(await response.text(), path, lang, url.search), env.TURNSTILE_SITE_KEY);
   return new Response(body, { status: response.status, headers });
 }

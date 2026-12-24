@@ -1,3 +1,4 @@
+import { renderTurnstile, resetTurnstile, turnstileToken, whenTurnstile } from "../turnstile.js";
 export const copy = {
   en: {
     invite: "Invite code",
@@ -23,6 +24,8 @@ export const copy = {
     withCard: "Free for {days} days, then billed automatically.", now: "Billing begins at checkout.",
     invalid_promo: "Check the promo code and try again.", trial_already_started: "A trial already exists for this email and plan.",
     rate_limited: "Too many attempts. Try again in 10 minutes.", error: "Unable to continue. Check your details and try again.",
+    TURNSTILE_REQUIRED: "Complete the bot check before continuing.", TURNSTILE_FAILED: "The bot check failed. Try again.",
+    TURNSTILE_UNAVAILABLE: "Bot protection is unavailable. Try again later.",
     portal_login_required: "Billing login is unavailable. Please contact Blasto Inc.",
     preview: "Preview only. No live access or charges.", active: "Subscription active", trialing: "Trial active",
     pending: "Awaiting confirmation", workspace: "Workspace", license: "License", start: "Started", end: "Period ends",
@@ -52,6 +55,8 @@ export const copy = {
     withCard: "{days} días gratis y después cobro automático.", now: "La facturación comienza al pagar.",
     invalid_promo: "Compruebe el código promocional e inténtelo de nuevo.", trial_already_started: "Ya existe una prueba para este correo y plan.",
     rate_limited: "Demasiados intentos. Vuelva a intentarlo en 10 minutos.", error: "No se pudo continuar. Revise los datos e inténtelo de nuevo.",
+    TURNSTILE_REQUIRED: "Complete la verificación antes de continuar.", TURNSTILE_FAILED: "La verificación falló. Inténtelo de nuevo.",
+    TURNSTILE_UNAVAILABLE: "La protección anti-bot no está disponible. Inténtelo de nuevo más tarde.",
     portal_login_required: "No se puede acceder a la facturación. Contacte con Blasto Inc.",
     preview: "Vista previa sin acceso real ni cargos.", active: "Suscripción activa", trialing: "Prueba activa",
     pending: "Pendiente de confirmación", workspace: "Espacio de trabajo", license: "Licencia", start: "Inicio", end: "Fin del período",
@@ -69,6 +74,11 @@ async function api(path, body) {
   const data = await response.json();
   if (!response.ok) throw new Error(data.error?.code);
   return data;
+}
+function challenge(root) {
+  const token = turnstileToken(root);
+  if (!token) throw new Error("TURNSTILE_REQUIRED");
+  return token;
 }
 function init() {
   const $ = id => document.getElementById(id);
@@ -165,8 +175,8 @@ function init() {
     $("retry").onclick = async () => {
       if (saved?.body?.selection !== selection) return location.assign(base + "/signup/" + suffix);
       $("retry").disabled = true;
-      try { await checkout({ ...saved.body, locale: lang }); }
-      catch (error) { message = error.message; $("retry").disabled = false; render(); }
+      try { await checkout({ ...saved.body, locale: lang, "cf-turnstile-response": challenge(document) }); }
+      catch (error) { message = error.message; $("retry").disabled = false; resetTurnstile(document); render(); }
     };
   } else {
     if (query.get("portal") === "mock") notice = "preview";
@@ -192,23 +202,25 @@ function init() {
       $("submit").disabled = true;
       try {
         if ($("promo").value.trim() && !deal) { await apply(); return; }
-        const body = { ...Object.fromEntries(new FormData($("account"))), promo_code: deal?.code || "", locale: lang };
+        const body = { ...Object.fromEntries(new FormData($("account"))), promo_code: deal?.code || "", locale: lang,
+          "cf-turnstile-response": challenge($("account")) };
         if (!free || $("card").checked) await checkout({ ...body, interval, include_trial: free });
         else {
           const result = await api("signup/trial", body);
           save({ ...result, company: body.company });
           location.assign(base + "/signup/success/?trial_id=" + encodeURIComponent(result.trial.id));
         }
-      } catch (error) { message = error.message; render(); }
+      } catch (error) { message = error.message; resetTurnstile($("account")); render(); }
       finally { $("submit").disabled = false; }
     };
     $("billing").onsubmit = async event => {
       event.preventDefault();
       try {
-        const result = await api("billing/portal", { email: $("customer").value, return_url: base + "/signup/" });
-        if (result.mode === "mock") { notice = "preview"; render(); }
+        const result = await api("billing/portal", { email: $("customer").value, return_url: base + "/signup/",
+          "cf-turnstile-response": challenge($("billing")) });
+        if (result.mode === "mock") { notice = "preview"; resetTurnstile($("billing")); render(); }
         else location.assign(result.portal_url);
-      } catch (error) { notice = error.message; render(); }
+      } catch (error) { notice = error.message; resetTurnstile($("billing")); render(); }
     };
     api("billing/plans").then(data => {
       catalog = data;
@@ -222,6 +234,7 @@ function init() {
       render();
     }).catch(() => { message = "error"; render(); });
   }
+  whenTurnstile(renderTurnstile);
   render();
 }
 if (typeof document !== "undefined") init();

@@ -1,4 +1,5 @@
 import { billingStore } from "./database.mjs";
+import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 
 const policy = {
   default_trial_days: 14, annual_discount_pct: 20, payment_offline_grace_days: 7,
@@ -399,6 +400,13 @@ export async function handleBillingApi(request, env = {}, seen = events) {
     if (ip) limit(path + ":" + ip, 20);
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) fail("invalid_request");
+    const trustedPortal = path === "/api/billing/portal" && env.BLASTO_PORTAL_API_KEY &&
+      request.headers.get("Authorization") === "Bearer " + env.BLASTO_PORTAL_API_KEY;
+    if (!trustedPortal) {
+      const expected = path === "/api/signup/trial" ? "trial" : path === "/api/signup/checkout" ? ["signup", "trial"] : "portal";
+      const challenge = await verifyTurnstile(turnstileToken(body), env, ip, expected);
+      if (!challenge.ok) fail(challenge.error, challenge.status);
+    }
     if (path === "/api/billing/portal") return await portal(request, env, body, origin);
     const invite = body.invite_code ?? body.inviteCode;
     if (typeof invite !== "string" || !invite.trim()) fail("INVITE_REQUIRED");

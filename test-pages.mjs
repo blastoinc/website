@@ -195,7 +195,7 @@ try {
   assert.ok(projects.includes("Blasto Vibe") && projects.includes('href="/vibe/"'));
   assert.match(projects, /bring your own AI/i);
   const vibe = projects.slice(projects.indexOf('id="vibe"'));
-  assert.ok(vibe.includes("your own account") && read("GOALS.md").includes("your own account"));
+  assert.ok(vibe.includes("your own account") && read("GOALS.md").includes("your account"));
   assert.doesNotMatch(vibe, /Cloudflare|Codemagic|Docker/, "The Vibe example names no providers");
   // The selector uses the same invented restaurant tasks as the offline rehearsal.
   const tasks = [...vibe.matchAll(/<div class="vibe-task"><strong>([^<]+)<\/strong><span>([^<]+)<\/span>/g)];

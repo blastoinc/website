@@ -5,16 +5,31 @@ import { handleBillingApi } from "./billing-api.mjs";
 import { copy, formatDate } from "./public/signup/signup.js";
 
 const account = { invite_code: "CI-TEST", name: "Ana Ruiz", email: "ana@example.org", company: "Studio", selection: "pulse" };
+const turnstile = { TURNSTILE_SITE_KEY: "site-key", TURNSTILE_SECRET_KEY: "secret-key" };
+const tokens = { "signup/trial": "ok:trial", "signup/checkout": "ok:signup", "billing/portal": "ok:portal" };
+function siteverify(options) {
+  const token = new URLSearchParams(options?.body).get("response") || "";
+  if (!token.startsWith("ok:")) return { success: false };
+  const [, action, hostname] = token.split(":");
+  return { success: true, action, hostname: hostname || "blasto.dev" };
+}
+function isSiteverify(url) {
+  return String(url).includes("/turnstile/v0/siteverify");
+}
+const nativeFetch = globalThis.fetch.bind(globalThis);
+globalThis.fetch = async (url, options) => isSiteverify(url) ? Response.json(siteverify(options)) : nativeFetch(url, options);
 const admin = { BLASTO_ADMIN_URL: "https://admin.example.org", BLASTO_ADMIN_API_KEY: randomUUID() };
 const stripe = { STRIPE_SECRET_KEY: randomUUID(), STRIPE_WEBHOOK_SECRET: randomUUID() };
 const promos = { BLASTO_PROMOS: JSON.stringify([{ code: "TEST", discount_pct: 10 }]) };
 const license = { data: { license: { id: "lic_1" }, license_key: randomUUID(), tenant_id: "ws_1" } };
 async function call(path, body, env = {}, status = 200, headers = {}, seen) {
-  const req = new Request("https://blasto.dev/api/" + path, body === undefined ? {} : {
+  const payload = body && typeof body === "object" && !Array.isArray(body) && path !== "webhooks/stripe"
+    ? { "cf-turnstile-response": tokens[path] || "ok:signup", ...body } : body;
+  const req = new Request("https://blasto.dev/api/" + path, payload === undefined ? {} : {
     method: "POST", headers: { "Content-Type": "application/json", ...headers },
-    body: typeof body === "string" ? body : JSON.stringify(body),
+    body: typeof payload === "string" ? payload : JSON.stringify(payload),
   });
-  const response = await handleBillingApi(req, { BLASTO_INVITE_CODES: "CI-TEST, SECOND", ...env }, seen);
+  const response = await handleBillingApi(req, { BLASTO_INVITE_CODES: "CI-TEST, SECOND", ...turnstile, ...env }, seen);
   const data = await response.json();
   assert.equal(response.status, status, JSON.stringify(data));
   assert.equal(data.api_version, "2026-12-01");
@@ -26,6 +41,7 @@ function mock(t, handler) {
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
     url = String(url);
+    if (isSiteverify(url)) return Response.json(siteverify(options));
     calls.push({ url, ...options });
     return Response.json(handler(url, options));
   });
@@ -213,7 +229,8 @@ test("subscription-first delivery and persistent event records", async t => {
 const inviteEnv = { BLASTO_INVITE_CODES: "", BLASTO_INVITE_SERVICE_SECRET: randomUUID(), ADMIN_API_URL: "https://invites.test/" };
 test("trial and checkout fail closed before creating access or a session", async t => {
   let error, status;
-  t.mock.method(globalThis, "fetch", async () => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (isSiteverify(url)) return Response.json(siteverify(options));
     if (!error) throw Error("offline");
     return Response.json({ ok:false, error }, { status });
   });
@@ -305,8 +322,8 @@ for (const type of ["checkout.session.completed", "checkout.session.async_paymen
       const missing = code === "INVITE_REQUIRED";
       if (missing) delete session.metadata.invite_code;
       const log = t.mock.method(console, "error", () => {});
-      const fetchMock = t.mock.method(globalThis, "fetch", async () =>
-        Response.json({ ok:false, error:{ code } }, { status }));
+      const fetchMock = t.mock.method(globalThis, "fetch", async (url, options) =>
+        isSiteverify(url) ? Response.json(siteverify(options)) : Response.json({ ok:false, error:{ code } }, { status }));
       const id = randomUUID();
       assert.equal((await webhook(type, session, id, env, status)).error.code, code);
       assert.deepEqual(fetchMock.mock.calls.map(c => c.arguments[0]),
@@ -333,4 +350,20 @@ test("provisioning retry reuses successful Checkout redemption", async t => {
   assert.equal((await webhook("checkout.session.completed", session, id, env)).action, "provision");
   assert.equal(records.get("subscription:" + session.subscription), "lic_1");
   assert.deepEqual(calls.map(c => c.url.split("/").pop()), ["redeem", "licenses", "licenses"]);
+});
+
+test("public billing posts require a valid Turnstile token", async t => {
+  const body = { ...account, interval: "monthly", email: "turnstile@example.org" };
+  for (const path of ["signup/trial", "signup/checkout", "billing/portal"]) {
+    const payload = path === "billing/portal" ? { email: account.email } : body;
+    assert.equal((await call(path, { ...payload, "cf-turnstile-response": "" }, {}, 400)).error.code, "TURNSTILE_REQUIRED");
+    assert.equal((await call(path, { ...payload, "cf-turnstile-response": "bad" }, {}, 403)).error.code, "TURNSTILE_FAILED");
+    assert.equal((await call(path, { ...payload, "cf-turnstile-response": "ok:waitlist" }, {}, 403)).error.code, "TURNSTILE_FAILED");
+    assert.equal((await call(path, { ...payload, "cf-turnstile-response": "ok:" + (tokens[path].slice(3)) + ":evil.test" }, {}, 403)).error.code, "TURNSTILE_FAILED");
+    assert.equal((await call(path, payload, { TURNSTILE_SECRET_KEY: "" }, 503)).error.code, "TURNSTILE_UNAVAILABLE");
+    assert.equal((await call(path, payload, { TURNSTILE_SITE_KEY: "" }, 503)).error.code, "TURNSTILE_UNAVAILABLE");
+  }
+  const calls = mock(t, () => ({ ok: true, data: { valid: true } }));
+  await call("signup/trial", { ...body, email: "ok-turnstile@example.org" }, {}, 201);
+  assert.equal(calls.some(call => String(call.url).includes("/turnstile/")), false);
 });

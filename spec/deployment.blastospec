@@ -7,7 +7,7 @@
   "invariants": [
     "Describe what Blasto does for customers. Never explain how the Blasto platform is built, hosted or operated.",
     "Show the short install note on the note routes only: customers install Blasto wherever they want, sign in with the browser and the installer takes care of the rest.",
-    "Never name Cloudflare or any other hosting choice on product pages, including in that note.",
+    "Never name Cloudflare or any other hosting choice on product pages, including in that note. Public forms may load the Turnstile widget script from challenges.cloudflare.com.",
     "Keep every platform term out of the product pages and signup copy, in English and Spanish.",
     "Keep /cloudflare/ as a Blasto language demo with no platform deployment section. Link to it from the language page, not from the footer.",
     "Keep Blasto language content, including its installers, Docker image, WebAssembly and Worker demos and GitHub links.",

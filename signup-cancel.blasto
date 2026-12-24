@@ -4,6 +4,7 @@ import { heading } from "./signup-form.blasto";
 function content(): string {
     return [heading("cancel", "Checkout canceled"), `<section class="receipt">
       <p data-copy="canceled">You can retry checkout or try Blasto without a card.</p>
+      <div class="cf-turnstile" data-sitekey="" data-action="signup"></div>
       <button id="retry" class="go" data-copy="retry">Retry Stripe Checkout</button>
       <a id="switch" href="/trial/" data-copy="switchTrial">Start a 14-day free trial</a>
       <p id="message" role="alert"></p>

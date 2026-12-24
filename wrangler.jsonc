@@ -8,6 +8,9 @@
   "routes": [
     { "pattern": "blasto.dev", "custom_domain": true }
   ],
+  "vars": {
+    "TURNSTILE_SITE_KEY": ""
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

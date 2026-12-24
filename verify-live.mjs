@@ -18,7 +18,7 @@ const assets = [
   "index.html", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
   "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "walkthrough.css", "walkthrough.js",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
-  "contact/index.html", "contact/contact.css",
+  "contact/index.html", "contact/contact.css", "waitlist.js", "turnstile.js",
   "signup/index.html", "trial/index.html", "signup/success/index.html", "signup/cancel/index.html", "signup/signup.css", "signup/signup.js",
   "demos/workers/hello.js", "demos/workers/gate.js", "demos/workers/cart.js",
   "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm"
@@ -31,6 +31,9 @@ async function verify(file, path = file.replace(/index\.html$/, "")) {
   if (!path) {
     assert.match(policy, /worker-src 'self'/);
     assert.match(policy, /media-src 'self' https:\/\/videos\.blasto\.dev/);
+    assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com/);
+    assert.match(policy, /connect-src 'self' https:\/\/challenges\.cloudflare\.com/);
+    assert.match(policy, /frame-src https:\/\/challenges\.cloudflare\.com/);
     assert.doesNotMatch(policy, /wasm-unsafe-eval/);
   }
   if (file.startsWith("demos/workers/")) {
@@ -49,7 +52,13 @@ async function verify(file, path = file.replace(/index\.html$/, "")) {
     assert.equal(result.headers.get("content-language"), lang, path + " language");
     bytes = Buffer.from(localizedPage(bytes.toString("utf8"), "/" + path.replace(/^es\//, ""), lang));
   }
-  assert.ok(bytes.equals(Buffer.from(await result.arrayBuffer())), path + " differs from the tested build");
+  const deployed = Buffer.from(await result.arrayBuffer());
+  if (file.endsWith(".html")) {
+    const strip = html => html.replaceAll(/class="cf-turnstile" data-sitekey="[^"]*"/g, 'class="cf-turnstile" data-sitekey=""');
+    assert.equal(strip(deployed.toString("utf8")), strip(bytes.toString("utf8")), path + " differs from the tested build");
+  } else {
+    assert.ok(bytes.equals(deployed), path + " differs from the tested build");
+  }
 }
 
 // Old language links must reach the matching path.
