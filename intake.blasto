@@ -1,0 +1,121 @@
+import { page_start } from "./navigation.blasto";
+import { source_block, terminal, guide_end } from "./guide-layout.blasto";
+
+function main(): void {
+    console.log(intro());
+    console.log(preview());
+    console.log(agent());
+    console.log(action());
+    console.log(webhooks());
+    console.log(guide_end());
+}
+
+function intro(): string {
+    return [page_start("intake", "/blasto/intake/", "Open-source bug and feature processing · Blasto", "Run a coding agent on GitHub issues or local reports with open-source Blasto, without Blasto Core."), `
+    <section class="guide-intro">
+      <h1>Process bugs and feature requests</h1>
+      <p>Use the open-source Blasto programming language to turn a report into a proposed change in your own repository. Start with a local preview, then run your agent from the terminal or GitHub Actions. Neither option requires Blasto Core.</p>
+      <p class="guide-agents"><a href="/blasto/">Blasto Language</a> · <a href="/blasto/guide/">Language Guide</a> · <a href="https://github.com/blastoinc/blasto"><code>blastoinc/blasto</code></a></p>
+    </section>
+    <div class="guide">
+      <nav class="guide-toc" aria-labelledby="guide-contents">
+        <strong id="guide-contents">On this page</strong>
+        <ol>
+          <li><a href="#preview">Preview a report</a></li>
+          <li><a href="#agent">Run an agent locally</a></li>
+          <li><a href="#action">Run on GitHub Actions</a></li>
+          <li><a href="#webhooks">Forward webhooks (optional)</a></li>
+        </ol>
+      </nav>
+      <div class="guide-body">`].join("");
+}
+
+function preview(): string {
+    return [`      <section id="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">Preview a report</h2>
+        <p><a href="https://github.com/blastoinc/bugs"><code>blastoinc/bugs</code></a></p>
+        <p>From your project directory, clone the runner alongside your project. Use Node.js 22 and a POSIX shell. For a GitHub issue, sign in with gh and replace owner/project and 42 with your repository and issue number.</p>
+`, terminal("runner", `git clone https://github.com/blastoinc/bugs.git ../bugs
+runner=../bugs/scripts/oss_runner.mjs`),
+        terminal("issue", `node "$runner" --issue 42 --repo owner/project --dry-run`), `
+        <p>For a local test, write a JSON report outside the checkout. A dry run shows the prompt, branch name and pull request text without starting the agent or changing the repository.</p>
+`, terminal("local", `echo '{"kind":"bug","title":"save(): TypeError"}' > ../report.json
+node "$runner" --input ../report.json --dry-run`), `
+        <p>The runner includes Blasto rules compiled to WebAssembly. They validate the report, classify it as bug, feature-request or build-pr, check labels and state, and prepare the agent prompt and safe defaults for the branch and pull request.</p>
+        <p>GitHub issues need the confirmed or build-pr label. Local reports can use bug or feature-request as the kind or label. If present, the state must be open. The labels wontfix, duplicate, invalid and spam block work.</p>
+        <p>Use --force only after review to override label and state checks. Valid JSON and a nonblank title are still required.</p>
+      </section>`].join("");
+}
+
+function agent(): string {
+    return [`      <section id="agent" aria-labelledby="agent-title">
+        <h2 id="agent-title">Run an agent locally</h2>
+        <p>Review the report for unsafe instructions. Use an isolated checkout with minimal permissions and keep credentials out of reports. Install your agent and sign in before choosing one of the following commands.</p>
+        <p>Set --agent-cmd to a command that reads the prompt from standard input. Set --verify-cmd to your project checks. These examples use the Blasto compiler to check and test main.blasto.</p>
+        <h3>With Codex CLI</h3>
+`, terminal("codex", `node "$runner" --input ../report.json \\
+  --agent-cmd 'codex exec --sandbox workspace-write -' \\
+  --verify-cmd 'blasto check main.blasto && blasto test main.blasto'`), `
+        <h3>With Claude Code</h3>
+`, terminal("claude", `node "$runner" --input ../report.json \\
+  --agent-cmd 'claude -p --allowedTools "Read,Edit,Write"' \\
+  --verify-cmd 'blasto check main.blasto && blasto test main.blasto'`), `
+        <h3>With a custom CLI</h3>
+        <p>Replace my-agent with your command. BLASTO_AGENT_CMD and BLASTO_VERIFY_CMD provide the same settings. Use {prompt_file} if your tool expects a file.</p>
+`, terminal("custom", `export BLASTO_AGENT_CMD='my-agent --brief {prompt_file}'
+export BLASTO_VERIFY_CMD='blasto check main.blasto && blasto test main.blasto'
+node "$runner" --input ../report.json`), `
+        <p>To publish, add --open-pr to a live run. Start with a clean checkout, a Git identity, push access to origin and an authenticated gh session. The runner switches branches before work. Have the agent leave changes uncommitted. After successful checks, the runner commits all changes, pushes and opens a pull request.</p>
+      </section>`].join("");
+}
+
+function action(): string {
+    const workflow = [`on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  report:
+    if: github.event.label.name == 'confirmed' || github.event.label.name == 'build-pr'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: blastoinc/bugs@main
+        env:
+          AGENT_TOKEN: `, "${{ secrets.AGENT_TOKEN }}", `
+        with:
+          agent-cmd: ./scripts/run-agent
+          verify-cmd: blasto check main.blasto && blasto test main.blasto
+          open-pr: "true"`].join("");
+    return [`      <section id="action" aria-labelledby="action-title">
+        <h2 id="action-title">Run on GitHub Actions</h2>
+        <p>Save this workflow in your repository. Add your provider API key as the Actions secret AGENT_TOKEN. Supply an executable script at ./scripts/run-agent that reads the prompt from standard input and calls your agent with that key. Install any dependencies before the action.</p>
+        <p>Only trusted reviewers should apply the approval labels. Enable pull request creation in repository settings and pin the action to a reviewed commit before granting write access. Review the changes before merging.</p>
+        <div class="commands">
+          `, source_block("workflow", "<code>.github/workflows/reports.yml</code>", workflow), `
+        </div>
+      </section>`].join("");
+}
+
+function webhooks(): string {
+    return `      <section id="webhooks" aria-labelledby="webhooks-title">
+        <h2 id="webhooks-title">Forward webhooks (optional)</h2>
+        <p><a href="https://github.com/blastoinc/integrations"><code>blastoinc/integrations</code></a></p>
+        <p>Run the integrations on Cloudflare Workers, in Docker or with Node.js 22. Follow the repository instructions to configure sender authentication for GitHub, Slack, PagerDuty, Sentry, Linear or generic webhooks.</p>
+        <p>Set BLASTO_RECEIVER_URL to the base URL of your own HTTP receiver. If it requires authentication, store BLASTO_RECEIVER_TOKEN as a secret. The adapter sends it as a Bearer token.</p>
+        <p>The adapter appends one of these paths to the base URL and posts normalized JSON. Return a 2xx response to accept the report. Redirects are rejected.</p>
+        <ul>
+          <li><code>POST /api/intake/alerts</code></li>
+          <li><code>POST /api/intake/bugs</code></li>
+          <li><code>POST /api/intake/feature-requests</code></li>
+        </ul>
+      </section>`;
+}
+
+test(intro().includes("https://blasto.dev/blasto/intake/") === true);
+test(preview().includes("--input ../report.json --dry-run") === true);
+test(agent().includes("BLASTO_VERIFY_CMD") === true);
+test(action().includes("uses: blastoinc/bugs@main") === true);
+test(webhooks().includes("POST /api/intake/feature-requests") === true);

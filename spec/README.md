@@ -18,6 +18,7 @@ Understand the three projects, try a real program without an account, see what g
 | Last table at Alder & Ember | [Three counts on native and WASI](#count-confirmations-for-the-last-table) |
 | Language guide and its Markdown copy | [Guide programs, output and sections](../test-guide.mjs) |
 | Complete compiler reference on `/blasto/guide/` | [Guide contract](guide.blastospec) |
+| Standalone bug and feature processing | [Intake guide](intake-guide.blastospec) |
 | No public product documentation assets or links, localized 404s for `/docs` and `/es/docs` | [Site tests](../test-site.mjs) and [Worker tests](../test-edge.mjs) |
 | Homepage, links, programs and examples | [Page tests](../test-pages.mjs) and browser checks |
 | Video, keyboard controls and small screens | [Playback and layout review](../README.md) |

@@ -1,4 +1,5 @@
-import { page_start, site_footer } from "./navigation.blasto";
+import { source_block, terminal, guide_end } from "./guide-layout.blasto";
+import { page_start } from "./navigation.blasto";
 import { example_run_install, example_total, example_run_run, example_badge, example_affordable, example_order, example_votes, example_price, example_lunch, example_snacks, example_last, example_prices, example_market, example_guest, example_ticket, example_quantity, example_reason, example_wheels, example_cart, example_seats, example_run_testing, example_file, example_drinks, example_http, example_secret, example_greeting, example_run_serve, example_menu, example_run_worker, example_run_wasi, example_run_agent } from "./guide-examples.blasto";
 
 // Keep public/blasto/guide.md in step with this page. Prose stays in whole text
@@ -18,26 +19,12 @@ function main(): void {
     console.log(guide_end());
 }
 
-// Each Copy button names the block it copies. public/guide.js shows the buttons.
-function source_block(id: string, title: string, source: string): string {
-    const block = html.escape(id);
-    return [`<div class="pane-head">`, title, `<button type="button" data-copy="code-`, block, `" aria-live="polite" hidden>Copy</button></div>
-          <pre id="code-`, block, `" tabindex="0">`, html.escape(source), `</pre>`].join("");
-}
-
 function example(id: string, file: string, source: string, result: string): string {
     const title = ["<code>", html.escape(file), "</code>"].join("");
     const printed = result === "" ? "" : [`
           <div class="guide-output"><span>Output</span><pre>`, html.escape(result), `</pre></div>`].join("");
     return [`        <div class="commands">
           `, source_block(id, title, source), printed, `
-        </div>
-`].join("");
-}
-
-function terminal(id: string, source: string): string {
-    return [`        <div class="commands">
-          `, source_block(["run-", id].join(""), "<span>Terminal</span>", source), `
         </div>
 `].join("");
 }
@@ -57,6 +44,7 @@ function guide_start(): string {
     <section class="guide-intro">
       <h1>Blasto Language Guide</h1>
       <p>Blasto looks like TypeScript and compiles to a native program or WebAssembly. This guide takes you from your first file to a working web service. Every example is a complete program unless we say otherwise.</p>
+      <p><a href="/blasto/intake/">Process bugs and feature requests</a></p>
       <p class="guide-agents"><strong>For AI agents:</strong> <a href="/blasto/guide.md"><code>/blasto/guide.md</code></a> · <a href="/llms.txt"><code>/llms.txt</code></a></p>
     </section>
     <div class="guide">
@@ -280,15 +268,4 @@ function cheatsheet(): string {
         <!--BLASTO_CLI_REFERENCE-->
         <p><a href="https://github.com/blastoinc/blasto/tree/main/docs/language">Read the full language reference on GitHub</a></p>
       </section>`].join("");
-}
-
-// guide.js reads its two messages from the page so they follow the page language.
-function guide_end(): string {
-    return [`      </div>
-    </div>
-    <span id="copy-done" hidden>Copied!</span>
-    <span id="copy-failed" hidden>Select and copy</span>
-    <script src="/guide.js" defer></script>
-  </main>
-`, site_footer()].join("");
 }

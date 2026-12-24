@@ -77,6 +77,7 @@ function hero(): string {
           <a class="btn btn-primary" href="#projects">See how it works <span aria-hidden="true">↓</span></a>
           <a class="btn btn-secondary" href="#examples">Try Blasto</a>
           <a class="btn btn-secondary" href="/blasto/guide/">Read the Blasto 0.7.0 Language Guide</a>
+          <a class="textlink" href="/blasto/intake/">Process bugs and feature requests</a>
           <a class="textlink" href="#install">Install Blasto ↓</a>
           <a class="textlink" href="/blasto-vision.pdf">One-page PDF <span aria-hidden="true">↓</span></a>
         </div>
