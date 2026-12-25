@@ -12,6 +12,7 @@
     "List every standard library module from the compiler catalog, including mysql, mongodb, postgres, sql and redis.",
     "Provide client-side search, category filters and anchor links for the generated reference.",
     "Keep the tutorial programs and public/blasto/guide.md in step with the page.",
-    "Localize guide UI labels and headings in English and formal Spanish. Keep compiler descriptions in the language the compiler exports."
+    "Localize guide UI labels and headings in English and formal Spanish. Keep compiler descriptions in the language the compiler exports.",
+    "Point the GitHub language reference link on /blasto/guide/, /es/blasto/guide/ and /blasto/guide.md to https://github.com/blastoinc."
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "operation": "website.github.links.v1",
+  "revision": 1,
+  "purpose": "Send every GitHub page link on blasto.dev to the Blasto organization page that lists all repositories.",
+  "routes": ["/", "/es/", "/blasto/", "/es/blasto/", "/blasto/guide/", "/es/blasto/guide/", "/blasto/guide.md", "/llms.txt", "/core/", "/core-safety/", "/os/", "/contact/", "/cloudflare/", "/blog/", "/updates/"],
+  "screens": ["index.html", "blasto/index.html", "core-safety/index.html"],
+  "github_org": "https://github.com/blastoinc",
+  "invariants": [
+    "Every rendered GitHub page link on blasto.dev, in English and Spanish, points to https://github.com/blastoinc.",
+    "Keep header, footer, product, language, guide, intake, contact, blog and updates GitHub page links on that organization URL.",
+    "Keep /llms.txt and /blasto/guide.md GitHub page links on that organization URL.",
+    "Compiler release downloads may still use https://github.com/blastoinc/blasto/releases/download/ so visitors can fetch the published files.",
+    "Keep git clone and Homebrew tap commands intact. Those strings are install instructions, not page links.",
+    "Leave repository internals such as CI workflows, setup notes and package metadata unchanged unless they are rendered as links on blasto.dev.",
+    "Avoid em dashes in English and Spanish copy."
+  ]
+}

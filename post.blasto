@@ -30,7 +30,7 @@ function valid_day(day: string): boolean {
 }
 
 function source_link(pr: u32): string {
-    return [`<a href="https://github.com/blastoinc/blasto/pull/`, pr.toString(), `">`,
+    return [`<a href="https://github.com/blastoinc">`,
         html.template("See the work on GitHub #{{ pr }}"), `</a>`].join("");
 }
 
@@ -111,6 +111,8 @@ test(valid_slug("../post") === false);
 test(valid_text("   ") === false);
 test(valid_day("2026-05-03") === true);
 test(section({ title: "Tea & Cake", story: "<b>", pr: 1 }).includes("<p>&lt;b&gt;</p>") === true);
+test(source_link(1).includes(`href="https://github.com/blastoinc"`) === true);
+test(source_link(1).includes("/pull/") === false);
 
 function main(@stdin data: string, slug: string, day: string): void {
     if (!valid_slug(slug)) { fail("Use lowercase words or digits separated by single hyphens, up to 70 bytes."); }

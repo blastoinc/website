@@ -246,7 +246,7 @@ for (const [from, to] of [["/", "/es/"], ["/#waitlist", "/es/#waitlist"], ["/sig
   assert.equal(localizedPage('<a class="x" href="' + from + '">', "/", "en"), '<a class="x" href="' + from + '">');
 }
 for (const same of ["/api/greeting", "/blasto.mp4", "/blasto-vision.pdf", "/updates/feed.xml", "/es/vibe/", "#projects", "//example.org/",
-  "mailto:hi@example.org", "https://github.com/blastoinc/blasto", "https://videos.blasto.dev/other.mp4"]) {
+  "mailto:hi@example.org", "https://github.com/blastoinc", "https://videos.blasto.dev/other.mp4"]) {
   assert.equal(localizedPage('<a href="' + same + '">', "/", "es"), '<a href="' + same + '">');
 }
 for (const tag of ['<link rel="stylesheet" href="/styles.css">', '<script src="/waitlist.js"></script>', '<img src="/mark.svg">',

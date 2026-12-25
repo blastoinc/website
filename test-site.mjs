@@ -169,7 +169,9 @@ for (const lang of ["en", "es"]) {
     assert.ok(localizedPage(mainContent(path), path, lang).includes('href="' + prefix + intakePath + '">' + catalog["intake.link"]));
   }
   for (const repo of ["blasto", "bugs", "integrations"]) {
-    assert.ok(body.includes('href="https://github.com/blastoinc/' + repo + '"'));
+    assert.ok(body.includes("<code>blastoinc/" + repo + "</code>"));
+    assert.ok(body.includes('href="https://github.com/blastoinc"'));
+    assert.doesNotMatch(body, new RegExp('href="https://github\\.com/blastoinc/' + repo + '"'));
   }
   for (const text of ["scripts/oss_runner.mjs", "--issue", "--input", "--dry-run", "--force", "--open-pr",
     "--agent-cmd", "--verify-cmd", "BLASTO_AGENT_CMD", "BLASTO_VERIFY_CMD", "uses: blastoinc/bugs@main",
@@ -181,7 +183,7 @@ for (const lang of ["en", "es"]) {
   for (const [id] of snippets(body)) assert.ok(body.includes('data-copy="' + id + '"'));
 }
 const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
-assert.equal(deployment.version, 9);
+assert.equal(deployment.version, 10);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
 // Product pages say what Blasto does for customers, not how the platform is built.
 const platformTerm = new RegExp("(?<![\\p{L}\\p{N}])(?:" + deployment.platform_terms.map(term => term.replaceAll(".", "\\.")).join("|") +
@@ -218,18 +220,38 @@ for (const [path, page] of html) {
 assert.ok(mainContent("/blasto/").includes('href="/cloudflare/"'));
 assert.ok(mainContent("/blasto/").includes('<a class="btn btn-secondary" href="/blasto/guide/">'));
 assert.ok(mainContent("/cloudflare/").includes('id="greet"'));
-for (const [path, page] of html) assert.ok(page.includes('href="https://github.com/blastoinc/blasto"'), path);
+const githubLinks = JSON.parse(readFileSync(join(root, "spec/github-links.blastospec"), "utf8"));
+const githubOrg = githubLinks.github_org;
+const githubDownload = /^https:\/\/github\.com\/blastoinc\/blasto\/releases\/download\/v\d+\.\d+\.\d+\/[\w.-]+$/;
+function assertGithubPageLinks(text, label) {
+  for (const href of [...text.matchAll(/href="(https:\/\/github\.com\/[^"]+)"/g)].map(match => match[1])) {
+    assert.ok(href === githubOrg || githubDownload.test(href), label + " " + href);
+  }
+  for (const href of [...text.matchAll(/\]\((https:\/\/github\.com\/[^)]+)\)/g)].map(match => match[1])) {
+    assert.equal(href, githubOrg, label + " " + href);
+  }
+}
+assert.equal(githubOrg, "https://github.com/blastoinc");
+for (const [path, page] of html) {
+  assert.ok(page.includes('href="' + githubOrg + '"'), path);
+  assertGithubPageLinks(page, path);
+  const spanishPath = path === "/404.html" ? "/es/404.html" : "/es" + path;
+  assertGithubPageLinks(localizedPage(page, path, "es"), spanishPath);
+}
+assertGithubPageLinks(readFileSync(join(assets, "llms.txt"), "utf8"), "/llms.txt");
+assertGithubPageLinks(readFileSync(join(assets, "blasto/guide.md"), "utf8"), "/blasto/guide.md");
+assert.ok(readFileSync(join(assets, "llms.txt"), "utf8").includes("](" + githubOrg + ")"));
+assert.ok(readFileSync(join(assets, "blasto/guide.md"), "utf8").includes("](" + githubOrg + ")"));
 
 const coreContent = mainContent("/core/");
 const safetyContent = mainContent("/core-safety/");
-const safetyRepo = "https://github.com/blastoinc/core-safety";
 for (const [prefix, core, safety] of [
   ["", coreContent, safetyContent],
   ["/es", localizedPage(coreContent, "/core/", "es"), localizedPage(safetyContent, "/core-safety/", "es")],
 ]) {
   assert.ok(core.includes(`href="${prefix}/core-safety/"`));
-  for (const content of [core, safety]) assert.ok(content.includes(`href="${safetyRepo}"`));
-  assert.ok(safety.includes(`href="${safetyRepo}/tree/main/docs"`));
+  for (const content of [core, safety]) assert.ok(content.includes(`href="${githubOrg}"`));
+  assert.doesNotMatch(core + safety, /https:\/\/github\.com\/blastoinc\/core-safety/);
   assert.doesNotMatch(core + safety, /\u2014/u);
 }
 assert.ok(spanishPage(coreContent).includes("Controles de seguridad en cada solicitud"));
@@ -503,7 +525,7 @@ for (const lang of ["en", "es"]) {
   assert.doesNotMatch(quick, /Quick Desktop|\u2014/u);
   const os = localizedPage(mainContent("/os/"), "/os/", lang);
   for (const term of ["Debian 13 (Trixie)", "Btrfs", "LXQt", "256 MiB", "768 MiB", "3 GiB", "6 GiB",
-    "https://github.com/blastoinc/blasto", "https://github.com/blastoinc/os", 'href="' + prefix + '/#waitlist"',
+    "https://github.com/blastoinc", 'href="' + prefix + '/#waitlist"',
     ...(lang === "es" ? ["Blasto OS. Próximamente.", "objetivos de diseño", "sin telemetría", "kernel anterior"]
       : ["Blasto OS. Coming soon.", "design targets", "no telemetry", "previous known-good kernel"])]) {
     assert.ok(os.includes(term), term);

@@ -38,6 +38,7 @@ test(guide_start().includes(`<a href="#cli">CLI reference</a>`) === true);
 test(library().includes("<!--BLASTO_STDLIB_REFERENCE-->") === true);
 test(cheatsheet().includes(`id="cli"`) === true);
 test(cheatsheet().includes("<!--BLASTO_CLI_REFERENCE-->") === true);
+test(cheatsheet().includes(`href="https://github.com/blastoinc"`) === true);
 
 function guide_start(): string {
     return [page_start("guide", "/blasto/guide/", "Blasto Language Guide · Blasto", "Learn Blasto 0.8.0 with short, working examples. Covers types, functions, errors, tests, the standard library, Cloudflare Workers and the command line."), `
@@ -266,6 +267,6 @@ function cheatsheet(): string {
         <p>Working with an AI assistant? These commands print a short writing guide and the full function lists. They work offline and never call a model.</p>
 `, terminal("agent", example_run_agent()), `
         <!--BLASTO_CLI_REFERENCE-->
-        <p><a href="https://github.com/blastoinc/blasto/tree/main/docs/language">Read the full language reference on GitHub</a></p>
+        <p><a href="https://github.com/blastoinc">Read the full language reference on GitHub</a></p>
       </section>`].join("");
 }
