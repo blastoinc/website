@@ -23,7 +23,7 @@ To write Blasto code, read the language guide in Markdown first. It has the synt
 - [Blasto Core](https://blasto.dev/core/): Model choice, recovery and account email
 - [Blasto Node](https://blasto.dev/node/): Run work on your own computers
 - [Blasto App Quick](https://blasto.dev/app-quick/): Build a CLI tool or a small local desktop app
-- [Pricing](https://blasto.dev/pricing/): Plans, bundles and trials
+- [Pricing](https://blasto.dev/pricing/): Invite-only 14-day trials, with full pricing coming soon
 
 ## Optional
 

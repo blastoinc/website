@@ -510,8 +510,13 @@ for (const lang of ["en", "es"]) {
   }
   assert.doesNotMatch(os, /download|descarg|ubuntu/i);
   const pricing = localizedPage(mainContent("/pricing/"), "/pricing/", lang);
-  assert.ok(pricing.includes(lang === "es" ? "15, 30, 45 o 60 días" : "Net 15, 30, 45 or 60 day terms"));
-  assert.ok(pricing.includes(lang === "es" ? "Consúltenos el precio de Node" : "Ask us how Node is priced"));
+  for (const term of ['href="' + prefix + '/#waitlist"', 'href="' + prefix + '/signup/"',
+    ...(lang === "es" ? ["prueba de 14 días solo por invitación", "Anunciaremos los precios completos próximamente", "Los precios de Node también llegarán pronto"]
+      : ["invite-only 14-day trial", "We will announce full pricing soon", "Pricing for Node is coming soon too"])]) {
+    assert.ok(pricing.includes(term), term);
+  }
+  // Prices are not public yet, so the page must not promise savings, billing terms or a free Node.
+  assert.doesNotMatch(pricing, /\d+ ?%|annual|anual|monthly|mensual|invoice|factura|\bfree\b|grati|\u2014/iu);
 }
 
 // Keep discovery, building, operations and the upcoming OS in order.

@@ -9,23 +9,23 @@ function plan(id: string, title: string, detail: string): string {
 function content(): string {
     return [`<section class="intro">
       <div class="eyebrow"><i></i> Pricing</div>
-      <h1>Choose your <em>starting point.</em></h1>
+      <h1>Try Blasto for 14 days.<br><em>Pricing is coming soon.</em></h1>
+      <p>Blasto is launching as an invite-only 14-day trial, so you can try it out. We will announce full pricing soon.</p>
       <p>Access is by invitation only. Join the waitlist to request an invitation.</p>
-      <p>Try a plan free for 14 days. Pay monthly or save 20% with annual billing. Review the total before checkout.</p>
     </section>
-    <h2>Individual plans</h2>
+    <h2>Products you can try</h2>
     <div class="products">`,
         plan("pulse", "Blasto Pulse", "Score problems and test assumptions before you invest."),
         plan("vibe", "Blasto Vibe", "Plan, build and deploy shared projects."),
         plan("bots", "Blasto Bots", "Run personal and shared spaces with live browser takeover."),
         `</div><h2>Bundles</h2><div class="products">`,
-        plan("builder", "Builder Bundle", "Blasto Pulse and Blasto Vibe · Save 10%"),
-        plan("operations", "Operations Bundle", "Blasto Vibe and Blasto Bots · Save 15%"),
-        plan("complete", "Blasto Complete", "All three products with Blasto Core · Save 25%"),
+        plan("builder", "Builder Bundle", "Blasto Pulse and Blasto Vibe"),
+        plan("operations", "Operations Bundle", "Blasto Vibe and Blasto Bots"),
+        plan("complete", "Blasto Complete", "All three products with Blasto Core"),
         `</div><section class="block">
-      <h2>Annual commercial contracts</h2>
-      <p>Need an annual contract paid by invoice? Companies can pay yearly by invoice with Net 15, 30, 45 or 60 day terms, and can add a purchase order number and billing contact. Ask about enterprise options to get started.</p>
-      <p>Blasto Node adds your own computers as workers. Ask us how Node is priced for your team.</p>
+      <h2>What about pricing?</h2>
+      <p>We will announce it soon. For now, you can try Blasto with an invitation.</p>
+      <p>Blasto Node adds your own computers as workers. Pricing for Node is coming soon too.</p>
     </section>
     <section class="block">
       <h2>Ready to get started?</h2>
@@ -37,9 +37,13 @@ function content(): string {
 }
 
 test(content().includes("Blasto Complete") === true);
+test(content().includes("invite-only 14-day trial") === true);
+test(content().includes("announce full pricing soon") === true);
+test(content().includes(`href="/#waitlist"`) === true);
+test(content().includes("Save ") === false);
 
 function main(): void {
-    console.log(page_start("pricing", "/pricing/", "Pricing · Blasto Inc", "Compare individual products and bundles with a 14-day free trial."));
+    console.log(page_start("pricing", "/pricing/", "Pricing · Blasto Inc", "Blasto is launching as an invite-only 14-day trial. Request early access to try it out. Full pricing is coming soon."));
     console.log(content());
     console.log(site_footer());
 }

@@ -90,7 +90,7 @@ function content(): string {
     <section class="product">
       <h2>Help inside the app</h2>
       <p>Open the setup guides or ask the Help Assistant powered by Blasto Core. Both are available in English and Spanish right in Blasto Node.</p>
-      <div class="actions"><a class="btn btn-secondary" href="/pricing/">View Blasto Complete pricing</a></div>
+      <div class="actions"><a class="btn btn-secondary" href="/pricing/">Learn about 14-day trials</a></div>
     </section>
 `, storage_note(), `
 `, install_note(), `
