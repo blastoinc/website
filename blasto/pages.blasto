@@ -10,10 +10,13 @@ export function page(path: string, selected: string): Asset {
     const end = path.chars();
     while (start + 32 <= end && path.slice(start, start + 32) === "/".repeat(32)) start += 32;
     while (start < end && path.charAt(u32(start)) === "/") start++;
-    const place = "/" + path.slice(start, end);
+    let place = "/" + path.slice(start, end);
+    const renamed = place === "/quick-desktop" || place === "/quick-desktop/" || place.startsWith("/quick-desktop/");
+    if (renamed) place = "/app-quick/";
     const target = language(primary_language(selected), lang);
-    const move = path === "/es" || target !== lang;
-    return { lang: lang, path: place, redirect: move ? (target === "es" ? "/es" : "") + place : "", status: 302 };
+    const lang_move = path === "/es" || target !== lang;
+    const move = lang_move || renamed;
+    return { lang: lang, path: place, redirect: move ? (target === "es" ? "/es" : "") + place : "", status: renamed && !lang_move ? 301 : 302 };
 }
 
 export function location(lang: string, same: boolean, target: string): string {

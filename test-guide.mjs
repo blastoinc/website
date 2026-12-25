@@ -84,7 +84,7 @@ try {
   // llms.txt is a title, a summary and lists of links.
   assert.match(index, /^# Blasto\n\n> [^\n]+\n/);
   for (const path of ["/blasto/guide.md", "/", "/blasto/", "/blasto/guide/", "/vibe/", "/bots/", "/pulse/", "/core/", "/node/",
-    "/quick-desktop/", "/pricing/", "/videos/", "/blog/", "/updates/"]) {
+    "/app-quick/", "/pricing/", "/videos/", "/blog/", "/updates/"]) {
     assert.ok(index.includes("](https://blasto.dev" + path + ")"), "llms.txt is missing " + path);
   }
   assert.ok(index.includes("](https://github.com/blastoinc/blasto)"));

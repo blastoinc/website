@@ -11,7 +11,7 @@ Single domain `blasto.dev` with clean path-based routes (no separate marketing s
 - `/bots/` (`bots.blasto`) · Blasto Bots & `bots-mobile`
 - `/core/` (`core.blasto`) · Blasto Core model choice, recovery and account email
 - `/node/` (`node.blasto`) · Blasto Node desktop app and command line
-- `/quick-desktop/` (`quick-desktop.blasto`) · Blasto Quick Desktop CLI tool and local desktop app
+- `/app-quick/` (`app-quick.blasto`) · Blasto App Quick CLI tool and local desktop app. `/quick-desktop/` redirects here.
 - `/blasto/` (`blasto.blasto`) · Blasto programming language, specs, benchmarks & live WASM demos
 - `/pricing/` (`pricing.blasto`) · 3-product plans, bundles, and trials
 - `/es/...` · Spanish version of every page. `i18n/site.mjs` renders it from the English asset. The path alone selects the language, and `?lang=` redirects to the matching path. Write internal links without `/es`. The Worker adds it.

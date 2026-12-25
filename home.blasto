@@ -60,7 +60,7 @@ function content(): string {
       <div class="shots">`,
         card("/core/", "AI models", "Blasto Core", "Work with the AI models you choose. Your work stays safe and up to date, and you step in when a decision needs you."),
         card("/node/", "Works with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or Blasto programs on your computer."),
-        card("/quick-desktop/", "Local apps", "Blasto Quick Desktop", "Describe a CLI tool or a small desktop app, review the code and download a signed build."),
+        card("/app-quick/", "Local apps", "Blasto App Quick", "Describe a CLI tool or a small desktop app, review the code and download a signed build."),
         screenshot("17-node-macos-mode-choice", "1080", "840", "Blasto Node setup on macOS with a choice between AI Worker Mode and Regular Compute Node", "Pick your mode"),
         screenshot("19-node-macos-status", "1080", "840", "Blasto Node dashboard on macOS showing a connected AI worker, hardware use and available models", "Node status"),
         `</div>

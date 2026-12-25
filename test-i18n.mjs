@@ -116,7 +116,7 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
 // Every translatable text node and card argument on the product pages must
 // resolve, even when a contributor changes the English fallback in Blasto.
 const known = new Set(Object.values(en));
-for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "quick-desktop", "os", "guide", "guide-layout", "intake", "pricing", "deployment", "videos"]) {
+for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "app-quick", "os", "guide", "guide-layout", "intake", "pricing", "deployment", "videos"]) {
   // Code stays verbatim on the Spanish pages.
   const source = read(file + ".blasto").replace(/<(code|pre)\b[^>]*>[^<]*<\/\1>/g, "");
   const check = text => {
@@ -217,6 +217,14 @@ for (const [from, to] of [
 ]) {
   const moved = await localizedAsset(new Request("https://blasto.dev" + from), unreachable);
   assert.equal(moved.status, 302, from);
+  assert.equal(moved.headers.get("location"), "https://blasto.dev" + to, from);
+}
+for (const [from, to] of [
+  ["/quick-desktop/", "/app-quick/"], ["/quick-desktop", "/app-quick/"], ["/es/quick-desktop/", "/es/app-quick/"],
+  ["/quick-desktop/?lang=es", "/es/app-quick/"], ["/es/quick-desktop/?lang=en", "/app-quick/"],
+]) {
+  const moved = await localizedAsset(new Request("https://blasto.dev" + from), unreachable);
+  assert.equal(moved.status, from.includes("lang=") ? 302 : 301, from);
   assert.equal(moved.headers.get("location"), "https://blasto.dev" + to, from);
 }
 // The asset host adds trailing slashes. Those redirects stay in Spanish.
