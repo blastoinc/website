@@ -269,7 +269,7 @@ suite checks footer contrast at 390 and 1440 pixels and overflow at six widths.
 
 ## Deployment copy
 
-[BlastoSpec v8 deployment contract](deployment.blastospec) records where the install
+[BlastoSpec v9 deployment contract](deployment.blastospec) records where the install
 note and storage note appear, which platform terms stay off the public pages and the commercial
 runtime requirements. Site checks cover the rendered copy in both languages. Product release checks for installation
 and Ed25519 enforcement belong to the respective runtimes.
@@ -278,9 +278,9 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 [guide.blastospec](guide.blastospec) records the complete compiler reference on `/blasto/guide/` and `/es/blasto/guide/`, including the `#cli` anchor, searchable standard library modules and generated CLI, builtin and error listings. Refresh the catalog with `node scripts/sync-blasto-guide.mjs`.
 
-## Blasto Quick Desktop
+## Blasto App Quick
 
-[service.blastospec](service.blastospec) records `/quick-desktop/` and `/es/quick-desktop/`, the product screenshot, and the copy for signing in with Blasto Core, reviewing the live project preview, and downloading signed builds.
+[service.blastospec](service.blastospec) records `/app-quick/` and `/es/app-quick/`, the `/quick-desktop/` redirect, the product screenshot, and the copy for signing in with Blasto Core, reviewing the live project preview, and downloading signed builds.
 
 ## Homepage and videos
 
