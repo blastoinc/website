@@ -331,7 +331,7 @@ function main(): void {
 }
 
 export function example_run_install(): string {
-    return `npm install --global blasto@0.7.0
+    return `npm install --global blasto@0.8.0
 blasto --version
 blasto doctor`;
 }

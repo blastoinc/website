@@ -1,6 +1,6 @@
 # Blasto Language Guide
 
-> Learn Blasto 0.7.0 with short, working examples. Covers types, functions, errors, tests, the standard library, Cloudflare Workers and the command line.
+> Learn Blasto 0.8.0 with short, working examples. Covers types, functions, errors, tests, the standard library, Cloudflare Workers and the command line.
 
 This is the plain Markdown version of https://blasto.dev/blasto/guide/. It covers the same sections with the same examples.
 
@@ -20,14 +20,14 @@ This is the plain Markdown version of https://blasto.dev/blasto/guide/. It cover
 You need Rust 1.88 or later and a native linker. Install Blasto with npm, which also needs Node.js 22 or later, then check your tools.
 
 ```sh
-npm install --global blasto@0.7.0
+npm install --global blasto@0.8.0
 blasto --version
 blasto doctor
 ```
 
 [See every way to install Blasto](https://blasto.dev/blasto/#install)
 
-This guide covers Blasto 0.7.0. Other installers may still offer an older version without some of these features.
+This guide covers Blasto 0.8.0. Other installers may still offer an older version without some of these features.
 
 ### Write your first program
 
