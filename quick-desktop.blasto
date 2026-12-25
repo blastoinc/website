@@ -1,0 +1,48 @@
+import { page_start, site_footer } from "./navigation.blasto";
+
+function content(): string {
+    return `    <section class="intro">
+      <div class="eyebrow"><i></i>Windows x64 · Mac Apple silicon · Linux x64</div>
+      <h1>Build a CLI tool or a <em>small local desktop app.</em></h1>
+      <p>Blasto Quick Desktop is a CLI tool and a small local desktop app powered by Blasto Core AI. Describe what you want, then review the generated Blasto code before you build.</p>
+      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a><a href="/core/">Explore Blasto Core</a></div>
+    </section>
+    <figure class="product-shot">
+      <img src="/blasto-quick-desktop.png" width="802" height="562" alt="Blasto Quick Desktop with a build prompt, CLI tool and local desktop app choices, Windows, Mac and Linux targets, AI model selection, a live project preview and build controls">
+      <figcaption>Describe the app, review the project preview, then build and download.</figcaption>
+    </figure>
+    <div class="products">
+      <section class="product">
+        <h2>Sign in and choose a model</h2>
+        <p>Sign in with Blasto Core and choose your AI model, or leave the choice on Auto.</p>
+      </section>
+      <section class="product">
+        <h2>Review the live project preview</h2>
+        <p>Review and refine the generated Blasto code in the live project preview before building.</p>
+      </section>
+      <section class="product">
+        <h2>Compile and download</h2>
+        <p>Compile and download executables for Windows x64, Mac Apple silicon and Linux x64, with Blasto Inc code signing support and SHA-256 verification.</p>
+      </section>
+      <section class="product">
+        <h2>CLI tool or local desktop app</h2>
+        <p>Choose a CLI tool or a local desktop app, then select the platforms you want to build for.</p>
+      </section>
+    </div>
+  </main>`;
+}
+
+test(content().includes("/blasto-quick-desktop.png") === true);
+test(content().includes("Blasto Core AI") === true);
+test(content().includes("live project preview") === true);
+test(content().includes("Windows x64, Mac Apple silicon and Linux x64") === true);
+test(content().includes("Blasto Inc code signing support and SHA-256 verification") === true);
+test(content().includes("choose your AI model, or leave the choice on Auto") === true);
+test(content().includes('href="/#waitlist"') === true);
+test(content().includes('href="/core/"') === true);
+
+function main(): void {
+    console.log(page_start("quick-desktop", "/quick-desktop/", "Blasto Quick Desktop · Blasto Inc", "Blasto Quick Desktop is a CLI tool and a small local desktop app powered by Blasto Core AI. Describe what you want, then review the generated Blasto code before you build."));
+    console.log(content());
+    console.log(site_footer());
+}

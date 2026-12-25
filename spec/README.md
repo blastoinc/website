@@ -278,6 +278,10 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 [guide.blastospec](guide.blastospec) records the complete compiler reference on `/blasto/guide/` and `/es/blasto/guide/`, including the `#cli` anchor, searchable standard library modules and generated CLI, builtin and error listings. Refresh the catalog with `node scripts/sync-blasto-guide.mjs`.
 
+## Blasto Quick Desktop
+
+[service.blastospec](service.blastospec) records `/quick-desktop/` and `/es/quick-desktop/`, the product screenshot, and the copy for signing in with Blasto Core, reviewing the live project preview, and downloading signed builds.
+
 ## Homepage and videos
 
 [videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, shareable video hashes, the waitlist button under the homepage player, chapter seeking on the deep dive, per-product walkthroughs and the categorized catalog on `/videos/`. Site checks cover the rendered players in both languages.
