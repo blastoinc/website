@@ -8,7 +8,7 @@ function content(): string {
       <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=bots">Have an invite code? Sign up</a><a href="/pricing/">Learn about 14-day trials</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
-`, product_film("blasto-product-bots-v3-20261223", "See Blasto Bots in action", "1:46", "Blasto Bots walkthrough"), `
+`, product_film("blasto-product-bots-v4-20261225", "See Blasto Bots in action", "1:46", "Blasto Bots walkthrough"), `
     <div class="products">
       <section class="product"><h2>See who did what</h2><p>Bots post attributed activity in Vibe and mark individual items. Switch on the optional system-wide bot view to see work across spaces.</p></section>
       <section class="product"><h2>Take the controls</h2><p>Watch a live browser as a bot tests a booking. Take over to choose a departure, then hand the task back.</p></section>
@@ -24,8 +24,8 @@ function content(): string {
 test(content().includes("See who did what") === true);
 test(content().includes("Attach multiple files") === true);
 test(content().includes("Schedules view") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-bots-v3-20261223.mp4") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-bots-v3-20261223.vtt") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-bots-v4-20261225.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-bots-v4-20261225.vtt") === true);
 test(content().includes(`preload="metadata"`) === true);
 
 function main(): void {

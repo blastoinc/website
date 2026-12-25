@@ -153,19 +153,18 @@ export function card(path: string, label: string, title: string, detail: string)
     return [`<a class="product" href="`, html.escape(path), `">`, html.template(`<small>{{ label }}</small><h3>{{ title }} ↗</h3><p>{{ detail }}</p>`), `</a>`].join("");
 }
 
-// MP4 files stream from videos.blasto.dev. Short and Medium keep posters and
-// captions on this site. Long and Extra Long v3 load those files from the
-// video host as well. crossorigin lets the hosted caption tracks render.
+// MP4 files, posters and captions for every company cut stream from
+// videos.blasto.dev. crossorigin lets the hosted caption tracks render.
 export function film_mp4(file: string): string {
-    return [file, file === "blasto-inc-short-v2-20261223" ? ".mp4?v=2" : ".mp4"].join("");
+    return [file, ".mp4"].join("");
 }
 
 export function video_player(name: string, label: string, lang: string): string {
     const file = html.escape(name);
     const captions = lang === "es" ? `srclang="es" label="Español"` : `srclang="en" label="English"`;
-    return [`<video id="film-player" width="1920" height="1080" preload="none" controls playsinline crossorigin="anonymous" poster="/videos/`, file, `.jpg" aria-label="`, html.escape(label), `">
+    return [`<video id="film-player" width="1920" height="1080" preload="none" controls playsinline crossorigin="anonymous" poster="https://videos.blasto.dev/`, file, `.jpg" aria-label="`, html.escape(label), `">
           <source src="https://videos.blasto.dev/`, film_mp4(file), `" type="video/mp4">
-          <track kind="captions" `, captions, ` src="/videos/`, file, `.vtt" default>
+          <track kind="captions" `, captions, ` src="https://videos.blasto.dev/`, file, `.vtt" default>
           <a href="https://videos.blasto.dev/`, film_mp4(file), `">Download the video</a>
         </video>`].join("");
 }
@@ -196,13 +195,13 @@ export function film_chapters(): string {
 export function film_library(chapters: string, cta: string): string {
     return [`    <div class="film-library" id="film">
       <div class="film-tabs" role="tablist" aria-label="Video length">
-        `, film_tab("short", "blasto-inc-short-v2-20261223", "58s Pitch", "true", "false"), `
-        `, film_tab("medium", "blasto-inc-medium-v2-20261223", "2m 46s Overview", "false", "false"), `
-        `, film_tab("long", "blasto-inc-long-v3-20261223", "5m 01s Walkthrough", "false", "true"), `
-        `, film_tab("extra-long", "blasto-inc-extra-long-v3-20261223", "12m 09s Deep Dive", "false", "true"), `
+        `, film_tab("short", "blasto-inc-short-v4-20261225", "58s Pitch", "true", "true"), `
+        `, film_tab("medium", "blasto-inc-medium-v4-20261225", "2m 46s Overview", "false", "true"), `
+        `, film_tab("long", "blasto-inc-long-v4-20261225", "5m 01s Walkthrough", "false", "true"), `
+        `, film_tab("extra-long", "blasto-inc-extra-long-v4-20261225", "12m 09s Deep Dive", "false", "true"), `
       </div>
       <figure class="film" role="tabpanel" id="film-panel" aria-labelledby="tab-short">
-        `, video_player("blasto-inc-short-v2-20261223", "58s Pitch", "en"), `
+        `, video_player("blasto-inc-short-v4-20261225", "58s Pitch", "en"), `
       </figure>
 `, chapters, cta, `
     </div>
