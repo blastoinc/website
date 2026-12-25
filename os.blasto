@@ -1,0 +1,71 @@
+import { page_start, site_footer } from "./navigation.blasto";
+
+function content(): string {
+    return `    <section class="block">
+      <h1>Blasto OS. Coming soon.</h1>
+      <p>Blasto OS (coming soon) is a lightweight Linux desktop and command-line system built on Debian 13 (Trixie) for 64-bit Intel, AMD, and ARM64 computers, including virtual machines on Mac and Windows.</p>
+      <p>Try it from a live USB drive before installing anything.</p>
+      <p>It shows which devices work, which need attention, and what it could not test, and it can offer Wi-Fi firmware offline when a redistributable fix is on the drive.</p>
+      <p>Its new system tools, including hardware advice, installation choices, and recovery guidance, are written in the open-source Blasto language.</p>
+      <p>It keeps familiar Debian tools (APT, dpkg, systemd) and package updates, uses Btrfs system snapshots and keeps a previous kernel for recovery, and uses local accounts with no telemetry.</p>
+      <p>Blasto OS is in development, with no release date set.</p>
+    </section>
+    <section class="block">
+      <h2>Try before you install</h2>
+      <p>Start from a live USB drive to check the computer you plan to use. On Mac or Windows, you can also explore the desktop in a virtual machine.</p>
+    </section>
+    <section class="block">
+      <h2>Hardware check and offline Wi-Fi help</h2>
+      <p>The check separates devices into three groups.</p>
+      <ul>
+        <li>Working</li>
+        <li>Needs attention</li>
+        <li>Could not test</li>
+      </ul>
+      <p>Offline Wi-Fi help depends on whether the USB drive carries firmware that can be shared for your device.</p>
+    </section>
+    <section class="block">
+      <h2>Lightweight design targets</h2>
+      <p>These design targets describe our goals for memory and disk use. They are not benchmark results.</p>
+      <div class="products">
+        <article class="product"><h3>Core</h3><p>≤ 256 MiB idle RAM · ≤ 3 GiB disk</p></article>
+        <article class="product"><h3>Desktop with LXQt</h3><p>≤ 768 MiB idle RAM · ≤ 6 GiB disk</p></article>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Familiar Debian tools</h2>
+      <p>Use APT and dpkg for standard Debian 13 packages and systemd to manage services.</p>
+    </section>
+    <section class="block">
+      <h2>Recovery built in</h2>
+      <p>If an update causes trouble, you can roll back to a Btrfs system snapshot or start with a previous known-good kernel.</p>
+    </section>
+    <section class="block">
+      <h2>System tools written in Blasto</h2>
+      <p>Explore the language and see how Blasto OS guides you through installation and recovery.</p>
+      <div class="actions">
+        <a href="https://github.com/blastoinc/blasto">Blasto language on GitHub</a>
+        <a href="https://github.com/blastoinc/os">Blasto OS on GitHub</a>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Local accounts, no telemetry</h2>
+      <p>Sign in with an account on your computer. Blasto OS sends no usage reports.</p>
+    </section>
+    <section class="block">
+      <h2>Get notified</h2>
+      <p>Mention Blasto OS when you join the waitlist.</p>
+      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Join the waitlist</a></div>
+    </section>
+  </main>`;
+}
+
+test(content().includes("Debian 13 (Trixie)") === true);
+test(content().includes("previous known-good kernel") === true);
+test(content().includes("/#waitlist") === true);
+
+function main(): void {
+    console.log(page_start("os", "/os/", "Blasto OS. Coming soon.", "Blasto OS (coming soon) is a lightweight Linux desktop and command-line system built on Debian 13 (Trixie) for 64-bit Intel, AMD, and ARM64 computers, including virtual machines on Mac and Windows."));
+    console.log(content());
+    console.log(site_footer());
+}

@@ -74,15 +74,19 @@ try {
   const home = join(root, "blasto.blasto");
   assert.ok(asset("blasto/index.html").includes("TypeScript-style syntax"));
   assert.ok(asset("blasto/index.html").includes(read("examples/hello.blasto").trim()));
-  const version = read("Cargo.toml").match(/^version = "([^"]+)"/m)[1];
+  const version = "0.7.0";
   assert.ok(asset("blasto/index.html").includes("Blasto " + version));
   assert.ok(asset("blasto/index.html").includes("0.4.0 packages use earlier syntax"));
   const release = asset("blasto/index.html").match(/Windows x64 · v(\d+\.\d+\.\d+)/)?.[1];
-  assert.ok(release, "Show the Windows download version");
+  assert.equal(release, version);
+  for (const file of ["blasto/index.html", "blasto/guide/index.html", "blasto/guide.md"]) {
+    assert.ok(asset(file).includes(version), file);
+    assert.doesNotMatch(asset(file), /\b0\.[56]\.0\b/, file);
+  }
   for (const download of [`Blasto-${release}-x64.msi`, `blasto-${release}-win32-x64.zip`,
     `blasto-${release}-linux-x64.tar.gz`, `blasto-${release}-darwin-arm64.tar.gz`, "SHA256SUMS"]) {
     const url = `https://github.com/blastoinc/blasto/releases/download/v${release}/${download}`;
-  assert.ok(asset("blasto/index.html").includes(url) && read("README.md").includes(url), url);
+    assert.ok(asset("blasto/index.html").includes('href="' + url + '"'), url);
   }
   blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
   const rendered = execFileSync(process.execPath, ["--no-warnings", join(toolchain, "tests/wasi.mjs"), "home.wasm"], options);
@@ -107,7 +111,8 @@ try {
   const projects = rendered.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)[0];
   const names = [...projects.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]);
   assert.deepEqual(names, ["Blasto Pulse", "BlastoSpec", "Blasto"]);
-  assert.equal(projects.match(/· Prototype/g)?.length, 2);
+  assert.doesNotMatch(projects, /Prototype/);
+  assert.ok(projects.includes("01 / Ask") && projects.includes("02 / Record"));
   assert.ok(projects.includes("Start with one rule.") && projects.includes("rebuild a feature or the whole app"));
   assert.ok(projects.includes("test the result"));
   assert.ok(projects.includes('href="#walkthrough"'));

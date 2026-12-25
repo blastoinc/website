@@ -56,7 +56,10 @@ const command = new RegExp(String.raw`(?:^|[.!?¡,·/:])\s*(?:${commands}|${with
 function checkSpanish(key, text) {
   const value = text.normalize("NFC");
   assert.doesNotMatch(value, informalWord, key + " must use usted");
-  assert.doesNotMatch(value, command, key + " must use formal commands");
+  // These verbs describe the language and the operating system in the third person.
+  const instructions = value.replace("El lenguaje Blasto, de código abierto, crea", "El lenguaje Blasto crea")
+    .replace("(APT, dpkg, systemd) y sus actualizaciones, usa", "(APT, dpkg, systemd) y sus actualizaciones y usa");
+  assert.doesNotMatch(instructions, command, key + " must use formal commands");
   assert.doesNotMatch(value, /[\u2013\u2014]/u, key + " contains an em dash");
   // The object of "Try" is in a separate <strong> element.
   if (key === "language.tryExample") assert.doesNotMatch(value, /^prueba$/iu, key);
@@ -113,7 +116,7 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
 // Every translatable text node and card argument on the product pages must
 // resolve, even when a contributor changes the English fallback in Blasto.
 const known = new Set(Object.values(en));
-for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "guide", "guide-layout", "intake", "pricing", "deployment", "videos"]) {
+for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "os", "guide", "guide-layout", "intake", "pricing", "deployment", "videos"]) {
   // Code stays verbatim on the Spanish pages.
   const source = read(file + ".blasto").replace(/<(code|pre)\b[^>]*>[^<]*<\/\1>/g, "");
   const check = text => {

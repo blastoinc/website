@@ -10,7 +10,7 @@ function content(): string {
       <div>
         <div class="eyebrow"><i></i> Blasto Inc</div>
         <h1>Find the problem.<br><em>Ship the fix.</em></h1>
-        <p>Build and ship software with Blasto Vibe, then put people and Blasto Bots to work together. Find the next problem worth solving with Blasto Pulse.</p>
+        <p>Blasto helps you build software that keeps your business rules, from the first idea to the computer it runs on.</p>
         <div class="actions">
           <a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>
           <a href="/pricing/">Compare plans</a>
@@ -22,35 +22,52 @@ function content(): string {
         screenshot("03-bots-web-rooms", "1440", "900", "Blasto Bots launch room where people and bots discuss an inventory sync and a checkout review", "Blasto Bots · Shared rooms"),
         screenshot("04-bots-web-live-browser", "1440", "900", "Blasto Bots chat beside a live browser testing a store checkout, with a button to take control", "Blasto Bots · Live browser"),
         `</div>
+    <section class="block" id="vision">
+      <h2>The Blasto vision</h2>
+      <p>Software can run perfectly and still get your business wrong. Blasto is built so your decisions stay written down, checked, and yours.</p>
+      <p>Blasto Pulse finds problems worth solving. BlastoSpec records the rules that matter as examples a computer can check. The open-source Blasto language builds fast apps from those rules and checks them again whenever a person or an AI changes the code.</p>
+      <p>Blasto Vibe, Blasto Bots, and Command Center help your team plan, build, and run the work, with Blasto Core keeping it together and safe. You decide what ships.</p>
+      <p>Coming soon, Blasto OS brings the same ideas to the computer itself: a lightweight Linux desktop with system tools written in Blasto.</p>
+      <a href="/blasto-vision.pdf">Read the vision (PDF)</a>
+    </section>
     <section class="block" id="projects">
       <div class="eyebrow"><i></i> How it works</div>
       <h2>Three tickets. Four riders.</h2>
+      <h3>01 / Discover</h3>
       <div class="shots">`,
-        card("/vibe/", "01 / Build", "Blasto Vibe", "Turn an idea into a booking rule. Count every rider, including guides who travel free. Test it and ship the change."),
+        card("/pulse/", "Problem research", "Blasto Pulse", "Tour operators keep reporting full buses with stranded guides. Check how often it happens and what a fix is worth."),
+        screenshot("07-pulse-web-discover", "1440", "900", "Blasto Pulse research form for a retail workflow beside a list of recent research runs", "Problem discovery"),
+        screenshot("08-pulse-web-opportunities", "1440", "900", "Blasto Pulse opportunity scored 91 out of 100, with ratings for urgency and willingness to pay", "Opportunities ranked by Pulse Score"),
+        `</div>
+      <h3>02 / Define &amp; Build</h3>
+      <div class="shots">`,
+        card("/blasto/#site-spec", "Business rules", "BlastoSpec", "Write down the rule as an example. Three guests and one guide need four seats."),
+        card("/blasto/", "Blasto v0.7.0", "Blasto programming language", "Compile checked rules to native code and WebAssembly. This site runs on Blasto too."),
+        card("/vibe/", "App development", "Blasto Vibe", "Turn an idea into a booking rule. Count every rider, including guides who travel free. Test it and ship the change."),
         screenshot("02-vibe-web-worksheet", "1440", "844", "Blasto Vibe worksheet planning the first release of online ordering for a neighborhood bakery", "Planning Worksheets"),
         `</div>
+      <h3>03 / Run &amp; Power</h3>
       <div class="shots">`,
-        card("/bots/", "02 / Run", "Blasto Bots", "Have a bot replay the booking in a live browser. A dispatcher can take over and confirm the seat count."),
+        card("/bots/", "Browser testing", "Blasto Bots", "Have a bot replay the booking in a live browser. A dispatcher can take over and confirm the seat count."),
         screenshot("05-bots-web-approvals", "1440", "900", "Blasto Bots release room where a bot reports passing checks and waits for approval to publish", "You approve each release"),
         screenshot("06-bots-desktop-rooms", "1280", "820", "Blasto Bots desktop app showing a shared launch room and the list of pinned bots and groups", "Rooms on the desktop"),
         `</div>
       <div class="shots">`,
-        card("/pulse/", "03 / Discover", "Blasto Pulse", "Tour operators keep reporting full buses with stranded guides. Check how often it happens and what a fix is worth."),
-        screenshot("07-pulse-web-discover", "1440", "900", "Blasto Pulse research form for a retail workflow beside a list of recent research runs", "Problem discovery"),
-        screenshot("08-pulse-web-opportunities", "1440", "900", "Blasto Pulse opportunity scored 91 out of 100, with ratings for urgency and willingness to pay", "Opportunities ranked by Pulse Score"),
-        `</div>
-      <div class="shots">`,
-        card("/core/", "04 / Power", "Blasto Core", "Work with the AI models you choose. Your work stays safe and up to date, and you step in when a decision needs you."),
+        card("/#command-center", "Approvals", "Command Center", "Review a blocked booking and decide whether the fix can go live."),
         screenshot("12-command-center-desktop-calm-home", "1280", "820", "Command Center home with a message box, product status and two bots that need attention", "Command Center"),
         screenshot("13-command-center-desktop-attention", "1280", "820", "Command Center details for a blocked inventory bot, with buttons to direct, redirect, resolve or pause it", "Attention Queue"),
         `</div>
       <div class="shots">`,
+        card("/core/", "AI models", "Blasto Core", "Work with the AI models you choose. Your work stays safe and up to date, and you step in when a decision needs you."),
         card("/node/", "Works with Blasto Core", "Blasto Node", "Use the desktop app to run AI models or Blasto programs on your computer."),
         screenshot("17-node-macos-mode-choice", "1080", "840", "Blasto Node setup on macOS with a choice between AI Worker Mode and Regular Compute Node", "Pick your mode"),
         screenshot("19-node-macos-status", "1080", "840", "Blasto Node dashboard on macOS showing a connected AI worker, hardware use and available models", "Node status"),
         `</div>
+      <h3>04 / Coming soon</h3>
+      <div class="shots">`,
+        card("/os/", "Linux desktop", "Blasto OS", "A lightweight Debian 13 desktop with system tools written in Blasto."),
+        `</div>
       <div class="products">`,
-        card("/blasto/", "Built with", "Blasto programming language", "Compile checked rules to native code and WebAssembly. This site runs on Blasto too."),
         card("/blog/the-last-table/", "From the blog", "The Last Table", "See how a restaurant team builds a reservation app."),
         `</div>
       <div class="actions"><a class="btn btn-primary" href="/blasto/#projects">Try the seat rule →</a><a class="btn btn-secondary" href="/blasto/#examples">Run live demos</a></div>
@@ -79,7 +96,7 @@ test(content().includes("Files can stay on your own computer out of the box") ==
 test(content().includes("/screenshots/01-vibe-web-idea-generator-en.webp") === true);
 
 function main(): void {
-    console.log(page_start("home", "/", "Blasto · Blasto Inc", "Build and ship software with Vibe, run it with people and bots and find the next problem with Pulse."));
+    console.log(page_start("home", "/", "Blasto · Blasto Inc", "Find the problem. Keep your rules. Ship the fix."));
     console.log(content());
     console.log(site_footer());
 }

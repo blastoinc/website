@@ -37,6 +37,7 @@ for (const [file, destination] of [
   ["bots.blasto", "bots/index.html"],
   ["core.blasto", "core/index.html"],
   ["core-safety.blasto", "core-safety/index.html"],
+  ["os.blasto", "os/index.html"],
   ["node.blasto", "node/index.html"],
   ["blasto.blasto", "blasto/index.html"],
   ["intake.blasto", "blasto/intake/index.html"],

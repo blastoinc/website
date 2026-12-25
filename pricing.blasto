@@ -23,6 +23,11 @@ function content(): string {
         plan("operations", "Operations Bundle", "Blasto Vibe and Blasto Bots · Save 15%"),
         plan("complete", "Blasto Complete", "All three products with Blasto Core · Save 25%"),
         `</div><section class="block">
+      <h2>Annual commercial contracts</h2>
+      <p>Need an annual contract paid by invoice? Companies can pay yearly by invoice with Net 15, 30, 45 or 60 day terms, and can add a purchase order number and billing contact. Ask about enterprise options to get started.</p>
+      <p>Blasto Node adds your own computers as workers. Ask us how Node is priced for your team.</p>
+    </section>
+    <section class="block">
       <h2>Ready to get started?</h2>
       <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a>
       <a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>

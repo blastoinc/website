@@ -1,5 +1,12 @@
 [
   {
+    "through": "2026-12-24T12:00:00Z",
+    "topic": "Language",
+    "title": "Blasto 0.7.0 is available. Blasto OS is coming soon.",
+    "summary": "Get Blasto 0.7.0 and follow the updated language guide. We are using Blasto to write the system tools for Blasto OS, a lightweight Linux desktop based on Debian 13 (Trixie). No release date is set for Blasto OS.",
+    "pr": 326
+  },
+  {
     "through": "2026-12-23T22:01:19Z",
     "topic": "Language",
     "title": "Blasto 0.6.0 adds libraries, Rust crates and spec describe",
