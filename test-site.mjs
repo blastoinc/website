@@ -10,7 +10,7 @@ import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 import { copy as signup } from "./public/signup/signup.js";
 
-const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "blasto", "pricing", "blog", "updates", "videos"];
+const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "os", "blasto", "pricing", "blog", "updates", "videos"];
 const paths = [...pages.map(name => name === "home" ? "/" : "/" + name + "/"), "/blasto/guide/"];
 for (const name of [...pages, "guide", "intake", "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
@@ -116,15 +116,15 @@ for (const [path, page] of html) {
   assert.ok(footer.includes("Blasto Inc"), path);
   const spanishMenu = spanish.match(/<nav aria-label="Principal">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   for (const [menu, top, products] of [
-    [header, ["Products", "Pricing", "Videos", "Blog", "Updates"], ["Vibe", "Bots", "Pulse", "Core", "Safety", "Node", "Blasto Language", "Language Guide"]],
-    [spanishMenu, ["Productos", "Precios", "Vídeos", "Blog", "Novedades"], ["Vibe", "Bots", "Pulse", "Core", "Seguridad", "Node", "Lenguaje Blasto", "Guía del lenguaje"]],
+    [header, ["Products", "Pricing", "Videos", "Blog", "Updates"], ["Vibe", "Bots", "Pulse", "Core", "Safety", "Node", "Command Center", "Blasto OS (coming soon)", "Blasto Language", "Language Guide"]],
+    [spanishMenu, ["Productos", "Precios", "Vídeos", "Blog", "Novedades"], ["Vibe", "Bots", "Pulse", "Core", "Seguridad", "Node", "Command Center", "Blasto OS (próximamente)", "Lenguaje Blasto", "Guía del lenguaje"]],
   ]) {
     const labels = html => [...html.matchAll(/<(?:a|button)\b[^>]*>([^<]+)/g)].map(match => match[1]);
     const panel = menu.match(/<div class="nav-panel" id="nav-products">([\s\S]*?)<\/div>/)?.[0] ?? "";
     assert.deepEqual(labels(panel), products, path);
     assert.deepEqual(labels(menu.replace(panel, "")), top, path);
   }
-  const productPage = /^\/(?:vibe|bots|pulse|core|core-safety|node|blasto|blasto\/guide)\/$/.test(path);
+  const productPage = /^\/(?:vibe|bots|pulse|core|core-safety|node|os|blasto|blasto\/guide)\/$/.test(path);
   assert.ok(header.includes('<button type="button" aria-expanded="false" aria-haspopup="true" aria-controls="nav-products"' +
     (productPage ? ' aria-current="true">' : ">")), path);
   assert.equal(page.split('<script src="/nav.js" defer></script>').length, 2, path);
@@ -490,12 +490,29 @@ assert.doesNotMatch(localizedPage(videosPage, "/videos/", "es"), /\u2014/u);
 assert.ok(localizedPage(videosPage, "/videos/", "es").includes("Recorridos"));
 assert.ok(localizedPage(videosPage, "/videos/", "es").includes("Empiece aquí"));
 
-// Vibe and Bots lead the homepage in both languages, straight after the promo.
+for (const lang of ["en", "es"]) {
+  const prefix = lang === "es" ? "/es" : "";
+  const os = localizedPage(mainContent("/os/"), "/os/", lang);
+  for (const term of ["Debian 13 (Trixie)", "Btrfs", "LXQt", "256 MiB", "768 MiB", "3 GiB", "6 GiB",
+    "https://github.com/blastoinc/blasto", "https://github.com/blastoinc/os", 'href="' + prefix + '/#waitlist"',
+    ...(lang === "es" ? ["Blasto OS. Próximamente.", "objetivos de diseño", "sin telemetría", "kernel anterior"]
+      : ["Blasto OS. Coming soon.", "design targets", "no telemetry", "previous known-good kernel"])]) {
+    assert.ok(os.includes(term), term);
+  }
+  assert.doesNotMatch(os, /download|descarg|ubuntu/i);
+  const pricing = localizedPage(mainContent("/pricing/"), "/pricing/", lang);
+  assert.ok(pricing.includes(lang === "es" ? "15, 30, 45 o 60 días" : "Net 15, 30, 45 or 60 day terms"));
+  assert.ok(pricing.includes(lang === "es" ? "Consúltenos el precio de Node" : "Ask us how Node is priced"));
+}
+
+// Keep discovery, building, operations and the upcoming OS in order.
 for (const [lang, page] of [["en", mainContent("/")], ["es", localizedPage(mainContent("/"), "/", "es")]]) {
+  assert.ok(page.includes(lang === "es" ? "La visión de Blasto" : "The Blasto vision"));
+  assert.ok(page.includes('href="/blasto-vision.pdf"'));
   const cards = [...page.matchAll(/<a class="product" href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(cards.slice(0, 6), ["/vibe/", "/bots/", "/pulse/", "/core/", "/node/", "/blasto/"].map(link => (lang === "es" ? "/es" : "") + link));
+  assert.deepEqual(cards.slice(0, 9), ["/pulse/", "/blasto/#site-spec", "/blasto/", "/vibe/", "/bots/", "/#command-center", "/core/", "/node/", "/os/"].map(link => (lang === "es" ? "/es" : "") + link));
   const shots = [...page.matchAll(/<img src="\/screenshots\/(\d\d)-[\w-]+-(en|es)\.webp" width="\d+" height="\d+" loading="lazy" alt="[^"]+">/g)];
-  assert.deepEqual(shots.map(match => match[1]), ["01", "03", "04", "02", "05", "06", "07", "08", "12", "13", "17", "19"]);
+  assert.deepEqual(shots.map(match => match[1]), ["01", "03", "04", "07", "08", "02", "05", "06", "12", "13", "17", "19"]);
   assert.ok(shots.every(match => match[2] === lang), lang);
   assert.ok(page.indexOf("<video") < shots[0].index && shots[2].index < page.indexOf('id="projects"'));
 }

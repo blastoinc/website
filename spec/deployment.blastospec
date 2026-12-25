@@ -3,9 +3,10 @@
   "operation": "website.deployment.copy.v1",
   "note": ["/", "/core/", "/node/"],
   "storage": ["/", "/core/", "/node/"],
-  "products": ["/", "/pulse/", "/vibe/", "/bots/", "/core/", "/node/", "/pricing/"],
+  "products": ["/", "/pulse/", "/vibe/", "/bots/", "/core/", "/node/", "/os/", "/pricing/"],
   "platform_terms": ["Cloudflare Workers", "Durable Object", "Durable Objects", "D1", "Hyperdrive", "R2", "S3", "MinIO", "Azure", "GCS", "Docker", "Docker Desktop", "Kubernetes", "VPS", "AWS", "Node.js", "SQLite", "Postgres", "MySQL", "PlanetScale", "SMTP", "Cloudflare Email", "Caddy", "Let's Encrypt", "Let’s Encrypt", "--no-worker", "Electron", "Flutter", "Codemagic", "tenant", "tenants", "multi-tenant", "multiusuario", "fleet", "fleets", "isolated", "isolation", "aislado", "aislada", "aisladas", "aislados", "aísla", "failover", "modelo de respaldo", "checkpoint", "checkpoints", "puntos de control", "rolling updates"],
   "invariants": [
+    "Present Blasto OS in both languages as coming soon on Debian 13 (Trixie). Label memory and disk figures as design targets. Offer the waitlist without downloads or a release date.",
     "Describe what Blasto does for customers. Never explain how the Blasto platform is built, hosted or operated.",
     "Show the short install note on the note routes only: customers install Blasto wherever they want, sign in with the browser and the installer takes care of the rest.",
     "Show the short storage note on the storage routes only: files can stay on the customer's own computer out of the box, or be split across optional storage computers with automatic load balancing. Do not name storage backends.",

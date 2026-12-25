@@ -14,6 +14,8 @@ To write Blasto code, read the language guide in Markdown first. It has the synt
 
 ## Products
 
+- [Command Center](https://blasto.dev/#command-center): Review decisions and approvals
+- [Blasto OS (coming soon)](https://blasto.dev/os/): Lightweight Linux desktop based on Debian 13
 - [Home](https://blasto.dev/): Everything Blasto Inc makes
 - [Blasto Vibe](https://blasto.dev/vibe/): Turn an idea into reviewed software
 - [Blasto Bots](https://blasto.dev/bots/): AI teammates that work alongside people

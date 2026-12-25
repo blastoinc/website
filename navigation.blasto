@@ -6,7 +6,7 @@ export function menu_link(current: string, section: string, path: string, label:
 
 // The products grouped under the Products button in the header.
 export function is_product(current: string): boolean {
-    return current === "vibe" || current === "bots" || current === "pulse" || current === "core" || current === "core-safety" || current === "node" || current === "blasto" || current === "guide";
+    return current === "vibe" || current === "bots" || current === "pulse" || current === "core" || current === "core-safety" || current === "node" || current === "os" || current === "blasto" || current === "guide";
 }
 
 // public/nav.js opens and closes the panel. Without it, hover and focus do.
@@ -22,6 +22,8 @@ export function products_menu(current: string): string {
         menu_link(current, "core", "/core/", "Core"),
         menu_link(current, "core-safety", "/core-safety/", "Safety"),
         menu_link(current, "node", "/node/", "Node"),
+        menu_link(current, "command", "/#command-center", "Command Center"),
+        menu_link(current, "os", "/os/", "Blasto OS (coming soon)"),
         menu_link(current, "blasto", "/blasto/", "Blasto Language"),
         menu_link(current, "guide", "/blasto/guide/", "Language Guide")
     ].join("\n"), `
@@ -51,8 +53,11 @@ export function footer_menu(): string {
         menu_link(current, "core", "/core/", "Core"),
         menu_link(current, "core-safety", "/core-safety/", "Safety"),
         menu_link(current, "node", "/node/", "Node"),
+        menu_link(current, "command", "/#command-center", "Command Center"),
+        menu_link(current, "os", "/os/", "Blasto OS (coming soon)"),
         menu_link(current, "blasto", "/blasto/", "Blasto"),
         menu_link(current, "guide", "/blasto/guide/", "Language Guide"),
+        menu_link(current, "intake", "/blasto/intake/", "Bugs and features"),
         menu_link(current, "pricing", "/pricing/", "Pricing"),
         menu_link(current, "blog", "/blog/", "Blog"),
         menu_link(current, "updates", "/updates/", "Updates"),
