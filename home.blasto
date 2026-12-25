@@ -13,7 +13,7 @@ function content(): string {
         <p>Blasto helps you build software that keeps your business rules, from the first idea to the computer it runs on.</p>
         <div class="actions">
           <a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>
-          <a href="/pricing/">Compare plans</a>
+          <a href="/pricing/">Learn about 14-day trials</a>
         </div>
       </div>
     </section>

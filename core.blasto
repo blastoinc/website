@@ -6,7 +6,7 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Core</div>
       <h1>One home for <em>your team’s AI work.</em></h1>
       <p>Blasto Core brings your team’s AI work together. Choose the models you want, see what is running and step in when a decision needs you.</p>
-      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=complete">Have an invite code? Sign up</a><a href="/pricing/">Compare plans</a></div>
+      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=complete">Have an invite code? Sign up</a><a href="/pricing/">Learn about 14-day trials</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
 `, product_film("blasto-product-core-v3-20261223", "See Blasto Core in action", "0:34", "Blasto Core walkthrough"), `
