@@ -220,7 +220,7 @@ try {
   for (const { secretReferences } of dependencies) {
     for (const { label } of secretReferences) assert.ok(vibe.includes(label));
   }
-  assert.ok(vibe.includes("ai#review-an-apps-services"));
+  assert.ok(vibe.includes('href="' + githubOrg + '"') && vibe.includes("Try it offline"));
   assert.deepEqual([...vibe.matchAll(/name="vibe-task" id="vibe-([a-z]+)"( checked)?>/g)]
     .map(row => [row[1], Boolean(row[2])]), [["develop", false], ["build", true], ["deploy", false]]);
   assert.ok(header(rendered).includes('href="/updates/"') && header(rendered).includes('href="/blasto/"'));
