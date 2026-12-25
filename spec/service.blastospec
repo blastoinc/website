@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "operation": "website.quick-desktop.page.v1",
+  "revision": 1,
+  "purpose": "Let visitors open the Blasto Quick Desktop product page in English and Spanish, see the real app screenshot, and learn how to describe a CLI tool or a small local desktop app, review the generated Blasto code, and download signed builds.",
+  "routes": ["GET /quick-desktop/", "GET /es/quick-desktop/"],
+  "screens": ["quick-desktop/index.html"],
+  "invariants": [
+    "Serve /quick-desktop/ in English and /es/quick-desktop/ in formal Spanish.",
+    "Show /blasto-quick-desktop.png prominently on both language versions with descriptive alt text.",
+    "Describe Blasto Quick Desktop as a CLI tool or a small local desktop app powered by Blasto Core AI.",
+    "Say that visitors can review and refine the generated Blasto code in the live project preview before building.",
+    "Say that visitors can compile and download executables for Windows x64, Mac Apple silicon and Linux x64, with Blasto Inc code signing support and SHA-256 verification.",
+    "Say that visitors sign in with Blasto Core and choose an AI model, or leave the choice on Auto.",
+    "Link the page from Products, the footer, the homepage product listing and llms.txt.",
+    "Keep platform architecture terms off the page. Do not claim Blasto Node is free or included for free.",
+    "Avoid em dashes in English and Spanish copy."
+  ]
+}

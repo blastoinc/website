@@ -364,6 +364,9 @@ p code{font:500 .88em var(--mono);color:var(--ink)}
 .shots figure{margin:0;min-width:0}
 .shots img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--blasto-radius-md)}
 .shots figcaption{margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
+.product-shot{margin:8px 0 32px}
+.product-shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--blasto-radius-md);box-shadow:var(--blasto-shadow-card)}
+.product-shot figcaption{margin-top:8px;font-size:14px;line-height:1.45;color:var(--muted)}
 .shots.lead{margin:0 0 32px}
 .shots.lead{grid-template-columns:7fr 3fr}
 .lead figure:first-child{grid-row:span 2}
