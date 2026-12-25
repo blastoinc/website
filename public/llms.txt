@@ -2,7 +2,7 @@
 
 > Blasto is an open-source programming language with TypeScript-style syntax. It compiles to native programs and WebAssembly. Blasto Inc also makes products that help teams find problems, plan work and ship software.
 
-To write Blasto code, read the language guide in Markdown first. It has the syntax, tested examples and commands for Blasto 0.7.0 in one file.
+To write Blasto code, read the language guide in Markdown first. It has the syntax, tested examples and commands for Blasto 0.8.0 in one file.
 
 ## Blasto language
 

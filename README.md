@@ -19,7 +19,7 @@ npx --yes wrangler@4.176.0 dev --local
 
 Try `/api/billing/plans` or `/api/greeting` on the local server. Build the site below for HTML and browser demos. Hyperdrive also needs `npm ci --ignore-scripts --prefix hyperdrive`.
 
-To change Worker policy, use Blasto 0.7.0 with the Rust WASI target installed. The script uses `BLASTO_BIN` when set, otherwise `blasto` on PATH.
+To change Worker policy, use Blasto 0.8.0 with the Rust WASI target installed. The script uses `BLASTO_BIN` when set, otherwise `blasto` on PATH.
 
 ```sh
 rustup target add wasm32-wasip1
@@ -28,7 +28,7 @@ node scripts/build-blasto.mjs
 node scripts/build-blasto.mjs --check
 ```
 
-The test command runs `blasto test blasto/main.blasto` both natively and with `--target wasm32-wasip1`. The build uses `--target wasm32-wasip1 --release`. Commit the source together with `generated/blasto/program.wasm` and `generated/blasto/SHA256SUMS`. CI checks the recorded hashes and exercises the committed binary. The separate page and demo build uses the published 0.7.0 CLI with the 0.6.0 examples. Rust 1.88.0 is still required for those builds.
+The test command runs `blasto test blasto/main.blasto` both natively and with `--target wasm32-wasip1`. The build uses `--target wasm32-wasip1 --release`. Commit the source together with `generated/blasto/program.wasm` and `generated/blasto/SHA256SUMS`. CI checks the recorded hashes and exercises the committed binary. The separate page and demo build uses the published 0.8.0 CLI with the 0.6.0 examples. Rust 1.88.0 is still required for those builds.
 
 ## Local build
 

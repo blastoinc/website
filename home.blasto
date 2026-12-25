@@ -42,7 +42,7 @@ function content(): string {
       <h3>02 / Define &amp; Build</h3>
       <div class="shots">`,
         card("/blasto/#site-spec", "Business rules", "BlastoSpec", "Write down the rule as an example. Three guests and one guide need four seats."),
-        card("/blasto/", "Blasto v0.7.0", "Blasto programming language", "Compile checked rules to native code and WebAssembly. This site runs on Blasto too."),
+        card("/blasto/", "Blasto v0.8.0", "Blasto programming language", "Compile checked rules to native code and WebAssembly. This site runs on Blasto too."),
         card("/vibe/", "App development", "Blasto Vibe", "Turn an idea into a booking rule. Count every rider, including guides who travel free. Test it and ship the change."),
         screenshot("02-vibe-web-worksheet", "1440", "844", "Blasto Vibe worksheet planning the first release of online ordering for a neighborhood bakery", "Planning Worksheets"),
         `</div>

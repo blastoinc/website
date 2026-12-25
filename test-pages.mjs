@@ -74,7 +74,7 @@ try {
   const home = join(root, "blasto.blasto");
   assert.ok(asset("blasto/index.html").includes("TypeScript-style syntax"));
   assert.ok(asset("blasto/index.html").includes(read("examples/hello.blasto").trim()));
-  const version = "0.7.0";
+  const version = "0.8.0";
   assert.ok(asset("blasto/index.html").includes("Blasto " + version));
   assert.ok(asset("blasto/index.html").includes("0.4.0 packages use earlier syntax"));
   const release = asset("blasto/index.html").match(/Windows x64 · v(\d+\.\d+\.\d+)/)?.[1];

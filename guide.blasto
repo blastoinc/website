@@ -40,7 +40,7 @@ test(cheatsheet().includes(`id="cli"`) === true);
 test(cheatsheet().includes("<!--BLASTO_CLI_REFERENCE-->") === true);
 
 function guide_start(): string {
-    return [page_start("guide", "/blasto/guide/", "Blasto Language Guide · Blasto", "Learn Blasto 0.7.0 with short, working examples. Covers types, functions, errors, tests, the standard library, Cloudflare Workers and the command line."), `
+    return [page_start("guide", "/blasto/guide/", "Blasto Language Guide · Blasto", "Learn Blasto 0.8.0 with short, working examples. Covers types, functions, errors, tests, the standard library, Cloudflare Workers and the command line."), `
     <section class="guide-intro">
       <h1>Blasto Language Guide</h1>
       <p>Blasto looks like TypeScript and compiles to a native program or WebAssembly. This guide takes you from your first file to a working web service. Every example is a complete program unless we say otherwise.</p>
@@ -72,7 +72,7 @@ function quick_start(): string {
         <h2 id="quick-start-title">Quick start</h2>
         <p>You need Rust 1.88 or later and a native linker. Install Blasto with npm, which also needs Node.js 22 or later, then check your tools.</p>
 `, terminal("install", example_run_install()), `        <p><a href="/blasto/#install">See every way to install Blasto</a></p>
-        <p>This guide covers Blasto 0.7.0. Other installers may still offer an older version without some of these features.</p>
+        <p>This guide covers Blasto 0.8.0. Other installers may still offer an older version without some of these features.</p>
         <h3>Write your first program</h3>
         <p>Three tickets at $5 each cost $15. Save this as main.blasto.</p>
 `, example("total", "main.blasto", example_total(), "15"), `        <p>The program starts at main. Its inputs come from the command line, in order. Blasto reads and checks them for you.</p>

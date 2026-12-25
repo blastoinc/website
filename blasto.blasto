@@ -5,11 +5,11 @@ import { seats } from "./tour.blasto";
 // Run this file with the development compiler to print the whole page.
 function main(): void {
     // Update each version only when that download is available.
-    const github = "0.7.0";
-    const cargo = "0.7.0";
-    const npm = "0.7.0";
-    const homebrew = "0.7.0";
-    const docker = "0.7.0";
+    const github = "0.8.0";
+    const cargo = "0.8.0";
+    const npm = "0.8.0";
+    const homebrew = "0.8.0";
+    const docker = "0.8.0";
 
     console.log(page_head());
     console.log(page_header("blasto"));
@@ -76,7 +76,7 @@ function hero(): string {
         <div class="actions">
           <a class="btn btn-primary" href="#projects">See how it works <span aria-hidden="true">↓</span></a>
           <a class="btn btn-secondary" href="#examples">Try Blasto</a>
-          <a class="btn btn-secondary" href="/blasto/guide/">Read the Blasto 0.7.0 Language Guide</a>
+          <a class="btn btn-secondary" href="/blasto/guide/">Read the Blasto 0.8.0 Language Guide</a>
           <a class="textlink" href="/blasto/intake/">Process bugs and feature requests</a>
           <a class="textlink" href="#install">Install Blasto ↓</a>
           <a class="textlink" href="/os/">Blasto OS (coming soon)</a>
@@ -310,7 +310,7 @@ function examples(): string {
         <h3 id="site-spec-title">What should your cart charge?</h3>
         <p>Try <strong>cart.blasto</strong> above. Three $5 items should cost <strong>$15</strong>. An empty cart should cost <strong>$0</strong>. The site’s spec records both totals so we can check them after every change.</p>
         <p>We check the cart, the tour and the <a href="/cloudflare/">Cloudflare greeting</a> before publishing the site. Each check covers only the examples we recorded.</p>
-        <p>Building from source? Try <code>blasto spec check</code> with Blasto 0.7.0.</p>
+        <p>Building from source? Try <code>blasto spec check</code> with Blasto 0.8.0.</p>
         <div class="vision-links">
           <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/spec/website">Read the site spec <span aria-hidden="true">→</span></a>
           <a class="textlink" href="https://github.com/blastoinc/blasto">Full project on GitHub <span aria-hidden="true">→</span></a>
@@ -465,7 +465,7 @@ test(commands("start", "Shell", "", "build && run", true) === `          <div cl
 `);
 
 function install_commands(cargo: string, npm: string, homebrew: string, docker: string): string {
-    const winget = "winget install --id BlastoInc.Blasto --exact --source winget --version 0.7.0";
+    const winget = "winget install --id BlastoInc.Blasto --exact --source winget --version 0.8.0";
     const cargo_setup = ["cargo install blasto@", cargo, ` --locked
 blasto doctor
 blasto new hello
@@ -484,7 +484,7 @@ blasto doctor`;
         `      <div class="commands methods">
         <details name="method">
           <summary>WinGet <small>Windows · in review</small></summary>
-          <p><a href="https://github.com/microsoft/winget-pkgs/pull/511276">Microsoft is reviewing Blasto</a>. Use the signed MSI for now. Once the catalog lists 0.7.0, run this in PowerShell.</p>
+          <p><a href="https://github.com/microsoft/winget-pkgs/pull/511276">Microsoft is reviewing Blasto</a>. Use the signed MSI for now. Once the catalog lists 0.8.0, run this in PowerShell.</p>
 `,
         commands("winget", "Windows x64", "", winget, false),
         `        </details>
@@ -519,7 +519,7 @@ function install(github: string, cargo: string, npm: string, homebrew: string, d
       <div>
         <div class="eyebrow"><b>05</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
-        <p><strong>These examples use TypeScript-style syntax in Blasto 0.7.0.</strong> Choose an installer below, then run your first file. Blasto 0.4.0 packages use earlier syntax.</p>
+        <p><strong>These examples use TypeScript-style syntax in Blasto 0.8.0.</strong> Choose an installer below, then run your first file. Blasto 0.4.0 packages use earlier syntax.</p>
 `,
         downloads(github),
         `        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>

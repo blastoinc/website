@@ -11,7 +11,7 @@ This guide is for people who build and deploy blasto.dev. Customers installing B
 
 ## Local Build & Verification
 
-The Worker ships precompiled. See [Worker development](../README.md#worker-development) to test or rebuild its policy with Blasto 0.7.0. The following steps use the site’s 0.6.0 examples.
+The Worker ships precompiled. See [Worker development](../README.md#worker-development) to test or rebuild its policy with Blasto 0.8.0. The following steps use the site’s 0.6.0 examples.
 
 1. Clone the public Blasto repository for its examples. On Linux x64 use the published compiler and checksum pinned in [the build action](../.github/actions/build/action.yml).
    ```sh
@@ -21,8 +21,8 @@ The Worker ships precompiled. See [Worker development](../README.md#worker-devel
    rustup toolchain install 1.88.0 --target wasm32-wasip1
    export RUSTUP_TOOLCHAIN=1.88.0
    mkdir -p .blasto/target/release
-   curl --fail --location --retry 3 https://github.com/blastoinc/blasto/releases/download/v0.7.0/blasto-0.7.0-linux-x64.tar.gz -o .blasto/blasto.tgz
-   echo "1ca8a7a9afa05469fb8f91125fc58b3922b23da6edd5c425700b66d4c4ebaa59  .blasto/blasto.tgz" | sha256sum -c
+   curl --fail --location --retry 3 https://github.com/blastoinc/blasto/releases/download/v0.8.0/blasto-0.8.0-linux-x64.tar.gz -o .blasto/blasto.tgz
+   echo "9d486d8cab8952cda69fd4617a9a60959adf794c836b388c3fc2ce67ff940a3a  .blasto/blasto.tgz" | sha256sum -c
    tar -xzf .blasto/blasto.tgz -C .blasto/target/release blasto
    ```
    Or reuse an existing checkout with `BLASTO_TOOLCHAIN=/path/to/blasto` and optionally `BLASTO_BIN=/path/to/blasto`.
