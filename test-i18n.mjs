@@ -181,7 +181,7 @@ assert.equal(requestLanguage(request("", "x=y; lang=en", "es")).lang, "en");
 assert.equal(requestLanguage(request("?lang=en", "lang=es", "es")).lang, "en");
 assert.equal(requestLanguage(request("?lang=xx", "", "es")).lang, "es");
 const html = formatPublicationTimes(`<html lang="en" dir="ltr"><nav aria-label="Main">Home</nav>
-<h1>Find the problem.<br><em>Ship the fix.</em></h1><code>Home</code>
+<h1>You stay in control<br><em>of everything you build and run.</em></h1><code>Home</code>
 <time datetime="${day}"></time><time datetime="19:30"></time><a>See the work on GitHub #42</a></html>`);
 assert.ok(html.includes(formatDate(day, "en")));
 const assets = { fetch: () => new Response(html, { headers: { "Content-Type": "text/html", ETag: "original" } }) };

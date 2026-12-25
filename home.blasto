@@ -9,7 +9,7 @@ function content(): string {
       </div>`), `
       <div>
         <div class="eyebrow"><i></i> Blasto Inc</div>
-        <h1>Find the problem.<br><em>Ship the fix.</em></h1>
+        <h1>You stay in control<br><em>of everything you build and run.</em></h1>
         <p>Blasto helps you build software that keeps your business rules, from the first idea to the computer it runs on.</p>
         <div class="actions">
           <a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>
@@ -96,7 +96,7 @@ test(content().includes("Files can stay on your own computer out of the box") ==
 test(content().includes("/screenshots/01-vibe-web-idea-generator-en.webp") === true);
 
 function main(): void {
-    console.log(page_start("home", "/", "Blasto · Blasto Inc", "Find the problem. Keep your rules. Ship the fix."));
+    console.log(page_start("home", "/", "Blasto · Blasto Inc", "You stay in control of everything you build and run."));
     console.log(content());
     console.log(site_footer());
 }
