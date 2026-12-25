@@ -1,5 +1,12 @@
 [
   {
+    "through": "2026-12-25T16:17:37Z",
+    "topic": "Language",
+    "title": "Blasto 0.8.0 ships signed releases, pkg: packages and starter templates",
+    "summary": "Blasto 0.8.0 is available from Homebrew and prebuilt downloads, with signed releases across Windows, macOS and Linux. Projects can import external packages with pkg: imports, and pinned packages stay reproducible even when upstream branches change. Tooling adds starter templates for blasto new, compiler-generated CLI and standard library reference docs, and offline-by-default blasto spec describe.",
+    "pr": 349
+  },
+  {
     "through": "2026-12-24T12:00:00Z",
     "topic": "Language",
     "title": "Blasto 0.7.0 is available. Blasto OS is coming soon.",

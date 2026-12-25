@@ -1007,6 +1007,8 @@
   "pricing.soon": "¿Y los precios?",
   "pricing.announce": "Los anunciaremos pronto. Por ahora, puede probar Blasto con una invitación.",
   "pricing.node": "Blasto Node añade sus propios equipos como nodos de trabajo. Los precios de Node también llegarán pronto.",
+  "updates.349.title": "Blasto 0.8.0 ofrece versiones firmadas, paquetes pkg: y plantillas iniciales",
+  "updates.349.summary": "Blasto 0.8.0 está disponible en Homebrew y en descargas compiladas, con versiones firmadas para Windows, macOS y Linux. Los proyectos pueden importar paquetes externos con importaciones pkg:, y los paquetes fijados siguen siendo reproducibles incluso cuando cambian las ramas de origen. Las herramientas añaden plantillas iniciales para blasto new, documentación de referencia generada por el compilador y blasto spec describe sin conexión por defecto.",
   "updates.326.title": "Blasto 0.7.0 ya está disponible. Blasto OS llegará próximamente.",
   "updates.326.summary": "Descargue Blasto 0.7.0 y siga la guía actualizada del lenguaje. Usamos Blasto para crear las herramientas del sistema de Blasto OS, un escritorio Linux ligero basado en Debian 13 (Trixie). Blasto OS aún no tiene fecha de lanzamiento.",
   "os.title": "Blasto OS. Próximamente.",
