@@ -679,7 +679,7 @@ blasto doc --builtins --json
 blasto doc --stdlib --json
 ```
 
-[Read the full language reference on GitHub](https://github.com/blastoinc/blasto/tree/main/docs/language)
+[Read the full language reference on GitHub](https://github.com/blastoinc)
 
 <!-- generated compiler reference -->
 

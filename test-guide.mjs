@@ -87,7 +87,10 @@ try {
     "/app-quick/", "/pricing/", "/videos/", "/blog/", "/updates/"]) {
     assert.ok(index.includes("](https://blasto.dev" + path + ")"), "llms.txt is missing " + path);
   }
-  assert.ok(index.includes("](https://github.com/blastoinc/blasto)"));
+  assert.ok(index.includes("](https://github.com/blastoinc)"));
+  assert.ok(html.includes('href="https://github.com/blastoinc"'));
+  assert.ok(guide.includes("](https://github.com/blastoinc)"));
+  assert.doesNotMatch(html + guide + index, /\]\(https:\/\/github\.com\/blastoinc\/|href="https:\/\/github\.com\/blastoinc\//);
   const types = readFileSync(join(root, "public/_headers"), "utf8");
   assert.ok(types.includes("/blasto/guide.md\n  Content-Type: text/markdown; charset=utf-8"));
   assert.ok(types.includes("/llms.txt\n  Content-Type: text/plain; charset=utf-8"));

@@ -66,7 +66,7 @@ function note(item: Update, single: boolean): string {
       </div>
       <div class="entry">
         `, html.template("<small>{{ topic }}</small>"), heading, html.template("<p>{{ summary }}</p>"), `
-        <a class="textlink" href="https://github.com/blastoinc/blasto/pull/`, number.toString(), `">`,
+        <a class="textlink" href="https://github.com/blastoinc">`,
         html.template("See the work on GitHub #{{ number }}"), ` <span aria-hidden="true">→</span></a>`,
         single ? "" : [`<a class="permalink" href="/updates/`, day, `/">Link to this update</a>`].join(""), `
       </div>
@@ -106,6 +106,8 @@ function rss_item(item: Update): string {
 }
 
 test(note({ day: "d", label: "Date", rfc: "", topic: "News", title: "Tea & Cake", summary: "<b>", pr: 1 }, false).includes("<p>&lt;b&gt;</p>") === true);
+test(note({ day: "d", label: "Date", rfc: "", topic: "News", title: "Tea & Cake", summary: "<b>", pr: 1 }, false).includes(`href="https://github.com/blastoinc"`) === true);
+test(note({ day: "d", label: "Date", rfc: "", topic: "News", title: "Tea & Cake", summary: "<b>", pr: 1 }, false).includes("/pull/") === false);
 test(rss_item({ day: "d", label: "Date", rfc: "", topic: "News", title: "Tea & Cake", summary: "<b>", pr: 1 }).includes("<title>Tea &amp; Cake</title>") === true);
 
 function main(@stdin data: string, format: string): void {

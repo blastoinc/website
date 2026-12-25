@@ -44,8 +44,8 @@ function content(): string {
       <h2>System tools written in Blasto</h2>
       <p>Explore the language and see how Blasto OS guides you through installation and recovery.</p>
       <div class="actions">
-        <a href="https://github.com/blastoinc/blasto">Blasto language on GitHub</a>
-        <a href="https://github.com/blastoinc/os">Blasto OS on GitHub</a>
+        <a href="https://github.com/blastoinc">Blasto language on GitHub</a>
+        <a href="https://github.com/blastoinc">Blasto OS on GitHub</a>
       </div>
     </section>
     <section class="block">
@@ -63,6 +63,8 @@ function content(): string {
 test(content().includes("Debian 13 (Trixie)") === true);
 test(content().includes("previous known-good kernel") === true);
 test(content().includes("/#waitlist") === true);
+test(content().includes(`href="https://github.com/blastoinc"`) === true);
+test(content().includes("https://github.com/blastoinc/os") === false);
 
 function main(): void {
     console.log(page_start("os", "/os/", "Blasto OS. Coming soon.", "Blasto OS (coming soon) is a lightweight Linux desktop and command-line system built on Debian 13 (Trixie) for 64-bit Intel, AMD, and ARM64 computers, including virtual machines on Mac and Windows."));

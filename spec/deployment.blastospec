@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "operation": "website.deployment.copy.v1",
   "note": ["/", "/core/", "/node/"],
   "storage": ["/", "/core/", "/node/"],
@@ -14,8 +14,8 @@
     "Never name Cloudflare or any other hosting choice on product pages, including in that note. Public forms may load the Turnstile widget script from challenges.cloudflare.com.",
     "Keep every platform term out of the product pages and signup copy, in English and Spanish.",
     "Keep /cloudflare/ as a Blasto language demo with no platform deployment section. Link to it from the language page, not from the footer.",
-    "Keep Blasto language content, including its installers, Docker image, WebAssembly and Worker demos and GitHub links.",
-    "Keep the open-source core-safety project public: the /core-safety/ page, its hosting choices and its GitHub links, plus the safety summary on /core/.",
+    "Keep Blasto language content, including its installers, Docker image, WebAssembly and Worker demos. GitHub page links point to https://github.com/blastoinc.",
+    "Keep the open-source core-safety project public: the /core-safety/ page, its hosting choices and GitHub page links to https://github.com/blastoinc, plus the safety summary on /core/.",
     "Never ask customers to copy or paste a key or a node token. Never host or embed the installer GUI on the public website.",
     "Require strict Ed25519 verification with a trusted public key in every commercial runtime. Deny access for missing, invalid, expired or out-of-scope licenses.",
     "Disable Worker source map uploads. Publish no signing keys or source maps.",

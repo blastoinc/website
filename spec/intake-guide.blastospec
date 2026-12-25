@@ -9,6 +9,7 @@
     "Link both ways between intake, the Blasto language page and the language guide in each language.",
     "Show issue and JSON previews, eligibility rules, agent and verification commands and optional PR creation from blastoinc/bugs.",
     "Use a GitHub Actions secret in the workflow example. Preserve executable snippets in formal Spanish.",
-    "Describe optional blastoinc/integrations forwarding to a user-controlled receiver and all three public normalized paths."
+    "Describe optional blastoinc/integrations forwarding to a user-controlled receiver and all three public normalized paths.",
+    "Point GitHub page links on /blasto/intake/ and /es/blasto/intake/ to https://github.com/blastoinc. Keep the git clone command for blastoinc/bugs."
   ]
 }

@@ -66,6 +66,10 @@ function link(destination: string, label: string, show_arrow: boolean): string {
 test(link("/?a=1&b=2", "Q&A", false) === "<a href=\"/?a=1&amp;b=2\">Q&amp;A</a>");
 test(html.escape("<b>") === "&lt;b&gt;");
 test(hero().includes("<video") === false);
+test(story().includes(`href="https://github.com/blastoinc"`) === true);
+test(story().includes("https://github.com/serhii-antifieiev") === false);
+test(install("0.8.0", "0.8.0", "0.8.0", "0.8.0", "0.8.0").includes("https://github.com/blastoinc/blasto/releases/download/v0.8.0/") === true);
+test(install("0.8.0", "0.8.0", "0.8.0", "0.8.0", "0.8.0").includes(`href="https://github.com/blastoinc"`) === true);
 
 function hero(): string {
     return `    <section class="wrap hero hero-solo" aria-labelledby="title">
@@ -89,8 +93,8 @@ function hero(): string {
 function story(): string {
     return `    <section class="wrap" id="story" aria-labelledby="story-title">
       <h2 id="story-title">How Blasto started</h2>
-      <p>Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with <a href="https://github.com/serhii-antifieiev">Serhii Antifieiev</a> got me asking a bigger question. How do we know AI built what we meant? <span>· Chris Muench</span></p>
-      <a href="https://github.com/blastoinc/blasto/blob/main/GOALS.md#how-blasto-started">Read the full story →</a>
+      <p>Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with <a href="https://github.com/blastoinc">Serhii Antifieiev</a> got me asking a bigger question. How do we know AI built what we meant? <span>· Chris Muench</span></p>
+      <a href="https://github.com/blastoinc">Read the full story →</a>
     </section>`;
 }
 
@@ -148,7 +152,7 @@ function projects(): string {
       `,
         html.template(`<p class="vision-close"><strong>How many of the two guides ride on the bus?</strong> Say you assign two guides to four guests. Book {{ neither }} seats if both guides meet them there, {{ one }} if one rides and {{ both }} if both ride.</p>`),
         `
-      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blastoinc/blasto/blob/main/ai/README.md#ask-about-a-tour">offline exercise</a>, the assistant uses handwritten suggestions. It asks for a count if you’ve only said yes and stays quiet once you give one. No model runs. We use <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/tour.blasto">Blasto</a> to count riders and BlastoSpec to check all three groups against <a href="https://github.com/blastoinc/blasto/blob/main/spec/website/tour.blastospec">the saved rule</a>.</p>
+      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blastoinc">offline exercise</a>, the assistant uses handwritten suggestions. It asks for a count if you’ve only said yes and stays quiet once you give one. No model runs. We use <a href="https://github.com/blastoinc">Blasto</a> to count riders and BlastoSpec to check all three groups against <a href="https://github.com/blastoinc">the saved rule</a>.</p>
       <div class="vision-links">
         <a class="textlink" href="#walkthrough">See how to fix the booking app <span aria-hidden="true">→</span></a>
         <a class="textlink" href="#site-spec">See what else we test <span aria-hidden="true">↓</span></a>
@@ -170,9 +174,9 @@ function projects(): string {
           <p>Switch tasks to see which services the restaurant would need. Each app would list its connections and the names of its keys. The keys themselves stay private.</p>
           <p>Start with one rule. Over time, our goal is to let you rebuild a feature or the whole app from those rules and test the result independently. <strong>You decide what goes live.</strong></p>
           <div class="vision-links">
-            <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/ai#review-an-apps-services">Try it offline <span aria-hidden="true">→</span></a>
-            <a class="textlink" href="https://github.com/blastoinc/blasto/blob/main/GOALS.md">Full vision <span aria-hidden="true">→</span></a>
-            <a class="textlink" href="https://github.com/blastoinc/blasto/blob/main/PLAN.md#blasto-vibe">Roadmap <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="https://github.com/blastoinc">Try it offline <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="https://github.com/blastoinc">Full vision <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="https://github.com/blastoinc">Roadmap <span aria-hidden="true">→</span></a>
             <a class="textlink" href="/updates/">Daily updates <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -312,8 +316,8 @@ function examples(): string {
         <p>We check the cart, the tour and the <a href="/cloudflare/">Cloudflare greeting</a> before publishing the site. Each check covers only the examples we recorded.</p>
         <p>Building from source? Try <code>blasto spec check</code> with Blasto 0.8.0.</p>
         <div class="vision-links">
-          <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/spec/website">Read the site spec <span aria-hidden="true">→</span></a>
-          <a class="textlink" href="https://github.com/blastoinc/blasto">Full project on GitHub <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="https://github.com/blastoinc">Read the site spec <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="https://github.com/blastoinc">Full project on GitHub <span aria-hidden="true">→</span></a>
         </div>
       </aside>
       <section id="benchmarks" aria-labelledby="benchmark-title">
@@ -321,7 +325,7 @@ function examples(): string {
         <p>A fix can pass one cart example and still fail on an empty order. The repair benchmark checks whether a proposed change handles cases beyond the one that exposed the bug.</p>
         <p>In the compiler checkout, run <code>python3 benchmarks/repairs.py --quick</code> to check five shortcuts without calling a model.</p>
         <div class="vision-links">
-          <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/benchmarks">Browse benchmarks →</a>
+          <a class="textlink" href="https://github.com/blastoinc">Browse benchmarks →</a>
           <a class="textlink" href="#repair">Explore a repair →</a>
           <a class="textlink" href="#install">Install Blasto →</a>
         </div>
@@ -337,7 +341,7 @@ function repair(): string {
         <h2 id="repair-title">From a failing test to a fix.</h2>
         <p>One version of the cart adds 5 and 3. It charges $8 instead of $15. That’s $7 lost on one order. Select <strong>Saved fix</strong> to see the change a model suggested.</p>
         <p>This example runs offline.</p>
-        <p>The <a href="https://github.com/blastoinc/blasto#install-from-source">development build</a> can show where two fixes disagree. You choose the right answer and save it as a test.</p>
+        <p>The <a href="https://github.com/blastoinc">development build</a> can show where two fixes disagree. You choose the right answer and save it as a test.</p>
       </div>
       <div class="commands">
         <div class="cart-example" role="group" aria-label="Compare the cart calculation">
@@ -410,10 +414,10 @@ function server(): string {
         <p>Use <code>--emit=worker</code> to try a Worker on your computer.</p>
       </div>
       <div class="commands">
-        <div class="pane-head"><span>From a <a href="https://github.com/blastoinc/blasto">source checkout</a></span><button data-copy="serve">Copy commands</button></div>
+        <div class="pane-head"><span>From a <a href="https://github.com/blastoinc">source checkout</a></span><button data-copy="serve">Copy commands</button></div>
         <pre id="serve" tabindex="0">cargo build --release --locked
 ./target/release/blasto serve examples/web.blasto</pre>
-        <p>You can <a href="https://github.com/blastoinc/blasto/tree/main/examples/alerts">collect alerts</a> from OpenTelemetry, New Relic or Datadog on a separate machine. <a href="https://github.com/blastoinc/blasto/blob/main/examples/alerts/CLOUD.md">Read filtered cloud logs</a> or <a href="https://github.com/blastoinc/blasto/blob/main/examples/alerts/QUEUE.md">preview one crash</a> without calling AI.</p>
+        <p>You can <a href="https://github.com/blastoinc">collect alerts</a> from OpenTelemetry, New Relic or Datadog on a separate machine. <a href="https://github.com/blastoinc">Read filtered cloud logs</a> or <a href="https://github.com/blastoinc">preview one crash</a> without calling AI.</p>
         <p>Open <code>http://127.0.0.1:3000/</code> on your machine. Expect <code>{"message":"Hello, Blasto!"}</code>. The first build downloads the Rust web libraries.</p>
       </div>
     </section>`;
@@ -438,7 +442,7 @@ function downloads(version: string): string {
         "        <p>", html.template("<strong>More downloads · v{{ version }}</strong><br>"),
         download(version, linux, "Linux x64"), " · ",
         download(version, mac, "Mac with Apple silicon"), " · ",
-        "<a href=\"https://github.com/blastoinc/blasto#install-from-source\">Source</a></p>\n"
+        "<a href=\"https://github.com/blastoinc\">Source</a></p>\n"
     ].join("");
 }
 
@@ -484,7 +488,7 @@ blasto doctor`;
         `      <div class="commands methods">
         <details name="method">
           <summary>WinGet <small>Windows · in review</small></summary>
-          <p><a href="https://github.com/microsoft/winget-pkgs/pull/511276">Microsoft is reviewing Blasto</a>. Use the signed MSI for now. Once the catalog lists 0.8.0, run this in PowerShell.</p>
+          <p><a href="https://github.com/blastoinc">Microsoft is reviewing Blasto</a>. Use the signed MSI for now. Once the catalog lists 0.8.0, run this in PowerShell.</p>
 `,
         commands("winget", "Windows x64", "", winget, false),
         `        </details>
@@ -524,7 +528,7 @@ function install(github: string, cargo: string, npm: string, homebrew: string, d
         downloads(github),
         `        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
         <p>The preview SDK for Linux x64 includes the compiler, linker and web libraries for offline builds.</p>
-        <a class="textlink" href="https://github.com/blastoinc/blasto#get-blasto">Read the installation guide `,
+        <a class="textlink" href="https://github.com/blastoinc">Read the installation guide `,
         external_arrow(),
         `</a>
       </div>

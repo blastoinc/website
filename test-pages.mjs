@@ -96,10 +96,12 @@ try {
   const readme = read("README.md");
   const story = rendered.match(/<section [^>]*id="story"[\s\S]*?<\/section>/)[0];
   const profile = "https://github.com/serhii-antifieiev";
-  assert.ok(story.includes('href="' + profile + '"'));
+  const githubOrg = "https://github.com/blastoinc";
+  assert.ok(story.includes('href="' + githubOrg + '"'));
+  assert.doesNotMatch(story, /https:\/\/github\.com\/serhii-antifieiev/);
   assert.ok(rendered.indexOf('id="install"') > 0 && rendered.indexOf(story) > rendered.indexOf('id="install"'));
   assert.ok(rendered.indexOf(story) < rendered.indexOf("<footer"));
-  assert.ok(story.includes("Charlie") && story.includes("GOALS.md#how-blasto-started"));
+  assert.ok(story.includes("Charlie") && story.includes("Serhii Antifieiev"));
   assert.ok(readme.indexOf("## Installers and testing") > 0 && readme.indexOf("Charlie") > readme.indexOf("## Installers and testing"));
   for (const doc of [readme, read("GOALS.md")]) {
     assert.ok(doc.includes("[Serhii Antifieiev](" + profile + ")"));
@@ -118,10 +120,8 @@ try {
   assert.ok(projects.includes('href="#walkthrough"'));
   assert.ok(projects.includes('href="#site-spec"'));
   const siteSpec = rendered.match(/<aside id="site-spec"[\s\S]*?<\/aside>/)[0];
-  for (const path of ["", "/tree/main/spec/website"]) {
-    assert.ok(siteSpec.includes('href="https://github.com/blastoinc/blasto' + path + '"'));
-  }
-  assert.ok(asset("cloudflare/index.html").includes('href="https://github.com/blastoinc/blasto/blob/main/spec/website/greeting.blastospec"'));
+  assert.ok(siteSpec.includes('href="' + githubOrg + '"'));
+  assert.ok(asset("cloudflare/index.html").includes('href="' + githubOrg + '"'));
   assert.ok(readSite("spec/README.md").includes("cart.blastospec"));
   const cartSpec = blasto("spec", "check", join(root, "spec/cart.blastospec")).trim();
   assert.deepEqual(JSON.parse(cartSpec), { state: "valid", examples: 4 });
@@ -131,8 +131,7 @@ try {
   assert.ok(read("GOALS.md").includes("After Undo there should be four seats left."));
   const trip = JSON.parse(readSite("spec/tour.blastospec"));
   assert.ok(projects.includes("Three tickets. Four seats."));
-  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/spec/website/tour.blastospec"'));
-  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/spec/website/tour.blasto"'));
+  assert.ok(projects.includes('href="' + githubOrg + '"'));
   assert.ok(projects.includes("<legend>How many seats should the app reserve?</legend>"));
   assert.ok(projects.includes("The app counts paid tickets. Guides ride free. Pick a group to see who gets a seat."));
   assert.deepEqual([...projects.matchAll(/name="party" id="party-([a-z]+)"( checked)?>/g)]
@@ -155,7 +154,7 @@ try {
     assert.ok(row.includes('<strong class="' + status + '">' + outcome + '</strong>'));
   }
   assert.ok(projects.includes("When everyone pays, counting tickets gives the right answer. That test alone would miss the bug."));
-  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/ai/README.md#ask-about-a-tour"'));
+  assert.ok(projects.includes("offline exercise"));
   assert.ok(read("ai/README.md").includes("## Ask about a tour\n"));
   for (const args of [["open"], ["pair", "yes"]]) {
     const questions = JSON.parse(execFileSync(process.execPath, ["ai/tour.mjs", ...args],
@@ -190,7 +189,7 @@ try {
   }
   assert.ok(readme.includes('href="GOALS.md"') && readme.includes('href="#get-blasto"'));
   assert.ok(readme.includes("## Get Blasto"));
-  assert.ok(rendered.includes('href="https://github.com/blastoinc/blasto/blob/main/GOALS.md"'));
+  assert.ok(rendered.includes('href="' + githubOrg + '"'));
   assert.ok(rendered.includes('href="/cloudflare/"'));
   // Keep the same links, order and GitHub button on every page with a main menu.
   const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]
@@ -221,7 +220,7 @@ try {
   for (const { secretReferences } of dependencies) {
     for (const { label } of secretReferences) assert.ok(vibe.includes(label));
   }
-  assert.ok(vibe.includes("ai#review-an-apps-services"));
+  assert.ok(vibe.includes('href="' + githubOrg + '"') && vibe.includes("Try it offline"));
   assert.deepEqual([...vibe.matchAll(/name="vibe-task" id="vibe-([a-z]+)"( checked)?>/g)]
     .map(row => [row[1], Boolean(row[2])]), [["develop", false], ["build", true], ["deploy", false]]);
   assert.ok(header(rendered).includes('href="/updates/"') && header(rendered).includes('href="/blasto/"'));
@@ -313,9 +312,9 @@ try {
     assert.ok(page.includes('href="/updates/">← All daily updates</a>'));
     const cardTitle = page.match(/<title>([^<]+)<\/title>/)[1];
     assert.ok(page.includes('property="og:title" content="' + cardTitle + '"'));
-    assert.ok(page.includes('href="https://github.com/blastoinc/blasto/pull/' + pr + '"'));
+    assert.ok(page.includes('href="https://github.com/blastoinc"'));
     assert.equal(page.match(/<article /g).length, 1);
-    assert.ok(journal.includes('href="https://github.com/blastoinc/blasto/pull/' + pr + '"'));
+    assert.ok(journal.includes('href="https://github.com/blastoinc"'));
     assert.ok(rss.includes("<pubDate>" + rfc + "</pubDate>"));
   }
   assert.deepEqual(JSON.parse(blasto("test", daily, "--json")).ok, true);
@@ -403,7 +402,7 @@ try {
     assert.ok(asset(path).includes('href="/contact/"'), path + " must link to project contact");
   }
   const contact = asset("contact/index.html");
-  for (const expected of ["Christopher Muench", 'href="https://blasto.dev"', 'href="https://github.com/blastoinc/blasto/issues"']) {
+  for (const expected of ["Christopher Muench", 'href="https://blasto.dev"', 'href="https://github.com/blastoinc"']) {
     assert.ok(contact.includes(expected), "Missing project contact detail");
   }
 } finally {

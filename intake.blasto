@@ -15,7 +15,7 @@ function intro(): string {
     <section class="guide-intro">
       <h1>Process bugs and feature requests</h1>
       <p>Use the open-source Blasto programming language to turn a report into a proposed change in your own repository. Start with a local preview, then run your agent from the terminal or GitHub Actions. Neither option requires Blasto Core.</p>
-      <p class="guide-agents"><a href="/blasto/">Blasto Language</a> · <a href="/blasto/guide/">Language Guide</a> · <a href="https://github.com/blastoinc/blasto"><code>blastoinc/blasto</code></a></p>
+      <p class="guide-agents"><a href="/blasto/">Blasto Language</a> · <a href="/blasto/guide/">Language Guide</a> · <a href="https://github.com/blastoinc"><code>blastoinc/blasto</code></a></p>
     </section>
     <div class="guide">
       <nav class="guide-toc" aria-labelledby="guide-contents">
@@ -33,7 +33,7 @@ function intro(): string {
 function preview(): string {
     return [`      <section id="preview" aria-labelledby="preview-title">
         <h2 id="preview-title">Preview a report</h2>
-        <p><a href="https://github.com/blastoinc/bugs"><code>blastoinc/bugs</code></a></p>
+        <p><a href="https://github.com/blastoinc"><code>blastoinc/bugs</code></a></p>
         <p>From your project directory, clone the runner alongside your project. Use Node.js 22 and a POSIX shell. For a GitHub issue, sign in with gh and replace owner/project and 42 with your repository and issue number.</p>
 `, terminal("runner", `git clone https://github.com/blastoinc/bugs.git ../bugs
 runner=../bugs/scripts/oss_runner.mjs`),
@@ -102,7 +102,7 @@ jobs:
 function webhooks(): string {
     return `      <section id="webhooks" aria-labelledby="webhooks-title">
         <h2 id="webhooks-title">Forward webhooks (optional)</h2>
-        <p><a href="https://github.com/blastoinc/integrations"><code>blastoinc/integrations</code></a></p>
+        <p><a href="https://github.com/blastoinc"><code>blastoinc/integrations</code></a></p>
         <p>Run the integrations on Cloudflare Workers, in Docker or with Node.js 22. Follow the repository instructions to configure sender authentication for GitHub, Slack, PagerDuty, Sentry, Linear or generic webhooks.</p>
         <p>Set BLASTO_RECEIVER_URL to the base URL of your own HTTP receiver. If it requires authentication, store BLASTO_RECEIVER_TOKEN as a secret. The adapter sends it as a Bearer token.</p>
         <p>The adapter appends one of these paths to the base URL and posts normalized JSON. Return a 2xx response to accept the report. Redirects are rejected.</p>
@@ -115,7 +115,11 @@ function webhooks(): string {
 }
 
 test(intro().includes("https://blasto.dev/blasto/intake/") === true);
+test(intro().includes(`href="https://github.com/blastoinc"`) === true);
 test(preview().includes("--input ../report.json --dry-run") === true);
+test(preview().includes(`href="https://github.com/blastoinc"`) === true);
+test(preview().includes("git clone https://github.com/blastoinc/bugs.git") === true);
 test(agent().includes("BLASTO_VERIFY_CMD") === true);
 test(action().includes("uses: blastoinc/bugs@main") === true);
 test(webhooks().includes("POST /api/intake/feature-requests") === true);
+test(webhooks().includes(`href="https://github.com/blastoinc"`) === true);

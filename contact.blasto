@@ -23,7 +23,7 @@ function main(): void {
       </svg>
       <h2 id="questions">Pricing or product questions?</h2>
       <p>Ask Blasto Inc about products, invite-only 14-day trials or setup through GitHub Issues. Full pricing is coming soon.</p>
-      <a class="btn btn-primary" href="https://github.com/blastoinc/blasto/issues">Open GitHub Issues <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      <a class="btn btn-primary" href="https://github.com/blastoinc">Open GitHub Issues <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       <p class="notice">Posts are public. Please leave out sensitive information.</p>
     </section>
 `);
@@ -33,3 +33,4 @@ function main(): void {
 }
 
 test(page_header("contact").includes(`href="/pricing/"`) === true);
+test(page_header("contact").includes(`href="https://github.com/blastoinc"`) === true);
