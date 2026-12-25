@@ -9,7 +9,7 @@ function content(): string {
       <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=complete">Have an invite code? Sign up</a><a href="/pricing/">Learn about 14-day trials</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
-`, product_film("blasto-product-core-v3-20261223", "See Blasto Core in action", "0:34", "Blasto Core walkthrough"), `
+`, product_film("blasto-product-core-v4-20261225", "See Blasto Core in action", "0:34", "Blasto Core walkthrough"), `
     <section class="product">
       <h2>Safety checks on every request</h2>
       <p>Every request to Blasto Core passes through core-safety, an open-source safety layer. It lets everyday work through and blocks requests that could seriously harm people, including child exploitation, dangerous weapons, violence, instructions for self-harm, cyberattacks on others and serious fraud.</p>
@@ -32,8 +32,8 @@ test(content().includes("Choose a model for each job") === true);
 test(content().includes("Pick a speed mode") === true);
 test(content().includes("Sign in once") === true);
 test(content().includes("Switch between apps") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-core-v3-20261223.mp4") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-core-v3-20261223.vtt") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-core-v4-20261225.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-core-v4-20261225.vtt") === true);
 test(content().includes("Install Blasto your way") === true);
 test(content().includes("Files can stay on your own computer out of the box") === true);
 

@@ -8,7 +8,7 @@ function content(): string {
       <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=pulse">Have an invite code? Sign up</a><a href="/pricing/">Learn about 14-day trials</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
-`, product_film("blasto-product-pulse-v3-20261223", "See Blasto Pulse in action", "1:36", "Blasto Pulse walkthrough"), `
+`, product_film("blasto-product-pulse-v4-20261225", "See Blasto Pulse in action", "1:36", "Blasto Pulse walkthrough"), `
     <div class="products">
       <section class="product"><h2>Read the Pulse Score</h2><p>Compare pain intensity, willingness to pay and the market gap. A frequent complaint with a good free workaround may be a poor bet.</p></section>
       <section class="product"><h2>Ask the Devil’s Advocate</h2><p>Stress-test the idea against competing explanations. Would clearer boarding instructions solve the problem without changing the app?</p></section>
@@ -20,8 +20,8 @@ function content(): string {
 }
 
 test(content().includes("Read the Pulse Score") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-pulse-v3-20261223.mp4") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-pulse-v3-20261223.vtt") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-pulse-v4-20261225.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-pulse-v4-20261225.vtt") === true);
 test(content().includes(`preload="metadata"`) === true);
 
 function main(): void {

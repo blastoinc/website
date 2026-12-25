@@ -24,7 +24,7 @@ function content(): string {
         <small>Live activity preview</small>
       </div>
     </section>
-`, product_film("blasto-product-node-v3-20261223", "See Blasto Node in action", "0:53", "Blasto Node walkthrough"), `
+`, product_film("blasto-product-node-v4-20261225", "See Blasto Node in action", "0:53", "Blasto Node walkthrough"), `
     <div class="products">
       <section class="product">
         <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
@@ -106,8 +106,8 @@ test(content().includes("Results are not written into that folder") === true);
 test(content().includes("Worker Auto-Updates panel") === true);
 test(content().includes("Auto-heal stops problem updates") === true);
 test(content().includes("/signup/?plan=complete") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-node-v3-20261223.mp4") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-node-v3-20261223.vtt") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-node-v4-20261225.mp4") === true);
+test(content().includes("https://videos.blasto.dev/blasto-product-node-v4-20261225.vtt") === true);
 test(content().includes(`preload="metadata"`) === true);
 test(content().includes("Files can stay on your own computer out of the box") === true);
 

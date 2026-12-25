@@ -313,13 +313,13 @@ for (const [path, name] of [["/vibe/", "vibe"], ["/bots/", "bots"], ["/pulse/", 
   assert.equal(await visit(path, spanish), spanish);
   assert.equal(await visit("/videos/", english), english);
 }
-const current = player("blasto-inc-short-v2-20261223", "?v=2");
+const current = player("blasto-inc-short-v4-20261225");
 assert.equal(await visit("/", current), current);
 assert.equal(await visit("/videos/", current), current);
-const product = '<video controls playsinline preload="metadata" crossorigin="anonymous" poster="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.jpg"><source src="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.mp4" type="video/mp4"><track kind="captions" src="https://videos.blasto.dev/blasto-product-vibe-v3-20261223.vtt" srclang="en" label="English" default></video>';
+const product = '<video controls playsinline preload="metadata" crossorigin="anonymous" poster="https://videos.blasto.dev/blasto-product-vibe-v4-20261225.jpg"><source src="https://videos.blasto.dev/blasto-product-vibe-v4-20261225.mp4" type="video/mp4"><track kind="captions" src="https://videos.blasto.dev/blasto-product-vibe-v4-20261225.vtt" srclang="en" label="English" default></video>';
 assert.equal(await visit("/vibe/", product), product);
 assert.equal(await visit("/videos/", product), product);
-const hosted = '<button data-src="https://videos.blasto.dev/blasto-inc-long-v3-20261223.mp4" data-poster="https://videos.blasto.dev/blasto-inc-long-v3-20261223.jpg" data-captions="https://videos.blasto.dev/blasto-inc-long-v3-20261223.vtt"></button>';
+const hosted = '<button data-src="https://videos.blasto.dev/blasto-inc-long-v4-20261225.mp4" data-poster="https://videos.blasto.dev/blasto-inc-long-v4-20261225.jpg" data-captions="https://videos.blasto.dev/blasto-inc-long-v4-20261225.vtt"></button>';
 assert.equal(await visit("/", hosted), hosted);
 assert.equal(await visit("/videos/", hosted), hosted);
 for (const other of ['<video poster="/blasto-film.jpg"><source src="/blasto.mp4"></video>',

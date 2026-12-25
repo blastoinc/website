@@ -250,10 +250,11 @@ function checkVideos(page, files) {
   files.forEach(({ file, query = "" }, i) => {
     assert.match(players[i], /^<video[^>]+ preload="none" controls playsinline crossorigin="anonymous" /);
     assert.doesNotMatch(players[i], /autoplay/);
-    for (const text of ['poster="/videos/' + file + '.jpg"',
+    for (const text of ['poster="https://videos.blasto.dev/' + file + '.jpg"',
       '<source src="https://videos.blasto.dev/' + file + '.mp4' + query + '" type="video/mp4">',
       'href="https://videos.blasto.dev/' + file + '.mp4' + query + '"',
-      '<track kind="captions" srclang="en" label="English" src="/videos/' + file + '.vtt" default>']) {
+      '<track kind="captions" srclang="en" label="English" src="https://videos.blasto.dev/' + file + '.vtt" default>'
+]) {
       assert.ok(players[i].includes(text), text);
     }
   });
@@ -274,21 +275,21 @@ function checkProductVideo(page, file) {
   }
 }
 const cuts = [
-  { file: "blasto-inc-short-v2-20261223", query: "?v=2", hosted: false },
-  { file: "blasto-inc-medium-v2-20261223", hosted: false },
-  { file: "blasto-inc-long-v3-20261223", hosted: true },
-  { file: "blasto-inc-extra-long-v3-20261223", hosted: true }
+  { file: "blasto-inc-short-v4-20261225", hosted: true },
+  { file: "blasto-inc-medium-v4-20261225", hosted: true },
+  { file: "blasto-inc-long-v4-20261225", hosted: true },
+  { file: "blasto-inc-extra-long-v4-20261225", hosted: true }
 ];
 for (const [path, page] of html) {
   const english = localizedPage(page, path, "en");
   const spanish = localizedPage(page, path, "es");
   const featured = path === "/" || path === "/videos/";
   const productFilms = {
-    "/vibe/": "blasto-product-vibe-v3-20261223",
-    "/bots/": "blasto-product-bots-v3-20261223",
-    "/pulse/": "blasto-product-pulse-v3-20261223",
-    "/core/": "blasto-product-core-v3-20261223",
-    "/node/": "blasto-product-node-v3-20261223"
+    "/vibe/": "blasto-product-vibe-v4-20261225",
+    "/bots/": "blasto-product-bots-v4-20261225",
+    "/pulse/": "blasto-product-pulse-v4-20261225",
+    "/core/": "blasto-product-core-v4-20261225",
+    "/node/": "blasto-product-node-v4-20261225"
   };
   if (featured) {
     for (const view of [english, spanish]) {
@@ -306,8 +307,8 @@ for (const [path, page] of html) {
     checkVideos(spanish, []);
   }
   if (path === "/") {
-    checkProductVideo(english, "blasto-product-command-center-v3-20261223");
-    checkProductVideo(spanish, "blasto-product-command-center-v3-20261223");
+    checkProductVideo(english, "blasto-product-command-center-v4-20261225");
+    checkProductVideo(spanish, "blasto-product-command-center-v4-20261225");
     assert.ok(english.includes('id="command-center"'));
     assert.ok(english.includes('href="/videos/"'));
     assert.ok(spanish.includes('href="/es/videos/"'));
@@ -474,9 +475,9 @@ for (const topic of ["all", "start", "build", "operations", "infra"]) {
   assert.ok(videosPage.includes('data-topic="' + topic + '"'), topic);
 }
 for (const file of [
-  "blasto-product-vibe-v3-20261223", "blasto-product-bots-v3-20261223", "blasto-product-pulse-v3-20261223",
-  "blasto-product-command-center-v3-20261223", "blasto-product-core-v3-20261223",
-  "blasto-product-node-v3-20261223", "blasto-product-admin-v3-20261223"
+  "blasto-product-vibe-v4-20261225", "blasto-product-bots-v4-20261225", "blasto-product-pulse-v4-20261225",
+  "blasto-product-command-center-v4-20261225", "blasto-product-core-v4-20261225",
+  "blasto-product-node-v4-20261225", "blasto-product-admin-v4-20261225"
 ]) {
   assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".mp4"), file);
   assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".jpg"), file);
