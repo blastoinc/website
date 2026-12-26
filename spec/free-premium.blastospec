@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "operation": "website.free.premium.v1",
+  "revision": 1,
+  "purpose": "Verify a standard mobile number before granting Blasto Free, and keep trial signup from treating plus aliases or Gmail dots as a new email.",
+  "routes": [
+    "/api/signup/free-premium/phone/start",
+    "/api/signup/free-premium/phone/check",
+    "/api/signup/trial"
+  ],
+  "consumes": [
+    {
+      "service": "admin",
+      "required_endpoints": [
+        { "method": "POST", "path": "/api/v1/free-premium/grant" }
+      ]
+    }
+  ],
+  "inputs": {
+    "request": { "min": 1, "max": 8, "unit": "request_id" }
+  },
+  "output": { "min": 100, "max": 599, "unit": "http_status" },
+  "examples": [
+    { "id": "start", "rule": "POST /api/signup/free-premium/phone/start requires Turnstile, accepts an E.164 number, allows only a mobile line and sends a text code.", "inputs": { "request": 1 }, "expected": 200 },
+    { "id": "voip", "rule": "Reject nonFixedVoip, fixedVoip, landline, tollFree and unknown numbers with a plain request for a standard mobile number.", "inputs": { "request": 2 }, "expected": 400 },
+    { "id": "phone-limit", "rule": "Allow 3 text sends per phone each hour.", "inputs": { "request": 3 }, "expected": 429 },
+    { "id": "ip-limit", "rule": "Allow 10 phone starts per visitor address each hour.", "inputs": { "request": 4 }, "expected": 429 },
+    { "id": "check", "rule": "POST /api/signup/free-premium/phone/check confirms the text code, hashes the canonical email, phone and visitor address, and asks Admin to grant Blasto Free.", "inputs": { "request": 5 }, "expected": 200 },
+    { "id": "code", "rule": "Reject a wrong or expired text code.", "inputs": { "request": 6 }, "expected": 400 },
+    { "id": "turnstile", "rule": "Reject a missing Turnstile token on both phone posts.", "inputs": { "request": 7 }, "expected": 400 },
+    { "id": "trial-alias", "rule": "POST /api/signup/trial treats plus aliases, Gmail dots and googlemail.com as the same reserved email.", "inputs": { "request": 8 }, "expected": 409 }
+  ],
+  "invariants": [
+    "Canonical email trims, lowercases, strips a plus alias, removes Gmail dots, maps googlemail.com to gmail.com and rejects bundled disposable domains.",
+    "Store only HMAC-SHA-256 hashes of the canonical email, E.164 phone and visitor address, keyed by IDENTITY_PEPPER.",
+    "Keep Twilio credentials, IDENTITY_PEPPER and the Admin service secret on the server.",
+    "Localize phone errors in English and formal Spanish."
+  ]
+}

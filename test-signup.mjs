@@ -29,7 +29,7 @@ async function call(path, body, env = {}, status = 200, headers = {}, seen, hand
     method: "POST", headers: { "Content-Type": "application/json", ...headers },
     body: typeof payload === "string" ? payload : JSON.stringify(payload),
   });
-  const response = await handler(req, { BLASTO_INVITE_CODES: "CI-TEST, SECOND", ...turnstile, ...env }, seen);
+  const response = await handler(req, { BLASTO_INVITE_CODES: "CI-TEST, SECOND", IDENTITY_PEPPER: "ci-pepper", ...turnstile, ...env }, seen);
   const data = await response.json();
   assert.equal(response.status, status, JSON.stringify(data));
   assert.equal(data.api_version, "2026-12-01");
@@ -83,6 +83,17 @@ test("sandbox trial, normalized duplicate protection and separate plan", async (
   assert.equal(duplicate.error.code, "trial_already_started");
   const second = await call("signup/trial", { ...account, selection:"builder" }, {}, 201);
   assert.deepEqual(second.trial.products, ["pulse","vibe"]);
+});
+test("trial reservation treats plus aliases and Gmail dots as the same email", async () => {
+  const first = { ...account, email: "Casey.Lee+trial@gmail.com" };
+  await call("signup/trial", first, {}, 201);
+  const alias = await call("signup/trial", { ...first, email: "caseylee@googlemail.com" }, {}, 409);
+  assert.equal(alias.error.code, "trial_already_started");
+  await call("signup/trial", { ...account, email: "casey+other@example.org" }, {}, 201);
+  const tagged = await call("signup/trial", { ...account, email: "casey@example.org" }, {}, 409);
+  assert.equal(tagged.error.code, "trial_already_started");
+  const disposable = await call("signup/trial", { ...account, email: "casey@mailinator.com" }, {}, 400);
+  assert.equal(disposable.error.code, "disposable_email");
 });
 test("trial links prefer mobile URLs and fall back to legacy app URLs", async () => {
   const legacy = { BLASTO_VIBE_APP_URL: "https://example.org/vibe", BLASTO_BOTS_APP_URL: "https://example.org/bots" };
@@ -407,7 +418,7 @@ test("Retry-After from the invite service reaches the visitor only for a rate li
     : Response.json({ ok:false, error:code }, { status, headers:{ "Retry-After":"30" } }));
   for ([code, status] of [["RATE_LIMITED", 429], ["INVITE_EXPIRED", 410]]) {
     const response = await handleBillingApi(new Request("https://blasto.dev/api/signup/trial", { method:"POST",
-      body:JSON.stringify({ ...account, email:"retry@example.org", turnstile:"ok:trial" }) }), { ...turnstile, ...inviteEnv });
+      body:JSON.stringify({ ...account, email:"retry@example.org", turnstile:"ok:trial" }) }), { ...turnstile, ...inviteEnv, IDENTITY_PEPPER: "ci-pepper" });
     assert.equal(response.status, status);
     assert.equal(response.headers.get("Retry-After"), code === "RATE_LIMITED" ? "30" : null);
   }
@@ -729,4 +740,107 @@ test("a delayed success cannot clear a newer failure before first provisioning",
   assert.equal(records.get("failed-at:"+subscription), "");
   assert.equal(records.get("subscription:"+subscription), "lic_1");
   assert.equal(calls.filter(c=>c.url.endsWith("/licenses")).length, 1);
+});
+
+const twilioEnv = {
+  IDENTITY_PEPPER: "ci-pepper", BLASTO_INVITE_SERVICE_SECRET: "service-secret",
+  BLASTO_ADMIN_URL: "https://admin.example.org", TWILIO_ACCOUNT_SID: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  TWILIO_AUTH_TOKEN: "twilio-token", TWILIO_VERIFY_SERVICE_SID: "VAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+};
+function hmac(value) {
+  return createHmac("sha256", twilioEnv.IDENTITY_PEPPER).update(value).digest("hex");
+}
+async function phoneCall(path, body, env = {}, status = 200, headers = {}, cf) {
+  const token = path.endsWith("/start") ? "ok:phone-start" : "ok:phone-check";
+  const payload = body && typeof body === "object" ? { "cf-turnstile-response": token, ...body } : body;
+  const req = new Request("https://blasto.dev/api/" + path, {
+    method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": headers.ip || "203.0.113.10", ...headers },
+    body: JSON.stringify(payload),
+  });
+  if (cf) req.cf = cf;
+  const response = await handleBillingApi(req, { ...turnstile, ...twilioEnv, ...env });
+  const data = await response.json();
+  assert.equal(response.status, status, JSON.stringify(data));
+  assert.equal(data.api_version, "2026-12-01");
+  return data;
+}
+function twilioMock(t, lookupType = "mobile", verifyStatus = "pending") {
+  return mock(t, url => {
+    if (url.includes("lookups.twilio.com")) return { valid: true, line_type_intelligence: { type: lookupType } };
+    if (url.includes("/VerificationCheck")) return { status: verifyStatus };
+    if (url.includes("/Verifications")) return { status: "pending" };
+    if (url.includes("/api/v1/free-premium/grant")) return { ok: true };
+    return {};
+  });
+}
+
+test("phone start allows only mobile numbers and sends a text code", async t => {
+  const calls = twilioMock(t);
+  const data = await phoneCall("signup/free-premium/phone/start", { phone: "+15551234567" });
+  assert.equal(data.ok, true);
+  assert.equal(data.status, "pending");
+  assert.equal(calls.some(c => c.url.includes("Fields=line_type_intelligence")), true);
+  assert.equal(calls.some(c => String(c.body).includes("Channel=sms")), true);
+});
+test("phone start rejects VoIP, landline, toll-free and unknown line types", async t => {
+  for (const type of ["nonFixedVoip", "fixedVoip", "landline", "tollFree", "unknown"]) {
+    twilioMock(t, type);
+    const data = await phoneCall("signup/free-premium/phone/start", { phone: "+1555765" + String(type.length).padStart(4, "0") }, {}, 400);
+    assert.equal(data.error.code, "phone_not_mobile");
+    assert.match(data.error.message, /standard mobile number/);
+  }
+});
+test("phone start enforces hourly send limits and Turnstile", async t => {
+  twilioMock(t);
+  const phone = "+15559870001";
+  const ip = "203.0.113.21";
+  for (let i = 0; i < 3; i++) await phoneCall("signup/free-premium/phone/start", { phone }, {}, 200, { ip });
+  const limited = await phoneCall("signup/free-premium/phone/start", { phone }, {}, 429, { ip });
+  assert.equal(limited.error.code, "phone_rate_limited");
+  await phoneCall("signup/free-premium/phone/start", { phone: "+15559870002", "cf-turnstile-response": "" }, {}, 400, { ip: "203.0.113.22" });
+  const missing = await phoneCall("signup/free-premium/phone/start", { phone: "+15559870003" }, { TWILIO_AUTH_TOKEN: "" }, 503, { ip: "203.0.113.23" });
+  assert.equal(missing.error.code, "identity_unavailable");
+  assert.equal(missing.locale, "en");
+});
+test("phone start allows ten starts per IP each hour", async t => {
+  twilioMock(t);
+  const ip = "203.0.113.30";
+  for (let i = 0; i < 10; i++) {
+    await phoneCall("signup/free-premium/phone/start", { phone: "+1555700" + String(1000 + i) }, {}, 200, { ip });
+  }
+  const limited = await phoneCall("signup/free-premium/phone/start", { phone: "+15557002000" }, {}, 429, { ip });
+  assert.equal(limited.error.code, "phone_rate_limited");
+});
+test("phone check grants Blasto Free with hashed identity and request metadata", async t => {
+  const calls = twilioMock(t, "mobile", "approved");
+  const cf = { asn: 13335, asOrganization: "Cloudflare", country: "US" };
+  const data = await phoneCall("signup/free-premium/phone/check", {
+    phone: "+15551230000", code: "123456", email: "Pat.Lee+free@googlemail.com", name: "Pat Lee", company: "Studio", locale: "es",
+  }, {}, 200, { ip: "203.0.113.40" }, cf);
+  assert.equal(data.ok, true);
+  assert.equal(data.locale, "es");
+  const grant = calls.find(c => c.url.endsWith("/api/v1/free-premium/grant"));
+  assert.equal(grant.headers["X-Blasto-Service-Secret"], twilioEnv.BLASTO_INVITE_SERVICE_SECRET);
+  assert.deepEqual(JSON.parse(grant.body), {
+    canonical_email_hash: hmac("patlee@gmail.com"), phone_hash: hmac("+15551230000"), ip_hash: hmac("203.0.113.40"),
+    asn: "13335", as_organization: "Cloudflare", country: "US", email: "pat.lee+free@googlemail.com",
+    name: "Pat Lee", company: "Studio", locale: "es", source: "website",
+  });
+});
+test("phone check reports a wrong code and a failed Admin grant", async t => {
+  twilioMock(t, "mobile", "pending");
+  const bad = await phoneCall("signup/free-premium/phone/check", {
+    phone: "+15551230001", code: "000000", email: "pat@example.org",
+  }, {}, 400, { ip: "203.0.113.41" });
+  assert.equal(bad.error.code, "invalid_code");
+  mock(t, url => {
+    if (url.includes("lookups.twilio.com")) return { valid: true, line_type_intelligence: { type: "mobile" } };
+    if (url.includes("/VerificationCheck")) return { status: "approved" };
+    if (url.includes("/api/v1/free-premium/grant")) throw new Error("offline");
+    return {};
+  });
+  const failed = await phoneCall("signup/free-premium/phone/check", {
+    phone: "+15551230002", code: "123456", email: "pat@example.org",
+  }, {}, 502, { ip: "203.0.113.42" });
+  assert.equal(failed.error.code, "upstream_error");
 });

@@ -9,10 +9,10 @@ export function billing_status(code: string): u32 {
         "method_not_allowed" => 405,
         "trial_already_started" | "ambiguous_customer" | "pending" => 409,
         "INVITE_REVOKED" | "INVITE_EXPIRED" | "INVITE_EXHAUSTED" => 410,
-        "rate_limited" | "RATE_LIMITED" => 429,
+        "rate_limited" | "RATE_LIMITED" | "phone_rate_limited" => 429,
         "policy_error" => 500,
-        "upstream_error" | "provision_failed" => 502,
-        "INVITE_SERVICE_UNAVAILABLE" | "TURNSTILE_UNAVAILABLE" | "portal_unavailable" => 503,
+        "upstream_error" | "provision_failed" | "sms_failed" => 502,
+        "INVITE_SERVICE_UNAVAILABLE" | "TURNSTILE_UNAVAILABLE" | "portal_unavailable" | "identity_unavailable" => 503,
         "sync_in_progress" | "license_not_linked" => 503,
         _ => 400,
     };
@@ -63,5 +63,6 @@ export function license_request(plan: string, email: string, name: string, compa
 // Which billing actions take a signup form. Anything else is an error code.
 export function billing_route(action: string): string {
     if (action === "invoice" || action === "trial" || action === "checkout" || action === "portal") return "ok";
+    if (action === "phoneStart" || action === "phoneCheck") return "ok";
     return action === "method_not_allowed" ? action : "not_found";
 }

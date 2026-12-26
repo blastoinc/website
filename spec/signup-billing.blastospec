@@ -10,7 +10,7 @@
   "examples": [
     { "id": "plans", "rule": "GET /api/billing/plans returns USD prices and trial policy even if Blasto Admin is offline.", "inputs": { "request": 1 }, "expected": 200 },
     { "id": "trial", "rule": "POST /api/signup/trial redeems a valid invite before provisioning a workspace and license for 14 days by default without a card.", "inputs": { "request": 2 }, "expected": 201 },
-    { "id": "duplicate", "rule": "Reject a repeated trial for the same normalized email and selection.", "inputs": { "request": 3 }, "expected": 409 },
+    { "id": "duplicate", "rule": "Reject a repeated trial for the same canonical email hash and selection, including plus aliases and Gmail dot variants.", "inputs": { "request": 3 }, "expected": 409 },
     { "id": "limit", "rule": "Reject attempts beyond the IP or email window.", "inputs": { "request": 4 }, "expected": 429 },
     { "id": "checkout", "rule": "POST /api/signup/checkout validates the invite before returning a subscription session using server prices and optional card trial. Mock sessions also require validation.", "inputs": { "request": 5 }, "expected": 200 },
     { "id": "redirect", "rule": "Reject a checkout return URL outside the site and https://blasto.dev.", "inputs": { "request": 6 }, "expected": 400 },
