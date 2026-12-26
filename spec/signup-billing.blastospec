@@ -8,7 +8,7 @@
   },
   "output": { "min": 100, "max": 599, "unit": "http_status" },
   "examples": [
-    { "id": "plans", "rule": "GET /api/billing/plans returns USD prices and trial policy even if Blasto Admin is offline.", "inputs": { "request": 1 }, "expected": 200 },
+    { "id": "plans", "rule": "GET /api/billing/plans returns plan names, included products and trial policy even if Blasto Admin is offline. It never returns price amounts while pricing is unannounced.", "inputs": { "request": 1 }, "expected": 200 },
     { "id": "trial", "rule": "POST /api/signup/trial redeems a valid invite before provisioning a workspace and license for 14 days by default without a card.", "inputs": { "request": 2 }, "expected": 201 },
     { "id": "duplicate", "rule": "Reject a repeated trial for the same canonical email hash and selection, including plus aliases and Gmail dot variants.", "inputs": { "request": 3 }, "expected": 409 },
     { "id": "limit", "rule": "Reject attempts beyond the IP or email window.", "inputs": { "request": 4 }, "expected": 429 },
@@ -20,7 +20,7 @@
     { "id": "status", "rule": "GET /api/signup/status verifies completed Checkout and reports subscription dates for en-US and es-ES display.", "inputs": { "request": 10 }, "expected": 200 },
     { "id": "required", "rule": "Trial and Checkout POSTs reject missing or blank invite_code (alias inviteCode) with INVITE_REQUIRED.", "inputs": { "request": 11 }, "expected": 400 },
     { "id": "invalid", "rule": "Return INVITE_INVALID for unknown codes. Offline or CI only, BLASTO_INVITE_CODES replaces Admin checks with a comma-separated allowlist and warns once per isolate.", "inputs": { "request": 12 }, "expected": 404 },
-    { "id": "unavailable", "rule": "Without the override, missing BLASTO_INVITE_SERVICE_SECRET or unavailable Admin returns INVITE_SERVICE_UNAVAILABLE. Send the secret only on server-side redemption.", "inputs": { "request": 13 }, "expected": 503 },
+    { "id": "unavailable", "rule": "Without the override, missing BLASTO_INVITE_SERVICE_SECRET or unavailable Admin returns INVITE_SERVICE_UNAVAILABLE. Send the secret only from the server, on redemption and when reading the Admin catalog.", "inputs": { "request": 13 }, "expected": 503 },
     { "id": "gone", "rule": "Preserve INVITE_REVOKED, INVITE_EXPIRED and INVITE_EXHAUSTED from Admin.", "inputs": { "request": 14 }, "expected": 410 },
     { "id": "throttled", "rule": "Preserve Admin RATE_LIMITED and Retry-After when supplied.", "inputs": { "request": 15 }, "expected": 429 },
     { "id": "turnstile-required", "rule": "Reject a public trial, Checkout or portal POST with a missing Turnstile token.", "inputs": { "request": 16 }, "expected": 400 },

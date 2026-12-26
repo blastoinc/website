@@ -47,22 +47,44 @@ function mock(t, handler) {
   });
   return calls;
 }
+// The public plans omit prices. Admin sends them to the website.
+const priced = (catalog, monthly_cents = 1900) => ({ ...catalog,
+  products: catalog.products.map(p => ({ ...p, monthly_cents, annual_cents: monthly_cents * 9.6 })) });
 test("catalog defaults, annual prices, live deals, configured promos and timeout fallback", async t => {
   const data = await call("billing/plans");
   assert.equal(data.source, "fallback");
-  assert.deepEqual(data.products.map(p => [p.monthly_cents, p.annual_cents]), [[1900,18240],[2900,27840],[3900,37440]]);
+  assert.deepEqual(data.products.map(p => p.id), ["pulse", "vibe", "bots"]);
+  assert.ok(!JSON.stringify(data).includes("_cents"));
   assert.equal(data.trial.default_days, 14);
   assert.equal((await call("billing/plans?promo=test", undefined, promos)).promo.discount_pct, 10);
   await call("billing/plans?promo=absent", undefined, {}, 400);
-  const calls = mock(t, () => ({ data: { ...data, policy: { default_trial_days: 21 }, deals: [{ code: "TEAM", discount_pct: 15 }] } }));
-  const live = await call("billing/plans?promo=team", undefined, admin);
+  const calls = mock(t, () => ({ data: { ...priced(data), policy: { default_trial_days: 21, overage_policy: { per_seat_cents: 1500 } }, deals: [{ code: "TEAM", discount_pct: 15 }] } }));
+  const live = await call("billing/plans?promo=team", undefined, { ...admin, BLASTO_INVITE_SERVICE_SECRET: "test-only" });
   assert.equal(live.source, "admin");
+  assert.ok(!JSON.stringify(live).includes("_cents"));
+  assert.equal(calls[0].headers["X-Blasto-Service-Secret"], "test-only");
   assert.equal(live.promo.discount_pct, 15);
   assert.equal(live.trial.default_days, 21);
   assert.equal(calls[0].url, admin.BLASTO_ADMIN_URL + "/api/billing/catalog");
   assert.ok(calls[0].signal);
   globalThis.fetch.mock.mockImplementation(() => { throw Error("timeout"); });
   assert.equal((await call("billing/plans", undefined, admin)).source, "fallback");
+});
+test("Checkout charges Admin prices when the secret matches and warns when Admin withholds them", async t => {
+  const catalog = priced(await call("billing/plans"), 5000);
+  const { products, bundles } = await call("billing/plans");
+  const env = { ...admin, BLASTO_INVITE_SERVICE_SECRET: "test-only" };
+  mock(t, (url, options) => options.headers["X-Blasto-Service-Secret"] === "test-only"
+    ? { ok: true, prices_included: true, ...catalog }
+    : { ok: true, prices_included: false, products, bundles, deals: [], policy: {} });
+  const warn = t.mock.method(console, "warn", () => {});
+  const buy = async env => (await call("signup/checkout",
+    { ...account, email: randomUUID() + "@example.org", interval: "monthly" }, env)).amount_cents;
+  assert.equal(await buy(env), 5000);
+  const withheld = () => warn.mock.calls.filter(c => c.arguments[0].includes("withheld")).length;
+  assert.equal(withheld(), 0);
+  assert.equal(await buy(admin), 1900);
+  assert.equal(withheld(), 1);
 });
 test("reject invalid input and unsafe redirects", async () => {
   for (const patch of [{ email:"missing" }, { company:" " }, { name:0 }, { locale:"fr" }, { trial_days:0 }, { trial_days:61 }, { selection:"core" }]) {
@@ -126,7 +148,7 @@ test("Complete labels each included product on signup and trial forms", async ()
 });
 
 test("top-level Admin catalog and license support older Complete product lists", async t => {
-  const catalog = await call("billing/plans");
+  const catalog = priced(await call("billing/plans"));
   const complete = catalog.bundles.find(b => b.id === "complete");
   complete.products = ["pulse", "vibe", "bots", "core"];
   const calls = mock(t, url => url.endsWith("/catalog")
