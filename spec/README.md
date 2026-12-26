@@ -288,6 +288,10 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 [service.blastospec](service.blastospec) records `/app-forge/` and `/es/app-forge/`, the permanent redirects from earlier Forge addresses, the product screenshot, and the copy for signing in with Blasto Core, reviewing the live project preview, and downloading signed builds.
 
+## Image viewer
+
+[lightbox.blastospec](lightbox.blastospec) records click and tap to expand screenshots and content images on every public page, including `/es/`. Site checks cover the shared stylesheet, script and bilingual labels.
+
 ## Homepage and videos
 
 [videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, shareable video hashes, the waitlist button under the homepage player, chapter seeking on the deep dive, per-product walkthroughs and the categorized catalog on `/videos/`. Site checks cover the rendered players in both languages.

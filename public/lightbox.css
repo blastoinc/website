@@ -1,0 +1,191 @@
+/* Full-screen image viewer for screenshots and content photos. */
+.lightbox-frame {
+  position: relative;
+  display: block;
+  max-width: 100%;
+}
+.lightbox-ready {
+  cursor: zoom-in;
+}
+.lightbox-ready:focus-visible {
+  outline: 2px solid var(--blasto-accent, #ad4828);
+  outline-offset: 3px;
+}
+.lightbox-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: #fffefa;
+  background: rgb(31 30 29 / 62%);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
+  opacity: 0;
+  pointer-events: none;
+}
+.lightbox-frame:hover .lightbox-hint,
+.lightbox-frame:focus-within .lightbox-hint {
+  opacity: 1;
+}
+@media (hover: none) {
+  .lightbox-hint { opacity: 0.88; }
+}
+
+.shots .lightbox-frame,
+.product-shot .lightbox-frame,
+.story-cover .lightbox-frame {
+  width: 100%;
+}
+.dining-demo .dining-view .lightbox-frame {
+  grid-area: photo;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+.dining-demo .dining-view .lightbox-frame img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: 55% 60%;
+}
+.dining-demo .dining-app .lightbox-frame img { object-position: 55% 80%; }
+@media (max-width: 650px) {
+  .dining-demo .dining-web .lightbox-frame img { object-position: 55% 78%; }
+}
+
+html.lightbox-open,
+body.lightbox-open {
+  overflow: hidden;
+}
+body.lightbox-open {
+  position: fixed;
+  width: 100%;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  opacity: 0;
+}
+.lightbox[hidden] { display: none; }
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(12 11 10 / 72%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.lightbox-dialog {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  width: min(1120px, 100%);
+  max-height: 100%;
+  gap: 12px;
+}
+.lightbox-close,
+.lightbox-zoom {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgb(255 254 250 / 22%);
+  border-radius: 999px;
+  background: rgb(31 30 29 / 78%);
+  color: #fffefa;
+  font: 600 15px/1.2 var(--blasto-font-body, Geist, sans-serif);
+}
+.lightbox-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+.lightbox-zoom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+.lightbox-close:focus-visible,
+.lightbox-zoom:focus-visible {
+  outline: 2px solid #f29a75;
+  outline-offset: 2px;
+}
+.lightbox-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  max-height: calc(100dvh - 148px);
+  padding: 52px 8px 8px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.lightbox.is-zoomed .lightbox-stage { cursor: grab; }
+.lightbox-photo {
+  display: block;
+  max-width: min(100%, 1040px);
+  max-height: calc(100dvh - 168px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 38%);
+  background: #1f1e1d;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lightbox-caption {
+  margin: 0;
+  max-width: 68ch;
+  padding: 0 12px 4px;
+  color: #f7f6f2;
+  font: 500 15px/1.45 var(--blasto-font-body, Geist, sans-serif);
+  text-align: center;
+}
+.lightbox-caption[hidden] { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox,
+  .lightbox-dialog,
+  .lightbox-photo,
+  .lightbox-hint {
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .lightbox-dialog { transform: translateY(10px) scale(0.985); }
+  .lightbox.is-open { opacity: 1; }
+  .lightbox.is-open .lightbox-dialog { transform: none; }
+  .lightbox.is-dragging .lightbox-dialog { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox { opacity: 1; }
+  .lightbox-dialog,
+  .lightbox-photo,
+  .lightbox-hint { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .lightbox-close,
+  .lightbox-zoom {
+    min-width: 48px;
+    min-height: 48px;
+    height: 48px;
+  }
+  .lightbox-stage { max-height: calc(100dvh - 156px); }
+  .lightbox-photo { max-height: calc(100dvh - 176px); }
+}

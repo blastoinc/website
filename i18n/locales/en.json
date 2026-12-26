@@ -1069,5 +1069,10 @@
   "quick.kind.title": "CLI tool or local desktop app",
   "quick.kind.detail": "Choose a CLI tool or a local desktop app, then select the platforms you want to build for.",
   "home.quick.label": "Local apps",
-  "home.quick.detail": "Describe a CLI tool or a small desktop app, review the code and download a signed build."
+  "home.quick.detail": "Describe a CLI tool or a small desktop app, review the code and download a signed build.",
+  "lightbox.dialog": "Image viewer",
+  "lightbox.expand": "View larger image",
+  "lightbox.expandNamed": "View larger image: {alt}",
+  "lightbox.zoomIn": "Zoom in",
+  "lightbox.zoomOut": "Zoom out"
 }

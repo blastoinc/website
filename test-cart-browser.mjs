@@ -17,7 +17,7 @@ const worker = "demos/workers/cart.js";
 const asset = path => readFileSync(new URL("./public/" + path, import.meta.url));
 const files = new Map([
   "blasto/index.html", "nav.js", "action.js", "app.js", "i18n/playground.mjs", "runner.js", "walkthrough.js", "styles.css", "walkthrough.css",
-  "lang.js", "ui/theme-head.js", "ui/blasto-ui.js", "ui/blasto-ui.css",
+  "lang.js", "ui/theme-head.js", "ui/blasto-ui.js", "ui/blasto-ui.css", "lightbox.js", "lightbox.css",
   "fonts/outfit.woff2", "fonts/geist.woff2", "fonts/geist-mono.woff2",
   "mark.svg", "fonts/space-grotesk.woff2", "fonts/inter.woff2",
   "vibe/dinner.jpg", "demos/index.json", "demos/hashes.js", worker,

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "operation": "website.lightbox.viewer.v1",
+  "revision": 1,
+  "purpose": "Let visitors on every public page open screenshots and content images in a full-screen viewer, in English and formal Spanish, on desktop and mobile.",
+  "routes": ["GET /", "GET /es/"],
+  "screens": ["index.html", "404.html"],
+  "invariants": [
+    "Load /lightbox.css and /lightbox.js on every public HTML page, including /es/ pages.",
+    "Open screenshots and content images on click, tap, Enter or Space. Leave tiny icons, logos, decorative SVGs and images inside links or buttons unchanged.",
+    "Show a zoom-in cursor on desktop and a small expand hint on hover, focus or touch without covering the screenshot.",
+    "Present a full-screen dark blurred backdrop, fit the image to the viewport with breathing room, and show the caption or alt text under the image when present.",
+    "Allow pinch-to-zoom, double-tap or double-click, a zoom toggle, and wheel zoom so visitors can inspect fine UI details.",
+    "Close from the backdrop, a Close button with at least a 44px touch target, Escape, or a downward swipe on touch screens.",
+    "Lock background scrolling while the viewer is open. Trap keyboard focus in the viewer and restore it to the opener on close.",
+    "Honor prefers-reduced-motion. Localize Close, zoom labels and aria-labels in English and formal Spanish. Avoid em dashes."
+  ]
+}

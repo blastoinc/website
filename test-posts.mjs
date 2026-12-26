@@ -127,6 +127,7 @@ function checkArticle(cwd) {
   assert.doesNotMatch(escaped.replace('<script src="/ui/theme-head.js"></script>', "")
     .replace('<script src="/lang.js"></script>', "")
     .replace('<script src="/ui/blasto-ui.js" defer></script>', "")
+    .replace('<script src="/lightbox.js" defer></script>', "")
     .replace('<script src="/nav.js" defer></script>', ""), /<script|&amp;amp;/);
 
   const longest = [...rows, ...Array(8).fill({ ...rows[2], pr: 4294967295 })];

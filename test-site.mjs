@@ -71,7 +71,9 @@ for (const [path, page] of html) {
     assert.ok(view.includes('<html lang="' + lang + '" dir="ltr"' + attribute + '>'), path);
     assert.match(view, /<head>\s*<meta charset="utf-8">\s*<script src="\/ui\/theme-head\.js"><\/script>\s*<script src="\/lang\.js"><\/script>/, path);
     assert.ok(view.includes('<link rel="stylesheet" href="/ui/blasto-ui.css">\n  <link rel="stylesheet" href="/styles.css">'), path);
+    assert.ok(view.includes('<link rel="stylesheet" href="/lightbox.css">'), path);
     assert.ok(view.includes('<script src="/ui/blasto-ui.js" defer></script>'), path);
+    assert.ok(view.includes('<script src="/lightbox.js" defer></script>'), path);
     const preferences = view.match(/<footer\b[^>]*>[\s\S]*?<div class="footer-preferences">([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(preferences, path);
     assert.equal(view.match(/data-blasto-theme-control/g)?.length, 1, path);
@@ -508,6 +510,10 @@ for (const file of [
   assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".mp4"), file);
   assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".jpg"), file);
   assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".vtt"), file);
+}
+const lightboxScript = readFileSync(join(root, "public/lightbox.js"), "utf8");
+for (const text of ["lightbox-ready", "Escape", "prefers-reduced-motion", "aria-modal", "lightbox.zoomIn", "View larger image"]) {
+  assert.ok(lightboxScript.includes(text), text);
 }
 const catalogScript = readFileSync(join(root, "public/videos.js"), "utf8");
 for (const text of ["film-catalog", "film-search", "showModal", "crossorigin", "srclang"]) {

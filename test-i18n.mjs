@@ -76,6 +76,15 @@ for (const [lang, catalog] of [["en", en], ["es", es]]) {
   for (const [, key, value] of entries) assert.equal(catalog[key], value, "Blasto UI " + lang + " " + key);
 }
 
+// The image viewer keeps the same English and Spanish labels as the catalogs.
+const lightboxStrings = read("public/lightbox.js").split("var STRINGS = {")[1].split("function lang")[0];
+for (const [lang, catalog] of [["en", en], ["es", es]]) {
+  const group = lightboxStrings.split(lang + ": {")[1].split("\n    }")[0];
+  const entries = [...group.matchAll(/"?([\w.]+)"?: "([^"]+)"/g)];
+  assert.ok(entries.length > 0, lang);
+  for (const [, key, value] of entries) assert.equal(catalog[key], value, "lightbox.js " + lang + " " + key);
+}
+
 // Signup uses different keys. The unique English fallback identifies each catalog entry.
 const translations = new Map(Object.entries(en).map(([key, text]) => [text, es[key]]));
 assert.deepEqual(Object.keys(signup.es).sort(), Object.keys(signup.en).sort());
