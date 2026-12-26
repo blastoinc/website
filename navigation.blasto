@@ -23,10 +23,8 @@ export function products_menu(current: string): string {
         menu_link(current, "core-safety", "/core-safety/", "Safety"),
         menu_link(current, "node", "/node/", "Node"),
         menu_link(current, "app-forge", "/app-forge/", "Forge"),
-        menu_link(current, "command", "/#command-center", "Command Center"),
         menu_link(current, "os", "/os/", "Blasto OS (coming soon)"),
-        menu_link(current, "blasto", "/blasto/", "Blasto Language"),
-        menu_link(current, "guide", "/blasto/guide/", "Language Guide")
+        menu_link(current === "guide" ? "blasto" : current, "blasto", "/blasto/", "Blasto Language")
     ].join("\n"), `
       </div>
     </div>`].join("");
@@ -55,7 +53,6 @@ export function footer_menu(): string {
         menu_link(current, "core-safety", "/core-safety/", "Safety"),
         menu_link(current, "node", "/node/", "Node"),
         menu_link(current, "app-forge", "/app-forge/", "Forge"),
-        menu_link(current, "command", "/#command-center", "Command Center"),
         menu_link(current, "os", "/os/", "Blasto OS (coming soon)"),
         menu_link(current, "blasto", "/blasto/", "Blasto"),
         menu_link(current, "guide", "/blasto/guide/", "Language Guide"),

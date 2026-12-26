@@ -59,7 +59,7 @@ Pushes and pull requests run the same checks in GitHub Actions. Keep authored as
 
 ## Self-service billing
 
-Start a no-card trial at `/trial/` or subscribe at `/signup/`. Checkout returns to `/signup/success/` or `/signup/cancel/`. See [Stripe signup](docs/STRIPE_SIGNUP.md) for the billing, signup and webhook APIs, preview modes and production configuration.
+Start a no-card 14-day trial at `/trial/` or `/signup/`. Checkout returns to `/signup/success/` or `/signup/cancel/`. See [Stripe signup](docs/STRIPE_SIGNUP.md) for the billing, signup and webhook APIs, preview modes and production configuration.
 
 Run `node setup.mjs` to choose where billing records live. It recommends Hyperdrive with MySQL and also supports D1. See [Database](docs/SETUP.md#database).
 

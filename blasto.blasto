@@ -70,6 +70,7 @@ test(story().includes(`href="https://github.com/blastoinc"`) === true);
 test(story().includes("https://github.com/serhii-antifieiev") === false);
 test(install("0.8.0", "0.8.0", "0.8.0", "0.8.0", "0.8.0").includes("https://github.com/blastoinc/blasto/releases/download/v0.8.0/") === true);
 test(install("0.8.0", "0.8.0", "0.8.0", "0.8.0", "0.8.0").includes(`href="https://github.com/blastoinc"`) === true);
+test(hero().includes(`href="/blasto/guide/"`) === true);
 
 function hero(): string {
     return `    <section class="wrap hero hero-solo" aria-labelledby="title">

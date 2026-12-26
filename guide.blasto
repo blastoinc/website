@@ -33,7 +33,8 @@ test(example("a", "a.blasto", "1 < 2", "").includes(`<pre id="code-a" tabindex="
 test(example("a", "a.blasto", "1", "").includes("guide-output") === false);
 test(example("a", "a.blasto", "1", "A & B").includes("<pre>A &amp; B</pre>") === true);
 test(terminal("a", "blasto").includes(`data-copy="code-run-a"`) === true);
-test(guide_start().includes(`<a href="/blasto/guide/" aria-current="page">Language Guide</a>`) === true);
+test(guide_start().includes(`<a href="/blasto/" aria-current="page">Blasto Language</a>`) === true);
+test(guide_start().includes(`href="/blasto/guide/" aria-current="page"`) === false);
 test(guide_start().includes(`<a href="#cli">CLI reference</a>`) === true);
 test(library().includes("<!--BLASTO_STDLIB_REFERENCE-->") === true);
 test(cheatsheet().includes(`id="cli"`) === true);

@@ -267,7 +267,7 @@ suite checks footer contrast at 390 and 1440 pixels and overflow at six widths.
 
 ## Signup and billing
 
-[signup-billing.blastospec](signup-billing.blastospec) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs, including Turnstile checks on public posts. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
+[signup-billing.blastospec](signup-billing.blastospec) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs, including Turnstile checks on public posts. During the invite-only trial, `/pricing/`, `/signup/` and `/trial/` show one action: Start 14-day free trial. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
 
 ## Blasto Free phone verification
 
@@ -286,7 +286,7 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 ## Blasto Forge
 
-[service.blastospec](service.blastospec) records `/app-forge/` and `/es/app-forge/`, the permanent redirects from `/app-quick/`, `/quick-desktop/` and `/quick/`, the product screenshot, and the copy for signing in with Blasto Core, reviewing the live project preview, and downloading signed builds.
+[service.blastospec](service.blastospec) records `/app-forge/` and `/es/app-forge/`, the permanent redirects from earlier Forge addresses, the product screenshot, and the copy for signing in with Blasto Core, reviewing the live project preview, and downloading signed builds.
 
 ## Homepage and videos
 

@@ -3,7 +3,7 @@ import { language, primary_language } from "./language.blasto";
 import { digits, escape_html, only, tidy } from "./text.blasto";
 
 export interface Asset { lang: string; path: string; redirect: string; status: u32; }
-// Earlier addresses of the Blasto Forge page, and anything below them.
+// Earlier addresses of the current Forge page, and anything below them.
 export function former_forge(place: string): boolean {
     for (const old of ["/app-quick", "/quick-desktop", "/quick"]) {
         if (place === old || place.startsWith(old + "/")) return true;

@@ -89,7 +89,9 @@ try {
   const products = page.locator(".nav-products button");
   await trigger.click();
   await products.press("ArrowDown");
-  assert.ok(await page.locator('#nav-products a[href="/blasto/guide/"]').isVisible());
+  assert.ok(await page.locator('#nav-products a[href="/blasto/"]').isVisible());
+  assert.equal(await page.locator('#nav-products a[href="/blasto/guide/"]').count(), 0);
+  assert.equal(await page.locator('#nav-products a[href="/#command-center"]').count(), 0);
   await page.keyboard.press("Escape");
   assert.equal(await products.getAttribute("aria-expanded"), "false");
   assert.equal(await trigger.getAttribute("aria-expanded"), "true");

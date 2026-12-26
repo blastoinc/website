@@ -18,7 +18,7 @@
   "pages": [
     { "method": "GET", "path": "/es", "rule": "Redirect to /es/ with 302, or to / when ?lang= selects English." },
     { "method": "GET", "path": "/es/{path}", "spec": "i18n.blastospec", "rule": "Serve the Spanish version of /{path}." },
-    { "method": "GET", "path": "/quick-desktop", "spec": "service.blastospec", "rule": "Redirect to /app-quick/ with 301, or with 302 when ?lang= also changes the language." },
+    { "method": "GET", "path": "/quick-desktop", "spec": "service.blastospec", "rule": "Redirect to /app-forge/ with 301, or with 302 when ?lang= also changes the language." },
     { "method": "GET", "path": "/quick-desktop/{path}", "spec": "service.blastospec", "rule": "Redirect every path below /quick-desktop/ the same way." },
     { "method": "GET", "path": "/videos", "spec": "videos.blastospec", "rule": "In Spanish, leave the video, poster and caption addresses as built, because the library lists both languages." },
     { "method": "GET", "path": "/videos/{path}", "spec": "videos.blastospec", "rule": "Same as /videos." },

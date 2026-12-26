@@ -219,7 +219,7 @@ for (const [from, to] of [
   assert.equal(moved.status, 302, from);
   assert.equal(moved.headers.get("location"), "https://blasto.dev" + to, from);
 }
-// Earlier Blasto Forge addresses move permanently. A language change stays temporary.
+// Earlier Forge addresses move permanently. A language change stays temporary.
 for (const [from, to] of ["/app-quick", "/quick-desktop", "/quick"].flatMap(old => [
   [old + "/", "/app-forge/"], [old, "/app-forge/"], [old + "/foo", "/app-forge/"], [old + "/?a=1", "/app-forge/?a=1"],
   ["/es" + old + "/", "/es/app-forge/"], ["/es" + old, "/es/app-forge/"], ["/es" + old + "/?a=1", "/es/app-forge/?a=1"],

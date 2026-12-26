@@ -1,6 +1,6 @@
 # Blasto signup and billing
 
-The Blasto pages at `/signup/` and `/trial/` share a form. The first opens subscription mode and the second opens a no-card trial. Both accept `?plan=` with pulse, vibe, bots, builder, operations or complete. The external module uses same-origin fetch and prevents native form submission. Hosted Checkout handles payment details. The browser stores the language locally and keeps the latest trial receipt or checkout retry details in session storage. English and Spanish use en-US and es-ES dates in the visitor's time zone.
+The Blasto pages at `/signup/` and `/trial/` share a form. Both start a no-card 14-day trial. Subscribe and card options stay hidden until pricing launches. Both accept `?plan=` with pulse, vibe, bots, builder, operations or complete. The external module uses same-origin fetch and prevents native form submission. Hosted Checkout handles payment details for the remaining billing APIs. The browser stores the language locally and keeps the latest trial receipt in session storage. English and Spanish use en-US and es-ES dates in the visitor's time zone.
 
 ## Configuration
 
