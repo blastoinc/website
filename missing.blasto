@@ -27,3 +27,5 @@ test(page_header("missing").includes(`>Home</a>`) === false);
 test(site_footer().includes(`<a href="/">Home</a>`) === true);
 test(document_start("pulse").includes(`data-module="pulse"`) === true);
 test(document_start("home").includes("data-module") === false);
+test(document_start("home").includes(`href="/lightbox.css"`) === true);
+test(document_start("home").includes(`src="/lightbox.js"`) === true);

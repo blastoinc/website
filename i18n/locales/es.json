@@ -1064,5 +1064,10 @@
   "quick.kind.title": "Herramienta de línea de comandos o aplicación de escritorio local",
   "quick.kind.detail": "Elija una herramienta de línea de comandos o una aplicación de escritorio local y seleccione las plataformas para las que desea compilar.",
   "home.quick.label": "Aplicaciones locales",
-  "home.quick.detail": "Describa una herramienta de línea de comandos o una pequeña aplicación de escritorio, revise el código y descargue una compilación firmada."
+  "home.quick.detail": "Describa una herramienta de línea de comandos o una pequeña aplicación de escritorio, revise el código y descargue una compilación firmada.",
+  "lightbox.dialog": "Visor de imagen",
+  "lightbox.expand": "Ver la imagen más grande",
+  "lightbox.expandNamed": "Ver la imagen más grande: {alt}",
+  "lightbox.zoomIn": "Ampliar",
+  "lightbox.zoomOut": "Reducir"
 }

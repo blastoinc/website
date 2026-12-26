@@ -201,6 +201,7 @@ try {
   const withoutSharedScripts = html => html.replace('<script src="/ui/theme-head.js"></script>', "")
     .replace('<script src="/lang.js"></script>', "")
     .replace('<script src="/ui/blasto-ui.js" defer></script>', "")
+    .replace('<script src="/lightbox.js" defer></script>', "")
     .replace('<script src="/nav.js" defer></script>', "");
   for (const page of ["cloudflare/index.html", "contact/index.html", "updates/index.html", "blog/index.html", "blog/the-last-table/index.html"]) {
     assert.equal(header(asset(page)), header(rendered), "Main navigation differs on " + page);

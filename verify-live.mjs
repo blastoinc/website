@@ -17,7 +17,7 @@ const assets = [
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
   "cloudflare/index.html", "cloudflare/guide.css", "cloudflare/guide.js",
-  "lang.js", "ui/theme-head.js", "ui/blasto-ui.js", "ui/blasto-ui.css", "ui/version.json",
+  "lang.js", "ui/theme-head.js", "ui/blasto-ui.js", "ui/blasto-ui.css", "ui/version.json", "lightbox.js", "lightbox.css",
   "fonts/geist.woff2", "fonts/geist-mono.woff2", "fonts/outfit.woff2",
   "i18n/playground.mjs", "action.js", "index.html", "nav.js", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
   "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "blasto-quick-desktop.png", "walkthrough.css", "walkthrough.js",
