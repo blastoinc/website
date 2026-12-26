@@ -112,13 +112,7 @@ async function source(env) {
   let catalog;
   if (url) {
     try {
-      // Admin sends prices only to services that share this secret.
-      const secret = env.BLASTO_INVITE_SERVICE_SECRET?.trim();
-      const headers = secret ? { "X-Blasto-Service-Secret": secret } : {};
-      catalog = adminPayload(await upstream(url, { headers }, 2500));
-      if (catalog.prices_included === false) {
-        console.warn("Admin withheld catalog prices. Set the same BLASTO_INVITE_SERVICE_SECRET on Admin and the website.");
-      }
+      catalog = adminPayload(await upstream(url, {}, 2500));
     } catch { /* The public catalog can be unavailable independently of provisioning. */ }
   }
   return { admin: Boolean(catalog), catalog: facts(catalog, shapes.catalog),

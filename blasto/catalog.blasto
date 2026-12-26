@@ -82,10 +82,9 @@ export function read_policy(facts: Facts): Policy {
             }
         }
     }
-    // Publish these fields only. Admin policies also carry unannounced amounts.
     let pairs: string[] = [];
-    for (const name of ["default_trial_days", "annual_discount_pct", "payment_offline_grace_days", "cancel_at_period_end", "new_annual_refund_days"]) {
-        pairs.push(pair(name, values.get(name) ?? "null"));
+    for (const [name, json] of values) {
+        pairs.push(pair(name, json));
     }
     const annual = values.get("annual_discount_pct") ?? "";
     return {
@@ -269,13 +268,14 @@ export function read_promo(catalog: Catalog, facts: Facts, path: string): Promo 
     }
 }
 
-// Prices are unannounced, so the public plan never includes an amount.
 export function plan_json(plan: Plan, bundle: boolean): string {
     let pairs = [text_pair("id", plan.id), text_pair("name", plan.name)];
     if (bundle) {
         pairs.push(pair("products", JSON.stringify(plan.products)));
         pairs.push(pair("bundle_discount_pct", plan.discount));
     }
+    pairs.push(pair("monthly_cents", plan.monthly_cents.toString()));
+    pairs.push(pair("annual_cents", plan.annual_cents.toString()));
     return object(pairs);
 }
 
