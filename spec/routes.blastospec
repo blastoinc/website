@@ -40,10 +40,10 @@
         { "method": "POST", "path": "/api/admin/invoices/sync-stripe" }
       ],
       "optional_endpoints": [
-        { "method": "GET", "path": "/api/billing/catalog", "rule": "Fall back to built-in prices when the catalog is unavailable." }
+        { "method": "GET", "path": "/api/billing/catalog", "rule": "Send BLASTO_INVITE_SERVICE_SECRET as X-Blasto-Service-Secret to receive prices. Fall back to built-in prices when the catalog is unavailable or has no prices." }
       ],
       "response_fields": [
-        { "endpoint": "GET /api/billing/catalog", "path": "/policy/{field}", "rule": "JSON pointer into the catalog answer, not a URL. Each policy field overrides the built-in value with the same name." }
+        { "endpoint": "GET /api/billing/catalog", "path": "/policy/{field}", "rule": "JSON pointer into the catalog answer, not a URL. Each policy field overrides the built-in value with the same name. Ignore other fields." }
       ]
     }
   ],
