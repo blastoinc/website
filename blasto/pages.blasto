@@ -3,6 +3,14 @@ import { language, primary_language } from "./language.blasto";
 import { digits, escape_html, only, tidy } from "./text.blasto";
 
 export interface Asset { lang: string; path: string; redirect: string; status: u32; }
+// Earlier addresses of the Blasto Forge page, and anything below them.
+export function former_forge(place: string): boolean {
+    for (const old of ["/app-quick", "/quick-desktop", "/quick"]) {
+        if (place === old || place.startsWith(old + "/")) return true;
+    }
+    return false;
+}
+
 export function page(path: string, selected: string): Asset {
     const spanish = path === "/es" || path.startsWith("/es/");
     const lang = spanish ? "es" : "en";
@@ -11,8 +19,8 @@ export function page(path: string, selected: string): Asset {
     while (start + 32 <= end && path.slice(start, start + 32) === "/".repeat(32)) start += 32;
     while (start < end && path.charAt(u32(start)) === "/") start++;
     let place = "/" + path.slice(start, end);
-    const renamed = place === "/quick-desktop" || place === "/quick-desktop/" || place.startsWith("/quick-desktop/");
-    if (renamed) place = "/app-quick/";
+    const renamed = former_forge(place);
+    if (renamed) place = "/app-forge/";
     const target = language(primary_language(selected), lang);
     const lang_move = path === "/es" || target !== lang;
     const move = lang_move || renamed;

@@ -39,7 +39,7 @@ for (const [file, destination] of [
   ["core-safety.blasto", "core-safety/index.html"],
   ["os.blasto", "os/index.html"],
   ["node.blasto", "node/index.html"],
-  ["app-quick.blasto", "app-quick/index.html"],
+  ["app-forge.blasto", "app-forge/index.html"],
   ["blasto.blasto", "blasto/index.html"],
   ["intake.blasto", "blasto/intake/index.html"],
   ["guide.blasto", "blasto/guide/index.html"],

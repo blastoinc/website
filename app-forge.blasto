@@ -4,11 +4,11 @@ function content(): string {
     return `    <section class="intro">
       <div class="eyebrow"><i></i>Windows x64 · Mac Apple silicon · Linux x64</div>
       <h1>Build a CLI tool or a <em>small local desktop app.</em></h1>
-      <p>Blasto App Quick is a CLI tool and a small local desktop app powered by Blasto Core AI. Describe what you want, then review the generated Blasto code before you build.</p>
+      <p>Blasto Forge is a CLI tool and a small local desktop app powered by Blasto Core AI. Describe what you want, then review the generated Blasto code before you build.</p>
       <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a><a href="/core/">Explore Blasto Core</a></div>
     </section>
     <figure class="product-shot">
-      <img src="/blasto-quick-desktop.png" width="802" height="562" alt="Blasto App Quick with a build prompt, CLI tool and local desktop app choices, Windows, Mac and Linux targets, AI model selection, a live project preview and build controls">
+      <img src="/blasto-forge-desktop.png" width="802" height="562" alt="Blasto Forge with a build prompt, CLI tool and local desktop app choices, Windows, Mac and Linux targets, AI model selection, a live project preview and build controls">
       <figcaption>Describe the app, review the project preview, then build and download.</figcaption>
     </figure>
     <div class="products">
@@ -32,9 +32,9 @@ function content(): string {
   </main>`;
 }
 
-test(content().includes("/blasto-quick-desktop.png") === true);
-test(content().includes("Blasto App Quick") === true);
-test(content().includes("Quick Desktop") === false);
+test(content().includes("/blasto-forge-desktop.png") === true);
+test(content().includes("Blasto Forge") === true);
+test(content().includes("Quick") === false);
 test(content().includes("Blasto Core AI") === true);
 test(content().includes("live project preview") === true);
 test(content().includes("Windows x64, Mac Apple silicon and Linux x64") === true);
@@ -44,7 +44,7 @@ test(content().includes('href="/#waitlist"') === true);
 test(content().includes('href="/core/"') === true);
 
 function main(): void {
-    console.log(page_start("app-quick", "/app-quick/", "Blasto App Quick · Blasto Inc", "Blasto App Quick is a CLI tool and a small local desktop app powered by Blasto Core AI. Describe what you want, then review the generated Blasto code before you build."));
+    console.log(page_start("app-forge", "/app-forge/", "Blasto Forge · Blasto Inc", "Blasto Forge is a CLI tool and a small local desktop app powered by Blasto Core AI. Describe what you want, then review the generated Blasto code before you build."));
     console.log(content());
     console.log(site_footer());
 }
