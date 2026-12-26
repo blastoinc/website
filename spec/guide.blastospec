@@ -1,7 +1,7 @@
 {
   "version": 1,
   "operation": "website.language.guide.v1",
-  "revision": 1,
+  "revision": 2,
   "purpose": "Publish the complete Blasto language reference on /blasto/guide/ and /es/blasto/guide/ from compiler metadata.",
   "routes": ["/blasto/guide/", "/es/blasto/guide/", "/blasto/guide.md"],
   "screens": ["blasto/guide/index.html"],
@@ -12,6 +12,7 @@
     "List every standard library module from the compiler catalog, including mysql, mongodb, postgres, sql and redis.",
     "Provide client-side search, category filters and anchor links for the generated reference.",
     "Keep the tutorial programs and public/blasto/guide.md in step with the page.",
+    "Tutorial programs may declare GET /, GET /apples and GET /menu as sample endpoints. They are code samples that a reader runs locally, not routes of this website.",
     "Localize guide UI labels and headings in English and formal Spanish. Keep compiler descriptions in the language the compiler exports.",
     "Point the GitHub language reference link on /blasto/guide/, /es/blasto/guide/ and /blasto/guide.md to https://github.com/blastoinc."
   ]

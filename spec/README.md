@@ -22,6 +22,7 @@ Understand the three projects, try a real program without an account, see what g
 | No public product documentation assets or links, localized 404s for `/docs` and `/es/docs` | [Site tests](../test-site.mjs) and [Worker tests](../test-edge.mjs) |
 | Homepage, links, programs and examples | [Page tests](../test-pages.mjs) and browser checks |
 | GitHub page links on blasto.dev | [GitHub links](github-links.blastospec) |
+| Worker routes, redirects and the Blasto Admin endpoints they call | [Routes](routes.blastospec) and the [coverage check](../docs/blastospec-enforcement.md) |
 | Video, keyboard controls and small screens | [Playback and layout review](../README.md) |
 | Availability of the live service | Outside this offline draft |
 
