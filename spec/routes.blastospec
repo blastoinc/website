@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "operation": "website.worker.routes.v1",
+  "revision": 1,
+  "purpose": "List every path the Worker decides in Blasto and every Blasto Admin endpoint it calls. The linked specs define the behavior of each API.",
+  "endpoints": [
+    { "method": "GET", "path": "/api/greeting", "spec": "greeting.blastospec", "rule": "Reject a query string or a body with 400 and any other method, including HEAD, with 405." },
+    { "method": "POST", "path": "/api/v1/waitlist", "spec": "waitlist.blastospec", "rule": "Answer OPTIONS with the preflight reply and any other method with 405." },
+    { "method": "POST", "path": "/api/waitlist", "spec": "waitlist.blastospec", "rule": "Alias of /api/v1/waitlist." },
+    { "method": "GET", "path": "/api/billing/plans", "spec": "signup-billing.blastospec" },
+    { "method": "POST", "path": "/api/billing/portal", "spec": "signup-billing.blastospec" },
+    { "method": "GET", "path": "/api/signup/status", "spec": "signup-billing.blastospec" },
+    { "method": "POST", "path": "/api/signup/trial", "spec": "signup-billing.blastospec" },
+    { "method": "POST", "path": "/api/signup/invoice", "spec": "signup-billing.blastospec" },
+    { "method": "POST", "path": "/api/signup/checkout", "spec": "signup-billing.blastospec" },
+    { "method": "POST", "path": "/api/webhooks/stripe", "spec": "signup-billing.blastospec" }
+  ],
+  "pages": [
+    { "method": "GET", "path": "/es", "rule": "Redirect to /es/ with 302, or to / when ?lang= selects English." },
+    { "method": "GET", "path": "/es/{path}", "spec": "i18n.blastospec", "rule": "Serve the Spanish version of /{path}." },
+    { "method": "GET", "path": "/quick-desktop", "spec": "service.blastospec", "rule": "Redirect to /app-quick/ with 301, or with 302 when ?lang= also changes the language." },
+    { "method": "GET", "path": "/quick-desktop/{path}", "spec": "service.blastospec", "rule": "Redirect every path below /quick-desktop/ the same way." },
+    { "method": "GET", "path": "/videos", "spec": "videos.blastospec", "rule": "In Spanish, leave the video, poster and caption addresses as built, because the library lists both languages." },
+    { "method": "GET", "path": "/videos/{path}", "spec": "videos.blastospec", "rule": "Same as /videos." },
+    { "method": "GET", "path": "/screenshots/{name}-en.webp", "rule": "Spanish pages request /screenshots/{name}-es.webp instead." }
+  ],
+  "consumes": [
+    {
+      "service": "admin",
+      "required_endpoints": [
+        { "method": "POST", "path": "/api/v1/waitlist" },
+        { "method": "POST", "path": "/api/v1/invites/validate", "rule": "The Worker joins /api/v1/invites/ with validate or redeem." },
+        { "method": "POST", "path": "/api/v1/invites/redeem" },
+        { "method": "POST", "path": "/api/admin/licenses" },
+        { "method": "POST", "path": "/api/admin/licenses/{id}/status" },
+        { "method": "POST", "path": "/api/admin/invoices/sync-stripe" }
+      ],
+      "optional_endpoints": [
+        { "method": "GET", "path": "/api/billing/catalog", "rule": "Fall back to built-in prices when the catalog is unavailable." }
+      ],
+      "response_fields": [
+        { "endpoint": "GET /api/billing/catalog", "path": "/policy/{field}", "rule": "JSON pointer into the catalog answer, not a URL. Each policy field overrides the built-in value with the same name." }
+      ]
+    }
+  ],
+  "invariants": [
+    "Answer an unknown path under /api/billing/ or /api/signup/ with 404 and a wrong method on a listed API path with 405.",
+    "Pass every other path to the static assets. API paths have no Spanish version.",
+    "Add a route here in the same pull request that adds it to a .blasto file."
+  ]
+}
