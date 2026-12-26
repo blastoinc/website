@@ -375,6 +375,13 @@
     if (!pointers.has(event.pointerId)) return;
     pointers.delete(event.pointerId);
     if (pointers.size < 2) pinchStart = 0;
+    if (pointers.size === 1) {
+      var remaining = pointers.values().next().value;
+      lastX = startX = remaining.x;
+      lastY = startY = remaining.y;
+      startTy = ty;
+      return;
+    }
     if (pointers.size) return;
     dragging = false;
     var dx = event.clientX - startX;
