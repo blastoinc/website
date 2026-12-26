@@ -94,6 +94,7 @@ test("trial reservation treats plus aliases and Gmail dots as the same email", a
   assert.equal(tagged.error.code, "trial_already_started");
   const disposable = await call("signup/trial", { ...account, email: "casey@mailinator.com" }, {}, 400);
   assert.equal(disposable.error.code, "disposable_email");
+  await call("signup/trial", { ...account, email: "staff@nus.edu.sg" }, {}, 201);
 });
 test("trial links prefer mobile URLs and fall back to legacy app URLs", async () => {
   const legacy = { BLASTO_VIBE_APP_URL: "https://example.org/vibe", BLASTO_BOTS_APP_URL: "https://example.org/bots" };
@@ -801,6 +802,10 @@ test("phone start enforces hourly send limits and Turnstile", async t => {
   const missing = await phoneCall("signup/free-premium/phone/start", { phone: "+15559870003" }, { TWILIO_AUTH_TOKEN: "" }, 503, { ip: "203.0.113.23" });
   assert.equal(missing.error.code, "identity_unavailable");
   assert.equal(missing.locale, "en");
+  const spanish = await phoneCall("signup/free-premium/phone/start", { phone: "+15559870004" }, {}, 200, { ip: "203.0.113.24", "Accept-Language": "es-MX" });
+  assert.equal(spanish.locale, "es");
+  const asked = await phoneCall("signup/free-premium/phone/start", { phone: "+15559870005", locale: "es" }, {}, 200, { ip: "203.0.113.25", "Accept-Language": "en" });
+  assert.equal(asked.locale, "es");
 });
 test("phone start allows ten starts per IP each hour", async t => {
   twilioMock(t);
@@ -833,6 +838,19 @@ test("phone check reports a wrong code and a failed Admin grant", async t => {
     phone: "+15551230001", code: "000000", email: "pat@example.org",
   }, {}, 400, { ip: "203.0.113.41" });
   assert.equal(bad.error.code, "invalid_code");
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    url = String(url);
+    if (isSiteverify(url)) return Response.json(siteverify(options));
+    if (url.includes("/VerificationCheck")) {
+      return Response.json({ code: 20404, message: "VerificationCheck was not found", status: 404 }, { status: 404 });
+    }
+    return Response.json({});
+  });
+  const expired = await phoneCall("signup/free-premium/phone/check", {
+    phone: "+15551230003", code: "123456", email: "pat@example.org",
+  }, {}, 400, { ip: "203.0.113.43" });
+  assert.equal(expired.error.code, "invalid_code");
+  assert.match(expired.error.message, /code from the text message/);
   mock(t, url => {
     if (url.includes("lookups.twilio.com")) return { valid: true, line_type_intelligence: { type: "mobile" } };
     if (url.includes("/VerificationCheck")) return { status: "approved" };

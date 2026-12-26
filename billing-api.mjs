@@ -1,6 +1,5 @@
 import { decide, facts, headers, invoke, route, services, shapes } from "./blasto/blasto-runtime.mjs";
 import { billingStore } from "./database.mjs";
-import { requestLanguage } from "./i18n/languages.mjs";
 import en from "./i18n/locales/en.json" with { type: "json" };
 import es from "./i18n/locales/es.json" with { type: "json" };
 import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
@@ -55,15 +54,10 @@ function pepper(env) {
   return env.IDENTITY_PEPPER?.trim() || "";
 }
 function phoneFailure(code, locale) {
-  const answer = decide("phoneFailure", { code: code || "", locale: locale === "es" ? "es" : "en" });
+  const answer = decide("phoneFailure", { code: code || "", locale });
   const catalog = answer.body.locale === "es" ? es : en;
   return Response.json({ ...answer.body, error: { ...answer.body.error, message: catalog[answer.key] } },
     { status: answer.status, headers });
-}
-function localeOf(request, input) {
-  const asked = typeof input?.locale === "string" ? input.locale : "";
-  if (asked === "en" || asked === "es") return asked;
-  return requestLanguage(request).lang;
 }
 async function twilio(env, call) {
   const sid = env.TWILIO_ACCOUNT_SID?.trim() || "";
@@ -75,7 +69,11 @@ async function twilio(env, call) {
       method: call.method, headers, body: call.form ? new URLSearchParams(call.form) : undefined,
       redirect: "error", signal: AbortSignal.timeout(8000),
     });
-    return await response.json();
+    const payload = await response.json().catch(() => ({}));
+    if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+      return { ...payload, http_status: response.status };
+    }
+    return { http_status: response.status };
   } catch {
     return null;
   }
@@ -189,7 +187,12 @@ async function phoneSignup(request, env, action) {
   const url = new URL(request.url);
   const ip = request.headers.get("CF-Connecting-IP") || "";
   const input = await request.json().catch(() => null);
-  const locale = localeOf(request, input);
+  const locale = decide("phoneLocale", {
+    asked: typeof input?.locale === "string" ? input.locale : "",
+    query: url.searchParams.get("lang") ?? "",
+    cookie: request.headers.get("cookie") ?? "",
+    accept: request.headers.get("accept-language") ?? "",
+  });
   try {
     const access = ask("access", { endpoint: action, path: url.pathname, ip, own: url.origin,
       configured: env.BLASTO_SITE_URL ? new URL(env.BLASTO_SITE_URL).origin : "",
@@ -202,15 +205,16 @@ async function phoneSignup(request, env, action) {
     if (!challenge.ok) throw phoneFailure(challenge.error, locale);
     ask("twilioReady", { sid: Boolean(env.TWILIO_ACCOUNT_SID?.trim()), token: Boolean(env.TWILIO_AUTH_TOKEN?.trim()),
       service: Boolean(env.TWILIO_VERIFY_SERVICE_SID?.trim()) });
+    ask("identityReady", { pepper: Boolean(pepper(env)) });
     if (action === "phoneStart") {
       const start = ask("phoneStart", { body });
-      hourLimit("ip", "phone-start-ip:" + ip, start.locale);
-      hourLimit("phone", "phone-start:" + start.phone, start.locale);
+      hourLimit("ip", "phone-start-ip:" + await hmacHex(pepper(env), ip), locale);
+      hourLimit("phone", "phone-start:" + await hmacHex(pepper(env), start.phone), locale);
       const lookup = await twilio(env, decide("lookupCall", { phone: start.phone }));
       ask("lookupType", { result: facts(lookup, shapes.lookup) });
       const started = await twilio(env, decide("verifyStartCall", { service: env.TWILIO_VERIFY_SERVICE_SID.trim(), phone: start.phone }));
       ask("verifyStarted", { result: facts(started, shapes.verify) });
-      return respond(decide("phoneStartReply", { locale: start.locale }));
+      return respond(decide("phoneStartReply", { locale }));
     }
     const check = ask("phoneCheck", { body });
     const verified = await twilio(env, decide("verifyCheckCall", {
@@ -228,7 +232,7 @@ async function phoneSignup(request, env, action) {
       asn: cf.asn == null ? "" : String(cf.asn),
       organization: typeof cf.asOrganization === "string" ? cf.asOrganization : "",
       country: typeof cf.country === "string" ? cf.country : "",
-      address: check.email, name: check.name, company: check.company, locale: check.locale,
+      address: check.email, name: check.name, company: check.company, locale,
     });
     let response, result;
     try {
@@ -240,7 +244,7 @@ async function phoneSignup(request, env, action) {
       result = await response.json().catch(() => null);
     } catch { /* Blasto treats a missing Admin answer as a failed grant. */ }
     ask("grantAnswer", { accepted: Boolean(response?.ok), status: response?.status ?? 0 });
-    return respond(decide("phoneCheckReply", { locale: check.locale }));
+    return respond(decide("phoneCheckReply", { locale }));
   } catch (error) {
     if (error instanceof Response) {
       const data = await error.clone().json().catch(() => null);

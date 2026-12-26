@@ -1,4 +1,5 @@
-import { Facts, fact, is_object, object, pair, problem, text, text_pair } from "./facts.blasto";
+import { Facts, fact, is_object, object, pair, problem, text, text_pair, whole } from "./facts.blasto";
+import { negotiate } from "./language.blasto";
 import { billing_reply, billing_status } from "./replies.blasto";
 import { digits, has_space, tidy } from "./text.blasto";
 
@@ -32,7 +33,7 @@ export function disposable_domains(): string {
         "myspacepimpedup.com,myspamless.com,mytrashmail.com,neomailbox.com,nepwk.com,nervmich.net,nervtmich.net," +
         "netmails.com,netmails.net,netzidiot.de,neverbox.com,no-spam.ws,nobulk.com,noclickemail.com,nogmailspam.info," +
         "nomail.xl.cx,nomail2me.com,nomorespamemails.com,nospam.ze.tc,nospam4.us,nospamfor.us,nospamthanks.info," +
-        "notmailinator.com,nowmymail.com,nurfuerspam.de,nus.edu.sg,nwldx.com,objectmail.com,obobbo.com,odnorazovoe.ru," +
+        "notmailinator.com,nowmymail.com,nurfuerspam.de,nwldx.com,objectmail.com,obobbo.com,odnorazovoe.ru," +
         "oneoffemail.com,onewaymail.com,online.ms,oopi.org,ordinaryamerican.net,otherinbox.com,ourklips.com,outlawspam.com," +
         "ovpn.to,owlpic.com,pancakemail.com,pimpedupmyspace.com,pjjkp.com,plexolan.de,poczta.onet.pl,politikerclub.de," +
         "poofy.org,pookmail.com,privacy.net,privatdemail.net,proxymail.eu,prtnx.com,punkass.com,putthisinyourspamdatabase.com," +
@@ -149,11 +150,21 @@ export function verify_started(result: Facts): string {
 }
 
 export function verify_checked(result: Facts): string {
+    const http = whole(result, "/http_status", 0);
+    const twilio_code = whole(result, "/code", 0);
+    const numeric = whole(result, "/status", 0);
+    if (http === 404 || twilio_code === 20404 || numeric === 404) return problem("invalid_code");
     const status = text(result, "/status");
     if (status === "approved") return '{"ok":true}';
     if (status === "pending" || status === "canceled" || status === "failed" || status === "expired") return problem("invalid_code");
     if (status === "max_attempts_reached") return problem("phone_rate_limited");
     return problem(status === "" ? "upstream_error" : "invalid_code");
+}
+
+// Body locale wins when it is en or es. Otherwise use the same request negotiation as the site.
+export function phone_locale(asked: string, query: string, cookie: string, accept: string): string {
+    const chosen = asked === "en" || asked === "es" ? asked : negotiate(query, cookie, accept).lang;
+    return JSON.stringify(chosen);
 }
 
 export function twilio_ready(sid: boolean, token: boolean, service: boolean): string {

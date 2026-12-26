@@ -3,7 +3,7 @@ import { Source, discounted, included, trial_days_allowed } from "./catalog.blas
 import { feed_date, iso_time, valid_stamp } from "./clock.blasto";
 import { accept_answer, api_headers, cors, cors_headers, greeting_reply, is_json, route, services, wait_failure, waitlist } from "./edge.blasto";
 import { Facts, object, pair } from "./facts.blasto";
-import { canonical_email, grant_answer, grant_body, grant_ready, hour_attempt, identity_ready, line_type, lookup_call, lookup_type, phone_check_reply, phone_failure, phone_start_reply, read_phone_check, read_phone_start, reservation_key, trial_identity, twilio_ready, verify_check_call, verify_checked, verify_start_call, verify_started } from "./identity.blasto";
+import { canonical_email, grant_answer, grant_body, grant_ready, hour_attempt, identity_ready, line_type, lookup_call, lookup_type, phone_check_reply, phone_failure, phone_locale, phone_start_reply, read_phone_check, read_phone_start, reservation_key, trial_identity, twilio_ready, verify_check_call, verify_checked, verify_start_call, verify_started } from "./identity.blasto";
 import { check_invite, invite_answer, invite_status, redemption } from "./invites.blasto";
 import { accepted_language, language, negotiate, primary_language } from "./language.blasto";
 import { Lexicon, PageRequest, lexicon, localized_page, location, page, render_policy, rendered, spanish_href, spanish_targets, spanish_text, with_site_key } from "./pages.blasto";
@@ -48,7 +48,7 @@ function shapes(): string {
             '"","/valid","/line_type_intelligence/type"' +
             ']'),
         pair("verify", '[' +
-            '"/status"' +
+            '"/status","/http_status","/code"' +
             ']'),
         pair("stripeInvoice", '[' +
             '"/id","/status","/hosted_invoice_url","/due_date","/number","/amount_due","/currency","/latest_invoice"' +
@@ -176,6 +176,7 @@ enum Hook {
     PhoneFailure(code: string, locale: string),
     PhoneStartReply(locale: string),
     PhoneCheckReply(locale: string),
+    PhoneLocale(asked: string, query: string, cookie: string, accept: string),
 }
 
 enum Site {
@@ -279,6 +280,7 @@ function answer_hook(request: Hook): string {
         Hook.PhoneFailure(code, locale) => phone_failure(code, locale),
         Hook.PhoneStartReply(locale) => phone_start_reply(locale),
         Hook.PhoneCheckReply(locale) => phone_check_reply(locale),
+        Hook.PhoneLocale(asked, query, cookie, accept) => phone_locale(asked, query, cookie, accept),
     };
 }
 
@@ -561,6 +563,7 @@ test(plain(dispatch("canonicalEmail", '{"value":"First.Last+tag@Gmail.com","size
 test(plain(dispatch("canonicalEmail", '{"value":"a.b@googlemail.com","size":18}')) === '{"email":"ab@gmail.com"}');
 test(dispatch("canonicalEmail", '{"value":"a@mailinator.com","size":16}') === '{"error":"disposable_email"}');
 test(dispatch("canonicalEmail", '{"value":"a@foo.mailinator.com","size":20}') === '{"error":"disposable_email"}');
+test(plain(dispatch("canonicalEmail", '{"value":"Staff@nus.edu.sg","size":16}')) === '{"email":"staff@nus.edu.sg"}');
 test(dispatch("lineType", '{"kind":"mobile"}') === '{"ok":true}');
 test(dispatch("lineType", '{"kind":"nonFixedVoip"}') === '{"error":"phone_not_mobile"}');
 test(dispatch("lineType", '{"kind":"fixedVoip"}') === '{"error":"phone_not_mobile"}');
@@ -574,5 +577,9 @@ test(dispatch("identityReady", '{"pepper":false}') === '{"error":"identity_unava
 test(dispatch("twilioReady", '{"sid":true,"token":false,"service":true}') === '{"error":"identity_unavailable"}');
 test(plain(dispatch("lookupCall", '{"phone":"+15551234567"}')).includes("Fields=line_type_intelligence") === true);
 test(dispatch("verifyChecked", '{"result":{"shards":[{"/status":"spending"}]}}') === '{"error":"invalid_code"}');
+test(dispatch("verifyChecked", '{"result":{"shards":[{"/http_status":"n404","/code":"n20404","/status":"n404"}]}}') === '{"error":"invalid_code"}');
+test(dispatch("phoneLocale", '{"asked":"es","query":"en","cookie":"lang=en","accept":"en"}') === '"es"');
+test(dispatch("phoneLocale", '{"asked":"","query":"","cookie":"","accept":"es-MX"}') === '"es"');
+test(dispatch("phoneLocale", '{"asked":"fr","query":"","cookie":"lang=es","accept":"en"}') === '"es"');
 test(dispatch("phoneFailure", '{"code":"phone_not_mobile","locale":"es"}').includes('"status":400') === true);
 test(dispatch("billingFailure", "phone_not_mobile") === '{"status":400,"body":{"api_version":"2026-12-01","ok":false,"error":{"code":"phone_not_mobile"}}}');
