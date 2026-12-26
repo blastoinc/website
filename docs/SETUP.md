@@ -95,7 +95,7 @@ Commit `wrangler.jsonc` after setup. The IDs are not credentials. The MySQL pass
 For local development, `wrangler dev` provides D1 after `d1 migrations apply blasto-website --local`. For Hyperdrive, set `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` in your shell to a local MySQL URL.
 
 ## Production Deployment
-Trigger the **Deploy blasto.dev** workflow (`.github/workflows/deploy.yml`) via `workflow_dispatch` with `publish: true` once `CLOUDFLARE_API_TOKEN` is configured in repository secrets.
+Start the **Deploy to production** workflow (`.github/workflows/deploy.yml`) in GitHub Actions once `CLOUDFLARE_API_TOKEN` is configured in repository secrets.
 
 ## Turnstile bot protection
 
