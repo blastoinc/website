@@ -13,14 +13,14 @@ const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
 const screenshots = (await readdir(new URL("public/screenshots/", import.meta.url))).map(file => "screenshots/" + file);
 const assets = [
   ...videos, ...screenshots,
-  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "core-safety/index.html", "node/index.html", "app-quick/index.html", "blasto/index.html", "blasto/guide/index.html", "blasto/intake/index.html", "blasto/guide.md", "llms.txt", "guide.js", "pricing/index.html",
+  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "core-safety/index.html", "node/index.html", "app-forge/index.html", "blasto/index.html", "blasto/guide/index.html", "blasto/intake/index.html", "blasto/guide.md", "llms.txt", "guide.js", "pricing/index.html",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
   "cloudflare/index.html", "cloudflare/guide.css", "cloudflare/guide.js",
   "lang.js", "ui/theme-head.js", "ui/blasto-ui.js", "ui/blasto-ui.css", "ui/version.json",
   "fonts/geist.woff2", "fonts/geist-mono.woff2", "fonts/outfit.woff2",
   "i18n/playground.mjs", "action.js", "index.html", "nav.js", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
-  "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "blasto-quick-desktop.png", "walkthrough.css", "walkthrough.js",
+  "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "blasto-forge-desktop.png", "blasto-quick-desktop.png", "walkthrough.css", "walkthrough.js",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
   "contact/index.html", "contact/contact.css", "waitlist.js", "turnstile.js", "videos.js", "videos/index.html",
   "signup/index.html", "trial/index.html", "signup/success/index.html", "signup/cancel/index.html", "signup/signup.css", "signup/signup.js",

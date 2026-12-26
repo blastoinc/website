@@ -116,7 +116,7 @@ for (const file of files.filter(path => /\.(blasto|m?js|html)$/.test(path))) {
 // Every translatable text node and card argument on the product pages must
 // resolve, even when a contributor changes the English fallback in Blasto.
 const known = new Set(Object.values(en));
-for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "app-quick", "os", "guide", "guide-layout", "intake", "pricing", "deployment", "videos"]) {
+for (const file of ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "app-forge", "os", "guide", "guide-layout", "intake", "pricing", "deployment", "videos"]) {
   // Code stays verbatim on the Spanish pages.
   const source = read(file + ".blasto").replace(/<(code|pre)\b[^>]*>[^<]*<\/\1>/g, "");
   const check = text => {
@@ -219,13 +219,21 @@ for (const [from, to] of [
   assert.equal(moved.status, 302, from);
   assert.equal(moved.headers.get("location"), "https://blasto.dev" + to, from);
 }
-for (const [from, to] of [
-  ["/quick-desktop/", "/app-quick/"], ["/quick-desktop", "/app-quick/"], ["/es/quick-desktop/", "/es/app-quick/"],
-  ["/quick-desktop/?lang=es", "/es/app-quick/"], ["/es/quick-desktop/?lang=en", "/app-quick/"],
-]) {
+// Earlier Blasto Forge addresses move permanently. A language change stays temporary.
+for (const [from, to] of ["/app-quick", "/quick-desktop", "/quick"].flatMap(old => [
+  [old + "/", "/app-forge/"], [old, "/app-forge/"], [old + "/foo", "/app-forge/"], [old + "/?a=1", "/app-forge/?a=1"],
+  ["/es" + old + "/", "/es/app-forge/"], ["/es" + old, "/es/app-forge/"], ["/es" + old + "/?a=1", "/es/app-forge/?a=1"],
+  [old + "/?lang=en", "/app-forge/"], ["/es" + old + "/?lang=es", "/es/app-forge/"],
+  [old + "/?lang=es&a=1", "/es/app-forge/?a=1"], ["/es" + old + "/?lang=en", "/app-forge/"],
+])) {
   const moved = await localizedAsset(new Request("https://blasto.dev" + from), unreachable);
-  assert.equal(moved.status, from.includes("lang=") ? 302 : 301, from);
+  assert.equal(moved.status, from.startsWith("/es/") === to.startsWith("/es/") ? 301 : 302, from);
   assert.equal(moved.headers.get("location"), "https://blasto.dev" + to, from);
+}
+for (const [path, lang] of [["/app-forge/", "en"], ["/es/app-forge/", "es"]]) {
+  const forge = await localizedAsset(request("", "", "", path), assets);
+  assert.equal(forge.status, 200, path);
+  assert.equal(forge.headers.get("content-language"), lang, path);
 }
 // The asset host adds trailing slashes. Those redirects stay in Spanish.
 for (const [from, to] of [["/es/vibe?a=1", "/es/vibe/?a=1"], ["/vibe?a=1", "/vibe/?a=1"]]) {

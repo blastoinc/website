@@ -3,7 +3,7 @@
 Follow `CLAUDE.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, and `docs/SETUP.md`.
 
 - All website pages are written in the **Blasto programming language** (`*.blasto`) and compiled via `blastoinc/blasto`.
-- Keep all product marketing on `blasto.dev` under path-based routes (`/`, `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/node/`, `/app-quick/`, `/os/`, `/blasto/`, `/pricing/`, `/blog/`, `/updates/`, `/videos/`, `/cloudflare/`, `/contact/`). `/quick-desktop/` redirects to `/app-quick/`.
+- Keep all product marketing on `blasto.dev` under path-based routes (`/`, `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/node/`, `/app-forge/`, `/os/`, `/blasto/`, `/pricing/`, `/blog/`, `/updates/`, `/videos/`, `/cloudflare/`, `/contact/`). `/app-quick/`, `/quick-desktop/` and `/quick/` redirect to `/app-forge/`.
 - Blasto Core, Blasto Vibe, Blasto Pulse and Blasto Bots each ship version-specific Help & Docs. Keep documentation out of the public build and navigation.
 - Preserve self-hosted MP4 media (`/blasto.mp4`) · never embed YouTube iframes.
 - Keep zero `blasto333` or legacy `foreman` branding in user-facing pages.
