@@ -55,7 +55,7 @@ If something stops, read the message and choose **Try again**. The installer con
 
 ## Add computers with Blasto Node
 
-Blasto Node installs compute and the AI worker on a computer, so Blasto can run jobs there. Install it on each computer you want to use. Run it as a desktop app or from the command line, and sign in through your browser.
+Blasto Node installs compute and the AI worker on a computer, so Blasto can run jobs there. Install it on each computer you want to use. Get the approved desktop package for your platform from your Blasto contact, then [open the Node setup instructions](https://blasto.dev/node/#add-machine). Staff can download private development packages from the [Node CI workflow](https://github.com/blastoinc/node-desktop/actions/workflows/ci.yml); these are unsigned test artifacts, not customer releases. Public downloads are not available yet. Run Node as a desktop app or from the command line, and sign in through your browser.
 
 ## Get help
 
