@@ -146,9 +146,10 @@
   "node.jobs": "Compile y ejecute programas de Blasto en su propio equipo.",
   "node.files": "Nodo servidor de archivos",
   "node.files.detail": "Almacene archivos en una carpeta local de este equipo. Este modo opcional permanece desactivado hasta que usted lo seleccione. Blasto Core puede repartir los archivos entre sus equipos de almacenamiento y equilibrar las lecturas entre ellos.",
-  "node.setup": "Tres pasos en la aplicación de escritorio",
+  "node.setup": "Añada un equipo en tres pasos",
   "node.pick": "Elija el modo",
-  "node.choice": "Elija el modo de trabajo con IA para compartir modelos, el nodo de cómputo estándar para ejecutar tareas o el nodo servidor de archivos opcional para almacenar archivos.",
+  "node.open": "Abra Blasto Node",
+  "node.choice": "Blasto Node detecta su servidor local de modelos o usa el modo de cómputo por defecto. Cambie el modo solo si es necesario.",
   "node.account": "Conecte su cuenta",
   "node.signin": "Inicie sesión en Blasto Core desde su navegador.",
   "node.install": "Instale y supervise",
@@ -1074,5 +1075,8 @@
   "lightbox.expand": "Ver la imagen más grande",
   "lightbox.expandNamed": "Ver la imagen más grande: {alt}",
   "lightbox.zoomIn": "Ampliar",
-  "lightbox.zoomOut": "Reducir"
+  "lightbox.zoomOut": "Reducir",
+  "node.addMachine": "Añadir un equipo",
+  "node.downloadStatus": "¿Ya tiene Blasto Core? Obtenga el instalador de escritorio aprobado para su equipo a través de su contacto de Blasto. Las descargas públicas aún no están disponibles.",
+  "node.requestInstaller": "Solicitar el instalador de Node"
 }
