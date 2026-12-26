@@ -6,7 +6,7 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 | --- | --- | --- |
 | `/` | home.blasto | Four-length Blasto Inc video player, then Vibe, Bots and the rest of the ecosystem, plus the Command Center walkthrough. Screenshots in public/screenshots |
 | `/videos/` | videos.blasto | Same four-length player, chapter seeking on the 12m 09s deep dive, and a categorized walkthrough catalog |
-| `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/node/`, `/app-forge/`, `/os/`, `/pricing/` | Matching root filename | Product details, plan coverage and the matching product walkthrough. `/app-quick/`, `/quick-desktop/` and `/quick/` redirect to `/app-forge/`. |
+| `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/node/`, `/app-forge/`, `/os/`, `/pricing/` | Matching root filename | Product details, plan coverage and the matching product walkthrough. |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
 | `/blasto/intake/` | intake.blasto | Standalone bug and feature processing with open-source Blasto. |
 | `/blasto/guide/` | guide.blasto, guide-examples.blasto, data/blasto-reference.json | Language guide. `public/guide.js` runs the copy buttons and reference search. `scripts/sync-blasto-guide.mjs` refreshes the compiler catalog |

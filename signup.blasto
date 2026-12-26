@@ -2,15 +2,16 @@ import { page_start, site_footer } from "./navigation.blasto";
 import { heading, signup_form } from "./signup-form.blasto";
 
 function content(): string {
-    return [heading("signup", "Set up your subscription"), signup_form("signup")].join("");
+    return [heading("trial", "Start your 14-day free trial"), signup_form("trial")].join("");
 }
 
-test(content().includes("Start Free Trial") === true);
-test(content().includes("Subscribe via Stripe") === true);
-test(content().includes("promo_code") === true);
+test(content().includes("Start 14-day free trial") === true);
+test(content().includes("Subscribe via Stripe") === false);
+test(content().includes("Add a card now and subscribe after the trial") === false);
+test(content().includes("promo_code") === false);
 
 function main(): void {
-    console.log(page_start("signup", "/signup/", "Set up your subscription · Blasto Inc", "Choose a Blasto product or bundle and set up your workspace."));
+    console.log(page_start("signup", "/signup/", "Start your 14-day free trial · Blasto Inc", "Choose a Blasto product or bundle and start a 14-day free trial."));
     console.log(content());
     console.log(site_footer());
 }

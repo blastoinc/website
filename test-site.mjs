@@ -110,14 +110,18 @@ for (const [path, page] of html) {
   const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
   for (const link of paths) {
     // The wordmark is the header's home link. The menu holds every other page.
-    const main = link === "/" ? banner.includes('<a class="wordmark" href="/">') : header.includes('href="' + link + '"');
-    assert.ok(main && footer.includes('href="' + link + '"'), path + " missing " + link);
+    // The language guide stays on the Blasto Language page and in the footer.
+    const inHeader = link === "/blasto/guide/" ? !header.includes('href="/blasto/guide/"')
+      : link === "/" ? banner.includes('<a class="wordmark" href="/">') : header.includes('href="' + link + '"');
+    assert.ok(inHeader && footer.includes('href="' + link + '"'), path + " missing " + link);
   }
+  assert.doesNotMatch(header, /href="\/#command-center"|href="\/blasto\/guide\/"/, path);
+  assert.doesNotMatch(footer, /href="\/#command-center"/, path);
   assert.ok(footer.includes("Blasto Inc"), path);
   const spanishMenu = spanish.match(/<nav aria-label="Principal">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   for (const [menu, top, products] of [
-    [header, ["Products", "Pricing", "Videos", "Blog", "Updates"], ["Vibe", "Bots", "Pulse", "Core", "Safety", "Node", "Forge", "Command Center", "Blasto OS (coming soon)", "Blasto Language", "Language Guide"]],
-    [spanishMenu, ["Productos", "Precios", "Vídeos", "Blog", "Novedades"], ["Vibe", "Bots", "Pulse", "Core", "Seguridad", "Node", "Forge", "Command Center", "Blasto OS (próximamente)", "Lenguaje Blasto", "Guía del lenguaje"]],
+    [header, ["Products", "Pricing", "Videos", "Blog", "Updates"], ["Vibe", "Bots", "Pulse", "Core", "Safety", "Node", "Forge", "Blasto OS (coming soon)", "Blasto Language"]],
+    [spanishMenu, ["Productos", "Precios", "Vídeos", "Blog", "Novedades"], ["Vibe", "Bots", "Pulse", "Core", "Seguridad", "Node", "Forge", "Blasto OS (próximamente)", "Lenguaje Blasto"]],
   ]) {
     const labels = html => [...html.matchAll(/<(?:a|button)\b[^>]*>([^<]+)/g)].map(match => match[1]);
     const panel = menu.match(/<div class="nav-panel" id="nav-products">([\s\S]*?)<\/div>/)?.[0] ?? "";
@@ -534,12 +538,12 @@ for (const lang of ["en", "es"]) {
   assert.doesNotMatch(os, /download|descarg|ubuntu/i);
   const pricing = localizedPage(mainContent("/pricing/"), "/pricing/", lang);
   for (const term of ['href="' + prefix + '/#waitlist"', 'href="' + prefix + '/signup/"',
-    ...(lang === "es" ? ["prueba de 14 días solo por invitación", "Anunciaremos los precios completos próximamente", "Los precios de Node también llegarán pronto"]
-      : ["invite-only 14-day trial", "We will announce full pricing soon", "Pricing for Node is coming soon too"])]) {
+    ...(lang === "es" ? ["prueba de 14 días solo por invitación", "Anunciaremos los precios completos próximamente", "Los precios de Node también llegarán pronto", "Iniciar prueba gratuita de 14 días"]
+      : ["invite-only 14-day trial", "We will announce full pricing soon", "Pricing for Node is coming soon too", "Start 14-day free trial"])]) {
     assert.ok(pricing.includes(term), term);
   }
   // Prices are not public yet, so the page must not promise savings, billing terms or a free Node.
-  assert.doesNotMatch(pricing, /\d+ ?%|annual|anual|monthly|mensual|invoice|factura|\bfree\b|grati|\u2014/iu);
+  assert.doesNotMatch(pricing, /\d+ ?%|annual|anual|monthly|mensual|invoice|factura|Subscribe via Stripe|Suscribirse con Stripe|free Node|Node gratis|\u2014/iu);
 }
 
 // Keep discovery, building, operations and the upcoming OS in order.
@@ -561,9 +565,13 @@ for (const suffix of ["", "-es"]) {
 for (const path of ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"]) {
   const page = html.get(path);
   assert.match(page, /<script type="module" src="\/signup\/signup\.js"><\/script>/);
-  if (path === "/signup/" || path === "/trial/" || path === "/signup/cancel/") {
+  if (path === "/signup/" || path === "/trial/") {
     assert.ok(page.includes('class="cf-turnstile"'), path);
     assert.ok(page.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"), path);
+  }
+  if (path === "/signup/" || path === "/trial/") {
+    assert.ok(page.includes("Start 14-day free trial"), path);
+    assert.doesNotMatch(page, /Subscribe via Stripe|Add a card now and subscribe after the trial/);
   }
   assert.ok(page.includes('href="/signup/signup.css"'));
   assert.doesNotMatch(page, /<style\b|\s(?:style|on\w+)\s*=|<script\b(?![^>]*\bsrc=)/i);

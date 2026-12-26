@@ -13,20 +13,18 @@ export const copy = {
     INVITE_EXHAUSTED: "This invite has no uses left.",
     INVITE_SERVICE_UNAVAILABLE: "We cannot verify your invite right now. Try again later.",
     RATE_LIMITED: "Too many invite attempts. Try again later.",
-    signup: "Set up your subscription", trial: "Start your {days}-day free trial", success: "Your Blasto workspace",
-    cancel: "Checkout canceled", canceled: "You can retry checkout or try Blasto without a card.",
-    retry: "Retry Stripe Checkout", switchTrial: "Start a 14-day free trial", free: "Start Free Trial",
-    paid: "Subscribe via Stripe", choose: "Choose a plan", plan: "Product or bundle",
+    signup: "Start your {days}-day free trial", trial: "Start your {days}-day free trial", success: "Your Blasto workspace",
+    cancel: "Checkout canceled", canceled: "Start a 14-day free trial with your invite. No card is required.",
+    switchTrial: "Start a 14-day free trial", free: "Start 14-day free trial",
+    choose: "Choose a plan", plan: "Product or bundle",
     core: "Blasto Core", commandCenter: "Blasto Command Center",
     builder: "Builder Bundle", operations: "Operations Bundle",
-    products: "Individual products", bundles: "Bundles", monthly: "Monthly", annual: "Annual · Save {pct}%",
-    promo: "Promo code", apply: "Apply", applied: "{pct}% off the subscription", card: "Add a card now and subscribe after the trial",
+    products: "Individual products", bundles: "Bundles",
     account: "Account and workspace", name: "Full name", email: "Work email", company: "Company or workspace name",
     next: "Continue", billing: "Manage existing billing", portal: "Manage billing", steps: "Next steps",
     web: "Open Blasto on the web", vibe: "Download the Blasto Vibe app", bots: "Download the Blasto Bots app",
-    help: "For setup instructions, open Help & Docs in the app.", month: "month", year: "year", noCard: "{days} days free. No card required. Pay only if you subscribe.",
-    withCard: "Free for {days} days, then billed automatically.", now: "Billing begins at checkout.",
-    invalid_promo: "Check the promo code and try again.", trial_already_started: "A trial already exists for this email and plan.",
+    help: "For setup instructions, open Help & Docs in the app.", noCard: "{days} days free. No card required.",
+    trial_already_started: "A trial already exists for this email and plan.",
     rate_limited: "Too many attempts. Try again in 10 minutes.", error: "Unable to continue. Check your details and try again.",
     TURNSTILE_REQUIRED: "Complete the bot check before continuing.", TURNSTILE_FAILED: "The bot check failed. Try again.",
     TURNSTILE_UNAVAILABLE: "Bot protection is unavailable. Try again later.",
@@ -46,20 +44,18 @@ export const copy = {
     INVITE_EXHAUSTED: "Esta invitación ha alcanzado el límite de usos.",
     INVITE_SERVICE_UNAVAILABLE: "No podemos verificar su invitación en este momento. Vuelva a intentarlo más tarde.",
     RATE_LIMITED: "Demasiados intentos de verificar la invitación. Vuelva a intentarlo más tarde.",
-    signup: "Configure su suscripción", trial: "Empiece su prueba gratuita de {days} días", success: "Su espacio de Blasto",
-    cancel: "Pago cancelado", canceled: "Puede volver a intentar el pago o probar Blasto sin tarjeta.",
-    retry: "Reintentar el pago con Stripe", switchTrial: "Empezar una prueba gratuita de 14 días", free: "Iniciar prueba gratuita",
-    paid: "Suscribirse con Stripe", choose: "Elija un plan", plan: "Producto o paquete",
+    signup: "Empiece su prueba gratuita de {days} días", trial: "Empiece su prueba gratuita de {days} días", success: "Su espacio de Blasto",
+    cancel: "Pago cancelado", canceled: "Empiece una prueba gratuita de 14 días con su invitación. No se requiere tarjeta.",
+    switchTrial: "Empezar una prueba gratuita de 14 días", free: "Iniciar prueba gratuita de 14 días",
+    choose: "Elija un plan", plan: "Producto o paquete",
     core: "Blasto Core", commandCenter: "Blasto Command Center",
     builder: "Paquete de desarrollo", operations: "Paquete de operaciones",
-    products: "Productos individuales", bundles: "Paquetes", monthly: "Mensual", annual: "Anual · Ahorre un {pct} %",
-    promo: "Código promocional", apply: "Aplicar", applied: "{pct} % de descuento en la suscripción", card: "Añadir una tarjeta ahora y suscribirme después de la prueba",
+    products: "Productos individuales", bundles: "Paquetes",
     account: "Cuenta y espacio de trabajo", name: "Nombre completo", email: "Correo de trabajo", company: "Empresa o espacio de trabajo",
     next: "Continuar", billing: "Gestionar la facturación existente", portal: "Gestionar facturación", steps: "Próximos pasos",
     web: "Abrir Blasto en la web", vibe: "Descargar la aplicación Blasto Vibe", bots: "Descargar la aplicación Blasto Bots",
-    help: "Para ver los pasos de configuración, abra Ayuda y documentación en la aplicación.", month: "mes", year: "año", noCard: "{days} días gratis sin tarjeta. Solo paga si se suscribe.",
-    withCard: "{days} días gratis y después cobro automático.", now: "La facturación comienza al pagar.",
-    invalid_promo: "Compruebe el código promocional e inténtelo de nuevo.", trial_already_started: "Ya existe una prueba para este correo y plan.",
+    help: "Para ver los pasos de configuración, abra Ayuda y documentación en la aplicación.", noCard: "{days} días gratis. No se requiere tarjeta.",
+    trial_already_started: "Ya existe una prueba para este correo y plan.",
     rate_limited: "Demasiados intentos. Vuelva a intentarlo en 10 minutos.", error: "No se pudo continuar. Revise los datos e inténtelo de nuevo.",
     TURNSTILE_REQUIRED: "Complete la verificación antes de continuar.", TURNSTILE_FAILED: "La verificación falló. Inténtelo de nuevo.",
     TURNSTILE_UNAVAILABLE: "La protección anti-bot no está disponible. Inténtelo de nuevo más tarde.",
@@ -69,7 +65,6 @@ export const copy = {
     mail: "Consulte su correo para obtener los datos de acceso.", wait: "Actualice la página o busque un correo de Blasto Inc para confirmar el acceso.",
   },
 };
-const region = lang => lang === "es" ? "es-ES" : "en-US";
 export function includedLabels(plan, catalog, lang) {
   return (plan.products || []).map(id => {
     if (id === "core") return copy[lang].core;
@@ -101,8 +96,7 @@ function init() {
   const selection = query.get("plan") || "pulse";
   const lang = document.documentElement.lang === "es" ? "es" : "en";
   const base = lang === "es" ? "/es" : "";
-  let catalog, deal, receipt, message, notice, discount;
-  let free = view === "trial", interval = "monthly";
+  let catalog, receipt, message, notice;
   const text = key => key ? copy[lang][key] || copy[lang].error : "";
   const save = data => sessionStorage.setItem("blasto-signup", JSON.stringify(data));
   const saved = JSON.parse(sessionStorage.getItem("blasto-signup") || "null");
@@ -120,23 +114,16 @@ function init() {
     if (view === "success") return showReceipt();
     if (!$("account")) return;
     $("notice").textContent = text(notice);
-    $("discount").textContent = deal ? text("applied").replace("{pct}", deal.discount_pct) : text(discount);
     if (!catalog) return;
     for (const group of $("plan").children) group.label = text(group.dataset.group);
     for (const option of $("plan").options) {
       if (option.value === "builder" || option.value === "operations") option.text = text(option.value);
     }
     const plan = [...catalog.products, ...catalog.bundles].find(p => p.id === $("plan").value);
-    const cents = Math.round(plan[interval + "_cents"] * (100 - (deal?.discount_pct || 0)) / 100);
-    const cost = new Intl.NumberFormat(region(lang), { style: "currency", currency: "USD" }).format(cents / 100);
-    $("price").textContent = cost + " / " + text(interval === "annual" ? "year" : "month");
     $("included").textContent = includedLabels(plan, catalog, lang);
-    $("annual").textContent = text("annual").replace("{pct}", catalog.policy.annual_discount_pct);
-    for (const id of ["free", "paid", "annual", "monthly"]) $(id).setAttribute("aria-pressed", String(id === interval || id === (free ? "free" : "paid")));
-    $("upfront").hidden = !free || !catalog.trial.card_upfront_supported;
-    $("terms").textContent = text(free ? $("card").checked ? "withCard" : "noCard" : "now").replace("{days}", days());
-    $("submit").textContent = text(free && !$("card").checked ? "free" : "paid");
-    const heading = text(free ? "trial" : "signup").replace("{days}", days());
+    $("terms").textContent = text("noCard").replace("{days}", days());
+    $("submit").textContent = text("free");
+    const heading = text("trial").replace("{days}", days());
     document.querySelector("h1").textContent = heading;
     document.title = heading + " · Blasto Inc";
   }
@@ -145,7 +132,7 @@ function init() {
     const preview = ["mock", "sandbox"].includes(receipt?.mode);
     const status = receipt?.trial || receipt?.trial_days || info.status === "trialing" ? "trialing" : info.status === "active" ? "active" : "pending";
     $("status").textContent = preview ? text("preview") : text(status);
-    $("message").textContent = preview ? text(receipt.trial || receipt.trial_days ? "free" : "paid") : text(info.license_id ? "mail" : "wait");
+    $("message").textContent = preview ? text("free") : text(info.license_id ? "mail" : "wait");
     $("details").replaceChildren();
     for (const [key, value] of [["plan", info.selection], ["company", receipt?.company], ["workspace", info.tenant_id],
       ["license", info.license_id], ["start", info.started_at], ["end", info.expires_at]]) {
@@ -168,17 +155,6 @@ function init() {
     // Use the same preference and destination as the footer.
     if ($("language").value !== lang) document.querySelector("footer a[lang]").click();
   };
-  async function checkout(body) {
-    const result = await api("signup/checkout", body);
-    const savedCheckout = { ...result, company: body.company, selection: body.selection };
-    if (result.mode === "stripe") savedCheckout.body = body;
-    else {
-      savedCheckout.started_at = Date.now();
-      if (result.trial_days) savedCheckout.expires_at = savedCheckout.started_at + result.trial_days * 86400000;
-    }
-    save(savedCheckout);
-    location.assign(result.checkout_url);
-  }
   if (view === "success") {
     const session = query.get("session_id");
     if (session && query.get("mode") === "stripe") {
@@ -189,66 +165,22 @@ function init() {
       }).catch(render);
     } else if (saved && (saved.trial?.id === query.get("trial_id") || saved.session_id === session)) receipt = saved;
   } else if (view === "cancel") {
-    const suffix = "?plan=" + encodeURIComponent(selection);
-    $("switch").href = base + "/trial/" + suffix;
-    $("retry").onclick = async () => {
-      if ($("retry").disabled) return;
-      if (saved?.body?.selection !== selection) return location.assign(base + "/signup/" + suffix);
-      feedback($("retry"), "message", "busy");
-      message = "working";
-      render();
-      try { await checkout({ ...saved.body, locale: lang, "cf-turnstile-response": challenge(document) }); }
-      catch (error) { message = error.message; feedback($("retry"), "message", "error"); resetTurnstile(document); render(); }
-    };
+    $("switch").href = base + "/trial/?plan=" + encodeURIComponent(selection);
   } else {
     if (query.get("portal") === "mock") notice = "preview";
-    $("upfront").hidden = true;
-    $("free").onclick = () => { free = true; render(); };
-    $("paid").onclick = () => { free = false; render(); };
-    for (const id of ["monthly", "annual"]) $(id).onclick = () => { interval = id; render(); };
-    $("card").onchange = $("plan").onchange = render;
-    $("promo").oninput = () => {
-      deal = discount = null;
-      if (!$("apply").disabled) feedback($("apply"), "discount", "");
-      render();
-    };
-    async function apply() {
-      const code = $("promo").value.trim();
-      if ($("apply").disabled) return;
-      if (!code) return $("promo").focus();
-      feedback($("apply"), "discount", "busy");
-      deal = null;
-      discount = "working";
-      render();
-      try {
-        const result = await api("billing/plans?promo=" + encodeURIComponent(code));
-        if ($("promo").value.trim() === code) {
-          deal = result.promo;
-          discount = deal ? null : "invalid_promo";
-        }
-      } catch (error) {
-        if ($("promo").value.trim() === code) discount = error.message;
-      }
-      feedback($("apply"), "discount", deal ? "success" : discount ? "error" : "");
-      render();
-    }
-    $("apply").onclick = apply;
+    $("plan").onchange = render;
     $("account").onsubmit = async event => {
       event.preventDefault();
-      if (!catalog || $("submit").disabled || $("apply").disabled) return;
-      if ($("promo").value.trim() && !deal) return apply();
+      if (!catalog || $("submit").disabled) return;
       feedback($("submit"), "message", "busy");
       message = "working";
       render();
       try {
-        const body = { ...Object.fromEntries(new FormData($("account"))), promo_code: deal?.code || "", locale: lang,
+        const body = { ...Object.fromEntries(new FormData($("account"))), locale: lang,
           "cf-turnstile-response": challenge($("account")) };
-        if (!free || $("card").checked) await checkout({ ...body, interval, include_trial: free });
-        else {
-          const result = await api("signup/trial", body);
-          save({ ...result, company: body.company });
-          location.assign(base + "/signup/success/?trial_id=" + encodeURIComponent(result.trial.id));
-        }
+        const result = await api("signup/trial", body);
+        save({ ...result, company: body.company });
+        location.assign(base + "/signup/success/?trial_id=" + encodeURIComponent(result.trial.id));
       } catch (error) {
         feedback($("submit"), "message", "error");
         message = error.message;

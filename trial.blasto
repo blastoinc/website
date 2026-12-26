@@ -5,11 +5,12 @@ function content(): string {
     return [heading("trial", "Start your 14-day free trial"), signup_form("trial")].join("");
 }
 
-test(content().includes("Start Free Trial") === true);
-test(content().includes("Subscribe via Stripe") === true);
+test(content().includes("Start 14-day free trial") === true);
+test(content().includes("Subscribe via Stripe") === false);
+test(content().includes("Add a card now and subscribe after the trial") === false);
 
 function main(): void {
-    console.log(page_start("signup", "/trial/", "Start your 14-day free trial · Blasto Inc", "Choose a Blasto product or bundle and set up your workspace."));
+    console.log(page_start("signup", "/trial/", "Start your 14-day free trial · Blasto Inc", "Choose a Blasto product or bundle and start a 14-day free trial."));
     console.log(content());
     console.log(site_footer());
 }

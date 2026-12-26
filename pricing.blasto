@@ -3,7 +3,7 @@ import { page_start, site_footer } from "./navigation.blasto";
 function plan(id: string, title: string, detail: string): string {
     return [`<section class="product"><h3>`, html.escape(title), `</h3><p>`, html.escape(detail),
         `</p><div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=`, html.escape(id),
-        `">Have an invite code? Sign up</a></div></section>`].join("");
+        `">Start 14-day free trial</a></div></section>`].join("");
 }
 
 function content(): string {
@@ -30,7 +30,7 @@ function content(): string {
     <section class="block">
       <h2>Ready to get started?</h2>
       <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a>
-      <a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>
+      <a class="btn btn-secondary" href="/signup/">Start 14-day free trial</a>
       <a href="/contact/">Ask about enterprise options →</a></div>
     </section>
   </main>`].join("");
@@ -39,6 +39,8 @@ function content(): string {
 test(content().includes("Blasto Complete") === true);
 test(content().includes("invite-only 14-day trial") === true);
 test(content().includes("announce full pricing soon") === true);
+test(content().includes("Start 14-day free trial") === true);
+test(content().includes("Subscribe via Stripe") === false);
 test(content().includes(`href="/#waitlist"`) === true);
 test(content().includes("Save ") === false);
 

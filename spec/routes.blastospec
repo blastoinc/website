@@ -18,8 +18,12 @@
   "pages": [
     { "method": "GET", "path": "/es", "rule": "Redirect to /es/ with 302, or to / when ?lang= selects English." },
     { "method": "GET", "path": "/es/{path}", "spec": "i18n.blastospec", "rule": "Serve the Spanish version of /{path}." },
-    { "method": "GET", "path": "/quick-desktop", "spec": "service.blastospec", "rule": "Redirect to /app-quick/ with 301, or with 302 when ?lang= also changes the language." },
+    { "method": "GET", "path": "/app-quick", "spec": "service.blastospec", "rule": "Redirect to /app-forge/ with 301, or with 302 when ?lang= also changes the language." },
+    { "method": "GET", "path": "/app-quick/{path}", "spec": "service.blastospec", "rule": "Redirect every path below /app-quick/ the same way." },
+    { "method": "GET", "path": "/quick-desktop", "spec": "service.blastospec", "rule": "Redirect to /app-forge/ with 301, or with 302 when ?lang= also changes the language." },
     { "method": "GET", "path": "/quick-desktop/{path}", "spec": "service.blastospec", "rule": "Redirect every path below /quick-desktop/ the same way." },
+    { "method": "GET", "path": "/quick", "spec": "service.blastospec", "rule": "Redirect to /app-forge/ with 301, or with 302 when ?lang= also changes the language." },
+    { "method": "GET", "path": "/quick/{path}", "spec": "service.blastospec", "rule": "Redirect every path below /quick/ the same way." },
     { "method": "GET", "path": "/videos", "spec": "videos.blastospec", "rule": "In Spanish, leave the video, poster and caption addresses as built, because the library lists both languages." },
     { "method": "GET", "path": "/videos/{path}", "spec": "videos.blastospec", "rule": "Same as /videos." },
     { "method": "GET", "path": "/screenshots/{name}-en.webp", "rule": "Spanish pages request /screenshots/{name}-es.webp instead." }
