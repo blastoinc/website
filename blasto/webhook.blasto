@@ -1,6 +1,6 @@
 import { terms } from "./invoice.blasto";
 import { iso_time } from "./clock.blasto";
-import { included } from "./catalog.blasto";
+import { included, license_projects, license_users, license_workers, paid_plan } from "./catalog.blasto";
 import { Facts, count, is_object, is_text, object, pair, parse_whole, present, problem, scalar, text, text_pair, whole } from "./facts.blasto";
 import { address_at, email } from "./signup.blasto";
 import { billing_reply, first_of, license_request } from "./replies.blasto";
@@ -52,7 +52,7 @@ export function action(kind: string, status: string, unpaid: boolean, invited: b
     return created ? "provision" : "active";
 }
 
-export interface Buyer { email: string; valid: boolean; name: string; company: string; selection: string; interval: string; }
+export interface Buyer { email: string; valid: boolean; name: string; company: string; selection: string; interval: string; tier: string; seats: i64; }
 
 export interface Invoice { id: string; end: i64; }
 export interface Renewal {
@@ -158,6 +158,8 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
             email: address.value, valid: email(address), company: company,
             name: first_of(text(event, meta + "/name"), text(event, at + "/customer_details/name"), company),
             selection: first_of(text(event, meta + "/selection"), text(event, meta + "/plan"), ""), interval: text(event, meta + "/interval"),
+            tier: text(event, meta + "/tier"),
+            seats: parse_whole(first_of(text(event, meta + "/seats"), scalar(event, meta + "/seats"), "1"), 1),
         },
     };
     return JSON.stringify(delivery);
@@ -259,7 +261,9 @@ export function fulfill(delivery: Delivery, cached: string, stored: string, revo
             if (license === "" && expiry !== "" && d.renewal.commercial) {
                 const products = included(d.buyer.selection);
                 if (products === "" || !d.buyer.valid || d.buyer.company === "") return problem("license_not_linked");
-                const body = license_request("pro", d.buyer.email, d.buyer.name, d.buyer.company, 366, products.split(","));
+                const plan = paid_plan(d.buyer.tier, d.buyer.seats);
+                const body = license_request(plan, d.buyer.email, d.buyer.name, d.buyer.company, 366, products.split(","),
+                    license_users(plan, d.buyer.seats), license_workers(plan, d.buyer.seats), license_projects(plan));
                 response[0] = text_pair("step", "provision");
                 response.push(pair("segments", "[]"));
                 response.push(pair("body", body.stripSuffix("}") + "," + text_pair("expires_at", expiry) + "}"));
@@ -280,7 +284,10 @@ export function fulfill(delivery: Delivery, cached: string, stored: string, revo
     const days: i64 = d.buyer.interval === "annual" ? 366 : 31;
     return object([
         text_pair("step", "provision"), text_pair("outcome", d.action), pair("redeem", d.checkout.toString()), pair("segments", "[]"),
-        pair("body", license_request("pro", d.buyer.email, d.buyer.name, d.buyer.company, days, products.split(","))),
+        pair("body", license_request(paid_plan(d.buyer.tier, d.buyer.seats), d.buyer.email, d.buyer.name, d.buyer.company, days, products.split(","),
+            license_users(paid_plan(d.buyer.tier, d.buyer.seats), d.buyer.seats),
+            license_workers(paid_plan(d.buyer.tier, d.buyer.seats), d.buyer.seats),
+            license_projects(paid_plan(d.buyer.tier, d.buyer.seats)))),
     ]);
 }
 

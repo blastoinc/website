@@ -266,7 +266,7 @@ suite checks footer contrast at 390 and 1440 pixels and overflow at six widths.
 
 ## Signup and billing
 
-[signup-billing.blastospec](signup-billing.blastospec) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs, including Turnstile checks on public posts. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
+[signup-billing.blastospec](signup-billing.blastospec) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs, including Turnstile checks on public posts. The catalog is pricing version 3: Free, Solo, Team and Enterprise. Public pages keep paid prices unpublished while access stays invite-only. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
 
 ## Deployment copy
 

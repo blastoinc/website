@@ -22,7 +22,7 @@ export function signup_form(view: string): string {
           <p id="included"></p>
           <div class="switch">
             <button type="button" id="monthly" data-copy="monthly">Monthly</button>
-            <button type="button" id="annual">Annual · Save 20%</button>
+            <button type="button" id="annual">Annual</button>
           </div>
           <label for="promo" data-copy="promo">Promo code</label>
           <div class="row"><input id="promo" name="promo_code" maxlength="60"><button class="btn btn-secondary" id="apply" type="button" data-copy="apply">Apply</button></div>

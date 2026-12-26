@@ -51,11 +51,17 @@ export function onboarding_pair(links: Onboarding): string {
 }
 
 // The Admin request that creates a license and its workspace.
-export function license_request(plan: string, email: string, name: string, company: string, days: i64, products: string[]): string {
+export function license_request(plan: string, email: string, name: string, company: string, days: i64, products: string[], users: i64, workers: i64, projects: i64): string {
+    let entitlements = [
+        pair("products", JSON.stringify(products)),
+        pair("max_users", users.toString()),
+        pair("max_workers", workers.toString()),
+    ];
+    if (projects > 0) entitlements.push(pair("max_projects", projects.toString()));
     return object([
         text_pair("plan", plan), text_pair("email", email), text_pair("name", name), text_pair("company", company),
         pair("duration_days", days.toString()),
-        pair("entitlements", object([pair("products", JSON.stringify(products))])),
+        pair("entitlements", object(entitlements)),
         pair("send_email", "true"),
     ]);
 }

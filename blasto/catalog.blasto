@@ -7,9 +7,11 @@ export interface Policy { json: string; trial_days: i64; annual_discount: float;
 
 export interface Catalog {
     source: string;
+    version: i64;
     policy: Policy;
     plans: Plan[];
     bundles: Plan[];
+    free: Plan;
     deals: Deal[];
     card_upfront: boolean;
     stripe: boolean;
@@ -24,6 +26,10 @@ export function trial_days_allowed(days: i64): boolean {
 
 export function safe_cents(value: i64): boolean {
     return value > 0 && value <= 9007199254740991;
+}
+
+export function catalog_version(): i64 {
+    return 3;
 }
 
 // Take a percentage off and round to the nearest cent.
@@ -43,6 +49,7 @@ export function built_in_name(id: string): string {
         "builder" => "Builder Bundle",
         "operations" => "Operations Bundle",
         "complete" => "Blasto Complete",
+        "free" => "Blasto Free",
         _ => "",
     };
 }
@@ -58,13 +65,60 @@ export function is_bundle(id: string): boolean {
 // What a plan includes, joined with commas. Empty for an unknown plan.
 export function included(id: string): string {
     if (is_product(id)) return id;
+    if (id === "free") return "vibe,core,command-center";
     if (id === "builder") return "pulse,vibe";
     if (id === "operations") return "vibe,bots";
     return id === "complete" ? "pulse,vibe,bots,core,command-center" : "";
 }
 
 export function built_in_cents(id: string): i64 {
-    return match (id) { "pulse" => 1900, "vibe" => 2900, "bots" => 3900, _ => 0 };
+    return match (id) { "pulse" => 1900, "vibe" => 2500, "bots" => 3900, _ => 0 };
+}
+
+export function built_in_bundle_cents(id: string): i64 {
+    return match (id) { "builder" => 3500, "operations" => 5500, "complete" => 6900, _ => 0 };
+}
+
+export function empty_plan(): Plan {
+    const none: string[] = [];
+    return { id: "", name: "", products: none, discount: "0", monthly_cents: 0, annual_cents: 0 };
+}
+
+export function free_plan(): Plan {
+    return {
+        id: "free", name: built_in_name("free"), products: included("free").split(","), discount: "0",
+        monthly_cents: 0, annual_cents: 0,
+    };
+}
+
+// Paid Checkout is Solo. Team starts at two seats. Enterprise is explicit.
+export function paid_plan(tier: string, seats: i64): string {
+    if (tier === "free") return "free";
+    if (tier === "enterprise") return "enterprise";
+    if (tier === "solo") return "solo";
+    if (tier === "team" || seats >= 2) return "team";
+    return "solo";
+}
+
+export function license_users(plan: string, seats: i64): i64 {
+    if (plan === "free" || plan === "solo" || plan === "trial") return 1;
+    if (plan === "enterprise") return seats < 25 ? 25 : seats;
+    if (plan === "team") return seats < 2 ? 2 : (seats > 100 ? 100 : seats);
+    return 1;
+}
+
+export function license_workers(plan: string, seats: i64): i64 {
+    if (plan === "free") return 1;
+    if (plan === "solo" || plan === "trial") return 3;
+    return 2 * license_users(plan, seats);
+}
+
+export function license_projects(plan: string): i64 {
+    return plan === "free" ? 1 : 0;
+}
+
+export function free_days(): i64 {
+    return 36500;
 }
 
 export function read_policy(facts: Facts): Policy {
@@ -150,12 +204,14 @@ export function priced_bundle(id: string, name: string, parts: string[], discoun
     };
 }
 
-export function built_in_bundles(plans: Plan[]): Plans {
+export function built_in_bundles(annual_discount: float): Plans {
     let items: Plan[] = [];
     for (const id of ["builder", "operations", "complete"]) {
-        const discount = match (id) { "builder" => "10", "operations" => "15", _ => "25" };
-        const parts = included(id).split(",");
-        items.push(priced_bundle(id, built_in_name(id), parts, discount, plans));
+        const monthly = built_in_bundle_cents(id);
+        items.push({
+            id: id, name: built_in_name(id), products: included(id).split(","), discount: "0",
+            monthly_cents: monthly, annual_cents: discounted(monthly * 12, annual_discount),
+        });
     }
     return { ok: true, items: items };
 }
@@ -176,8 +232,17 @@ export function admin_bundles(facts: Facts, plans: Plan[]): Plans {
         // Older Admin catalogs omit the installer entitlement.
         if (id === "complete" && !parts.includes("command-center")) parts.push("command-center");
         const name = is_text(facts, at + "/name") ? text(facts, at + "/name") : built_in_name(id);
-        const discount = fact(facts, at + "/bundle_discount_pct").stripPrefix("n");
-        const bundle = priced_bundle(id, name, parts, discount, plans);
+        const listed = present(facts, at + "/monthly_cents") || present(facts, at + "/fixed_monthly_cents");
+        let bundle = empty_plan();
+        if (listed) {
+            const monthly = present(facts, at + "/monthly_cents")
+                ? whole(facts, at + "/monthly_cents", 0) : whole(facts, at + "/fixed_monthly_cents", 0);
+            const annual = present(facts, at + "/annual_cents") ? whole(facts, at + "/annual_cents", 0) : 0;
+            bundle = { id: id, name: name, products: parts, discount: "0", monthly_cents: monthly, annual_cents: annual };
+        } else {
+            const discount = fact(facts, at + "/bundle_discount_pct").stripPrefix("n");
+            bundle = priced_bundle(id, name, parts, discount, plans);
+        }
         if (!safe_cents(bundle.monthly_cents) || !safe_cents(bundle.annual_cents)) return { ok: false, items: items };
         items.push(bundle);
     }
@@ -216,25 +281,28 @@ export function build_catalog(source: Source, admin: boolean): Loaded {
     const facts: Facts = admin ? source.catalog : { shards: none };
     const policy = read_policy(facts);
     const plans = admin ? admin_plans(facts, policy.annual_discount) : built_in_plans(policy.annual_discount);
-    const bundles = admin ? admin_bundles(facts, plans.items) : built_in_bundles(plans.items);
+    const bundles = admin ? admin_bundles(facts, plans.items) : built_in_bundles(policy.annual_discount);
     const live = read_deals(facts, "/deals", source.now);
     const configured = read_deals(source.promos, "", source.now);
     let deals = live.items;
     for (const deal of configured.items) {
         deals.push(deal);
     }
+    const version = admin ? whole(facts, "/pricing_version", 0) : catalog_version();
     const ok = trial_days_allowed(policy.trial_days) && plans.ok && bundles.ok && live.ok &&
-        configured.ok && is_list(source.promos, "");
+        configured.ok && is_list(source.promos, "") && version === catalog_version();
     return {
         ok: ok,
         catalog: {
-            source: admin ? "admin" : "fallback", policy: policy, plans: plans.items, bundles: bundles.items, deals: deals,
+            source: admin ? "admin" : "fallback", version: catalog_version(), policy: policy,
+            plans: plans.items, bundles: bundles.items, free: free_plan(), deals: deals,
             card_upfront: source.card_upfront !== "false" && source.card_upfront !== "0", stripe: source.stripe,
         },
     };
 }
 
 // The public catalog can be unavailable independently of provisioning.
+// Admin catalogs older than pricing version 3 fall back to the built-in v3 book.
 export function load_catalog(source: Source): Loaded {
     if (source.admin) {
         const live = build_catalog(source, true);
@@ -244,12 +312,11 @@ export function load_catalog(source: Source): Loaded {
 }
 
 export function find_plan(catalog: Catalog, id: string): Plan {
-    const none: string[] = [];
-    const missing: Plan = { id: "", name: "", products: none, discount: "0", monthly_cents: 0, annual_cents: 0 };
+    if (id === "free") return catalog.free;
     if (const plan = catalog.plans.find(p => p.id === id)) {
         return plan;
     } else {
-        return catalog.bundles.find(p => p.id === id) ?? missing;
+        return catalog.bundles.find(p => p.id === id) ?? empty_plan();
     }
 }
 
@@ -268,15 +335,31 @@ export function read_promo(catalog: Catalog, facts: Facts, path: string): Promo 
     }
 }
 
+// Public plan records name the offer. Paid cents stay on the server until pricing is announced.
 export function plan_json(plan: Plan, bundle: boolean): string {
     let pairs = [text_pair("id", plan.id), text_pair("name", plan.name)];
-    if (bundle) {
-        pairs.push(pair("products", JSON.stringify(plan.products)));
-        pairs.push(pair("bundle_discount_pct", plan.discount));
-    }
-    pairs.push(pair("monthly_cents", plan.monthly_cents.toString()));
-    pairs.push(pair("annual_cents", plan.annual_cents.toString()));
+    if (bundle || plan.id === "free") pairs.push(pair("products", JSON.stringify(plan.products)));
     return object(pairs);
+}
+
+export function free_json(plan: Plan): string {
+    return object([
+        text_pair("id", plan.id), text_pair("name", plan.name), pair("products", JSON.stringify(plan.products)),
+        pair("max_users", "1"), pair("max_projects", "1"), pair("max_workers", "1"),
+    ]);
+}
+
+export function tiers_json(): string {
+    return object([
+        pair("free", object([pair("max_users", "1"), pair("max_projects", "1"), pair("included_workers", "1")])),
+        pair("solo", object([pair("max_users", "1"), pair("included_workers", "3")])),
+        pair("team", object([
+            pair("min_seats", "2"), pair("max_seats", "100"), pair("included_workers_per_seat", "2"),
+        ])),
+        pair("enterprise", object([
+            pair("min_seats", "25"), pair("included_workers_per_seat", "2"), text_pair("billing_interval", "annual"),
+        ])),
+    ]);
 }
 
 export function deal_json(deal: Deal, state: string): string {
@@ -287,8 +370,12 @@ export function catalog_pairs(catalog: Catalog): string {
     const days = catalog.policy.trial_days.toString();
     return [
         text_pair("source", catalog.source),
+        pair("pricing_version", catalog.version.toString()),
+        pair("prices_announced", "false"),
         text_pair("currency", "usd"),
         pair("policy", catalog.policy.json),
+        pair("free", free_json(catalog.free)),
+        pair("tiers", tiers_json()),
         pair("products", "[" + catalog.plans.map(p => plan_json(p, false)).join(",") + "]"),
         pair("bundles", "[" + catalog.bundles.map(p => plan_json(p, true)).join(",") + "]"),
         pair("deals", "[" + catalog.deals.map(d => deal_json(d, "active")).join(",") + "]"),

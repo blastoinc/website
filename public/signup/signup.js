@@ -19,7 +19,8 @@ export const copy = {
     paid: "Subscribe via Stripe", choose: "Choose a plan", plan: "Product or bundle",
     core: "Blasto Core", commandCenter: "Blasto Command Center",
     builder: "Builder Bundle", operations: "Operations Bundle",
-    products: "Individual products", bundles: "Bundles", monthly: "Monthly", annual: "Annual · Save {pct}%",
+    products: "Individual products", bundles: "Bundles", monthly: "Monthly", annual: "Annual",
+    unpublished: "Pricing is coming soon.",
     promo: "Promo code", apply: "Apply", applied: "{pct}% off the subscription", card: "Add a card now and subscribe after the trial",
     account: "Account and workspace", name: "Full name", email: "Work email", company: "Company or workspace name",
     next: "Continue", billing: "Manage existing billing", portal: "Manage billing", steps: "Next steps",
@@ -52,7 +53,8 @@ export const copy = {
     paid: "Suscribirse con Stripe", choose: "Elija un plan", plan: "Producto o paquete",
     core: "Blasto Core", commandCenter: "Blasto Command Center",
     builder: "Paquete de desarrollo", operations: "Paquete de operaciones",
-    products: "Productos individuales", bundles: "Paquetes", monthly: "Mensual", annual: "Anual · Ahorre un {pct} %",
+    products: "Productos individuales", bundles: "Paquetes", monthly: "Mensual", annual: "Anual",
+    unpublished: "Los precios llegarán pronto.",
     promo: "Código promocional", apply: "Aplicar", applied: "{pct} % de descuento en la suscripción", card: "Añadir una tarjeta ahora y suscribirme después de la prueba",
     account: "Cuenta y espacio de trabajo", name: "Nombre completo", email: "Correo de trabajo", company: "Empresa o espacio de trabajo",
     next: "Continuar", billing: "Gestionar la facturación existente", portal: "Gestionar facturación", steps: "Próximos pasos",
@@ -126,12 +128,10 @@ function init() {
     for (const option of $("plan").options) {
       if (option.value === "builder" || option.value === "operations") option.text = text(option.value);
     }
-    const plan = [...catalog.products, ...catalog.bundles].find(p => p.id === $("plan").value);
-    const cents = Math.round(plan[interval + "_cents"] * (100 - (deal?.discount_pct || 0)) / 100);
-    const cost = new Intl.NumberFormat(region(lang), { style: "currency", currency: "USD" }).format(cents / 100);
-    $("price").textContent = cost + " / " + text(interval === "annual" ? "year" : "month");
+    const plan = [catalog.free, ...catalog.products, ...catalog.bundles].find(p => p.id === $("plan").value);
+    $("price").textContent = text("unpublished");
     $("included").textContent = includedLabels(plan, catalog, lang);
-    $("annual").textContent = text("annual").replace("{pct}", catalog.policy.annual_discount_pct);
+    $("annual").textContent = text("annual");
     for (const id of ["free", "paid", "annual", "monthly"]) $(id).setAttribute("aria-pressed", String(id === interval || id === (free ? "free" : "paid")));
     $("upfront").hidden = !free || !catalog.trial.card_upfront_supported;
     $("terms").textContent = text(free ? $("card").checked ? "withCard" : "noCard" : "now").replace("{days}", days());
@@ -243,7 +243,7 @@ function init() {
       try {
         const body = { ...Object.fromEntries(new FormData($("account"))), promo_code: deal?.code || "", locale: lang,
           "cf-turnstile-response": challenge($("account")) };
-        if (!free || $("card").checked) await checkout({ ...body, interval, include_trial: free });
+        if (body.selection !== "free" && (!free || $("card").checked)) await checkout({ ...body, interval, include_trial: free });
         else {
           const result = await api("signup/trial", body);
           save({ ...result, company: body.company });
@@ -278,6 +278,7 @@ function init() {
     };
     api("billing/plans").then(data => {
       catalog = data;
+      if (data.free) $("plan").append(new Option(data.free.name, data.free.id, false, data.free.id === selection));
       for (const key of ["products", "bundles"]) {
         const group = document.createElement("optgroup");
         group.dataset.group = key;

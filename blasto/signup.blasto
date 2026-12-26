@@ -1,4 +1,4 @@
-import { Plan, Source, discounted, find_plan, load_catalog, percent_of, read_promo, trial_days_allowed, catalog_pairs, deal_json } from "./catalog.blasto";
+import { Plan, Source, discounted, find_plan, free_days, license_projects, license_users, license_workers, load_catalog, percent_of, read_promo, trial_days_allowed, catalog_pairs, deal_json } from "./catalog.blasto";
 import { iso_time } from "./clock.blasto";
 import { Facts, count, fact, is_list, is_object, object, pair, present, problem, raw_json, scalar, text, text_pair, whole } from "./facts.blasto";
 import { Onboarding, billing_reply, billing_route, license_request, onboarding_pair } from "./replies.blasto";
@@ -108,6 +108,7 @@ export function quote(endpoint: string, account: Account, source: Source, body: 
     const catalog = loaded.catalog;
     const plan = find_plan(catalog, account.selection);
     if (plan.id === "") return problem("invalid_selection");
+    if (plan.id === "free" && endpoint !== "trial") return problem("invalid_selection");
     const promo = read_promo(catalog, body, "/promo_code");
     if (!promo.valid) return problem("invalid_promo");
     const site = origin + (account.locale === "es" ? "/es" : "");
@@ -161,7 +162,10 @@ export function reserve(now: i64, until: i64, days: i64): string {
 }
 
 export function trial_license(q: Quote): string {
-    return license_request("trial", q.account.email, q.account.name, q.account.company, q.days, q.plan.products);
+    const plan = q.plan.id === "free" ? "free" : "trial";
+    const days = plan === "free" ? free_days() : q.days;
+    return license_request(plan, q.account.email, q.account.name, q.account.company, days, q.plan.products,
+        license_users(plan, 1), license_workers(plan, 1), license_projects(plan));
 }
 
 export function trial_reply(q: Quote, live: boolean, now: i64, hash: string, license: Facts, onboarding: Onboarding): string {
@@ -171,12 +175,14 @@ export function trial_reply(q: Quote, live: boolean, now: i64, hash: string, lic
     if (live && !linked) return problem("provision_failed");
     const tenant = live ? raw_json(license, "/tenant_id#json") : JSON.stringify("ws_" + suffix);
     const license_id = live ? raw_json(license, "/license/id#json") : JSON.stringify("lic_" + suffix);
+    const plan = q.plan.id === "free" ? "free" : "trial";
+    const days = plan === "free" ? free_days() : q.days;
     const trial = object([
-        text_pair("id", "trial_" + suffix), pair("tenant_id", tenant), pair("workspace_id", tenant),
-        pair("license_id", license_id), text_pair("status", "trial"), text_pair("plan", "trial"),
+        text_pair("id", (plan === "free" ? "free_" : "trial_") + suffix), pair("tenant_id", tenant), pair("workspace_id", tenant),
+        pair("license_id", license_id), text_pair("status", plan), text_pair("plan", plan),
         text_pair("selection", q.plan.id), pair("products", JSON.stringify(q.plan.products)),
-        text_pair("started_at", iso_time(now)), text_pair("expires_at", iso_time(now + q.days * 86400000)),
-        pair("trial_days", q.days.toString()),
+        text_pair("started_at", iso_time(now)), text_pair("expires_at", iso_time(now + days * 86400000)),
+        pair("trial_days", plan === "free" ? "0" : q.days.toString()),
         pair("promo_applied", q.promo === "" ? "null" : JSON.stringify(q.promo)),
     ]);
     return billing_reply(201, [pair("ok", "true"), text_pair("mode", live ? "admin" : "sandbox"),
@@ -209,6 +215,8 @@ export function session_form(q: Quote, ref: string, price: string): string {
     metadata.set("selection", q.plan.id);
     metadata.set("products", q.plan.products.join(","));
     metadata.set("interval", q.interval);
+    metadata.set("tier", "solo");
+    metadata.set("seats", "1");
     metadata.set("locale", q.account.locale);
     metadata.set("promo_code", q.promo);
     metadata.set("name", q.account.name);

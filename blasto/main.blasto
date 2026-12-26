@@ -1,5 +1,5 @@
 import { Contract, due_days, invoice_start, invoice_step, terms } from "./invoice.blasto";
-import { Source, discounted, included, trial_days_allowed } from "./catalog.blasto";
+import { Source, built_in_bundle_cents, built_in_cents, discounted, included, paid_plan, trial_days_allowed } from "./catalog.blasto";
 import { feed_date, iso_time, valid_stamp } from "./clock.blasto";
 import { accept_answer, api_headers, cors, cors_headers, greeting_reply, is_json, route, services, wait_failure, waitlist } from "./edge.blasto";
 import { Facts, object, pair } from "./facts.blasto";
@@ -22,8 +22,9 @@ import { invoice_sync, Delivery, action, admit, blocked_by_revocation, fulfill, 
 function shapes(): string {
     return object([
         pair("catalog", '[' +
-            '"/policy/*#json","/products","/products/*/id","/products/*/name","/products/*/monthly_cents"' +
+            '"/pricing_version","/policy/*#json","/products","/products/*/id","/products/*/name","/products/*/monthly_cents"' +
             ',"/products/*/annual_cents","/bundles","/bundles/*/id","/bundles/*/name","/bundles/*/bundle_discount_pct"' +
+            ',"/bundles/*/monthly_cents","/bundles/*/annual_cents","/bundles/*/fixed_monthly_cents"' +
             ',"/bundles/*/products","/bundles/*/products/*","/deals","/deals/*","/deals/*/code","/deals/*/code#upper"' +
             ',"/deals/*/discount_pct","/deals/*/percent_off","/deals/*/active","/deals/*/expires_at"' +
             ',"/deals/*/expires_at#time"' +
@@ -38,7 +39,7 @@ function shapes(): string {
         pair("body", '[' +
             '"","/invite_code","/invite_code#upper","/inviteCode","/inviteCode#upper","/email","/email#lower"' +
             ',"/email#size","/name","/name#trim","/name#size","/company","/company#trim","/company#size","/selection"' +
-            ',"/plan","/billing_cycle","/products","/products/*","/seats","/workers","/net_terms","/days_until_due"' +
+            ',"/plan","/tier","/billing_cycle","/products","/products/*","/seats","/workers","/net_terms","/days_until_due"' +
             ',"/po_number","/po_number#trim","/po_number#size","/billing_contact","/billing_contact#trim","/billing_contact#size"' +
             ',"/locale","/promo_code","/promo_code#upper","/trial_days","/interval","/include_trial","/customer_id"' +
             ']'),
@@ -88,7 +89,8 @@ function shapes(): string {
             ',"/data/object/customer_details/email#size","/data/object/customer_details/name"' +
             ',"/data/object/metadata/email","/data/object/metadata/email#lower","/data/object/metadata/email#size"' +
             ',"/data/object/metadata/name","/data/object/metadata/workspace_name","/data/object/metadata/selection"' +
-            ',"/data/object/metadata/interval","/data/object/metadata/license_id"' +
+            ',"/data/object/metadata/interval","/data/object/metadata/tier","/data/object/metadata/seats"' +
+            ',"/data/object/metadata/license_id"' +
             ',"/data/object/metadata/invite_code#upper","/data/object/metadata/invite_required"' +
             ']'),
         pair("waitlist", '[' +
@@ -422,9 +424,18 @@ test(dispatch("negotiate", '{"query":"","cookie":"xlang=en; lang=es-MX","accept"
 test(negotiate("", "lang=; lang=es", "en").lang === "es");
 test(negotiate("", "lang=", "en").lang === "en");
 test(discounted(1900 * 12, 20.0) === 18240);
-test(discounted(4800, 10.0) === 4320);
-test(discounted(55488, 10.0) === 49939);
+test(discounted(2500 * 12, 20.0) === 24000);
+test(built_in_cents("vibe") === 2500);
+test(built_in_bundle_cents("builder") === 3500);
+test(built_in_bundle_cents("operations") === 5500);
+test(built_in_bundle_cents("complete") === 6900);
+test(discounted(52800, 10.0) === 47520);
 test(included("complete") === "pulse,vibe,bots,core,command-center");
+test(included("free") === "vibe,core,command-center");
+test(paid_plan("", 1) === "solo");
+test(paid_plan("", 2) === "team");
+test(paid_plan("enterprise", 25) === "enterprise");
+test(paid_plan("free", 1) === "free");
 test(blocked_by_revocation("active", true) === true);
 test(blocked_by_revocation("active", false) === false);
 test(blocked_by_revocation("revoked", true) === false);

@@ -1,6 +1,7 @@
 import { iso_time } from "./clock.blasto";
 import { Facts, count, fact, is_text, object, pair, parse_whole, problem, text, text_pair, whole } from "./facts.blasto";
 import { billing_reply, first_of } from "./replies.blasto";
+import { paid_plan } from "./catalog.blasto";
 import { Quote, field_size } from "./signup.blasto";
 import { stripe_call } from "./stripe.blasto";
 
@@ -25,7 +26,7 @@ export function due_days(body: Facts): i64 {
 }
 
 export interface Contract {
-    days: i64; po: string; contact: string; seats: i64; workers: i64;
+    days: i64; po: string; contact: string; seats: i64; workers: i64; tier: string;
     customer: string; subscription: string; invoice: string;
 }
 
@@ -39,6 +40,8 @@ export function invoice_start(q: Quote, body: Facts): string {
     if (q.days !== 0 || fact(body, "/trial_days") !== "") return problem("invalid_trial");
     const seats = quantity(body, "/seats", 1);
     const workers = quantity(body, "/workers", 0);
+    const asked = text(body, "/tier");
+    if (asked !== "" && asked !== "solo" && asked !== "team" && asked !== "enterprise") return problem("invalid_tier");
     if (seats < 1 || seats > 9007199254740991 || workers < 0 || workers > 9007199254740991) return problem("invalid_quantity");
     for (const path of ["/po_number", "/billing_contact"]) {
         if (fact(body, path) === "") continue;
@@ -56,7 +59,7 @@ export function invoice_start(q: Quote, body: Facts): string {
         }
     }
     const contract: Contract = {
-        days: days, seats: seats, workers: workers, po: text(body, "/po_number#trim"),
+        days: days, seats: seats, workers: workers, tier: paid_plan(asked, seats), po: text(body, "/po_number#trim"),
         contact: first_of(text(body, "/billing_contact#trim"), q.account.email, ""),
         customer: "", subscription: "", invoice: "",
     };
@@ -71,7 +74,7 @@ export function invoice_start(q: Quote, body: Facts): string {
 // Keep Stripe identifiers separate from the immutable contract terms.
 export function with_ids(c: Contract, customer: string, subscription: string, invoice: string): Contract {
     return {
-        days: c.days, seats: c.seats, workers: c.workers, po: c.po, contact: c.contact,
+        days: c.days, seats: c.seats, workers: c.workers, tier: c.tier, po: c.po, contact: c.contact,
         customer: customer, subscription: subscription, invoice: invoice,
     };
 }
@@ -105,6 +108,7 @@ export function invoice_step(q: Quote, contract: Contract, step: string, result:
             text_pair("metadata[payment_mode]", "invoice"), text_pair("metadata[billing_cycle]", "annual"),
             text_pair("metadata[plan]", q.plan.id), text_pair("metadata[products]", q.plan.products.join(",")),
             text_pair("metadata[seats]", c.seats.toString()), text_pair("metadata[workers]", c.workers.toString()),
+            text_pair("metadata[tier]", c.tier),
             text_pair("metadata[company]", q.account.company), text_pair("metadata[email]", q.account.email),
             text_pair("metadata[name]", q.account.name), text_pair("metadata[billing_contact]", c.contact),
             text_pair("metadata[net_terms]", terms(c.days)), text_pair("metadata[po_number]", c.po),

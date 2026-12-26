@@ -1,20 +1,20 @@
 {
   "version": 5,
   "operation": "website.signup.status.v1",
-  "revision": 4,
-  "purpose": "Serve self-service billing API 2026-12-01 with identical English and Spanish controls and locale-specific dates. Require Cloudflare Turnstile on public trial, Checkout, invoice and portal posts.",
+  "revision": 5,
+  "purpose": "Serve self-service billing API 2026-12-01 for the v3 Commercial-Freemium Hybrid model: MIT language and OS, a permanent Free Vibe tier, and paid Solo, Team and Enterprise licenses. Keep paid prices unannounced on public pages while invite-only access remains. Require Cloudflare Turnstile on public trial, Checkout, invoice and portal posts.",
   "inputs": {
     "request": { "min": 1, "max": 25, "unit": "request_id" }
   },
   "output": { "min": 100, "max": 599, "unit": "http_status" },
   "examples": [
-    { "id": "plans", "rule": "GET /api/billing/plans returns USD prices and trial policy even if Blasto Admin is offline.", "inputs": { "request": 1 }, "expected": 200 },
-    { "id": "trial", "rule": "POST /api/signup/trial redeems a valid invite before provisioning a workspace and license for 14 days by default without a card.", "inputs": { "request": 2 }, "expected": 201 },
+    { "id": "plans", "rule": "GET /api/billing/plans returns pricing_version 3, the Free tier, Solo plan names, Team and Enterprise seat rules and trial policy even if Blasto Admin is offline. Paid dollar prices stay unpublished while invite-only access remains. Admin catalogs older than version 3 fall back to the built-in v3 book.", "inputs": { "request": 1 }, "expected": 200 },
+    { "id": "trial", "rule": "POST /api/signup/trial redeems a valid invite before provisioning a workspace. Paid selections start a 14-day trial license. Selection free provisions a permanent Free license with 1 user, 1 active project and 1 worker.", "inputs": { "request": 2 }, "expected": 201 },
     { "id": "duplicate", "rule": "Reject a repeated trial for the same normalized email and selection.", "inputs": { "request": 3 }, "expected": 409 },
     { "id": "limit", "rule": "Reject attempts beyond the IP or email window.", "inputs": { "request": 4 }, "expected": 429 },
     { "id": "checkout", "rule": "POST /api/signup/checkout validates the invite before returning a subscription session using server prices and optional card trial. Mock sessions also require validation.", "inputs": { "request": 5 }, "expected": 200 },
     { "id": "redirect", "rule": "Reject a checkout return URL outside the site and https://blasto.dev.", "inputs": { "request": 6 }, "expected": 400 },
-    { "id": "webhook", "rule": "POST /api/webhooks/stripe verifies HMAC-SHA256 over timestamp and raw body and acknowledges duplicate events once processed. Redeem the session invite once on successful provisioning and log redemption failures without replaying fulfillment.", "inputs": { "request": 7 }, "expected": 200 },
+    { "id": "webhook", "rule": "POST /api/webhooks/stripe verifies HMAC-SHA256 over timestamp and raw body and acknowledges duplicate events once processed. Paid Solo Checkout provisions a solo license with 1 user and 3 workers. Team and Enterprise invoices use the matching plan. Redeem the session invite once on successful provisioning and log redemption failures without replaying fulfillment.", "inputs": { "request": 7 }, "expected": 200 },
     { "id": "expired", "rule": "Reject a Stripe signature more than 300 seconds from server time.", "inputs": { "request": 8 }, "expected": 400 },
     { "id": "portal", "rule": "POST /api/billing/portal returns a hosted login or an authorized customer session.", "inputs": { "request": 9 }, "expected": 200 },
     { "id": "status", "rule": "GET /api/signup/status verifies completed Checkout and reports subscription dates for en-US and es-ES display.", "inputs": { "request": 10 }, "expected": 200 },
@@ -31,7 +31,7 @@
     { "id": "terms", "rule": "Accept net_15, net_30, net_45 or net_60 or the matching integer days_until_due, default 30. Reject conflicting or unsupported terms.", "inputs": { "request": 21 }, "expected": 400 },
     { "id": "invoice-access", "rule": "Require Turnstile and a valid invite even in mock mode unless a trusted server supplies BLASTO_INVOICE_API_KEY. Apply IP and email limits.", "inputs": { "request": 22 }, "expected": 400 },
     { "id": "invoice-open", "rule": "invoice.finalized and invoice.sent sync open to POST /api/admin/invoices/sync-stripe only with Admin credentials and tenant. Neither they nor active send_invoice subscription events provision unpaid access.", "inputs": { "request": 23 }, "expected": 200 },
-    { "id": "invoice-paid", "rule": "invoice.paid and invoice.payment_succeeded sync paid and provision a first commercial license or update its status without rotating the key, shortening expiry, clearing newer failures or lifting permanent revocation.", "inputs": { "request": 24 }, "expected": 200 },
+    { "id": "invoice-paid", "rule": "invoice.paid and invoice.payment_succeeded sync paid and provision a first commercial solo, team or enterprise license or update its status without rotating the key, shortening expiry, clearing newer failures or lifting permanent revocation.", "inputs": { "request": 24 }, "expected": 200 },
     { "id": "invoice-unpaid", "rule": "invoice.payment_failed, invoice.marked_uncollectible and invoice.voided sync past_due, uncollectible and void. Track failure time and outstanding periods and set suspended_unpaid unless revoked or a void is covered by an equal or newer payment.", "inputs": { "request": 25 }, "expected": 200 }
   ]
 }

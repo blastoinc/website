@@ -93,7 +93,9 @@ for (const [name, start] of [["d1", d1], ["hyperdrive", mysql]]) {
     assert.equal((await deliver("evt_5", "invoice.paid", invoice)).action, "ignored");
     assert.equal((await deliver("evt_6", "invoice.payment_succeeded", invoice)).action, "ignored");
     assert.deepEqual(calls[3][1], { status: "revoked" });
-    assert.equal(calls[0][1].plan, "pro");
+    assert.equal(calls[0][1].plan, "solo");
+    assert.equal(calls[0][1].entitlements.max_users, 1);
+    assert.equal(calls[0][1].entitlements.max_workers, 3);
     assert.deepEqual(calls[2][1], { status: "active", expires_at: new Date(end * 1000).toISOString() });
     assert.deepEqual(calls.map(([url]) => url), [
       "https://admin.example.org/api/admin/licenses",

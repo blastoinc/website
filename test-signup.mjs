@@ -22,6 +22,27 @@ const admin = { BLASTO_ADMIN_URL: "https://admin.example.org", BLASTO_ADMIN_API_
 const stripe = { STRIPE_SECRET_KEY: randomUUID(), STRIPE_WEBHOOK_SECRET: randomUUID() };
 const promos = { BLASTO_PROMOS: JSON.stringify([{ code: "TEST", discount_pct: 10 }]) };
 const license = { data: { license: { id: "lic_1" }, license_key: randomUUID(), tenant_id: "ws_1" } };
+const trialLimits = { max_users: 1, max_workers: 3 };
+const soloLimits = { max_users: 1, max_workers: 3 };
+function adminCatalog(extra = {}) {
+  return {
+    ok: true, pricing_version: 3, currency: "USD",
+    policy: { default_trial_days: 14, annual_discount_pct: 20, payment_offline_grace_days: 7,
+      cancel_at_period_end: true, new_annual_refund_days: 14 },
+    products: [
+      { id: "pulse", name: "Blasto Pulse", monthly_cents: 1900, annual_cents: 18240 },
+      { id: "vibe", name: "Blasto Vibe", monthly_cents: 2500, annual_cents: 24000 },
+      { id: "bots", name: "Blasto Bots", monthly_cents: 3900, annual_cents: 37440 },
+    ],
+    bundles: [
+      { id: "builder", name: "Builder Bundle", products: ["pulse", "vibe"], monthly_cents: 3500, annual_cents: 33600 },
+      { id: "operations", name: "Operations Bundle", products: ["vibe", "bots"], monthly_cents: 5500, annual_cents: 52800 },
+      { id: "complete", name: "Blasto Complete", products: ["pulse", "vibe", "bots", "core"], monthly_cents: 6900, annual_cents: 66240 },
+    ],
+    deals: [],
+    ...extra,
+  };
+}
 async function call(path, body, env = {}, status = 200, headers = {}, seen, handler = handleBillingApi) {
   const payload = body && typeof body === "object" && !Array.isArray(body) && path !== "webhooks/stripe"
     ? { "cf-turnstile-response": tokens[path] || "ok:signup", ...body } : body;
@@ -50,19 +71,37 @@ function mock(t, handler) {
 test("catalog defaults, annual prices, live deals, configured promos and timeout fallback", async t => {
   const data = await call("billing/plans");
   assert.equal(data.source, "fallback");
-  assert.deepEqual(data.products.map(p => [p.monthly_cents, p.annual_cents]), [[1900,18240],[2900,27840],[3900,37440]]);
+  assert.equal(data.pricing_version, 3);
+  assert.equal(data.prices_announced, false);
+  assert.deepEqual(data.products.map(p => p.id), ["pulse", "vibe", "bots"]);
+  assert.deepEqual(data.bundles.map(p => p.id), ["builder", "operations", "complete"]);
+  assert.equal(data.free.id, "free");
+  assert.deepEqual([data.free.max_users, data.free.max_projects, data.free.max_workers], [1, 1, 1]);
+  assert.equal(data.tiers.solo.included_workers, 3);
+  assert.equal(data.products.some(p => "monthly_cents" in p || "annual_cents" in p), false);
+  assert.equal(data.bundles.some(p => "monthly_cents" in p || "annual_cents" in p), false);
+  assert.doesNotMatch(JSON.stringify(data), /4320|5780|6525|monthly_cents|annual_cents/);
   assert.equal(data.trial.default_days, 14);
   assert.equal((await call("billing/plans?promo=test", undefined, promos)).promo.discount_pct, 10);
   await call("billing/plans?promo=absent", undefined, {}, 400);
-  const calls = mock(t, () => ({ data: { ...data, policy: { default_trial_days: 21 }, deals: [{ code: "TEAM", discount_pct: 15 }] } }));
+  const calls = mock(t, () => ({ data: adminCatalog({ policy: { default_trial_days: 21 }, deals: [{ code: "TEAM", discount_pct: 15 }] }) }));
   const live = await call("billing/plans?promo=team", undefined, admin);
   assert.equal(live.source, "admin");
   assert.equal(live.promo.discount_pct, 15);
   assert.equal(live.trial.default_days, 21);
+  assert.equal(live.prices_announced, false);
   assert.equal(calls[0].url, admin.BLASTO_ADMIN_URL + "/api/billing/catalog");
   assert.ok(calls[0].signal);
   globalThis.fetch.mock.mockImplementation(() => { throw Error("timeout"); });
   assert.equal((await call("billing/plans", undefined, admin)).source, "fallback");
+});
+test("stale Admin catalogs fall back to the v3 book", async t => {
+  mock(t, () => ({ pricing_version: 2, products: adminCatalog().products, bundles: adminCatalog().bundles, policy: { default_trial_days: 14 } }));
+  const data = await call("billing/plans", undefined, admin);
+  assert.equal(data.source, "fallback");
+  assert.equal(data.pricing_version, 3);
+  const checkout = await call("signup/checkout", { ...account, selection: "builder", interval: "monthly", email: "v3@example.org" }, admin);
+  assert.equal(checkout.amount_cents, 3500);
 });
 test("reject invalid input and unsafe redirects", async () => {
   for (const patch of [{ email:"missing" }, { company:" " }, { name:0 }, { locale:"fr" }, { trial_days:0 }, { trial_days:61 }, { selection:"core" }]) {
@@ -72,6 +111,7 @@ test("reject invalid input and unsafe redirects", async () => {
     { cancel_url:"//example.org" }, { promo_code:"unknown" }]) {
     await call("signup/checkout", { ...account, email:randomUUID()+"@example.org", interval:"annual", ...patch }, {}, 400);
   }
+  await call("signup/checkout", { ...account, selection:"free", interval:"monthly", email:"free-checkout@example.org" }, {}, 400);
 });
 test("sandbox trial, normalized duplicate protection and separate plan", async () => {
   const data = await call("signup/trial", account, {}, 201);
@@ -83,6 +123,16 @@ test("sandbox trial, normalized duplicate protection and separate plan", async (
   assert.equal(duplicate.error.code, "trial_already_started");
   const second = await call("signup/trial", { ...account, selection:"builder" }, {}, 201);
   assert.deepEqual(second.trial.products, ["pulse","vibe"]);
+});
+test("invite holders can start a permanent Free license", async t => {
+  const calls = mock(t, () => license);
+  const result = await call("signup/trial", { ...account, selection:"free", email:"free@example.org" }, admin, 201);
+  assert.equal(result.trial.plan, "free");
+  assert.equal(result.trial.status, "free");
+  assert.equal(result.trial.trial_days, 0);
+  assert.deepEqual(result.trial.products, ["vibe","core","command-center"]);
+  assert.deepEqual(JSON.parse(calls[1].body), { plan:"free", name:account.name, email:"free@example.org", company:"Studio",
+    duration_days:36500, entitlements:{ products:["vibe","core","command-center"], max_users:1, max_workers:1, max_projects:1 }, send_email:true });
 });
 test("trial links prefer mobile URLs and fall back to legacy app URLs", async () => {
   const legacy = { BLASTO_VIBE_APP_URL: "https://example.org/vibe", BLASTO_BOTS_APP_URL: "https://example.org/bots" };
@@ -101,7 +151,7 @@ test("admin trial sends entitlements and never exposes license key", async t => 
   assert.equal(calls[1].url, admin.BLASTO_ADMIN_URL + "/api/admin/licenses");
   assert.equal(calls[1].headers.Authorization, "Bearer " + admin.BLASTO_ADMIN_API_KEY);
   assert.deepEqual(JSON.parse(calls[1].body), { plan:"trial", name:account.name, email:account.email, company:"Studio",
-    duration_days:7, entitlements:{ products:["pulse","vibe","bots","core","command-center"] }, send_email:true });
+    duration_days:7, entitlements:{ products:["pulse","vibe","bots","core","command-center"], ...trialLimits }, send_email:true });
 });
 test("Complete labels each included product on signup and trial forms", async () => {
   const catalog = await call("billing/plans");
@@ -118,7 +168,7 @@ test("top-level Admin catalog and license support older Complete product lists",
   const complete = catalog.bundles.find(b => b.id === "complete");
   complete.products = ["pulse", "vibe", "bots", "core"];
   const calls = mock(t, url => url.endsWith("/catalog")
-    ? { ...catalog, ok:true, policy:{ default_trial_days:21 } }
+    ? adminCatalog({ policy:{ default_trial_days:21 } })
     : { ok:true, ...license.data });
   const result = await call("signup/trial", { ...account, selection:"complete", email:"live@example.org" }, admin, 201);
   assert.equal(result.trial.trial_days, 21);
@@ -132,7 +182,7 @@ test("IP and email windows", async () => {
   for (let i=0; i<9; i++) await call("signup/trial", { ...account, email:"limited@example.org", selection:"missing" }, {}, i<8 ? 400 : 429);
 });
 test("mock checkout prices, bundle rounding and promo", async () => {
-  for (const [selection, monthly, annual] of [["pulse",1900,18240],["builder",4320,41472],["operations",5780,55488],["complete",6525,62640]]) {
+  for (const [selection, monthly, annual] of [["pulse",1900,18240],["vibe",2500,24000],["builder",3500,33600],["operations",5500,52800],["complete",6900,66240]]) {
     for (const [interval, amount] of [["monthly",monthly],["annual",annual]]) {
       const result = await call("signup/checkout", { ...account, selection, interval, email:selection+"@example.org" });
       assert.equal(result.amount_cents, amount);
@@ -142,7 +192,7 @@ test("mock checkout prices, bundle rounding and promo", async () => {
     }
   }
   const deal = await call("signup/checkout", { ...account, selection:"operations", interval:"annual", promo_code:"TEST" }, promos);
-  assert.equal(deal.amount_cents, 49939);
+  assert.equal(deal.amount_cents, 47520);
   assert.ok(deal.checkout_url.startsWith("https://blasto.dev/signup/success/?"));
   const spanish = await call("signup/checkout", { ...account, interval:"annual", locale:"es" });
   assert.ok(spanish.checkout_url.startsWith("https://blasto.dev/es/signup/success/?"));
@@ -200,7 +250,8 @@ test("Admin sync retries failed provisioning, links subscription once and applie
   await webhook("customer.subscription.deleted", sub, "evt_6", env);
   const delayed = { subscription:sub.id, period_end:Math.floor(Date.now()/1000) + 86400 };
   assert.equal((await webhook("invoice.paid", delayed, "evt_after_deletion", env)).action, "ignored");
-  assert.equal(JSON.parse(calls[1].body).plan, "pro");
+  assert.equal(JSON.parse(calls[1].body).plan, "solo");
+  assert.deepEqual(JSON.parse(calls[1].body).entitlements, { products:["pulse","vibe"], ...soloLimits });
   assert.deepEqual(calls.slice(2).map(c => JSON.parse(c.body).status), ["active","suspended_unpaid","revoked"]);
   assert.ok(calls.slice(2).every(c => c.url.endsWith("/licenses/lic_1/status")));
 });
@@ -233,7 +284,7 @@ test("card trial switch and recurring promo cannot stack Stripe discounts", asyn
   const calls = mock(t, () => ({ id:"cs_example", url:"https://checkout.stripe.com/test" }));
   await call("signup/checkout", { ...body, promo_code:"TEST" }, { ...stripe, ...promos, STRIPE_PRICE_BUILDER_MONTHLY:"price_example" });
   const form = calls[0].body;
-  assert.equal(form.get("line_items[0][price_data][unit_amount]"), "3888");
+  assert.equal(form.get("line_items[0][price_data][unit_amount]"), "3150");
   assert.equal(form.get("line_items[0][price_data][recurring][interval]"), "month");
   assert.equal(form.has("allow_promotion_codes"), false);
   assert.equal(form.has("line_items[0][price]"), false);
@@ -252,11 +303,27 @@ test("subscription-first delivery and persistent event records", async t => {
   assert.equal((await webhook("customer.subscription.created", sub, "evt_first", env)).duplicate, true);
   await webhook("checkout.session.completed", { subscription:sub.id, metadata }, "evt_checkout", env);
   const request = JSON.parse(calls[0].body);
-  assert.equal(request.plan, "pro");
+  assert.equal(request.plan, "solo");
+  assert.equal(request.entitlements.max_users, 1);
+  assert.equal(request.entitlements.max_workers, 3);
   assert.equal(request.duration_days, 366);
   assert.deepEqual(request.entitlements.products, ["pulse","vibe","bots","core","command-center"]);
   assert.equal(records.get("subscription:sub_first"), "lic_1");
   assert.equal(calls.length, 1);
+});
+test("invoice seats provision team and enterprise licenses", async t => {
+  const env = { ...stripe, ...admin };
+  const calls = mock(t, () => license);
+  await webhook("customer.subscription.created", { id:"sub_team", status:"active",
+    metadata:{ email:account.email, workspace_name:"Studio", selection:"complete", interval:"annual", seats:"4", tier:"team" } }, "evt_team", env);
+  await webhook("customer.subscription.created", { id:"sub_ent", status:"active",
+    metadata:{ email:"ent@example.org", workspace_name:"Studio", selection:"complete", interval:"annual", seats:"25", tier:"enterprise" } }, "evt_ent", env);
+  assert.equal(JSON.parse(calls[0].body).plan, "team");
+  assert.equal(JSON.parse(calls[0].body).entitlements.max_users, 4);
+  assert.equal(JSON.parse(calls[0].body).entitlements.max_workers, 8);
+  assert.equal(JSON.parse(calls[1].body).plan, "enterprise");
+  assert.equal(JSON.parse(calls[1].body).entitlements.max_users, 25);
+  assert.equal(JSON.parse(calls[1].body).entitlements.max_workers, 50);
 });
 
 const inviteEnv = { BLASTO_INVITE_CODES: "", BLASTO_INVITE_SERVICE_SECRET: randomUUID(), ADMIN_API_URL: "https://invites.test/" };
@@ -638,6 +705,7 @@ test("annual invoices use signup gates and catalog pricing even in mock mode", a
     {net_terms:"net_60", days_until_due:30}, {products:["bots"]}, {workers:-1}, {seats:1.5}]) {
     await call(path, { ...commercial, email:randomUUID()+"@example.org", ...fields }, server, 400, bearer);
   }
+  await call(path, { ...commercial, invite_code:"CI-TEST", tier:"hobby" }, {}, 400);
   const trusted = { ...commercial, email:"trusted@example.org", "cf-turnstile-response":"" };
   assert.equal((await call(path, trusted, server, 200, bearer)).net_terms, "net_30");
   for (let i=0; i<7; i++) await call(path, trusted, server, 200, bearer);
