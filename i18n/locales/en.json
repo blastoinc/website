@@ -146,9 +146,9 @@
   "node.jobs": "Build and run Blasto programs on your own hardware.",
   "node.files": "File Server Node",
   "node.files.detail": "Store files in a local folder on this computer. This optional mode stays off until you select it. Blasto Core can spread files across your storage computers and balance reads between them.",
-  "node.setup": "Three steps in the desktop app",
-  "node.pick": "Pick your mode",
-  "node.choice": "Choose AI Worker Mode to serve models, Regular Compute Node to run jobs or the optional File Server Node to store files.",
+  "node.setup": "Add a machine in three steps",
+  "node.pick": "Open Blasto Node",
+  "node.choice": "Blasto Node detects your local model server or uses compute mode by default. Change the mode only if needed.",
   "node.account": "Connect your account",
   "node.signin": "Sign in to Blasto Core through your browser.",
   "node.install": "Install and monitor",
@@ -1074,5 +1074,8 @@
   "lightbox.expand": "View larger image",
   "lightbox.expandNamed": "View larger image: {alt}",
   "lightbox.zoomIn": "Zoom in",
-  "lightbox.zoomOut": "Zoom out"
+  "lightbox.zoomOut": "Zoom out",
+  "node.addMachine": "Add a machine",
+  "node.downloadStatus": "Already have Blasto Core? Get the approved desktop installer for your computer from your Blasto contact. Public installer downloads are not available yet.",
+  "node.requestInstaller": "Request the Node installer"
 }
