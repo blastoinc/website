@@ -1,13 +1,16 @@
 import { decide, facts, headers, invoke, route, services, shapes } from "./blasto/blasto-runtime.mjs";
 import { billingStore } from "./database.mjs";
+import en from "./i18n/locales/en.json" with { type: "json" };
+import es from "./i18n/locales/es.json" with { type: "json" };
 import { turnstileToken, verifyTurnstile } from "./turnstile.mjs";
 
 // This file performs the I/O for billing: fetch, WebCrypto, storage and per-isolate maps.
 // Requests, validation, limits, state changes, error codes and replies come from
-// blasto/catalog.blasto, signup.blasto, invites.blasto, invoice.blasto, webhook.blasto, stripe.blasto
-// and replies.blasto.
+// blasto/catalog.blasto, signup.blasto, invites.blasto, invoice.blasto, webhook.blasto, stripe.blasto,
+// identity.blasto and replies.blasto.
 const trials = new Map(), limits = new Map(), events = new Set(), licenses = new Map();
 const tenants = new Map(), failureTimes = new Map();
+const phoneLimits = new Map();
 const syncing = new Set(), redeemed = new Set(), revocations = new Set(), renewals = new Map(), suspensions = new Map();
 const encoder = new TextEncoder();
 
@@ -34,6 +37,46 @@ function limit(scope, key) {
   limits.set(key, entry);
   bound(limits);
   if (entry.error) throw failure(entry.error);
+}
+function hourLimit(scope, key, locale) {
+  const { until, count } = phoneLimits.get(key) ?? { until: 0, count: 0 };
+  const entry = decide("hourAttempt", { scope, now: Date.now(), until, count });
+  phoneLimits.set(key, entry);
+  bound(phoneLimits);
+  if (entry.error) throw phoneFailure(entry.error, locale);
+}
+async function hmacHex(pepper, value) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(pepper), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
+  return Array.from(new Uint8Array(signature), n => n.toString(16).padStart(2, "0")).join("");
+}
+function pepper(env) {
+  return env.IDENTITY_PEPPER?.trim() || "";
+}
+function phoneFailure(code, locale) {
+  const answer = decide("phoneFailure", { code: code || "", locale });
+  const catalog = answer.body.locale === "es" ? es : en;
+  return Response.json({ ...answer.body, error: { ...answer.body.error, message: catalog[answer.key] } },
+    { status: answer.status, headers });
+}
+async function twilio(env, call) {
+  const sid = env.TWILIO_ACCOUNT_SID?.trim() || "";
+  const token = env.TWILIO_AUTH_TOKEN?.trim() || "";
+  try {
+    const headers = { Authorization: "Basic " + btoa(sid + ":" + token) };
+    if (call.form) headers["Content-Type"] = "application/x-www-form-urlencoded";
+    const response = await fetch(call.url, {
+      method: call.method, headers, body: call.form ? new URLSearchParams(call.form) : undefined,
+      redirect: "error", signal: AbortSignal.timeout(8000),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+      return { ...payload, http_status: response.status };
+    }
+    return { http_status: response.status };
+  } catch {
+    return null;
+  }
 }
 async function upstream(url, options = {}, timeout = 8000) {
   const response = await fetch(url, { ...options, redirect: "error", signal: AbortSignal.timeout(timeout) });
@@ -122,7 +165,10 @@ async function digestHex(value) {
 }
 
 async function trial(env, quote) {
-  const { key, days, account } = quote;
+  const { days, account } = quote;
+  ask("identityReady", { pepper: Boolean(pepper(env)) });
+  const identity = ask("trialIdentity", { value: account.email, size: account.email.length });
+  const key = decide("reservationKey", { hash: await hmacHex(pepper(env), identity.email), plan: quote.plan.id });
   const now = Date.now();
   trials.set(key, ask("reserve", { now, until: trials.get(key) ?? 0, days }).until);
   bound(trials);
@@ -135,6 +181,77 @@ async function trial(env, quote) {
   } catch (error) {
     trials.delete(key);
     throw error;
+  }
+}
+async function phoneSignup(request, env, action) {
+  const url = new URL(request.url);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  const input = await request.json().catch(() => null);
+  const locale = decide("phoneLocale", {
+    asked: typeof input?.locale === "string" ? input.locale : "",
+    query: url.searchParams.get("lang") ?? "",
+    cookie: request.headers.get("cookie") ?? "",
+    accept: request.headers.get("accept-language") ?? "",
+  });
+  try {
+    const access = ask("access", { endpoint: action, path: url.pathname, ip, own: url.origin,
+      configured: env.BLASTO_SITE_URL ? new URL(env.BLASTO_SITE_URL).origin : "",
+      origin: request.headers.get("Origin") || "", supplied: request.headers.has("Origin"),
+      invoiceKey: false, trusted: false });
+    if (access.limit_key) limit("ip", access.limit_key);
+    const body = facts(input, shapes.body);
+    ask("form", { body });
+    const challenge = await verifyTurnstile(turnstileToken(input), env, ip, access.actions);
+    if (!challenge.ok) throw phoneFailure(challenge.error, locale);
+    ask("twilioReady", { sid: Boolean(env.TWILIO_ACCOUNT_SID?.trim()), token: Boolean(env.TWILIO_AUTH_TOKEN?.trim()),
+      service: Boolean(env.TWILIO_VERIFY_SERVICE_SID?.trim()) });
+    ask("identityReady", { pepper: Boolean(pepper(env)) });
+    if (action === "phoneStart") {
+      const start = ask("phoneStart", { body });
+      hourLimit("ip", "phone-start-ip:" + await hmacHex(pepper(env), ip), locale);
+      hourLimit("phone", "phone-start:" + await hmacHex(pepper(env), start.phone), locale);
+      const lookup = await twilio(env, decide("lookupCall", { phone: start.phone }));
+      ask("lookupType", { result: facts(lookup, shapes.lookup) });
+      const started = await twilio(env, decide("verifyStartCall", { service: env.TWILIO_VERIFY_SERVICE_SID.trim(), phone: start.phone }));
+      ask("verifyStarted", { result: facts(started, shapes.verify) });
+      return respond(decide("phoneStartReply", { locale }));
+    }
+    const check = ask("phoneCheck", { body });
+    const verified = await twilio(env, decide("verifyCheckCall", {
+      service: env.TWILIO_VERIFY_SERVICE_SID.trim(), phone: check.phone, code: check.code }));
+    ask("verifyChecked", { result: facts(verified, shapes.verify) });
+    ask("identityReady", { pepper: Boolean(pepper(env)) });
+    const secret = env.BLASTO_INVITE_SERVICE_SECRET?.trim() || "";
+    const grantUrl = services(env).grant;
+    ask("grantReady", { secret: Boolean(secret), admin: grantUrl || "" });
+    const cf = request.cf || {};
+    const payload = decide("grantBody", {
+      emailHash: await hmacHex(pepper(env), check.canonical.email),
+      phoneHash: await hmacHex(pepper(env), check.phone),
+      ipHash: await hmacHex(pepper(env), ip),
+      asn: cf.asn == null ? "" : String(cf.asn),
+      organization: typeof cf.asOrganization === "string" ? cf.asOrganization : "",
+      country: typeof cf.country === "string" ? cf.country : "",
+      address: check.email, name: check.name, company: check.company, locale,
+    });
+    let response, result;
+    try {
+      response = await fetch(grantUrl, {
+        method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000),
+        headers: { "Content-Type": "application/json", "X-Blasto-Service-Secret": secret },
+        body: JSON.stringify(payload),
+      });
+      result = await response.json().catch(() => null);
+    } catch { /* Blasto treats a missing Admin answer as a failed grant. */ }
+    ask("grantAnswer", { accepted: Boolean(response?.ok), status: response?.status ?? 0 });
+    return respond(decide("phoneCheckReply", { locale }));
+  } catch (error) {
+    if (error instanceof Response) {
+      const data = await error.clone().json().catch(() => null);
+      if (data?.error?.code && !data.error.message) return phoneFailure(data.error.code, locale);
+      return error;
+    }
+    return phoneFailure("", locale);
   }
 }
 async function checkout(env, quote) {
@@ -298,6 +415,7 @@ export async function handleBillingApi(request, env = {}, seen = events, action 
     if (action === "status") return await status(env, url.searchParams.get("session_id") || "");
     if (action === "plans") return await plans(env, url.searchParams.get("promo"));
     if (action === "stripe") return await webhook(request, env, seen);
+    if (action === "phoneStart" || action === "phoneCheck") return await phoneSignup(request, env, action);
     const path = url.pathname;
     const ip = request.headers.get("CF-Connecting-IP");
     // Compare server credentials here. Secrets never cross into Blasto.
@@ -318,8 +436,14 @@ export async function handleBillingApi(request, env = {}, seen = events, action 
     }
     if (action === "portal") return await portal(access.trusted, env, input, body, site);
     const { account, issue, limit_key } = ask("account", { body, path, endpoint: action, trusted: access.trusted });
-    limit("email", limit_key);
     if (issue) throw failure(issue);
+    if (action === "trial") {
+      ask("identityReady", { pepper: Boolean(pepper(env)) });
+      const identity = ask("trialIdentity", { value: account.email, size: account.email.length });
+      limit("email", path + ":" + identity.email);
+    } else {
+      limit("email", limit_key);
+    }
     const quote = ask("quote", { endpoint: action, account, source: await source(env), body, origin: site,
       success: link(input.success_url, site), cancel: link(input.cancel_url, site) });
     if (action === "invoice") return await invoice(env, quote, body);

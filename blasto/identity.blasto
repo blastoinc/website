@@ -1,0 +1,293 @@
+import { Facts, fact, is_object, object, pair, problem, text, text_pair, whole } from "./facts.blasto";
+import { negotiate } from "./language.blasto";
+import { billing_reply, billing_status } from "./replies.blasto";
+import { digits, has_space, tidy } from "./text.blasto";
+
+// Bundled throwaway domains. A match, or a subdomain of a match, is refused.
+export function disposable_domains(): string {
+    return "0-mail.com,10minutemail.com,10minutemail.net,20minutemail.com,33mail.com," +
+        "guerrillamail.com,guerrillamail.net,guerrillamail.org,guerrillamailblock.com,sharklasers.com,grr.la," +
+        "guerrillamail.biz,spam4.me,pokemail.net,mailinator.com,mailinator.net,mailinator.org,mailinator2.com," +
+        "sogetthis.com,spamherelots.com,yopmail.com,yopmail.fr,yopmail.net,jetable.org,trashmail.com,trashmail.net," +
+        "trashmail.org,trashmail.me,trash-mail.com,temp-mail.org,temp-mail.io,tempmail.com,tempmail.net,tempmailo.com," +
+        "throwawaymail.com,getnada.com,nada.email,maildrop.cc,discard.email,discardmail.com,mailnesia.com,mintemail.com," +
+        "mytemp.email,fakeinbox.com,mailcatch.com,tempr.email,tmpmail.org,tmpmail.net,moakt.com,dispostable.com," +
+        "mailnull.com,spamgourmet.com,mailforspam.com,trashymail.com,getairmail.com,emailondeck.com,inboxbear.com," +
+        "mailtemp.net,tempinbox.com,tempmailaddress.com,throwam.com,wegwerfmail.de,wegwerfmail.net,wegwerfmail.org," +
+        "meltmail.com,spambox.us,kasmail.com,spamobox.com,binkmail.com,devnullmail.com,mailinator.us,mailhazard.com," +
+        "mailhazard.us,bccto.me,anonbox.net,anonymbox.com,bugmenot.com,deadaddress.com,discardmail.de," +
+        "disposableaddress.com,disposeamail.com,dodgeit.com,dodgit.com,dontreg.com,dumpmail.de,e4ward.com," +
+        "emailtemporanea.com,emailtemporanea.net,explodemail.com,filzmail.com,gishpuppy.com,haltospam.com," +
+        "hatespam.org,hidemail.de,imails.info,incognitomail.com,incognitomail.net,incognitomail.org,jetable.com," +
+        "jetable.fr.nf,junk1e.com,kasmail.com,klassmaster.com,klzlk.com,kurzepost.de,lhsdv.com,lifebyfood.com," +
+        "link2mail.net,litedrop.com,lol.ovpn.to,lookugly.com,lr78.com,maboard.com,mail-temporaire.fr,mail.by," +
+        "mail.mezimages.net,mail2rss.org,mail333.com,mail4trash.com,mailbidon.com,mailblocks.com,mailbucket.org," +
+        "mailcat.biz,mailcatch.com,maileater.com,mailexpire.com,mailfa.tk,mailforspam.com,mailfreeonline.com," +
+        "mailguard.me,mailimate.com,mailin8r.com,mailinater.com,mailinator.co.uk,mailincubator.com,mailismagic.com," +
+        "mailme.ir,mailme.lv,mailmetrash.com,mailmoat.com,mailms.com,mailnator.com,mailnull.com,mailorg.org," +
+        "mailpick.biz,mailrock.biz,mailscrap.com,mailshell.com,mailsiphon.com,mailtemp.info,mailtome.de,mailtothis.com," +
+        "mailtrash.net,mailtv.net,mailtv.tv,mailzilla.com,mailzilla.org,mbx.cc,mega.zik.dj,meinspamschutz.de," +
+        "meltmail.com,messagebeamer.de,mierdamail.com,ministry-of-silly-walks.de,mintemail.com,misterpinball.de," +
+        "moncourrier.fr.nf,monemail.fr.nf,monmail.fr.nf,monumentmail.com,mt2009.com,mx0.wwwnew.eu,mycard.net.ua," +
+        "mycleaninbox.net,mymail-in.net,mypacks.net,mypartyclip.de,myphantomemail.com,myspaceinc.com,myspaceinc.net," +
+        "myspacepimpedup.com,myspamless.com,mytrashmail.com,neomailbox.com,nepwk.com,nervmich.net,nervtmich.net," +
+        "netmails.com,netmails.net,netzidiot.de,neverbox.com,no-spam.ws,nobulk.com,noclickemail.com,nogmailspam.info," +
+        "nomail.xl.cx,nomail2me.com,nomorespamemails.com,nospam.ze.tc,nospam4.us,nospamfor.us,nospamthanks.info," +
+        "notmailinator.com,nowmymail.com,nurfuerspam.de,nwldx.com,objectmail.com,obobbo.com,odnorazovoe.ru," +
+        "oneoffemail.com,onewaymail.com,online.ms,oopi.org,ordinaryamerican.net,otherinbox.com,ourklips.com,outlawspam.com," +
+        "ovpn.to,owlpic.com,pancakemail.com,pimpedupmyspace.com,pjjkp.com,plexolan.de,poczta.onet.pl,politikerclub.de," +
+        "poofy.org,pookmail.com,privacy.net,privatdemail.net,proxymail.eu,prtnx.com,punkass.com,putthisinyourspamdatabase.com," +
+        "quickinbox.com,quickmail.nl,rcpt.at,reallymymail.com,recode.me,recursor.net,regbypass.com,rejectmail.com," +
+        "rklips.com,rmqkr.net,royal.net,rppkn.com,rtrtr.com,s0ny.net,safe-mail.net,safersignup.de,safetymail.info," +
+        "safetypost.de,sandelf.de,saynotospams.com,schafmail.de,schrott-email.de,secretemail.de,secure-mail.biz," +
+        "senseless-entertainment.com,services391.com,sharklasers.com,shieldedmail.com,shiftmail.com,shitmail.me," +
+        "shitware.nl,shmeriously.com,shortmail.net,sibmail.com,sinnlos-mail.de,skeefmail.com,slaskpost.se,slopsbox.com," +
+        "smellfear.com,snakemail.com,sneakemail.com,sofimail.com,sofort-mail.de,sogetthis.com,soodonims.com,spam.la," +
+        "spam.su,spam4.me,spamail.de,spamarrest.com,spambob.com,spambob.net,spambob.org,spambog.com,spambog.de," +
+        "spambog.ru,spambox.info,spambox.irishspringrealty.com,spambox.us,spamcannon.com,spamcannon.net,spamcero.com," +
+        "spamcon.org,spamcorptastic.com,spamcowboy.com,spamcowboy.net,spamcowboy.org,spamday.com,spamex.com,spamfree24.com," +
+        "spamfree24.de,spamfree24.eu,spamfree24.info,spamfree24.net,spamfree24.org,spamgoes.in,spamgourmet.com," +
+        "spamgourmet.net,spamgourmet.org,spamherelots.com,spamhereplease.com,spamhole.com,spamify.com,spaminator.de," +
+        "spamkill.info,spaml.com,spaml.de,spammotel.com,spamobox.com,spamoff.de,spamslicer.com,spamspot.com,spamthis.co.uk," +
+        "spamthisplease.com,spamtrail.com,spamtroll.net,speed.1s.fr,spoofmail.de,stuffmail.de,super-auswahl.de," +
+        "supergreatmail.com,supermailer.jp,superrito.com,superstachel.de,suremail.info,talkinator.com,teewars.org," +
+        "teleworm.com,teleworm.us,temp-mail.ru,tempalias.com,tempe-mail.com,tempemail.biz,tempemail.com,tempinbox.co.uk," +
+        "tempinbox.com,tempmail.eu,tempmaildemo.com,tempmailer.com,tempmailer.de,tempomail.fr,temporarily.de," +
+        "temporarioemail.com.br,temporaryemail.net,temporaryforwarding.com,temporaryinbox.com,temporarymailaddress.com," +
+        "tempthe.net,thankyou2010.com,thc.st,thelimestones.com,thisisnotmyrealemail.com,thismail.net,throwawayemailaddress.com," +
+        "tilien.com,tmailinator.com,tradermail.info,trash-amil.com,trash-mail.at,trash-mail.com,trash-mail.de," +
+        "trash2009.com,trashdevil.com,trashemail.de,trashmail.at,trashmail.ws,trashmailer.com,trashymail.com,trbvm.com," +
+        "trialmail.de,trickmail.net,trillianpro.com,twinmail.de,tyldd.com,uggsrock.com,umail.net,uroid.com,us.af," +
+        "venompen.com,veryrealemail.com,viditag.com,viralplays.com,vpn.st,vsimcard.com,vubby.com,wasteland.rfc822.org," +
+        "webemail.me,weg-werf-email.de,wegwerf-emails.de,wegwerfadresse.de,wegwerfemail.com,wegwerfemail.de,wegwerfmail.de," +
+        "wegwerfmail.info,wegwerfmail.net,wegwerfmail.org,wh4f.org,whyspam.me,willselfdestruct.com,winemaven.info," +
+        "wronghead.com,wuzup.net,wuzupmail.net,www.e4ward.com,www.mailinator.com,wwwnew.eu,xagloo.com,xemaps.com," +
+        "xents.com,xmaily.com,xoxy.net,yep.it,yogamaven.com,yopmail.com,yopmail.gq,yourdomain.com,ypmail.webarnak.fr.eu.org," +
+        "yuurok.com,zehnminutenmail.de,zippymail.info,zoaxe.com,zoemail.org,zomg.info";
+}
+
+export function listed_domain(domains: string, domain: string): boolean {
+    let rest = domains;
+    while (rest !== "") {
+        if (const at = rest.indexOf(",")) {
+            const item = rest.slice(0, i64(at));
+            if (domain === item || domain.endsWith("." + item)) return true;
+            rest = rest.slice(i64(at) + 1, rest.chars());
+        } else {
+            return domain === rest || domain.endsWith("." + rest);
+        }
+    }
+    return false;
+}
+
+export function disposable(domain: string): boolean {
+    return listed_domain(disposable_domains(), domain);
+}
+
+// Trim, lowercase, drop +aliases, fold Gmail dots and map googlemail.com to gmail.com.
+export function canonical_email(value: string, size: u32): string {
+    const raw = tidy(value).toLowerCase();
+    if (size > 254 || has_space(raw)) return problem("invalid_email");
+    const parts = raw.split("@");
+    if (parts.length !== 2 || parts[0] === "") return problem("invalid_email");
+    let local = parts[0];
+    if (const at = local.indexOf("+")) {
+        local = local.slice(0, i64(at));
+    } else {
+        local = local;
+    }
+    let domain = parts[1];
+    if (!domain.includes(".") || domain.startsWith(".") || domain.endsWith(".") || domain.includes("..")) return problem("invalid_email");
+    if (domain === "googlemail.com") domain = "gmail.com";
+    if (domain === "gmail.com") local = local.replaceAll(".", "");
+    if (local === "" || local.startsWith(".") || local.endsWith(".")) return problem("invalid_email");
+    if (disposable(domain)) return problem("disposable_email");
+    return object([text_pair("email", local + "@" + domain)]);
+}
+
+export function identity_ready(pepper: boolean): string {
+    return pepper ? '{"ok":true}' : problem("identity_unavailable");
+}
+
+export function e164(phone: string): boolean {
+    if (!phone.startsWith("+")) return false;
+    const digits_only = phone.stripPrefix("+");
+    if (!digits(digits_only) || digits_only.startsWith("0")) return false;
+    const size = digits_only.length;
+    return size >= 8 && size <= 15;
+}
+
+export function phone_code(code: string): boolean {
+    return digits(code) && code.length >= 4 && code.length <= 10;
+}
+
+export function hour_attempt(scope: string, now: i64, end: i64, used: u32): string {
+    const fresh = end <= now;
+    const total = fresh ? 1 : used + 1;
+    const until = fresh ? now + 3600000 : end;
+    const cap: u32 = scope === "ip" ? 10 : 3;
+    const limited = total > cap;
+    return object([pair("until", until.toString()), pair("count", total.toString()),
+        text_pair("error", limited ? "phone_rate_limited" : "")]);
+}
+
+export function line_type(kind: string): string {
+    return kind === "mobile" ? '{"ok":true}' : problem("phone_not_mobile");
+}
+
+export function lookup_type(result: Facts): string {
+    if (!is_object(result, "") && fact(result, "") === "") return problem("upstream_error");
+    if (fact(result, "/valid") === "bfalse") return problem("invalid_phone");
+    const kind = text(result, "/line_type_intelligence/type");
+    if (kind === "") return problem("upstream_error");
+    return line_type(kind);
+}
+
+export function verify_started(result: Facts): string {
+    const status = text(result, "/status");
+    if (status === "pending" || status === "approved") return '{"ok":true}';
+    return problem(status === "" ? "upstream_error" : "sms_failed");
+}
+
+export function verify_checked(result: Facts): string {
+    const http = whole(result, "/http_status", 0);
+    const twilio_code = whole(result, "/code", 0);
+    const numeric = whole(result, "/status", 0);
+    if (http === 404 || twilio_code === 20404 || numeric === 404) return problem("invalid_code");
+    const status = text(result, "/status");
+    if (status === "approved") return '{"ok":true}';
+    if (status === "pending" || status === "canceled" || status === "failed" || status === "expired") return problem("invalid_code");
+    if (status === "max_attempts_reached") return problem("phone_rate_limited");
+    return problem(status === "" ? "upstream_error" : "invalid_code");
+}
+
+// Body locale wins when it is en or es. Otherwise use the same request negotiation as the site.
+export function phone_locale(asked: string, query: string, cookie: string, accept: string): string {
+    const chosen = asked === "en" || asked === "es" ? asked : negotiate(query, cookie, accept).lang;
+    return JSON.stringify(chosen);
+}
+
+export function twilio_ready(sid: boolean, token: boolean, service: boolean): string {
+    return sid && token && service ? '{"ok":true}' : problem("identity_unavailable");
+}
+
+export function lookup_call(phone: string): string {
+    return object([
+        text_pair("url", "https://lookups.twilio.com/v2/PhoneNumbers/" + phone.replaceAll("+", "%2B") + "?Fields=line_type_intelligence"),
+        text_pair("method", "GET"),
+    ]);
+}
+
+export function verify_start_call(service: string, phone: string): string {
+    return object([
+        text_pair("url", "https://verify.twilio.com/v2/Services/" + service + "/Verifications"),
+        text_pair("method", "POST"),
+        pair("form", object([text_pair("To", phone), text_pair("Channel", "sms")])),
+    ]);
+}
+
+export function verify_check_call(service: string, phone: string, code: string): string {
+    return object([
+        text_pair("url", "https://verify.twilio.com/v2/Services/" + service + "/VerificationCheck"),
+        text_pair("method", "POST"),
+        pair("form", object([text_pair("To", phone), text_pair("Code", code)])),
+    ]);
+}
+
+export function read_phone_start(body: Facts): string {
+    if (!is_object(body, "")) return problem("invalid_request");
+    const phone = tidy(text(body, "/phone"));
+    if (!e164(phone)) return problem("invalid_phone");
+    const locale = fact(body, "/locale") === "" ? "en" : text(body, "/locale");
+    if (locale !== "en" && locale !== "es") return problem("invalid_locale");
+    return object([text_pair("phone", phone), text_pair("locale", locale)]);
+}
+
+export function read_phone_check(body: Facts): string {
+    if (!is_object(body, "")) return problem("invalid_request");
+    const phone = tidy(text(body, "/phone"));
+    const code = tidy(text(body, "/code"));
+    if (!e164(phone)) return problem("invalid_phone");
+    if (!phone_code(code)) return problem("invalid_code");
+    const address = tidy(text(body, "/email")).toLowerCase();
+    const size = u32(Math.min(i64(address.length), 4000000000));
+    const canonical = canonical_email(address, size);
+    if (canonical.startsWith('{"error":')) return canonical;
+    const locale = fact(body, "/locale") === "" ? "en" : text(body, "/locale");
+    if (locale !== "en" && locale !== "es") return problem("invalid_locale");
+    const name = text(body, "/name#trim");
+    const company = text(body, "/company#trim");
+    return object([
+        text_pair("phone", phone), text_pair("code", code), text_pair("email", address),
+        pair("canonical", canonical), text_pair("name", name), text_pair("company", company),
+        text_pair("locale", locale),
+    ]);
+}
+
+export function grant_ready(secret: boolean, admin: string): string {
+    return secret && admin !== "" ? '{"ok":true}' : problem("identity_unavailable");
+}
+
+export function grant_body(email_hash: string, phone_hash: string, ip_hash: string, asn: string, organization: string, country: string, address: string, name: string, company: string, locale: string): string {
+    return object([
+        text_pair("canonical_email_hash", email_hash), text_pair("phone_hash", phone_hash), text_pair("ip_hash", ip_hash),
+        text_pair("asn", asn), text_pair("as_organization", organization), text_pair("country", country),
+        text_pair("email", address), text_pair("name", name), text_pair("company", company), text_pair("locale", locale),
+        text_pair("source", "website"),
+    ]);
+}
+
+export function grant_answer(accepted: boolean, status: u32): string {
+    if (accepted) return '{"ok":true}';
+    if (status === 409) return problem("trial_already_started");
+    if (status === 429) return problem("rate_limited");
+    if (status === 0 || status >= 500) return problem("upstream_error");
+    return problem("provision_failed");
+}
+
+export function phone_message_key(code: string): string {
+    return match (code) {
+        "invalid_phone" => "signup.invalid_phone",
+        "phone_not_mobile" => "signup.phone_not_mobile",
+        "invalid_code" => "signup.invalid_code",
+        "phone_rate_limited" => "signup.phone_rate_limited",
+        "disposable_email" => "signup.disposable_email",
+        "invalid_email" => "signup.invalid_email",
+        "identity_unavailable" | "sms_failed" => "signup.identity_unavailable",
+        "TURNSTILE_REQUIRED" => "signup.TURNSTILE_REQUIRED",
+        "TURNSTILE_FAILED" => "signup.TURNSTILE_FAILED",
+        "TURNSTILE_UNAVAILABLE" => "signup.TURNSTILE_UNAVAILABLE",
+        "rate_limited" | "RATE_LIMITED" => "signup.rate_limited",
+        "trial_already_started" => "signup.trial_already_started",
+        _ => "signup.error",
+    };
+}
+
+export function phone_failure(code: string, locale: string): string {
+    const chosen = locale === "es" ? "es" : "en";
+    const error = code === "" ? "upstream_error" : code;
+    return object([
+        pair("status", billing_status(error).toString()),
+        text_pair("key", phone_message_key(error)),
+        pair("body", "{" + text_pair("api_version", "2026-12-01") + "," + pair("ok", "false") + "," +
+            pair("error", object([text_pair("code", error)])) + "," + text_pair("locale", chosen) + "}"),
+    ]);
+}
+
+export function phone_start_reply(locale: string): string {
+    const chosen = locale === "es" ? "es" : "en";
+    return billing_reply(200, [pair("ok", "true"), text_pair("status", "pending"), text_pair("locale", chosen)].join(","));
+}
+
+export function phone_check_reply(locale: string): string {
+    const chosen = locale === "es" ? "es" : "en";
+    return billing_reply(200, [pair("ok", "true"), text_pair("status", "approved"), text_pair("locale", chosen)].join(","));
+}
+
+export function trial_identity(value: string, size: u32): string {
+    return canonical_email(value, size);
+}
+
+export function reservation_key(hash: string, plan: string): string {
+    return hash + ":" + plan;
+}

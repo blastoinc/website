@@ -284,6 +284,8 @@ export function access(endpoint: string, path: string, ip: string, configured: s
     let actions = JSON.stringify([endpoint]);
     if (endpoint === "checkout") actions = '["signup","trial"]';
     if (endpoint === "invoice") actions = '["invoice","signup"]';
+    if (endpoint === "phoneStart") actions = '["phone-start"]';
+    if (endpoint === "phoneCheck") actions = '["phone-check"]';
     if (server) actions = "[]";
     return object([text_pair("site", site), pair("trusted", server.toString()), pair("actions", actions),
         text_pair("limit_key", ip === "" ? "" : path + ":" + ip)]);

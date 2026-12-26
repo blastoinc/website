@@ -269,6 +269,10 @@ suite checks footer contrast at 390 and 1440 pixels and overflow at six widths.
 
 [signup-billing.blastospec](signup-billing.blastospec) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs, including Turnstile checks on public posts. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
 
+## Blasto Free phone verification
+
+[free-premium.blastospec](free-premium.blastospec) records `POST /api/signup/free-premium/phone/start` and `POST /api/signup/free-premium/phone/check`, the mobile-only text check, hourly send limits and the Admin grant. Trial reservation uses the same canonical email hash.
+
 ## Deployment copy
 
 [BlastoSpec v11 deployment contract](deployment.blastospec) records where the install

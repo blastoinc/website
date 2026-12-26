@@ -3,6 +3,7 @@ import { Source, discounted, included, trial_days_allowed } from "./catalog.blas
 import { feed_date, iso_time, valid_stamp } from "./clock.blasto";
 import { accept_answer, api_headers, cors, cors_headers, greeting_reply, is_json, route, services, wait_failure, waitlist } from "./edge.blasto";
 import { Facts, object, pair } from "./facts.blasto";
+import { canonical_email, grant_answer, grant_body, grant_ready, hour_attempt, identity_ready, line_type, lookup_call, lookup_type, phone_check_reply, phone_failure, phone_locale, phone_start_reply, read_phone_check, read_phone_start, reservation_key, trial_identity, twilio_ready, verify_check_call, verify_checked, verify_start_call, verify_started } from "./identity.blasto";
 import { check_invite, invite_answer, invite_status, redemption } from "./invites.blasto";
 import { accepted_language, language, negotiate, primary_language } from "./language.blasto";
 import { Lexicon, PageRequest, lexicon, localized_page, location, page, render_policy, rendered, spanish_href, spanish_targets, spanish_text, with_site_key } from "./pages.blasto";
@@ -41,6 +42,13 @@ function shapes(): string {
             ',"/plan","/billing_cycle","/products","/products/*","/seats","/workers","/net_terms","/days_until_due"' +
             ',"/po_number","/po_number#trim","/po_number#size","/billing_contact","/billing_contact#trim","/billing_contact#size"' +
             ',"/locale","/promo_code","/promo_code#upper","/trial_days","/interval","/include_trial","/customer_id"' +
+            ',"/phone","/phone#trim","/code","/code#trim"' +
+            ']'),
+        pair("lookup", '[' +
+            '"","/valid","/line_type_intelligence/type"' +
+            ']'),
+        pair("verify", '[' +
+            '"/status","/http_status","/code"' +
             ']'),
         pair("stripeInvoice", '[' +
             '"/id","/status","/hosted_invoice_url","/due_date","/number","/amount_due","/currency","/latest_invoice"' +
@@ -147,6 +155,28 @@ enum Hook {
     InvoiceSync(event: Facts, tenant: string, license: string, subscription: string),
     Linked(result: Facts, step: string),
     Receipt(action: string, duplicate: boolean),
+    CanonicalEmail(value: string, size: u32),
+    TrialIdentity(value: string, size: u32),
+    IdentityReady(pepper: boolean),
+    ReservationKey(hash: string, plan: string),
+    HourAttempt(scope: string, now: i64, until: i64, count: u32),
+    LineType(kind: string),
+    LookupType(result: Facts),
+    VerifyStarted(result: Facts),
+    VerifyChecked(result: Facts),
+    TwilioReady(sid: boolean, token: boolean, service: boolean),
+    LookupCall(phone: string),
+    VerifyStartCall(service: string, phone: string),
+    VerifyCheckCall(service: string, phone: string, code: string),
+    PhoneStart(body: Facts),
+    PhoneCheck(body: Facts),
+    GrantReady(secret: boolean, admin: string),
+    GrantBody(emailHash: string, phoneHash: string, ipHash: string, asn: string, organization: string, country: string, address: string, name: string, company: string, locale: string),
+    GrantAnswer(accepted: boolean, status: u32),
+    PhoneFailure(code: string, locale: string),
+    PhoneStartReply(locale: string),
+    PhoneCheckReply(locale: string),
+    PhoneLocale(asked: string, query: string, cookie: string, accept: string),
 }
 
 enum Site {
@@ -217,6 +247,7 @@ function answer_billing(request: Billing): string {
     };
 }
 
+
 function answer_hook(request: Hook): string {
     return match (request) {
         Hook.Redemption(code, done) => redemption(code, done),
@@ -228,6 +259,28 @@ function answer_hook(request: Hook): string {
         Hook.InvoiceSync(event, tenant, license, subscription) => invoice_sync(event, tenant, license, subscription),
         Hook.Linked(result, step) => linked_license(result, step),
         Hook.Receipt(action, duplicate) => receipt(action, duplicate),
+        Hook.CanonicalEmail(value, size) => canonical_email(value, size),
+        Hook.TrialIdentity(value, size) => trial_identity(value, size),
+        Hook.IdentityReady(pepper) => identity_ready(pepper),
+        Hook.ReservationKey(hash, plan) => JSON.stringify(reservation_key(hash, plan)),
+        Hook.HourAttempt(scope, now, until, count) => hour_attempt(scope, now, until, count),
+        Hook.LineType(kind) => line_type(kind),
+        Hook.LookupType(result) => lookup_type(result),
+        Hook.VerifyStarted(result) => verify_started(result),
+        Hook.VerifyChecked(result) => verify_checked(result),
+        Hook.TwilioReady(sid, token, service) => twilio_ready(sid, token, service),
+        Hook.LookupCall(phone) => lookup_call(phone),
+        Hook.VerifyStartCall(service, phone) => verify_start_call(service, phone),
+        Hook.VerifyCheckCall(service, phone, code) => verify_check_call(service, phone, code),
+        Hook.PhoneStart(body) => read_phone_start(body),
+        Hook.PhoneCheck(body) => read_phone_check(body),
+        Hook.GrantReady(secret, admin) => grant_ready(secret, admin),
+        Hook.GrantBody(emailHash, phoneHash, ipHash, asn, organization, country, address, name, company, locale) => grant_body(emailHash, phoneHash, ipHash, asn, organization, country, address, name, company, locale),
+        Hook.GrantAnswer(accepted, status) => grant_answer(accepted, status),
+        Hook.PhoneFailure(code, locale) => phone_failure(code, locale),
+        Hook.PhoneStartReply(locale) => phone_start_reply(locale),
+        Hook.PhoneCheckReply(locale) => phone_check_reply(locale),
+        Hook.PhoneLocale(asked, query, cookie, accept) => phone_locale(asked, query, cookie, accept),
     };
 }
 
@@ -313,6 +366,9 @@ function main(op: string, input: string): void {
 }
 
 test(dispatch("route", '{"path":"/api/signup/trial","method":"POST","extra":false}') === "trial");
+test(dispatch("route", '{"path":"/api/signup/free-premium/phone/start","method":"POST","extra":false}') === "phoneStart");
+test(dispatch("route", '{"path":"/api/signup/free-premium/phone/check","method":"POST","extra":false}') === "phoneCheck");
+test(dispatch("route", '{"path":"/api/signup/free-premium/phone/start","method":"GET","extra":false}') === "method_not_allowed");
 test(dispatch("route", '{"path":"/api/greeting","method":"GET","extra":true}') === "invalidGreeting");
 test(dispatch("route", '{"path":"/api/greeting","method":"HEAD","extra":false}') === "greetingMethod");
 test(dispatch("route", '{"path":"/es/api/greeting","method":"GET","extra":false}') === "asset");
@@ -502,3 +558,28 @@ test(due_days({ shards: [] }) === 30);
 test(action("invoice.sent", "", false, false) === "open");
 test(action("invoice.marked_uncollectible", "", false, false) === "suspended");
 test(action("invoice.voided", "", false, false) === "suspended");
+test(plain(dispatch("canonicalEmail", '{"value":"  Pat+news@Example.ORG ","size":24}')) === '{"email":"pat@example.org"}');
+test(plain(dispatch("canonicalEmail", '{"value":"First.Last+tag@Gmail.com","size":24}')) === '{"email":"firstlast@gmail.com"}');
+test(plain(dispatch("canonicalEmail", '{"value":"a.b@googlemail.com","size":18}')) === '{"email":"ab@gmail.com"}');
+test(dispatch("canonicalEmail", '{"value":"a@mailinator.com","size":16}') === '{"error":"disposable_email"}');
+test(dispatch("canonicalEmail", '{"value":"a@foo.mailinator.com","size":20}') === '{"error":"disposable_email"}');
+test(plain(dispatch("canonicalEmail", '{"value":"Staff@nus.edu.sg","size":16}')) === '{"email":"staff@nus.edu.sg"}');
+test(dispatch("lineType", '{"kind":"mobile"}') === '{"ok":true}');
+test(dispatch("lineType", '{"kind":"nonFixedVoip"}') === '{"error":"phone_not_mobile"}');
+test(dispatch("lineType", '{"kind":"fixedVoip"}') === '{"error":"phone_not_mobile"}');
+test(dispatch("lineType", '{"kind":"landline"}') === '{"error":"phone_not_mobile"}');
+test(dispatch("lineType", '{"kind":"tollFree"}') === '{"error":"phone_not_mobile"}');
+test(dispatch("lineType", '{"kind":"unknown"}') === '{"error":"phone_not_mobile"}');
+test(dispatch("hourAttempt", '{"scope":"phone","now":5,"until":9,"count":3}') === '{"until":9,"count":4,"error":"phone_rate_limited"}');
+test(dispatch("hourAttempt", '{"scope":"ip","now":5,"until":9,"count":10}') === '{"until":9,"count":11,"error":"phone_rate_limited"}');
+test(dispatch("hourAttempt", '{"scope":"phone","now":9,"until":9,"count":3}') === '{"until":3600009,"count":1,"error":""}');
+test(dispatch("identityReady", '{"pepper":false}') === '{"error":"identity_unavailable"}');
+test(dispatch("twilioReady", '{"sid":true,"token":false,"service":true}') === '{"error":"identity_unavailable"}');
+test(plain(dispatch("lookupCall", '{"phone":"+15551234567"}')).includes("Fields=line_type_intelligence") === true);
+test(dispatch("verifyChecked", '{"result":{"shards":[{"/status":"spending"}]}}') === '{"error":"invalid_code"}');
+test(dispatch("verifyChecked", '{"result":{"shards":[{"/http_status":"n404","/code":"n20404","/status":"n404"}]}}') === '{"error":"invalid_code"}');
+test(dispatch("phoneLocale", '{"asked":"es","query":"en","cookie":"lang=en","accept":"en"}') === '"es"');
+test(dispatch("phoneLocale", '{"asked":"","query":"","cookie":"","accept":"es-MX"}') === '"es"');
+test(dispatch("phoneLocale", '{"asked":"fr","query":"","cookie":"lang=es","accept":"en"}') === '"es"');
+test(dispatch("phoneFailure", '{"code":"phone_not_mobile","locale":"es"}').includes('"status":400') === true);
+test(dispatch("billingFailure", "phone_not_mobile") === '{"status":400,"body":{"api_version":"2026-12-01","ok":false,"error":{"code":"phone_not_mobile"}}}');
