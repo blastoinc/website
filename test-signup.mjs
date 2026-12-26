@@ -706,6 +706,10 @@ test("annual invoices use signup gates and catalog pricing even in mock mode", a
     await call(path, { ...commercial, email:randomUUID()+"@example.org", ...fields }, server, 400, bearer);
   }
   await call(path, { ...commercial, invite_code:"CI-TEST", tier:"hobby" }, {}, 400);
+  await call(path, { ...commercial, email:"solo-seats@example.org", invite_code:"CI-TEST", seats:12, tier:"solo" }, {}, 400);
+  await call(path, { ...commercial, email:"team-seats@example.org", invite_code:"CI-TEST", seats:101, tier:"team" }, {}, 400);
+  await call(path, { ...commercial, email:"ent-seats@example.org", invite_code:"CI-TEST", seats:12, tier:"enterprise" }, {}, 400);
+  await call(path, { ...commercial, email:"wide-seats@example.org", invite_code:"CI-TEST", seats:101 }, {}, 400);
   const trusted = { ...commercial, email:"trusted@example.org", "cf-turnstile-response":"" };
   assert.equal((await call(path, trusted, server, 200, bearer)).net_terms, "net_30");
   for (let i=0; i<7; i++) await call(path, trusted, server, 200, bearer);

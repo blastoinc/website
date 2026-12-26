@@ -117,6 +117,14 @@ export function license_projects(plan: string): i64 {
     return plan === "free" ? 1 : 0;
 }
 
+// Invoice seats must match the tier that fulfillment will provision.
+export function seats_fit(tier: string, seats: i64): boolean {
+    if (tier === "solo") return seats === 1;
+    if (tier === "team") return seats >= 2 && seats <= 100;
+    if (tier === "enterprise") return seats >= 25;
+    return false;
+}
+
 export function free_days(): i64 {
     return 36500;
 }

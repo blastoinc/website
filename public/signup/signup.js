@@ -21,6 +21,8 @@ export const copy = {
     builder: "Builder Bundle", operations: "Operations Bundle",
     products: "Individual products", bundles: "Bundles", monthly: "Monthly", annual: "Annual",
     unpublished: "Pricing is coming soon.",
+    startFree: "Start Blasto Free", freeTerms: "Permanent Free workspace. No card required.",
+    freeActive: "Free workspace active",
     promo: "Promo code", apply: "Apply", applied: "{pct}% off the subscription", card: "Add a card now and subscribe after the trial",
     account: "Account and workspace", name: "Full name", email: "Work email", company: "Company or workspace name",
     next: "Continue", billing: "Manage existing billing", portal: "Manage billing", steps: "Next steps",
@@ -55,6 +57,8 @@ export const copy = {
     builder: "Paquete de desarrollo", operations: "Paquete de operaciones",
     products: "Productos individuales", bundles: "Paquetes", monthly: "Mensual", annual: "Anual",
     unpublished: "Los precios llegarán pronto.",
+    startFree: "Empiece Blasto Free", freeTerms: "Espacio Free permanente. No se requiere tarjeta.",
+    freeActive: "Espacio Free activo",
     promo: "Código promocional", apply: "Aplicar", applied: "{pct} % de descuento en la suscripción", card: "Añadir una tarjeta ahora y suscribirme después de la prueba",
     account: "Cuenta y espacio de trabajo", name: "Nombre completo", email: "Correo de trabajo", company: "Empresa o espacio de trabajo",
     next: "Continuar", billing: "Gestionar la facturación existente", portal: "Gestionar facturación", steps: "Próximos pasos",
@@ -129,23 +133,28 @@ function init() {
       if (option.value === "builder" || option.value === "operations") option.text = text(option.value);
     }
     const plan = [catalog.free, ...catalog.products, ...catalog.bundles].find(p => p.id === $("plan").value);
+    const permanent = plan?.id === "free";
     $("price").textContent = text("unpublished");
     $("included").textContent = includedLabels(plan, catalog, lang);
     $("annual").textContent = text("annual");
+    $("modes").hidden = permanent;
+    $("monthly").hidden = permanent;
+    $("annual").hidden = permanent;
     for (const id of ["free", "paid", "annual", "monthly"]) $(id).setAttribute("aria-pressed", String(id === interval || id === (free ? "free" : "paid")));
-    $("upfront").hidden = !free || !catalog.trial.card_upfront_supported;
-    $("terms").textContent = text(free ? $("card").checked ? "withCard" : "noCard" : "now").replace("{days}", days());
-    $("submit").textContent = text(free && !$("card").checked ? "free" : "paid");
-    const heading = text(free ? "trial" : "signup").replace("{days}", days());
+    $("upfront").hidden = permanent || !free || !catalog.trial.card_upfront_supported;
+    $("terms").textContent = permanent ? text("freeTerms") : text(free ? $("card").checked ? "withCard" : "noCard" : "now").replace("{days}", days());
+    $("submit").textContent = permanent ? text("startFree") : text(free && !$("card").checked ? "free" : "paid");
+    const heading = permanent ? text("startFree") : text(free ? "trial" : "signup").replace("{days}", days());
     document.querySelector("h1").textContent = heading;
     document.title = heading + " · Blasto Inc";
   }
   function showReceipt() {
     const info = receipt?.trial || receipt || {};
     const preview = ["mock", "sandbox"].includes(receipt?.mode);
-    const status = receipt?.trial || receipt?.trial_days || info.status === "trialing" ? "trialing" : info.status === "active" ? "active" : "pending";
-    $("status").textContent = preview ? text("preview") : text(status);
-    $("message").textContent = preview ? text(receipt.trial || receipt.trial_days ? "free" : "paid") : text(info.license_id ? "mail" : "wait");
+    const permanent = info.plan === "free" || info.status === "free" || info.selection === "free";
+    const status = permanent ? "freeActive" : receipt?.trial || receipt?.trial_days || info.status === "trialing" ? "trialing" : info.status === "active" ? "active" : "pending";
+    $("status").textContent = preview && !permanent ? text("preview") : text(status);
+    $("message").textContent = preview ? text(permanent ? "startFree" : receipt.trial || receipt.trial_days ? "free" : "paid") : text(info.license_id ? "mail" : "wait");
     $("details").replaceChildren();
     for (const [key, value] of [["plan", info.selection], ["company", receipt?.company], ["workspace", info.tenant_id],
       ["license", info.license_id], ["start", info.started_at], ["end", info.expires_at]]) {

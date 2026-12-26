@@ -1,7 +1,7 @@
 import { iso_time } from "./clock.blasto";
 import { Facts, count, fact, is_text, object, pair, parse_whole, problem, text, text_pair, whole } from "./facts.blasto";
 import { billing_reply, first_of } from "./replies.blasto";
-import { paid_plan } from "./catalog.blasto";
+import { paid_plan, seats_fit } from "./catalog.blasto";
 import { Quote, field_size } from "./signup.blasto";
 import { stripe_call } from "./stripe.blasto";
 
@@ -43,6 +43,7 @@ export function invoice_start(q: Quote, body: Facts): string {
     const asked = text(body, "/tier");
     if (asked !== "" && asked !== "solo" && asked !== "team" && asked !== "enterprise") return problem("invalid_tier");
     if (seats < 1 || seats > 9007199254740991 || workers < 0 || workers > 9007199254740991) return problem("invalid_quantity");
+    if (!seats_fit(paid_plan(asked, seats), seats)) return problem("invalid_quantity");
     for (const path of ["/po_number", "/billing_contact"]) {
         if (fact(body, path) === "") continue;
         if (!is_text(body, path) || field_size(body, path) === 0 || field_size(body, path) > 254) return problem("invalid_invoice_field");
