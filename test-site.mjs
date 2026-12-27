@@ -110,7 +110,7 @@ for (const [path, page] of html) {
   const banner = page.match(/<header class="wrap">([\s\S]*?)<\/header>/)?.[1] ?? "";
   const header = banner.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
-  for (const link of paths) {
+  for (const link of paths.filter(link => link !== "/core-safety/")) {
     // The wordmark is the header's home link. The menu holds every other page.
     // The language guide stays on the Blasto Language page and in the footer.
     const inHeader = link === "/blasto/guide/" ? !header.includes('href="/blasto/guide/"')
@@ -122,15 +122,15 @@ for (const [path, page] of html) {
   assert.ok(footer.includes("Blasto Inc"), path);
   const spanishMenu = spanish.match(/<nav aria-label="Principal">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   for (const [menu, top, products] of [
-    [header, ["Products", "Pricing", "Videos", "Blog", "Updates"], ["Vibe", "Bots", "Pulse", "Core", "Safety", "Node", "Forge", "Blasto OS (coming soon)", "Blasto Language"]],
-    [spanishMenu, ["Productos", "Precios", "Vídeos", "Blog", "Novedades"], ["Vibe", "Bots", "Pulse", "Core", "Seguridad", "Node", "Forge", "Blasto OS (próximamente)", "Lenguaje Blasto"]],
+    [header, ["Products", "Pricing", "Videos", "Blog", "Updates"], ["Vibe", "Bots", "Pulse", "Core", "Node", "Forge", "Blasto OS (coming soon)", "Blasto Language"]],
+    [spanishMenu, ["Productos", "Precios", "Vídeos", "Blog", "Novedades"], ["Vibe", "Bots", "Pulse", "Core", "Node", "Forge", "Blasto OS (próximamente)", "Lenguaje Blasto"]],
   ]) {
     const labels = html => [...html.matchAll(/<(?:a|button)\b[^>]*>([^<]+)/g)].map(match => match[1]);
     const panel = menu.match(/<div class="nav-panel" id="nav-products">([\s\S]*?)<\/div>/)?.[0] ?? "";
     assert.deepEqual(labels(panel), products, path);
     assert.deepEqual(labels(menu.replace(panel, "")), top, path);
   }
-  const productPage = /^\/(?:vibe|bots|pulse|core|core-safety|node|app-forge|os|blasto|blasto\/guide)\/$/.test(path);
+  const productPage = /^\/(?:vibe|bots|pulse|core|node|app-forge|os|blasto|blasto\/guide)\/$/.test(path);
   assert.ok(header.includes('<button type="button" aria-expanded="false" aria-haspopup="true" aria-controls="nav-products"' +
     (productPage ? ' aria-current="true">' : ">")), path);
   assert.equal(page.split('<script src="/nav.js" defer></script>').length, 2, path);
@@ -255,13 +255,19 @@ for (const [prefix, core, safety] of [
   ["", coreContent, safetyContent],
   ["/es", localizedPage(coreContent, "/core/", "es"), localizedPage(safetyContent, "/core-safety/", "es")],
 ]) {
-  assert.ok(core.includes(`href="${prefix}/core-safety/"`));
-  for (const content of [core, safety]) assert.ok(content.includes(`href="${githubOrg}"`));
-  assert.doesNotMatch(core + safety, /https:\/\/github\.com\/blastoinc\/core-safety/);
+  assert.ok(core.includes(`id="safety"`));
+  assert.ok(safety.includes(`href="${prefix}/core/#safety"`));
+  assert.doesNotMatch(core + safety, /href="(?:\/es)?\/core-safety\//);
+  assert.doesNotMatch(safety, /Connect any AI system|Choose where it runs|https:\/\/github\.com\/blastoinc/);
   assert.doesNotMatch(core + safety, /\u2014/u);
 }
-assert.ok(spanishPage(coreContent).includes("Controles de seguridad en cada solicitud"));
-assert.ok(spanishPage(safetyContent).includes("Apoyo en momentos de crisis"));
+assert.ok(spanishPage(coreContent).includes("Seguridad en Blasto Core"));
+assert.ok(spanishPage(safetyContent).includes("La información de seguridad ahora forma parte de Blasto Core."));
+for (const [, page] of html) {
+  for (const [, navigation] of page.matchAll(/(<(?:header|footer)\b[\s\S]*?<\/(?:header|footer)>)/g)) {
+    assert.doesNotMatch(navigation, /href="\/core-safety\//);
+  }
+}
 assert.ok(coreContent.includes('href="/node/"'));
 assert.ok(coreContent.includes("<small>Works with Blasto Core</small>"));
 assert.ok(spanishPage(coreContent).includes("<small>Funciona con Blasto Core</small>"));
