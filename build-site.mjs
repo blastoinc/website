@@ -30,7 +30,7 @@ publish("i18n/playground.mjs", "export default " + JSON.stringify(playground) + 
 publish("i18n/cloud.mjs", "export default " + JSON.stringify(messages) + ";\n");
 
 // Build trusted pages ahead of time. The Worker and greeting have separate WASI builds.
-for (const [file, destination] of [
+for (const [file, destination, view] of [
   ["home.blasto", "index.html"],
   ["pulse.blasto", "pulse/index.html"],
   ["vibe.blasto", "vibe/index.html"],
@@ -51,8 +51,9 @@ for (const [file, destination] of [
   ["missing.blasto", "404.html"],
   ["cloudflare.blasto", "cloudflare/index.html"],
   ["videos.blasto", "videos/index.html"],
+  ["download.blasto", "download/index.html", "public"],
 ]) {
-  const compiled = execFileSync(compiler, ["run", file], {
+  const compiled = execFileSync(compiler, ["run", file, ...(view ? ["--", view] : [])], {
     cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 256 * 1024,
   });
   const html = file === "guide.blasto" ? injectGuideReference(compiled) : compiled;

@@ -212,6 +212,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
 .pane-head [aria-pressed=true]{color:var(--ink);border-bottom:1px solid var(--accent)}
 .pane-head small{font:12px var(--mono);letter-spacing:.075em;color:var(--muted)}
 pre{font:15px/1.8 var(--mono);margin:0;overflow:auto;tab-size:4;scrollbar-color:var(--blasto-line-strong) transparent}
+.block>pre{margin-top:18px}
 #code{min-height:135px;counter-reset:line}
 #code .line{display:block;min-height:1.8em;position:relative;padding-left:2.3em;white-space:pre-wrap;overflow-wrap:anywhere}
 #code .line::before{counter-increment:line;content:counter(line);position:absolute;left:0;color:var(--muted);user-select:none}

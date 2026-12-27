@@ -1,0 +1,18 @@
+// The apps whose installers are public. Add an app here and to "released" in
+// spec/downloads.blastospec only after its "Publish download" run has finished.
+export function released(app: string): boolean {
+    const live: string[] = [];
+    return live.includes(app);
+}
+
+export function any_released(): boolean {
+    return released("vibe-desktop") || released("bots-desktop") || released("pulse-desktop")
+        || released("command-center-desktop") || released("forge-desktop") || released("node-desktop")
+        || released("stack-installer");
+}
+
+// The button on a product page. It stays hidden until the app can be downloaded.
+export function download_button(app: string, live: boolean): string {
+    if (!live) return "";
+    return [`<a class="btn btn-secondary" href="/download/#`, html.escape(app), `">Download for desktop</a>`].join("");
+}

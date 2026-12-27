@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "operation": "website.downloads.v1",
+  "revision": 1,
+  "purpose": "One public page where customers download every Blasto desktop app.",
+  "routes": [
+    "GET /download/",
+    "GET /es/download/"
+  ],
+  "screens": [
+    "download/index.html"
+  ],
+  "address": "https://downloads.blasto.dev",
+  "released": [],
+  "apps": {
+    "vibe-desktop": [
+      "Blasto-Vibe-Desktop-mac-arm64.dmg",
+      "Blasto-Vibe-Desktop-mac-x64.dmg",
+      "Blasto-Vibe-Desktop-windows-x64.exe",
+      "Blasto-Vibe-Desktop-linux-x64.deb",
+      "Blasto-Vibe-Desktop-linux-x64.AppImage"
+    ],
+    "bots-desktop": [
+      "Blasto-Bots-Desktop-mac-arm64.dmg",
+      "Blasto-Bots-Desktop-mac-x64.dmg",
+      "Blasto-Bots-Desktop-windows-x64.exe",
+      "Blasto-Bots-Desktop-linux-x64.deb",
+      "Blasto-Bots-Desktop-linux-x64.AppImage"
+    ],
+    "pulse-desktop": [
+      "Blasto-Pulse-Desktop-mac-arm64.dmg",
+      "Blasto-Pulse-Desktop-mac-x64.dmg",
+      "Blasto-Pulse-Desktop-windows-x64.exe",
+      "Blasto-Pulse-Desktop-linux-x64.deb",
+      "Blasto-Pulse-Desktop-linux-x64.AppImage"
+    ],
+    "command-center-desktop": [
+      "Command-Center-mac-arm64.dmg",
+      "Command-Center-windows-x64.exe",
+      "Command-Center-linux-x64.deb",
+      "Command-Center-linux-x64.AppImage"
+    ],
+    "forge-desktop": [
+      "Blasto-Forge-Desktop-mac-arm64.dmg",
+      "Blasto-Forge-Desktop-windows-x64.exe",
+      "Blasto-Forge-Desktop-linux-x64.deb",
+      "Blasto-Forge-Desktop-linux-x64.AppImage"
+    ],
+    "node-desktop": [
+      "Blasto-Node-mac-arm64.dmg",
+      "Blasto-Node-mac-x64.dmg",
+      "Blasto-Node-windows-x64.exe",
+      "Blasto-Node-linux-x64.deb",
+      "Blasto-Node-linux-x64.AppImage"
+    ],
+    "stack-installer": [
+      "Blasto-Stack-mac-arm64.dmg",
+      "Blasto-Stack-mac-x64.dmg",
+      "Blasto-Stack-windows-x64.exe",
+      "Blasto-Stack-linux-x64.deb",
+      "Blasto-Stack-linux-x64.AppImage"
+    ]
+  },
+  "release_key": {
+    "file": "/blasto-release-key.asc",
+    "fingerprint": "9C8D19614817C40F743A8D7D835B1722B6A5B59E"
+  },
+  "invariants": [
+    "Link only the names under /<app>/latest/ at the address. They stay the same for every version. Never link GitHub Releases, CI artifacts or dated build folders.",
+    "Show an app only after its Publish download run has finished. Then add it to released here and to releases.blasto in the same pull request, and run node verify-live.mjs after the deploy.",
+    "While no app is released, say that installers are not public yet, offer early access and leave the page out of the footer.",
+    "Once an app is released, link the page from the footer and from the app's product page. Keep the five-item main menu unchanged.",
+    "Show the Linux release key fingerprint and serve the public key from blasto.dev, so customers can check a download against a second source.",
+    "Never host or embed the installer interface on the website. The page only links to files.",
+    "Provide English and formal Spanish copy."
+  ]
+}

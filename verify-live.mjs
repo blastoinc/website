@@ -13,7 +13,7 @@ const videos = ["inc-short", "vibe", "bots", "pulse", "node", "command-center"]
 const screenshots = (await readdir(new URL("public/screenshots/", import.meta.url))).map(file => "screenshots/" + file);
 const assets = [
   ...videos, ...screenshots,
-  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "node/index.html", "app-forge/index.html", "blasto/index.html", "blasto/guide/index.html", "blasto/intake/index.html", "blasto/guide.md", "llms.txt", "guide.js", "pricing/index.html",
+  "pulse/index.html", "vibe/index.html", "bots/index.html", "core/index.html", "node/index.html", "app-forge/index.html", "blasto/index.html", "blasto/guide/index.html", "blasto/intake/index.html", "blasto/guide.md", "llms.txt", "guide.js", "pricing/index.html", "download/index.html", "blasto-release-key.asc",
   "blog/index.html", "updates/index.html", "updates/feed.xml",
   "i18n/datetime.mjs", "i18n/languages.mjs", "i18n/cloud.mjs",
   "cloudflare/index.html", "cloudflare/guide.css", "cloudflare/guide.js",
@@ -91,9 +91,19 @@ async function verifyGreeting() {
   assert.ok(data.colo === null || /^[A-Z]{3}$/.test(data.colo));
 }
 
+// Every file of a released app must be public before the page offers it.
+const downloads = JSON.parse(await readFile(new URL("spec/downloads.blastospec", import.meta.url), "utf8"));
+const installers = downloads.released.flatMap(app => [...downloads.apps[app], "SHA256SUMS", "SHA256SUMS.asc"]
+  .map(file => downloads.address + "/" + app + "/latest/" + file));
+async function verifyInstaller(url) {
+  const result = await fetch(url, { method: "HEAD", redirect: "error", signal: AbortSignal.timeout(12000) });
+  assert.equal(result.status, 200, url);
+}
+
 for (let attempt = 1; ; attempt++) {
   try {
     await verifyGreeting();
+    await Promise.all(installers.map(verifyInstaller));
     await Promise.all(assets.map(file => verify(file)));
     await Promise.all(pages.map(file => verify(file, "es/" + file.replace(/index\.html$/, ""))));
     await Promise.all([["?lang=es", "es/"], ["vibe/?lang=es", "es/vibe/"], ["es/vibe/?lang=en", "vibe/"], ["es", "es/"]]
