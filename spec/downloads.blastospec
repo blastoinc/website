@@ -11,7 +11,9 @@
     "download/index.html"
   ],
   "address": "https://downloads.blasto.dev",
-  "released": [],
+  "released": [
+    "node-desktop"
+  ],
   "apps": {
     "vibe-desktop": [
       "Blasto-Vibe-Desktop-mac-arm64.dmg",

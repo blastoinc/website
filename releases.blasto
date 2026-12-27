@@ -1,7 +1,7 @@
 // The apps whose installers are public. Add an app here and to "released" in
 // spec/downloads.blastospec only after its "Publish download" run has finished.
 export function released(app: string): boolean {
-    const live: string[] = [];
+    const live: string[] = ["node-desktop"];
     return live.includes(app);
 }
 
