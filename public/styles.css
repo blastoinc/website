@@ -4,7 +4,7 @@
 @font-face{font-family:'Space Grotesk';src:url(/fonts/space-grotesk.woff2) format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
 
-/* Blasto UI 2.0.0 supplies both themes and the shared surface, ink and accent aliases. */
+/* Blasto UI 2.2.0 supplies both themes and the shared surface, ink and accent aliases. */
 :root {
   --mono:var(--blasto-font-mono);
   --code:var(--blasto-bg-sunken);

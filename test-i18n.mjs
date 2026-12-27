@@ -76,6 +76,15 @@ for (const [lang, catalog] of [["en", en], ["es", es]]) {
   for (const [, key, value] of entries) assert.equal(catalog[key], value, "Blasto UI " + lang + " " + key);
 }
 
+// The app menu descriptions in the kit match the catalogs too.
+const appCatalog = read("public/ui/blasto-ui.js").split("var APP_CATALOG = {")[1].split("\n  };")[0];
+const appDescriptions = [...appCatalog.matchAll(/"?([\w-]+)"?: \{\s+name: .*\n\s+en: "([^"]+)", es: "([^"]+)"/g)];
+assert.equal(appDescriptions.length, 6, "Blasto UI app descriptions");
+for (const [, id, english, spanish] of appDescriptions) {
+  assert.equal(en["switcher." + id], english, "Blasto UI en " + id);
+  assert.equal(es["switcher." + id], spanish, "Blasto UI es " + id);
+}
+
 // The image viewer keeps the same English and Spanish labels as the catalogs.
 const lightboxStrings = read("public/lightbox.js").split("var STRINGS = {")[1].split("function lang")[0];
 for (const [lang, catalog] of [["en", en], ["es", es]]) {
