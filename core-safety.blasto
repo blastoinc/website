@@ -1,33 +1,20 @@
 import { page_start, site_footer } from "./navigation.blasto";
 
+// Keep a small compatibility page for old links without presenting a product.
 function content(): string {
     return `    <section class="intro">
-      <div class="eyebrow"><i></i>core-safety</div>
-      <h1>AI safety checks <em>for any app.</em></h1>
-      <p>Blasto Core uses core-safety to check what you ask, what the AI replies and what an AI agent tries to do with tools, like sending an email.</p>
-      <div class="actions"><a class="btn btn-primary" href="https://github.com/blastoinc">View core-safety on GitHub</a><a class="btn btn-secondary" href="https://github.com/blastoinc">Read the project documentation</a></div>
-      <p>Open source under the Apache-2.0 license</p>
+      <h1>Safety in Blasto Core</h1>
+      <p>Safety information is now part of Blasto Core.</p>
+      <div class="actions"><a class="btn btn-primary" href="/core/#safety">Continue to Blasto Core</a></div>
     </section>
-    <div class="products">
-      <section class="product"><h2>Everyday work continues</h2><p>You can write code, prepare a business report or research a sensitive topic. For example, core-safety lets you analyze a suspicious email but blocks help with stealing passwords.</p></section>
-      <section class="product"><h2>Protecting children and others</h2><p>The checks block attempts to exploit or abuse children, plan violent attacks, make explosives or develop chemical, biological or nuclear weapons.</p></section>
-      <section class="product"><h2>Support in a crisis</h2><p>If someone asks how to hurt themselves, core-safety blocks the instructions and offers a caring response with ways to reach crisis support.</p></section>
-      <section class="product"><h2>Cyberattacks and scams</h2><p>The checks block help with attacking other people’s systems, running scams or committing serious fraud. They also catch attempts to get around the safety checks.</p></section>
-    </div>
-    <div class="products">
-      <section class="product"><h2>Connect any AI system</h2><p>If your app works with OpenAI or Anthropic, change one address to send requests through the core-safety proxy. Your app can keep using the same model.</p><p>For individual checks, use the standalone moderation API. Your team can also use the TypeScript and Python SDKs or connect agent tools with the MCP adapter.</p></section>
-      <section class="product"><h2>Choose where it runs</h2><p>Run core-safety on Cloudflare Workers with Workers AI. You can also run open-source models in Docker, on your computer (localhost) or in any cloud. No offline training is needed.</p></section>
-    </div>
   </main>`;
 }
 
-test(content().includes("open-source models") === true);
-test(content().includes("Apache-2.0") === true);
-test(content().includes(`href="https://github.com/blastoinc"`) === true);
-test(content().includes("https://github.com/blastoinc/core-safety") === false);
+test(content().includes(`href="/core/#safety"`) === true);
+test(content().includes("Connect any AI system") === false);
 
 function main(): void {
-    console.log(page_start("core-safety", "/core-safety/", "core-safety · Blasto Inc", "Blasto Core uses core-safety to check what you ask, what the AI replies and what an AI agent tries to do with tools, like sending an email."));
+    console.log(page_start("core-safety", "/core-safety/", "Safety in Blasto Core · Blasto Inc", "Safety information is now part of Blasto Core."));
     console.log(content());
     console.log(site_footer());
 }
