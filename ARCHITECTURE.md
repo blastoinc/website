@@ -30,7 +30,7 @@ the System, Light and Dark buttons in the footer. The System button also shows
 the current operating system theme. The mobile sheet contains the same menu as
 the desktop header. Preferences stay in the footer at every screen width.
 
-[Blasto UI 2.0.0](spec/visual-refresh.blastospec) is vendored in `public/ui/` from
+[Blasto UI 2.2.0](spec/visual-refresh.blastospec) is vendored in `public/ui/` from
 `blastoinc/branding/ui`. The CSS includes the entire brand token sheet. On upgrade,
 copy the version, JavaScript and CSS together, normalizing punctuation in the two
 CSS header comments. Save the body of `theme-head-snippet.html` as `theme-head.js`

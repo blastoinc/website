@@ -252,7 +252,7 @@ Keep the expected answers separate from the implementation. If the rules change,
 
 ## Appearance and navigation
 
-[The visual refresh contract](visual-refresh.blastospec) covers Blasto UI 2.0.0,
+[The visual refresh contract](visual-refresh.blastospec) covers Blasto UI 2.2.0,
 the footer theme controls, the five-item menu, form feedback and narrow screens.
 [The language contract](i18n.blastospec) covers path-based rendering, browser
 language detection and the footer link. Run `node test-i18n.mjs` before building.

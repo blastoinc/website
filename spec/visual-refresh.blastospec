@@ -1,9 +1,9 @@
 {
   "version": 1,
   "operation": "website.appearance.v1",
-  "revision": 3,
+  "revision": 4,
   "purpose": "Make every public page, article and 404 usable in either theme, in English and formal Spanish.",
-  "ui": "2.0.0",
+  "ui": "2.2.0",
   "themes": {
     "light": "06-iridescent-horizon",
     "dark": "03-dusk-atelier"

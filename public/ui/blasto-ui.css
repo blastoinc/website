@@ -1,4 +1,4 @@
-/* Blasto UI 2.0.0: shared primitives for every Blasto module.
+/* Blasto UI 2.2.0: shared primitives for every Blasto module.
    Vendored from blastoinc/branding/ui. Do not edit copies; change them here and bump ui/version.json.
    Load ui/theme-head-snippet.html first in <head>, then this file, then module styles. */
 
@@ -604,7 +604,7 @@ body {
   --good: var(--blasto-success-text);
   --bad: var(--blasto-danger-text);
   --warn: var(--blasto-warning-text);
-  --blasto-topbar-h: 52px;
+  --blasto-topbar-h: 56px;
 }
 
 /* ---------- Base and zero-overflow guards ---------- */
@@ -668,8 +668,10 @@ html.blasto-scroll-locked { overflow: hidden; } /* on <html>, so sticky bars ins
   border: 1px solid var(--blasto-module-border); border-radius: var(--blasto-radius-icon);
 }
 
-/* ---------- Sticky top bar ---------- */
-.blasto-topbar {
+/* ---------- Sticky top bar. .blasto-header is an alias of .blasto-topbar ----------
+   Desktop: .blasto-app-switcher, .blasto-topbar-brand, .blasto-topbar-title, .blasto-topbar-spacer, .blasto-topbar-actions, .blasto-topbar-account
+   Mobile (below 768px): .blasto-topbar-menu replaces the switcher, because the navigation sheet lists the same apps. */
+.blasto-topbar, .blasto-header {
   position: sticky; top: 0; z-index: 100;
   display: flex; align-items: center; gap: 8px;
   min-height: calc(var(--blasto-topbar-h) + env(safe-area-inset-top, 0px));
@@ -680,14 +682,79 @@ html.blasto-scroll-locked { overflow: hidden; } /* on <html>, so sticky bars ins
   -webkit-backdrop-filter: var(--blasto-blur-topbar);
   backdrop-filter: var(--blasto-blur-topbar);
 }
-.blasto-topbar > * { flex: none; }
-.blasto-topbar .topbar-title { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.blasto-topbar button, .blasto-topbar a.icon-btn { min-width: 44px; min-height: 44px; }
+.blasto-topbar > *, .blasto-header > * { flex: none; }
+.blasto-topbar .topbar-title, .blasto-header .topbar-title { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.blasto-topbar button, .blasto-topbar a.icon-btn, .blasto-header button, .blasto-header a.icon-btn { min-width: 44px; min-height: 44px; }
 .icon-btn {
   display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0;
   background: transparent; color: var(--blasto-ink); border: 0; border-radius: var(--blasto-radius-md); cursor: pointer;
 }
 .icon-btn:hover { background: var(--blasto-surface-hover); }
+.blasto-topbar-brand {
+  display: inline-flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; min-height: 44px;
+  color: var(--blasto-ink); font: 600 var(--blasto-text-md)/1.2 var(--blasto-font-body); text-decoration: none;
+}
+.blasto-topbar-brand > :is(img, svg) { flex: none; width: 24px; height: 24px; border-radius: var(--blasto-radius-tile); }
+.blasto-topbar-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blasto-topbar-title {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--blasto-muted); font: 500 var(--blasto-text-sm)/1.2 var(--blasto-font-body);
+}
+.blasto-topbar-title:empty { display: none; }
+.blasto-topbar-spacer { flex: 1 1 0; min-width: 0; }
+.blasto-topbar-actions, .blasto-topbar-account { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+@media (min-width: 768px) {
+  .blasto-topbar-menu { display: none; }
+  .blasto-topbar-brand + .blasto-topbar-title { padding-left: 12px; border-left: 1px solid var(--blasto-line-strong); line-height: 20px; }
+}
+@media (max-width: 767px) {
+  .blasto-topbar-actions, .blasto-topbar-account { gap: 4px; }
+  :is(.blasto-topbar-actions, .blasto-topbar-account) .btn { padding: 0 10px; }
+  .blasto-topbar-title { color: var(--blasto-ink); font-weight: 600; }
+  /* Without a menu button there is no sheet to hold the apps, so the switcher stays. */
+  :is(.blasto-topbar, .blasto-header):has(> .blasto-topbar-menu) > :is(.blasto-app-switcher, .blasto-app-switcher-btn) { display: none; }
+  /* A page title takes the place of the app name; the name stays available to screen readers. */
+  .blasto-topbar-brand:has(+ .blasto-topbar-title:not(:empty)) > .blasto-topbar-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
+
+/* ---------- App switcher: 9-dot button, menu and the same list inside the navigation sheet ---------- */
+.blasto-app-switcher { position: relative; display: inline-flex; }
+.blasto-app-switcher-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  background: transparent; color: var(--blasto-ink); border: 1px solid transparent; border-radius: var(--blasto-radius-md); cursor: pointer;
+}
+.blasto-app-switcher-btn:hover { background: var(--blasto-surface-hover); }
+.blasto-app-switcher-btn[aria-expanded="true"] { background: var(--blasto-module-soft); border-color: var(--blasto-module-border); color: var(--blasto-module-accent-text); }
+.blasto-app-menu {
+  position: absolute; z-index: 1000; top: calc(100% + 6px); left: 0;
+  width: 280px; max-width: calc(100vw - 24px); padding: 6px;
+  max-height: calc(100vh - var(--blasto-topbar-h) - 24px); max-height: calc(100dvh - var(--blasto-topbar-h) - env(safe-area-inset-top, 0px) - 24px);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--blasto-surface-raised); color: var(--blasto-ink);
+  border: 1px solid var(--blasto-line-strong); border-radius: var(--blasto-radius-card); box-shadow: var(--blasto-shadow-overlay);
+}
+:is(.blasto-topbar, .blasto-header) > .blasto-app-menu { left: max(12px, env(safe-area-inset-left, 0px)); }
+.blasto-app-heading {
+  padding: 6px 10px 4px; color: var(--blasto-muted);
+  font: 600 var(--blasto-text-eyebrow)/16px var(--blasto-font-body); letter-spacing: var(--blasto-tracking-eyebrow); text-transform: uppercase;
+}
+.blasto-app-item {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 10px;
+  color: var(--blasto-ink); border-radius: var(--blasto-radius-md); font: 500 14px/1.3 var(--blasto-font-body);
+  text-align: left; text-decoration: none; overflow-wrap: break-word; cursor: pointer;
+}
+.blasto-app-item + .blasto-app-item { margin-top: 2px; }
+.blasto-app-item:hover { background: var(--blasto-surface-hover); }
+.blasto-app-item[aria-current="page"] { background: var(--blasto-module-soft); }
+.blasto-app-item:focus-visible { outline-offset: -2px; }
+.blasto-app-item-icon { flex: none; width: 24px; height: 24px; border-radius: var(--blasto-radius-tile); }
+.blasto-app-item-copy { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.blasto-app-item-name { font-weight: 600; }
+.blasto-app-item-desc { color: var(--blasto-muted); font-size: var(--blasto-text-xs); }
+.blasto-app-item-check { display: inline-flex; flex: none; color: var(--blasto-module-accent-text); }
+.blasto-nav-sheet .blasto-app-list { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--blasto-line); }
+.blasto-nav-sheet .blasto-app-heading { padding-inline: 14px; }
+.blasto-nav-sheet .blasto-app-item { min-height: 56px; padding-inline: 14px; }
 
 /* ---------- Mobile nav sheet: bottom sheet on phones, left drawer from 480px ---------- */
 .blasto-nav-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(20, 19, 24, 0.55); }
@@ -812,6 +879,50 @@ html.blasto-scroll-locked { overflow: hidden; } /* on <html>, so sticky bars ins
 .status-strip progress { flex: 1 1 120px; min-width: 80px; max-width: 240px; height: 6px; accent-color: var(--blasto-accent); }
 .status-strip-summary { flex: 1 1 12em; min-width: 0; }
 
+/* ---------- Markdown from BlastoUI.renderMarkdown(). Every color is a theme token, so light and dark both follow ---------- */
+.blasto-md { min-width: 0; color: var(--blasto-ink); line-height: 1.6; white-space: normal; overflow-wrap: anywhere; }
+.blasto-md > :first-child, .blasto-md :is(li, blockquote) > :first-child { margin-top: 0; }
+.blasto-md > :last-child, .blasto-md :is(li, blockquote) > :last-child { margin-bottom: 0; }
+.blasto-md :is(p, ul, ol, blockquote, pre, div) { margin: 0 0 12px; }
+.blasto-md :is(h1, h2, h3, h4, h5, h6) { margin: 20px 0 8px; font: 600 var(--blasto-text-md)/var(--blasto-leading-tight) var(--blasto-font-heading); }
+.blasto-md h1 { font-size: 22px; }
+.blasto-md h2 { font-size: var(--blasto-text-section-title); }
+.blasto-md h3 { font-size: var(--blasto-text-card-title); }
+.blasto-md :is(h5, h6) { font-size: var(--blasto-text-sm); }
+.blasto-md h6 { color: var(--blasto-muted); }
+.blasto-md :is(strong, th) { font-weight: 600; }
+.blasto-md del { color: var(--blasto-muted); }
+.blasto-md a { color: var(--blasto-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.blasto-md a:hover { color: var(--blasto-accent-hover); }
+.blasto-md :is(ul, ol) { padding-left: 24px; }
+.blasto-md li > :is(ul, ol) { margin: 4px 0; }
+.blasto-md li > :is(pre, blockquote, div) { margin: 8px 0; }
+.blasto-md li + li { margin-top: 4px; }
+.blasto-md li::marker { color: var(--blasto-muted); }
+.blasto-md blockquote { padding: 2px 0 2px 12px; border-left: 3px solid var(--blasto-line-strong); color: var(--blasto-muted); }
+.blasto-md hr { height: 0; margin: 20px 0; border: 0; border-top: 1px solid var(--blasto-line); }
+.blasto-md code {
+  padding: 1px 5px; background: var(--blasto-bg-sunken); color: var(--blasto-ink);
+  border: 1px solid var(--blasto-line); border-radius: var(--blasto-radius-xs); font: 0.92em var(--blasto-font-mono);
+}
+.blasto-md pre {
+  padding: 12px 14px; overflow-x: auto; background: var(--blasto-bg-sunken);
+  border: 1px solid var(--blasto-line); border-radius: var(--blasto-radius-md);
+}
+.blasto-md pre code {
+  display: block; width: max-content; min-width: 100%; max-width: none; padding: 0; background: none; border: 0; border-radius: 0;
+  font: var(--blasto-text-sm)/1.55 var(--blasto-font-mono); white-space: pre; overflow-wrap: normal;
+}
+/* The wrapper scrolls, not the page. break-word keeps whole words, where the page's "anywhere" would squeeze columns to letters. */
+.blasto-md-table { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--blasto-line); border-radius: var(--blasto-radius-sm); }
+.blasto-md-table table { width: 100%; border-collapse: collapse; font-size: var(--blasto-text-sm); }
+.blasto-md-table :is(th, td) { padding: 8px 12px; border: 0 solid var(--blasto-line); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.blasto-md-table :is(th, td) + :is(th, td) { border-left-width: 1px; }
+.blasto-md-table th { background: var(--blasto-bg-sunken); }
+.blasto-md-table td { border-top-width: 1px; }
+.blasto-md-table .blasto-md-center { text-align: center; }
+.blasto-md-table .blasto-md-right { text-align: right; }
+
 /* ---------- Toasts: top-center under the bar on phones, top-right from 768px ---------- */
 .toast-region {
   position: fixed; z-index: 300; left: 50%; transform: translateX(-50%);
@@ -839,7 +950,7 @@ html.blasto-scroll-locked { overflow: hidden; } /* on <html>, so sticky bars ins
   .toast-region { left: auto; right: max(16px, env(safe-area-inset-right, 0px)); transform: none; width: clamp(320px, 30vw, 420px); top: calc(var(--blasto-topbar-h) + env(safe-area-inset-top, 0px) + 16px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .toast, .blasto-nav-backdrop { animation: blasto-fade var(--blasto-dur) var(--blasto-ease); }
+  .toast, .blasto-nav-backdrop, .blasto-app-menu { animation: blasto-fade var(--blasto-dur) var(--blasto-ease); }
   .blasto-nav-sheet { animation: blasto-sheet-up var(--blasto-dur) var(--blasto-ease); }
   @media (min-width: 480px) { .blasto-nav-sheet { animation-name: blasto-drawer-in; } }
 }
