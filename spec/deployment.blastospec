@@ -1,9 +1,9 @@
 {
-  "version": 11,
+  "version": 12,
   "operation": "website.deployment.copy.v1",
   "note": ["/", "/core/", "/node/"],
   "storage": ["/", "/core/", "/node/"],
-  "products": ["/", "/pulse/", "/vibe/", "/bots/", "/core/", "/node/", "/app-forge/", "/os/", "/pricing/"],
+  "products": ["/", "/pulse/", "/vibe/", "/bots/", "/core/", "/node/", "/app-forge/", "/os/", "/pricing/", "/download/"],
   "platform_terms": ["Cloudflare Workers", "Durable Object", "Durable Objects", "D1", "Hyperdrive", "R2", "S3", "MinIO", "Azure", "GCS", "Docker", "Docker Desktop", "Kubernetes", "VPS", "AWS", "Node.js", "SQLite", "Postgres", "MySQL", "PlanetScale", "SMTP", "Cloudflare Email", "Caddy", "Let's Encrypt", "Let’s Encrypt", "--no-worker", "Electron", "Flutter", "Codemagic", "tenant", "tenants", "multi-tenant", "multiusuario", "fleet", "fleets", "isolated", "isolation", "aislado", "aislada", "aisladas", "aislados", "aísla", "failover", "modelo de respaldo", "checkpoint", "checkpoints", "puntos de control", "rolling updates"],
   "invariants": [
     "Present Blasto OS in both languages as coming soon on Debian 13 (Trixie). Label memory and disk figures as design targets. Offer the waitlist without downloads or a release date.",
@@ -15,7 +15,7 @@
     "Keep every platform term out of the product pages and signup copy, in English and Spanish.",
     "Keep /cloudflare/ as a Blasto language demo with no platform deployment section. Link to it from the language page, not from the footer.",
     "Keep Blasto language content, including its installers, Docker image, WebAssembly and Worker demos. GitHub page links point to https://github.com/blastoinc.",
-    "Show an Add a machine entry point on /node/ with steps for the existing authenticated desktop connection; request an approved installer until public downloads are verified.",
+    "Show an Add a machine entry point on /node/ with steps for the existing authenticated desktop connection; request an approved installer until Node is listed as released in downloads.blastospec, then link /download/.",
     "Never ask customers to copy or paste a key or a node token. Never host or embed the installer GUI on the public website.",
     "Require strict Ed25519 verification with a trusted public key in every commercial runtime. Deny access for missing, invalid, expired or out-of-scope licenses.",
     "Disable Worker source map uploads. Publish no signing keys or source maps.",

@@ -288,6 +288,10 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 [service.blastospec](service.blastospec) records `/app-forge/` and `/es/app-forge/`, the permanent redirects from earlier Forge addresses, the product screenshot, and the copy for signing in with Blasto Core, reviewing the live project preview, and downloading signed builds.
 
+## Desktop downloads
+
+[downloads.blastospec](downloads.blastospec) records `/download/` and `/es/download/`, the public file names of every app, the Linux release key, and which apps are released. To add an app, wait for its **Publish download** run, then list it in `released` and in [releases.blasto](../releases.blasto) together. Site checks compare the two.
+
 ## Image viewer
 
 [lightbox.blastospec](lightbox.blastospec) records click and tap to expand screenshots and content images on every public page, including `/es/`. Site checks cover the shared stylesheet, script and bilingual labels.

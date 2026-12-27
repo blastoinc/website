@@ -1,5 +1,16 @@
 import { install_note, storage_note } from "./deployment.blasto";
 import { page_start, site_footer, product_film } from "./navigation.blasto";
+import { released } from "./releases.blasto";
+
+// Until the installer is public, people ask their Blasto contact for it.
+function get_node(live: boolean): string {
+    if (live) return `      <p>Already have Blasto Core? Download Blasto Node on the computer you want to add.</p>
+      <div class="actions"><a class="btn btn-primary" href="/download/#node-desktop">Download Blasto Node</a></div>
+`;
+    return `      <p>Already have Blasto Core? Get the approved desktop installer for your computer from your Blasto contact. Public installer downloads are not available yet.</p>
+      <div class="actions"><a class="btn btn-primary" href="/contact/">Request the Node installer</a></div>
+`;
+}
 
 function content(): string {
     return [`    <section class="hero">
@@ -56,9 +67,7 @@ function content(): string {
     </div>
     <section class="projects block" id="add-machine">
       <h2>Add a machine in three steps</h2>
-      <p>Already have Blasto Core? Get the approved desktop installer for your computer from your Blasto contact. Public installer downloads are not available yet.</p>
-      <div class="actions"><a class="btn btn-primary" href="/contact/">Request the Node installer</a></div>
-      <ol>
+`, get_node(released("node-desktop")), `      <ol>
         <li>
           <div class="eyebrow">
             <small>01</small>
@@ -111,7 +120,9 @@ test(content().includes("Auto-heal stops problem updates") === true);
 test(content().includes("/signup/?plan=complete") === true);
 test(content().includes(`href="#add-machine"`) === true);
 test(content().includes(`id="add-machine"`) === true);
-test(content().includes("Request the Node installer") === true);
+test(get_node(false).includes("Request the Node installer") === true);
+test(get_node(true).includes(`href="/download/#node-desktop"`) === true);
+test(get_node(true).includes("not available yet") === false);
 test(content().includes("https://videos.blasto.dev/blasto-product-node-v4-20261225.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-node-v4-20261225.vtt") === true);
 test(content().includes(`preload="metadata"`) === true);

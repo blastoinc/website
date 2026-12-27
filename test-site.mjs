@@ -12,7 +12,7 @@ import { copy as signup } from "./public/signup/signup.js";
 
 const pages = ["home", "pulse", "vibe", "bots", "core", "node", "app-forge", "os", "blasto", "pricing", "blog", "updates", "videos"];
 const paths = [...pages.map(name => name === "home" ? "/" : "/" + name + "/"), "/blasto/guide/"];
-for (const name of [...pages, "guide", "intake", "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
+for (const name of [...pages, "download", "guide", "intake", "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
 }
 
@@ -35,7 +35,7 @@ for (const file of readdirSync(assets, { recursive: true })) {
 }
 const posts = readPosts(join(root, "blog/posts"));
 const updates = prepareUpdates(readFileSync(join(root, "updates.json"), "utf8"));
-for (const path of [...paths, "/blasto/intake/", "/signup/", "/trial/", "/signup/success/", "/signup/cancel/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
+for (const path of [...paths, "/download/", "/blasto/intake/", "/signup/", "/trial/", "/signup/success/", "/signup/cancel/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
   ...posts.map(p => "/blog/" + p.slug + "/"), ...updates.map(u => "/updates/" + u.day + "/")]) {
   assert.ok(html.has(path), "Missing page " + path);
 }
@@ -189,7 +189,7 @@ for (const lang of ["en", "es"]) {
   for (const [id] of snippets(body)) assert.ok(body.includes('data-copy="' + id + '"'));
 }
 const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
-assert.equal(deployment.version, 11);
+assert.equal(deployment.version, 12);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
 // Product pages say what Blasto does for customers, not how the platform is built.
 const platformTerm = new RegExp("(?<![\\p{L}\\p{N}])(?:" + deployment.platform_terms.map(term => term.replaceAll(".", "\\.")).join("|") +
@@ -248,6 +248,31 @@ assertGithubPageLinks(readFileSync(join(assets, "llms.txt"), "utf8"), "/llms.txt
 assertGithubPageLinks(readFileSync(join(assets, "blasto/guide.md"), "utf8"), "/blasto/guide.md");
 assert.ok(readFileSync(join(assets, "llms.txt"), "utf8").includes("](" + githubOrg + ")"));
 assert.ok(readFileSync(join(assets, "blasto/guide.md"), "utf8").includes("](" + githubOrg + ")"));
+
+// The download page shows only released apps. The preview shows every app, so its links are checked early.
+const downloads = JSON.parse(readFileSync(join(root, "spec/downloads.blastospec"), "utf8"));
+const preview = execFileSync(compiler, ["run", "download.blasto", "--", "preview"], { cwd: root, encoding: "utf8" })
+  .match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+const downloadLinks = page => [...page.matchAll(/href="(https:\/\/downloads\.blasto\.dev\/[^"]+)"/g)].map(match => match[1]);
+const expectedLinks = apps => apps.flatMap(app => [...downloads.apps[app], "SHA256SUMS", "SHA256SUMS.asc"]
+  .map(file => downloads.address + "/" + app + "/latest/" + file)).sort();
+assert.deepEqual(downloadLinks(preview).sort(), expectedLinks(Object.keys(downloads.apps)));
+assert.deepEqual(downloadLinks(mainContent("/download/")).sort(), expectedLinks(downloads.released));
+for (const view of [preview, spanishPage(preview)]) {
+  assert.doesNotMatch(view, platformTerm);
+  assert.equal(view.match(/<code>([0-9A-F ]+)<\/code>/)[1].replaceAll(" ", ""), downloads.release_key.fingerprint);
+}
+for (const [key, text] of Object.entries(JSON.parse(readFileSync(join(root, "i18n/locales/es.json"), "utf8")))) {
+  if (key.startsWith("download.") && !/^download\.(?:button|meta|summary|soon\.)/.test(key)) assert.ok(spanishPage(preview).includes(text), key);
+}
+for (const [path, page] of html) {
+  const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)[0];
+  assert.equal(footer.includes('href="/download/"'), downloads.released.length > 0, path);
+}
+for (const [path, app] of [["/vibe/", "vibe-desktop"], ["/bots/", "bots-desktop"], ["/pulse/", "pulse-desktop"],
+  ["/app-forge/", "forge-desktop"], ["/node/", "node-desktop"]]) {
+  assert.equal(mainContent(path).includes('href="/download/#' + app + '"'), downloads.released.includes(app), path);
+}
 
 const coreContent = mainContent("/core/");
 assert.ok(coreContent.includes('href="/node/"'));

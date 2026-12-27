@@ -1,0 +1,79 @@
+import { page_start, site_footer } from "./navigation.blasto";
+import { download_button, released } from "./releases.blasto";
+
+// Every name under latest/ stays the same for each new version.
+function file(app: string, name: string, label: string): string {
+    return [`<a class="btn btn-secondary" href="https://downloads.blasto.dev/`, html.escape(app), "/latest/", html.escape(name), `">`, html.escape(label), "</a>"].join("");
+}
+
+function installer(app: string, name: string, title: string, detail: string, intel: boolean, all: boolean): string {
+    if (!released(app) && !all) return "";
+    return [`      <section class="product" id="`, html.escape(app), `"><h2>`, html.escape(title), "</h2><p>", html.escape(detail), `</p><div class="actions">`,
+        file(app, [name, "-mac-arm64.dmg"].join(""), "Mac with Apple chip"),
+        intel ? file(app, [name, "-mac-x64.dmg"].join(""), "Mac with Intel chip") : "",
+        file(app, [name, "-windows-x64.exe"].join(""), "Windows"),
+        file(app, [name, "-linux-x64.deb"].join(""), "Debian or Ubuntu"),
+        file(app, [name, "-linux-x64.AppImage"].join(""), "Other Linux (AppImage)"),
+        `<a href="https://downloads.blasto.dev/`, html.escape(app), `/latest/SHA256SUMS">Checksums</a><a href="https://downloads.blasto.dev/`, html.escape(app), `/latest/SHA256SUMS.asc">Checksum signature</a></div></section>
+`].join("");
+}
+
+function installers(all: boolean): string {
+    return [
+        installer("vibe-desktop", "Blasto-Vibe-Desktop", "Blasto Vibe", "Plan, build and review software with your team.", true, all),
+        installer("bots-desktop", "Blasto-Bots-Desktop", "Blasto Bots", "Work with your AI teammates.", true, all),
+        installer("pulse-desktop", "Blasto-Pulse-Desktop", "Blasto Pulse", "Find problems worth solving.", true, all),
+        installer("command-center-desktop", "Command-Center", "Command Center", "See what needs your attention.", false, all),
+        installer("forge-desktop", "Blasto-Forge-Desktop", "Blasto Forge", "Describe a small app, then review and build it.", false, all),
+        installer("node-desktop", "Blasto-Node", "Blasto Node", "Put your own computer to work for your team.", true, all),
+        installer("stack-installer", "Blasto-Stack", "Blasto Stack Installer", "Set up Blasto for your company. Run it once, on one computer.", true, all)
+    ].join("");
+}
+
+// The site build passes "public". Tests pass "preview" to check every app before it is public.
+function content(all: boolean): string {
+    const list = installers(all);
+    if (list === "") return `    <section class="intro">
+      <div class="eyebrow"><i></i>Mac · Windows · Linux</div>
+      <h1>Desktop apps are on the way.</h1>
+      <p>The first installers are not public yet. Request early access to get started with Blasto.</p>
+      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/contact/">Contact</a></div>
+    </section>
+  </main>`;
+    return [`    <section class="intro">
+      <div class="eyebrow"><i></i>Mac · Windows · Linux</div>
+      <h1>Download Blasto for your computer</h1>
+      <p>Choose an app and your type of computer. When you open the app, enter the Blasto address of your company and sign in.</p>
+      <p>Not sure which Mac you have? Open the Apple menu and choose About This Mac. If the chip name starts with Apple, choose Apple chip.</p>
+    </section>
+    <div class="products">
+`, list, `    </div>
+    <section class="block">
+      <h2>Check a download on Linux</h2>
+      <p>Mac and Windows check the publisher for you. On Linux, download the checksums and their signature next to the installer, then run these commands in that folder.</p>
+      <pre tabindex="0"><code>curl -O https://blasto.dev/blasto-release-key.asc
+gpg --show-keys --with-fingerprint blasto-release-key.asc
+gpg --import blasto-release-key.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS</code></pre>
+      <p>The fingerprint must match this one:</p>
+      <p><code>9C8D 1961 4817 C40F 743A  8D7D 835B 1722 B6A5 B59E</code></p>
+    </section>
+  </main>`].join("");
+}
+
+test(download_button("vibe-desktop", false) === "");
+test(download_button("vibe-desktop", true).includes(`href="/download/#vibe-desktop"`) === true);
+test(released("missing") === false);
+test(content(true).includes("https://downloads.blasto.dev/vibe-desktop/latest/Blasto-Vibe-Desktop-mac-arm64.dmg") === true);
+test(content(true).includes("https://downloads.blasto.dev/node-desktop/latest/Blasto-Node-linux-x64.deb") === true);
+test(content(true).includes("Command-Center-mac-x64.dmg") === false);
+test(content(true).includes("Blasto-Forge-Desktop-mac-x64.dmg") === false);
+test(content(true).includes(`id="stack-installer"`) === true);
+test(content(true).includes("not public yet") === false);
+
+function main(view: string): void {
+    console.log(page_start("download", "/download/", "Download · Blasto Inc", "Download the Blasto desktop apps for Mac, Windows and Linux."));
+    console.log(content(view === "preview"));
+    console.log(site_footer());
+}

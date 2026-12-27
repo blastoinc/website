@@ -2,7 +2,7 @@
 
 The Blasto stack installer sets up every Blasto product together, on Cloudflare or on your own computer or server. The most you need to know is your domain, such as `example.com`. You never need to paste a key.
 
-The installer is a separate app that runs on your computer. Use its window, or run it from the command line if you prefer. Both follow the same steps.
+The installer is a separate app that runs on your computer. Download it from [blasto.dev/download](https://blasto.dev/download/) once it is listed there. Until then, your Blasto contact sends it to you. Use its window, or run it from the command line if you prefer. Both follow the same steps.
 
 ## Before you start
 
@@ -55,7 +55,7 @@ If something stops, read the message and choose **Try again**. The installer con
 
 ## Add computers with Blasto Node
 
-Blasto Node installs compute and the AI worker on a computer, so Blasto can run jobs there. Install it on each computer you want to use. Get the approved desktop package for your platform from your Blasto contact, then [open the Node setup instructions](https://blasto.dev/node/#add-machine). Staff can download private development packages from the [Node CI workflow](https://github.com/blastoinc/node-desktop/actions/workflows/ci.yml); these are unsigned test artifacts, not customer releases. Public downloads are not available yet. Run Node as a desktop app or from the command line, and sign in through your browser.
+Blasto Node installs compute and the AI worker on a computer, so Blasto can run jobs there. Install it on each computer you want to use. Download it from [blasto.dev/download](https://blasto.dev/download/) once it is listed there. Until then, get the approved desktop package for your platform from your Blasto contact. Then [open the Node setup instructions](https://blasto.dev/node/#add-machine). Staff can download private development packages from the [Node CI workflow](https://github.com/blastoinc/node-desktop/actions/workflows/ci.yml); these are unsigned test artifacts, not customer releases. Run Node as a desktop app or from the command line, and sign in through your browser.
 
 ## Get help
 
