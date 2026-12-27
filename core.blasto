@@ -10,10 +10,9 @@ function content(): string {
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
 `, product_film("blasto-product-core-v4-20261225", "See Blasto Core in action", "0:34", "Blasto Core walkthrough"), `
-    <section class="product">
-      <h2>Safety checks on every request</h2>
-      <p>Every request to Blasto Core passes through core-safety, an open-source safety layer. It lets everyday work through and blocks requests that could seriously harm people, including child exploitation, dangerous weapons, violence, instructions for self-harm, cyberattacks on others and serious fraud.</p>
-      <div class="actions"><a class="textlink" href="/core-safety/">How core-safety works</a><a class="textlink" href="https://github.com/blastoinc">View core-safety on GitHub</a></div>
+    <section class="product" id="safety">
+      <h2>Safety in Blasto Core</h2>
+      <p>Blasto Core includes safety screening for AI prompts, responses and agent tool actions.</p>
     </section>
     <div class="products">
       <section class="product"><h2>Choose a model for each job</h2><p>Use Claude, Codex or Grok for a task, including their latest models. Pick a speed mode where one is available. Take over in a live browser when a person needs to step in.</p></section>
@@ -36,7 +35,8 @@ test(content().includes("https://videos.blasto.dev/blasto-product-core-v4-202612
 test(content().includes("https://videos.blasto.dev/blasto-product-core-v4-20261225.vtt") === true);
 test(content().includes("Install Blasto your way") === true);
 test(content().includes("Files can stay on your own computer out of the box") === true);
-test(content().includes(`href="https://github.com/blastoinc"`) === true);
+test(content().includes(`id="safety"`) === true);
+test(content().includes(`/core-safety/`) === false);
 
 function main(): void {
     console.log(page_start("core", "/core/", "Blasto Core · Blasto Inc", "Blasto Core brings your team’s AI work together. Choose the models you want, see what is running and step in when a decision needs you."));
