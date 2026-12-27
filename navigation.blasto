@@ -6,7 +6,7 @@ export function menu_link(current: string, section: string, path: string, label:
 
 // The products grouped under the Products button in the header.
 export function is_product(current: string): boolean {
-    return current === "vibe" || current === "bots" || current === "pulse" || current === "core" || current === "core-safety" || current === "node" || current === "app-forge" || current === "os" || current === "blasto" || current === "guide";
+    return current === "vibe" || current === "bots" || current === "pulse" || current === "core" || current === "node" || current === "app-forge" || current === "os" || current === "blasto" || current === "guide";
 }
 
 // public/nav.js opens and closes the panel. Without it, hover and focus do.
@@ -20,7 +20,6 @@ export function products_menu(current: string): string {
         menu_link(current, "bots", "/bots/", "Bots"),
         menu_link(current, "pulse", "/pulse/", "Pulse"),
         menu_link(current, "core", "/core/", "Core"),
-        menu_link(current, "core-safety", "/core-safety/", "Safety"),
         menu_link(current, "node", "/node/", "Node"),
         menu_link(current, "app-forge", "/app-forge/", "Forge"),
         menu_link(current, "os", "/os/", "Blasto OS (coming soon)"),
@@ -50,7 +49,6 @@ export function footer_menu(): string {
         menu_link(current, "vibe", "/vibe/", "Vibe"),
         menu_link(current, "bots", "/bots/", "Bots"),
         menu_link(current, "core", "/core/", "Core"),
-        menu_link(current, "core-safety", "/core-safety/", "Safety"),
         menu_link(current, "node", "/node/", "Node"),
         menu_link(current, "app-forge", "/app-forge/", "Forge"),
         menu_link(current, "os", "/os/", "Blasto OS (coming soon)"),
