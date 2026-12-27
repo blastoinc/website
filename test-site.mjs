@@ -10,7 +10,7 @@ import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
 import { copy as signup } from "./public/signup/signup.js";
 
-const pages = ["home", "pulse", "vibe", "bots", "core", "core-safety", "node", "app-forge", "os", "blasto", "pricing", "blog", "updates", "videos"];
+const pages = ["home", "pulse", "vibe", "bots", "core", "node", "app-forge", "os", "blasto", "pricing", "blog", "updates", "videos"];
 const paths = [...pages.map(name => name === "home" ? "/" : "/" + name + "/"), "/blasto/guide/"];
 for (const name of [...pages, "guide", "intake", "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
@@ -64,8 +64,8 @@ for (const [path, page] of html) {
   const spanish = localizedPage(page, path, "es");
   assert.doesNotMatch(page + spanish, /<iframe\b|youtube(?:-nocookie)?\.com|youtu\.be/i, path);
   assert.doesNotMatch(english + spanish, path === "/blasto/guide/" ? brandedCopy : excludedCopy, path);
-  const module = path.match(/^\/(vibe|bots|pulse|core|core-safety|node)\/$/)?.[1];
-  const signature = module === "node" || module === "core-safety" ? "core" : module;
+  const module = path.match(/^\/(vibe|bots|pulse|core|node)\/$/)?.[1];
+  const signature = module === "node" ? "core" : module;
   const attribute = signature ? ' data-module="' + signature + '"' : "";
   for (const [lang, view] of [["en", english], ["es", spanish]]) {
     assert.ok(view.includes('<html lang="' + lang + '" dir="ltr"' + attribute + '>'), path);
@@ -110,7 +110,7 @@ for (const [path, page] of html) {
   const banner = page.match(/<header class="wrap">([\s\S]*?)<\/header>/)?.[1] ?? "";
   const header = banner.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? "";
   const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
-  for (const link of paths.filter(link => link !== "/core-safety/")) {
+  for (const link of paths) {
     // The wordmark is the header's home link. The menu holds every other page.
     // The language guide stays on the Blasto Language page and in the footer.
     const inHeader = link === "/blasto/guide/" ? !header.includes('href="/blasto/guide/"')
@@ -250,24 +250,6 @@ assert.ok(readFileSync(join(assets, "llms.txt"), "utf8").includes("](" + githubO
 assert.ok(readFileSync(join(assets, "blasto/guide.md"), "utf8").includes("](" + githubOrg + ")"));
 
 const coreContent = mainContent("/core/");
-const safetyContent = mainContent("/core-safety/");
-for (const [prefix, core, safety] of [
-  ["", coreContent, safetyContent],
-  ["/es", localizedPage(coreContent, "/core/", "es"), localizedPage(safetyContent, "/core-safety/", "es")],
-]) {
-  assert.ok(core.includes(`id="safety"`));
-  assert.ok(safety.includes(`href="${prefix}/core/#safety"`));
-  assert.doesNotMatch(core + safety, /href="(?:\/es)?\/core-safety\//);
-  assert.doesNotMatch(safety, /Connect any AI system|Choose where it runs|https:\/\/github\.com\/blastoinc/);
-  assert.doesNotMatch(core + safety, /\u2014/u);
-}
-assert.ok(spanishPage(coreContent).includes("Seguridad en Blasto Core"));
-assert.ok(spanishPage(safetyContent).includes("La información de seguridad ahora forma parte de Blasto Core."));
-for (const [, page] of html) {
-  for (const [, navigation] of page.matchAll(/(<(?:header|footer)\b[\s\S]*?<\/(?:header|footer)>)/g)) {
-    assert.doesNotMatch(navigation, /href="\/core-safety\//);
-  }
-}
 assert.ok(coreContent.includes('href="/node/"'));
 assert.ok(coreContent.includes("<small>Works with Blasto Core</small>"));
 assert.ok(spanishPage(coreContent).includes("<small>Funciona con Blasto Core</small>"));

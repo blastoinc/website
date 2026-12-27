@@ -64,7 +64,7 @@ export function footer_menu(): string {
 
 // Resolve both preferences before CSS using same-origin scripts on every route.
 export function document_start(current: string): string {
-    const product = current === "node" || current === "core-safety" ? "core" : current;
+    const product = current === "node" ? "core" : current;
     const signature = product === "core" || product === "vibe" || product === "pulse" || product === "bots"
         ? [` data-module="`, product, `"`].join("") : "";
     return [`<!doctype html>

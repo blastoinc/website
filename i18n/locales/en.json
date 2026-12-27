@@ -164,12 +164,6 @@
   "node.heal.detail": "New updates stop automatically if too many fail, do not pass health checks or roll back. They also stop if servers report many errors or very high load. The remaining computers stay on their current version until someone resumes updates.",
   "node.help": "Help inside the app",
   "node.guides": "Open the setup guides or ask the Help Assistant powered by Blasto Core. Both are available in English and Spanish right in Blasto Node.",
-  "safety.nav": "Safety",
-  "safety.heading": "Safety checks on every request",
-  "safety.work": "Everyday work continues",
-  "safety.people": "Protecting children and others",
-  "safety.support": "Support in a crisis",
-  "safety.attacks": "Cyberattacks and scams",
   "core.title": "One home for",
   "core.em": "your team’s AI work.",
   "core.intro": "Blasto Core brings your team’s AI work together. Choose the models you want, see what is running and step in when a decision needs you.",
@@ -1060,10 +1054,5 @@
   "lightbox.zoomOut": "Zoom out",
   "node.addMachine": "Add a machine",
   "node.downloadStatus": "Already have Blasto Core? Get the approved desktop installer for your computer from your Blasto contact. Public installer downloads are not available yet.",
-  "node.requestInstaller": "Request the Node installer",
-  "safety.integratedHeading": "Safety in Blasto Core",
-  "safety.integratedSummary": "Blasto Core includes safety screening for AI prompts, responses and agent tool actions.",
-  "safety.legacyTitle": "Safety in Blasto Core · Blasto Inc",
-  "safety.legacyNotice": "Safety information is now part of Blasto Core.",
-  "safety.continue": "Continue to Blasto Core"
+  "node.requestInstaller": "Request the Node installer"
 }

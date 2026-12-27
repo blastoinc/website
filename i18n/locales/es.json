@@ -164,12 +164,6 @@
   "node.heal.detail": "Las nuevas actualizaciones se detienen automáticamente si demasiadas fallan, no superan las comprobaciones de estado o se revierten. También se detienen si los servidores informan de muchos errores o de una carga muy alta. Los equipos restantes conservan su versión actual hasta que alguien reanude las actualizaciones.",
   "node.help": "Ayuda en la aplicación",
   "node.guides": "Abra las guías de configuración o consulte al asistente de ayuda de Blasto Core. Ambos están disponibles en inglés y español dentro de Blasto Node.",
-  "safety.nav": "Seguridad",
-  "safety.heading": "Controles de seguridad en cada solicitud",
-  "safety.work": "El trabajo cotidiano continúa",
-  "safety.people": "Protección de menores y otras personas",
-  "safety.support": "Apoyo en momentos de crisis",
-  "safety.attacks": "Ciberataques y estafas",
   "core.title": "Un solo lugar para",
   "core.em": "el trabajo de IA de su equipo.",
   "core.intro": "Blasto Core reúne el trabajo de IA de su equipo. Elija los modelos que quiera, vea qué está en marcha e intervenga cuando haya que tomar una decisión.",
@@ -1060,10 +1054,5 @@
   "lightbox.zoomOut": "Reducir",
   "node.addMachine": "Añadir un equipo",
   "node.downloadStatus": "¿Ya tiene Blasto Core? Obtenga el instalador de escritorio aprobado para su equipo a través de su contacto de Blasto. Las descargas públicas aún no están disponibles.",
-  "node.requestInstaller": "Solicitar el instalador de Node",
-  "safety.integratedHeading": "Seguridad en Blasto Core",
-  "safety.integratedSummary": "Blasto Core incluye controles de seguridad para las instrucciones de IA, las respuestas y las acciones que realizan los agentes con herramientas.",
-  "safety.legacyTitle": "Seguridad en Blasto Core · Blasto Inc",
-  "safety.legacyNotice": "La información de seguridad ahora forma parte de Blasto Core.",
-  "safety.continue": "Continuar a Blasto Core"
+  "node.requestInstaller": "Solicitar el instalador de Node"
 }
