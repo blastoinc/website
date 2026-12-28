@@ -1057,6 +1057,8 @@
   "pricing.soon": "What about pricing?",
   "pricing.announce": "We will announce it soon. For now, you can try Blasto with an invitation.",
   "pricing.node": "Blasto Node adds your own computers as workers. Pricing for Node is coming soon too.",
+  "updates.429.title": "Blasto connects accounts, shares Kafka groups and serves WebSocket visitors",
+  "updates.429.summary": "People can connect their own accounts with blasto:oauth, including mail and thirty services. Programs can sign in to Apple with a key file, use Supabase as a signed-in person and call Dropbox as the app. An else if list can hold 256 choices. Redis follows a cluster. MongoDB saves files and follows changes. Kafka shares a group and compresses messages. Storage functions save and read any file. A WebSocket can reconnect, shrink messages and let visitors in.",
   "updates.406.title": "Blasto streams replies, opens WebSockets and saves files on disk",
   "updates.406.summary": "SQL calls refuse a wrong number of values, and PostgreSQL returns common column types. Programs can stream a web reply, keep a WebSocket open and print part of a line. Service modules can send files, read the whole reply and reach more of each API. AWS, Google Cloud and Azure work from a Worker. Redis, MongoDB, Kafka, RabbitMQ, Memcached and IMAP work from a Worker too. blasto:fs can save photos and other files, and blasto spec check reads service specs.",
   "updates.369.title": "Blasto adds sign-in tokens, safer payments and Worker service calls",
