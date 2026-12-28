@@ -1,5 +1,19 @@
 [
   {
+    "through": "2026-12-28T02:35:58Z",
+    "topic": "Language",
+    "title": "Blasto streams replies, opens WebSockets and saves files on disk",
+    "summary": "SQL calls refuse a wrong number of values, and PostgreSQL returns common column types. Programs can stream a web reply, keep a WebSocket open and print part of a line. Service modules can send files, read the whole reply and reach more of each API. AWS, Google Cloud and Azure work from a Worker. Redis, MongoDB, Kafka, RabbitMQ, Memcached and IMAP work from a Worker too. blasto:fs can save photos and other files, and blasto spec check reads service specs.",
+    "pr": 406
+  },
+  {
+    "through": "2026-12-27T04:04:38Z",
+    "topic": "Language",
+    "title": "Blasto adds sign-in tokens, safer payments and Worker service calls",
+    "summary": "Setup is simpler on each platform, editor lookups follow package imports, and missing BlastoSpec coverage now fails the check. Programs can verify sign-in tokens. Stripe and Twilio add checkout, subscriptions, calls and sign-in codes, and they no longer retry a charge or text after a lost reply. A Worker program with its own main can call services, query MySQL and send encrypted email. IMAP now encrypts sign-in.",
+    "pr": 369
+  },
+  {
     "through": "2026-12-25T16:17:37Z",
     "topic": "Language",
     "title": "Blasto 0.8.0 ships signed releases, pkg: packages and starter templates",
