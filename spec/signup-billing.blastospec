@@ -1,10 +1,10 @@
 {
   "version": 5,
   "operation": "website.signup.status.v1",
-  "revision": 4,
+  "revision": 5,
   "purpose": "Serve self-service billing API 2026-12-01 with identical English and Spanish controls and locale-specific dates. Require Cloudflare Turnstile on public trial, Checkout, invoice and portal posts.",
   "inputs": {
-    "request": { "min": 1, "max": 25, "unit": "request_id" }
+    "request": { "min": 1, "max": 32, "unit": "request_id" }
   },
   "output": { "min": 100, "max": 599, "unit": "http_status" },
   "examples": [
@@ -32,6 +32,13 @@
     { "id": "invoice-access", "rule": "Require Turnstile and a valid invite even in mock mode unless a trusted server supplies BLASTO_INVOICE_API_KEY. Apply IP and email limits.", "inputs": { "request": 22 }, "expected": 400 },
     { "id": "invoice-open", "rule": "invoice.finalized and invoice.sent sync open to POST /api/admin/invoices/sync-stripe only with Admin credentials and tenant. Neither they nor active send_invoice subscription events provision unpaid access.", "inputs": { "request": 23 }, "expected": 200 },
     { "id": "invoice-paid", "rule": "invoice.paid and invoice.payment_succeeded sync paid and provision a first commercial license or update its status without rotating the key, shortening expiry, clearing newer failures or lifting permanent revocation.", "inputs": { "request": 24 }, "expected": 200 },
-    { "id": "invoice-unpaid", "rule": "invoice.payment_failed, invoice.marked_uncollectible and invoice.voided sync past_due, uncollectible and void. Track failure time and outstanding periods and set suspended_unpaid unless revoked or a void is covered by an equal or newer payment.", "inputs": { "request": 25 }, "expected": 200 }
+    { "id": "invoice-unpaid", "rule": "invoice.payment_failed, invoice.marked_uncollectible and invoice.voided sync past_due, uncollectible and void. Track failure time and outstanding periods and set suspended_unpaid unless revoked or a void is covered by an equal or newer payment.", "inputs": { "request": 25 }, "expected": 200 },
+    { "id": "cloud-quote", "rule": "GET /api/billing/cloud-quote requires the pilot flag and the live Admin Cloud quote. Under /api/v1/cloud the website calls quote, reserve, confirm, status and billing with the server credential. Show software plus a workspace base and paid users exactly once.", "inputs": { "request": 26 }, "expected": 200 },
+    { "id": "cloud-closed", "rule": "Never substitute a self-hosted trial or a mock checkout for an unavailable Cloud signup.", "inputs": { "request": 27 }, "expected": 503 },
+    { "id": "cloud-label", "rule": "Cloud accepts only one workspace label. Reject a client host, domain, cluster, bucket or instance URL. Admin reserves the label atomically.", "inputs": { "request": 28 }, "expected": 400 },
+    { "id": "cloud-stale", "rule": "Require the total the buyer reviewed. Reject changed quotes before redeeming an invite or contacting Stripe.", "inputs": { "request": 29 }, "expected": 409 },
+    { "id": "cloud-receipt", "rule": "POST /api/signup/cloud-status requires the signed receipt and exposes a link only for an active verified workspace with a current license. Paid orders require signed, matched payment before confirmation.", "inputs": { "request": 30 }, "expected": 200 },
+    { "id": "cloud-upgrade", "rule": "POST /api/billing/cloud-upgrade requires Turnstile and a private owner proof for the existing trial. Verify the same workspace, products and seats. Do not create a tenant or redeem an invite twice.", "inputs": { "request": 31 }, "expected": 200 },
+    { "id": "cloud-proof", "rule": "Reject a conversion proof on all new signup routes. Only matched signed payment converts an active trial.", "inputs": { "request": 32 }, "expected": 409 }
   ]
 }

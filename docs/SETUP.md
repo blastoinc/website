@@ -4,6 +4,10 @@
 
 This guide is for people who build and deploy blasto.dev. Customers installing Blasto products use the stack installer. See [Install Blasto](INSTALL.md).
 
+## Managed pilot
+
+Leave the pilot off in local development. To exercise it, run the offline cases in `node test-signup.mjs`. They supply an in-memory Admin fixture and simulated payment responses. For rollout, use the [Cloud configuration and recovery procedure](STRIPE_SIGNUP.md#blasto-cloud). No customer DNS record, database password or operator secret belongs in the website.
+
 ## Prerequisites
 - Node.js 24+ (or 22+)
 - Git and Rust 1.88.0 via `rustup` with the `wasm32-wasip1` target

@@ -1,3 +1,4 @@
+import { hosting_options } from "./deployment.blasto";
 import { page_start, site_footer } from "./navigation.blasto";
 
 function plan(id: string, title: string, detail: string): string {
@@ -27,6 +28,7 @@ function content(): string {
       <p>We will announce it soon. For now, you can try Blasto with an invitation.</p>
       <p>Blasto Node adds your own computers as workers. Pricing for Node is coming soon too.</p>
     </section>
+`, hosting_options(), `
     <section class="block">
       <h2>Ready to get started?</h2>
       <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a>

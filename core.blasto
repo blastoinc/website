@@ -29,8 +29,8 @@ test(content().includes("Sign in once") === true);
 test(content().includes("Switch between apps") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-core-v4-20261225.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-core-v4-20261225.vtt") === true);
-test(content().includes("Install Blasto your way") === true);
-test(content().includes("Files can stay on your own computer out of the box") === true);
+test(content().includes("Choose where Blasto runs") === true);
+test(content().includes("Blasto Cloud stores your files in private workspace storage.") === true);
 
 function main(): void {
     console.log(page_start("core", "/core/", "Blasto Core · Blasto Inc", "Blasto Core brings your team’s AI work together. Choose the models you want, see what is running and step in when a decision needs you."));

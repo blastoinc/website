@@ -1,5 +1,16 @@
 # Install Blasto
 
+## Use Blasto Cloud
+
+During the invitation pilot, open [Blasto Cloud signup](https://blasto.dev/signup/?hosting=cloud) or choose **Blasto Cloud** in the installer. The installer opens your browser and stops there. You can skip the rest of this guide.
+
+1. Choose the apps you need. Pick a short workspace name such as `acme`. Blasto provides `acme.core.blasto.dev`. You cannot bring your own address.
+2. Include yourself when counting paid users. Count each person once across apps. The price shows software, one hosting fee for the workspace and a fee per person. Bots and connected computers do not add hosting seats.
+3. Enter your invitation and work email. A free trial requires no card and ends unless you choose to subscribe. If a subscription is available, check the billing period and total before paying.
+4. Watch for an email when the workspace is ready. Follow the link to set a password, then sign in at the address you chose. If you need to run work on your own machine, you can install Blasto Node separately.
+
+## Run Blasto yourself
+
 The Blasto stack installer sets up every Blasto product together, on Cloudflare or on your own computer or server. The most you need to know is your domain, such as `example.com`. You never need to paste a key.
 
 The installer is a separate app that runs on your computer. Download it from [blasto.dev/download](https://blasto.dev/download/) once it is listed there. Until then, your Blasto contact sends it to you. Use its window, or run it from the command line if you prefer. Both follow the same steps.
@@ -18,7 +29,7 @@ Open the installer and choose **Sign in and start**. Your browser opens. Check t
 
 ### 2. Choose where Blasto runs
 
-- **Cloudflare** is the easiest. You have no servers to manage.
+- **Cloudflare** runs Blasto in your own account. You manage that account and its hosting bill.
 - **This computer or server** keeps your data on a machine you control. It must stay switched on.
 
 ### 3. Choose your domain

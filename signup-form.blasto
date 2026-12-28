@@ -16,13 +16,56 @@ export function signup_form(view: string): string {
           <label for="plan" data-copy="plan">Product or bundle</label>
           <select id="plan" name="selection" required></select>
           <p id="included"></p>
+          <label for="hosting" data-copy="hosting">Where should Blasto run?</label>
+          <select id="hosting" name="hosting" required>
+            <option value="cloudflare" data-copy="ownCloud">My cloud account</option>
+            <option value="on-premise" data-copy="onPremise">My computer or server</option>
+            <option value="cloud" data-copy="cloud">Blasto Cloud</option>
+          </select>
+          <p id="ownHosting" data-copy="ownedHosting">You run Blasto and pay your own hosting costs. There is no Blasto hosting fee.</p>
+          <div id="closed" hidden>
+            <p role="status" data-copy="pilot">Blasto Cloud is available by invitation during the pilot. Join the waitlist to request access.</p>
+            <a href="/#waitlist" data-copy="needInvite">Need an invite? Join the waitlist</a>
+          </div>
+          <fieldset id="managed" hidden disabled>
+            <div id="billingChoice" hidden>
+              <label for="cadence" data-copy="cadence">Billing</label>
+              <select id="cadence">
+                <option value="trial" data-copy="trialChoice">Free trial without a card</option>
+                <option value="monthly" data-copy="monthly">Pay monthly</option>
+                <option value="annual" data-copy="annual">Pay annually</option>
+              </select>
+            </div>
+            <label for="slug" data-copy="cloudName">Workspace address</label>
+            <div class="workspaceName">
+              <input required id="slug" name="slug" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false"
+                pattern="[a-zA-Z0-9]([a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?" aria-describedby="slugHelp suffix">
+              <span id="suffix">.core.blasto.dev</span>
+            </div>
+            <output id="addressPreview" for="slug" hidden></output>
+            <p id="slugHelp" data-copy="slugHelp">Enter a name using letters, numbers and hyphens. Blasto provides the rest of the address.</p>
+            <label for="seats" data-copy="people">Paid users, including you</label>
+            <input type="number" required min="1" step="1" id="seats" name="seats" value="1" aria-describedby="peopleHelp">
+            <p id="peopleHelp" data-copy="peopleHelp">Count each person once across apps. Bots and workers are excluded.</p>
+            <section class="breakdown" aria-live="polite" aria-atomic="true">
+              <h3 id="estimate" data-copy="estimate">Monthly price after the trial</h3>
+              <p id="quoteStatus" role="status"></p>
+              <dl id="quoteDetails" hidden></dl>
+              <button id="refreshPrice" type="button" data-copy="refreshPrice" hidden>Refresh price</button>
+              <p id="savings" hidden></p>
+              <p id="renewal" data-copy="noRenewal">Nothing is due today. Your trial does not renew automatically.</p>
+            </section>
+          </fieldset>
           <p id="terms"></p>
         </section>
         <section>
           <h2 data-copy="account">Account and workspace</h2>
-          <label for="invite" data-copy="invite">Invite code</label>
-          <input required id="invite" name="invite_code" maxlength="64" spellcheck="false">
-          <a href="/#waitlist" data-copy="needInvite">Need an invite? Join the waitlist</a>
+          <div id="invitation">
+            <label for="invite" data-copy="invite">Invite code</label>
+            <input required id="invite" name="invite_code" maxlength="64" spellcheck="false">
+            <a href="/#waitlist" data-copy="needInvite">Need an invite? Join the waitlist</a>
+          </div>
+          <p id="ownerHint" data-copy="ownerHint" hidden>Use the email address that received your trial invitation.</p>
           <label for="name" data-copy="name">Full name</label><input required id="name" name="name" autocomplete="name" maxlength="120">
           <label for="email" data-copy="email">Work email</label><input required type="email" id="email" name="email" autocomplete="email" maxlength="254">
           <label for="company" data-copy="company">Company or workspace name</label><input required id="company" name="company" autocomplete="organization" maxlength="120">

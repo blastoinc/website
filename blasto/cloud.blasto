@@ -1,0 +1,159 @@
+// Admin is the only authority for workspace names, placement and monetary amounts.
+// The browser echoes a total to confirm consent. Never use it to construct a charge.
+import { Facts, fact, text, scalar, whole, parse_whole, object, text_pair, pair, problem } from "./facts.blasto";
+import { Quote, Price } from "./signup.blasto";
+import { billing_reply } from "./replies.blasto";
+import { digits, only } from "./text.blasto";
+
+export function managed_enabled(enabled: string, configured: boolean, url: string): boolean {
+    return enabled === "true" && configured && url.startsWith("https://");
+}
+
+export function cloud_slug(value: string): boolean {
+    return value !== "" && value.length <= 63 && only(value, "abcdefghijklmnopqrstuvwxyz0123456789-")
+        && !value.startsWith("-") && !value.endsWith("-") && !value.startsWith("xn--");
+}
+
+export function cloud_id(id: string): boolean {
+    return id.length === 36 && id.replaceAll("-", "").length === 32 && only(id, "abcdef0123456789-");
+}
+
+export function cloud_preview(available: boolean, query: Facts): string {
+    if (!available) return problem("cloud_unavailable");
+    const interval = text(query, "/interval");
+    const selection = text(query, "/selection");
+    const seats = text(query, "/seats");
+    if (interval !== "trial" && interval !== "monthly" && interval !== "annual") return problem("invalid_interval");
+    if (selection === "" || selection.length > 64) return problem("invalid_selection");
+    if (seats.length > 4 || !digits(seats) || parse_whole(seats, 0) < 1) return problem("invalid_quantity");
+    return object([text_pair("selection", selection), text_pair("interval", interval), pair("seats", parse_whole(seats, 0).toString())]);
+}
+
+// Resolve the user's choice before redeeming an invite or creating a Checkout session.
+export function cloud_choice(body: Facts, enabled: boolean): string {
+    const mode = text(body, "/hosting");
+    if (fact(body, "/hosting") === "" || mode === "cloudflare" || mode === "on-premise") {
+        if (fact(body, "/slug") !== "" || fact(body, "/total_cents") !== "") return problem("invalid_hosting");
+        return '{"managed":false}';
+    }
+    if (mode !== "cloud") return problem("invalid_hosting");
+    if (!enabled) return problem("cloud_unavailable");
+    for (const path of ["/host", "/domain", "/custom_domain", "/customDomain", "/instance_urls", "/bucket", "/cluster"]) {
+        if (fact(body, path) !== "") return problem("invalid_workspace");
+    }
+    const slug = text(body, "/slug#lower");
+    if (!cloud_slug(slug)) return problem("invalid_workspace");
+    const seats = whole(body, "/seats", 0);
+    if (seats < 1) return problem("invalid_quantity");
+    if (whole(body, "/total_cents", 0) <= 0) return problem("cloud_quote_required");
+    if (fact(body, "/trial_days") !== "" || fact(body, "/include_trial") === "btrue") return problem("invalid_trial");
+    if (text(body, "/promo_code#upper") !== "") return problem("invalid_promo");
+    return '{"managed":true}';
+}
+
+export function cloud_reservation(q: Quote, body: Facts, owner: string, days: i64, billing: boolean): string {
+    if (q.interval !== "" && (!q.stripe || !billing)) return problem("cloud_unavailable");
+    return object([text_pair("selection", q.plan.id), text_pair("interval", q.interval === "" ? "trial" : q.interval),
+        text_pair("slug", text(body, "/slug#lower")), text_pair("owner_ref", owner), text_pair("locale", q.account.locale),
+        text_pair("email", q.account.email), text_pair("name", q.account.name), text_pair("company", q.account.company),
+        pair("seats", whole(body, "/seats", 0).toString()), pair("total_cents", whole(body, "/total_cents", 0).toString()),
+        pair("invoice_days", days.toString()), text_pair("upgrade_token", text(body, "/upgrade_token"))]);
+}
+
+export function cloud_answer(status: u32, result: Facts): string {
+    if (status === 409) return problem("cloud_conflict");
+    if (status === 400) return problem("invalid_workspace");
+    if (status < 200 || status >= 300 || fact(result, "/ok") !== "btrue") return problem("cloud_unavailable");
+    return "{}";
+}
+
+export function cloud_price(result: Facts, path: string, owner: string, base_product: string, user_product: string): Price {
+    return {
+        id: text(result, "/workspace/id"), stage: text(result, "/workspace/stage"), owner: owner,
+        base_product: base_product, user_product: user_product,
+        selection: text(result, path + "/selection"), interval: text(result, path + "/interval"),
+        seats: whole(result, path + "/seats", 0), trial_days: whole(result, path + "/trial_days", 0),
+        software_cents: whole(result, path + "/software_cents", -1), total_cents: whole(result, path + "/total_cents", -1),
+        base_cents: whole(result, path + "/hosting/base_cents", 0), user_cents: whole(result, path + "/hosting/user_cents", 0),
+        hosting_cents: whole(result, path + "/hosting/total_cents", 0),
+    };
+}
+export function public_price(p: Price): string {
+    return object([text_pair("selection", p.selection), text_pair("interval", p.interval),
+        pair("seats", p.seats.toString()), pair("trial_days", p.trial_days.toString()),
+        pair("software_cents", p.software_cents.toString()), pair("total_cents", p.total_cents.toString()),
+        pair("base_cents", p.base_cents.toString()), pair("user_cents", p.user_cents.toString()),
+        pair("hosting_cents", p.hosting_cents.toString())]);
+}
+
+export function consistent(p: Price): boolean {
+    return p.seats > 0 && p.base_cents > 0 && p.user_cents > 0 && p.software_cents > 0
+        && p.base_cents + p.seats * p.user_cents === p.hosting_cents
+        && p.total_cents === p.software_cents + p.hosting_cents;
+}
+
+export function cloud_estimate(result: Facts, selection: string, interval: string, seats: i64): string {
+    const p = cloud_price(result, "/price", "", "", "");
+    if (!consistent(p) || p.seats !== seats || p.selection !== selection || p.interval !== interval) return problem("cloud_unavailable");
+    const savings = interval === "annual" ? whole(result, "/price/savings_cents", 0) : 0;
+    return billing_reply(200, pair("ok", "true") + "," + pair("price", public_price(p)) + "," + pair("savings_cents", savings.toString()));
+}
+
+export function cloud_attach(q: Quote, body: Facts, owner: string, result: Facts, base_product: string, user_product: string): string {
+    const p = cloud_price(result, "/workspace/price", owner, base_product, user_product);
+    const id = text(result, "/workspace/id");
+    const host = text(result, "/workspace/host");
+    const stage = text(result, "/workspace/stage");
+    if (!cloud_id(id) || host !== text(body, "/slug#lower") + ".core.blasto.dev" || stage === "") return problem("cloud_unavailable");
+    if (!consistent(p) || p.seats !== whole(body, "/seats", 0) || p.selection !== q.plan.id ||
+        p.interval !== (q.interval === "" ? "trial" : q.interval) || p.total_cents !== whole(body, "/total_cents", 0)) return problem("cloud_conflict");
+    const upgrade = text(body, "/upgrade_token") !== "";
+    if (q.interval !== "" && stage !== (upgrade ? "upgrade" : "reserved")) return problem("cloud_conflict");
+    const updated: Quote = {
+        account: q.account, plan: q.plan, promo: q.promo, interval: q.interval, amount: p.total_cents,
+        days: q.interval === "" ? p.trial_days : 0, site: q.site, success_url: q.success_url, cancel_url: q.cancel_url,
+        key: q.key + ":" + id, price_name: "", stripe: q.stripe, redeem: stage === "reserved" ? q.redeem : "",
+        cloud: p,
+    };
+    return JSON.stringify(updated);
+}
+
+export function cloud_confirmation(q: Quote): string {
+    return object([text_pair("id", q.cloud.id), text_pair("owner_ref", q.cloud.owner),
+        pair("total_cents", q.amount.toString()), text_pair("subscription", "")]);
+}
+
+export function cloud_status_request(id: string, valid: boolean): string {
+    if (!valid || !cloud_id(id)) return problem("not_found");
+    return object([text_pair("id", id)]);
+}
+
+// Project only the public receipt. No license, email, bucket, cluster or owner reference.
+export function cloud_progress(result: Facts, expected: string, proof: string, created: boolean): string {
+    const id = text(result, "/workspace/id");
+    const host = text(result, "/workspace/host");
+    const stage = text(result, "/workspace/stage");
+    const p = cloud_price(result, "/workspace/price", "", "", "");
+    if (id !== expected || !cloud_id(id) || !host.endsWith(".core.blasto.dev") || !cloud_slug(host.stripSuffix(".core.blasto.dev")) ||
+        !consistent(p) || !["reserved", "queued", "database", "storage", "deployed", "active", "moving"].includes(stage)) return problem("cloud_unavailable");
+    const ready = stage === "active" && fact(result, "/workspace/available") === "btrue";
+    let fields = [pair("ok", "true"), text_pair("mode", "cloud"), text_pair("id", id), text_pair("host", host),
+        text_pair("stage", stage), pair("ready", ready.toString()), text_pair("selection", p.selection), pair("price", public_price(p))];
+    if (ready) fields.push(text_pair("url", "https://" + host));
+    if (proof !== "") fields.push(text_pair("receipt", proof));
+    if (p.interval === "trial") fields.push(pair("trial", object([text_pair("id", id), text_pair("selection", p.selection)])));
+    return billing_reply(created ? 201 : 200, fields.join(","));
+}
+
+
+// Stripe keys are stable for a retry of the same workspace and invoice step.
+// The reservation lifetime is bounded independently by Admin.
+export function cloud_stripe(id: string, step: string, ref: string): string {
+    const managed = id !== "";
+    return object([text_pair("ref", managed ? id : ref),
+        text_pair("key", managed ? "blasto-cloud-" + id + "-" + step : "")]);
+}
+export function cloud_service(url: string, configured: boolean): string {
+    if (!configured || !url.startsWith("https://")) return problem("cloud_unavailable");
+    return "{}";
+}

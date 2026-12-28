@@ -1,3 +1,4 @@
+import { compare_hosting } from "./deployment.blasto";
 import { sample } from "./sample.blasto";
 import { page_start, site_footer, card, product_film } from "./navigation.blasto";
 import { download_button, released } from "./releases.blasto";
@@ -7,7 +8,7 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Vibe</div>
       <h1>Turn an idea into <em>working software.</em></h1>
       <p>Start with a Pulse finding or explore alternatives in the interactive Idea Generator. Plan a release, develop it and decide what ships.</p>
-      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=vibe">Have an invite code? Sign up</a>`, download_button("vibe-desktop", released("vibe-desktop")), `<a href="/pricing/">Learn about 14-day trials</a></div>
+      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=vibe">Have an invite code? Sign up</a>`, download_button("vibe-desktop", released("vibe-desktop")), `<a href="/pricing/">Learn about 14-day trials</a>`, compare_hosting(), `</div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
 `, product_film("blasto-product-vibe-v4-20261225", "See Blasto Vibe in action", "1:43", "Blasto Vibe walkthrough"), `
