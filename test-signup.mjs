@@ -877,6 +877,8 @@ function cloudService(t, catalog, stripeRequest) {
       assert.equal(JSON.parse(init.body).tenant_id, id);
       return { ok: true };
     }
+    if (url.startsWith(admin.BLASTO_ADMIN_URL + "/api/v1/invites/"))
+      return { ok: true, data: url.endsWith("/redeem") ? { redeemed: true } : { valid: true } };
     if (url.startsWith("https://api.stripe.com/")) return stripeRequest(url, init);
     assert.ok(url.startsWith(admin.BLASTO_ADMIN_URL + "/api/v1/cloud/"), url);
     assert.equal(init.headers["X-Blasto-Service-Secret"], managedEnv.BLASTO_CLOUD_SERVICE_SECRET);
@@ -919,6 +921,31 @@ test("managed signup requires an enabled pilot, a single label, consent, a valid
   await call(params, undefined, managedEnv, 503);
   await call("signup/trial", order, managedEnv, 409);
   assert.ok(!service.calls.some(c => c.url.endsWith("/confirm")));
+});
+
+test("Cloud validation and redemption use only the server owner and reserved workspace at the same Admin", async t => {
+  const { calls, id } = cloudService(t, await call("billing/plans"));
+  const email = randomUUID() + "@example.org";
+  const body = { ...managedOrder, email, owner_ref: "a".repeat(64), tenant_id: randomUUID() };
+  const result = await call("signup/trial", body, { ...managedEnv, ...inviteEnv }, 201,
+    { "X-Blasto-Cloud-Owner": body.owner_ref, "X-Blasto-Service-Secret": "browser" });
+  const owner = JSON.parse(calls.find(c => c.url.endsWith("/reserve")).body).owner_ref;
+  assert.notEqual(owner, body.owner_ref);
+  assert.notEqual(id, body.tenant_id);
+  const invites = calls.filter(c => c.url.includes("/invites/"));
+  assert.deepEqual(invites.map(c => c.url), ["validate", "redeem"].map(path =>
+    admin.BLASTO_ADMIN_URL + "/api/v1/invites/" + path));
+  for (const request of invites) {
+    assert.equal(request.headers["X-Blasto-Service-Secret"], inviteEnv.BLASTO_INVITE_SERVICE_SECRET);
+    assert.equal(request.headers["X-Blasto-Cloud-Owner"], owner);
+    assert.equal(request.redirect, "manual");
+  }
+  assert.deepEqual(invites.map(c => JSON.parse(c.body)), [
+    { code: body.invite_code }, { code: body.invite_code, email, product: "website", tenant_id: id },
+  ]);
+  assert.equal(result.id, id);
+  for (const value of [owner, inviteEnv.BLASTO_INVITE_SERVICE_SECRET, body.tenant_id])
+    assert.ok(!JSON.stringify(result).includes(value));
 });
 
 test("trial returns a private progress receipt and shows the assigned URL only after verified activation", async t => {

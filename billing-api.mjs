@@ -137,21 +137,23 @@ function onboarding(env) {
 }
 
 let warnedOffline = false;
-async function checkInvite(env, code, email = "") {
+async function checkInvite(env, code, email = "", owner = "", workspace = "") {
   const offline = env.BLASTO_INVITE_CODES || "";
   if (offline.trim() && !warnedOffline) {
     console.warn("BLASTO_INVITE_CODES offline/CI override active. Admin invite checks are disabled.");
     warnedOffline = true;
   }
   const secret = env.BLASTO_INVITE_SERVICE_SECRET?.trim();
-  const step = ask("invite", { offline, secret: Boolean(secret), code, email });
+  const step = ask("invite", { offline, secret: Boolean(secret), code, email, owner, workspace });
   if (step.mode === "offline") return;
 
   const headers = { "Content-Type": "application/json" };
-  if (step.mode === "redeem") headers["X-Blasto-Service-Secret"] = secret;
+  if (step.private) headers["X-Blasto-Service-Secret"] = secret;
+  if (step.owner) headers["X-Blasto-Cloud-Owner"] = step.owner;
   let response, result;
   try {
-    response = await fetch(new URL(step.path, services(env).invites).href, {
+    const base = step.owner ? services(env).cloud : services(env).invites;
+    response = await fetch(new URL(step.path, base).href, {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000), headers, body: JSON.stringify(step.body),
     });
     result = await response.json();
@@ -208,13 +210,13 @@ async function managedOrder(env, quote, body, action) {
   const invoice = action === "invoice" ? ask("invoiceStart", { quote, body }) : null;
   const billing = Boolean(env.STRIPE_WEBHOOK_SECRET && (!invoice || (base_product && user_product)));
   const order = ask("cloudReservation", { quote, body, owner, days: invoice?.contract.days ?? 0, billing });
-  if (account.code) await checkInvite(env, account.code);
+  if (account.code) await checkInvite(env, account.code, "", owner);
   const result = await cloudPost(env, "reserve", order);
   return ask("cloudAttach", { quote, body, owner, result, base_product, user_product });
 }
 
 async function managedTrial(env, quote) {
-  if (quote.redeem) await checkInvite(env, quote.account.code, quote.redeem);
+  if (quote.redeem) await checkInvite(env, quote.account.code, quote.redeem, quote.cloud.owner, quote.cloud.id);
   const confirmation = ask("cloudConfirmation", { quote });
   const result = await cloudPost(env, "confirm", confirmation);
   const proof = await hmacHex(pepper(env), "cloud-status:" + confirmation.id);
@@ -317,14 +319,14 @@ async function checkout(env, quote) {
   const { key, ref } = ask("cloudStripe", { id: quote.cloud.id, step: "checkout", ref: crypto.randomUUID() });
   let session = null;
   if (quote.stripe) session = await stripe(env, decide("sessionForm", { quote, ref, price: env[quote.price_name] || "" }), key);
-  if (quote.redeem) await checkInvite(env, code, quote.redeem);
+  if (quote.redeem) await checkInvite(env, code, quote.redeem, quote.cloud.owner, quote.cloud.id);
   return respond(ask("sessionReply", { quote, ref, session: facts(session, shapes.session), onboarding: onboarding(env) }));
 }
 
 async function invoice(env, quote, body) {
   const start = ask("invoiceStart", { quote, body });
   if (start.invite && !quote.cloud.id) await checkInvite(env, start.invite);
-  if (start.redeem) await checkInvite(env, start.invite, start.redeem);
+  if (start.redeem) await checkInvite(env, start.invite, start.redeem, quote.cloud.owner, quote.cloud.id);
   const hash = await digestHex(start.key);
   const price = env[quote.price_name] || "";
   let { contract } = start;
@@ -359,12 +361,12 @@ async function verify(raw, header, secret) {
   return false;
 }
 
-async function redeemCheckout(env, { subscription, code, invite_key: key, ttl, buyer }) {
+async function redeemCheckout(env, { subscription, code, invite_key: key, ttl, buyer }, order) {
   try {
     const store = billingStore(env);
     const done = redeemed.has(key) || Boolean(await store?.get(key));
     if (ask("redemption", { code, done }).done) return;
-    await checkInvite(env, code, buyer.email);
+    await checkInvite(env, code, buyer.email, order?.owner_ref, order?.id);
     redeemed.add(key);
     bound(redeemed);
     await store?.put(key, "1", { expirationTtl: ttl });
@@ -427,7 +429,7 @@ async function sync(env, delivery) {
   return outcome;
 }
 async function managedSync(env, delivery, instruction, store) {
-  if (instruction.redeem) await redeemCheckout(env, delivery);
+  if (instruction.redeem) await redeemCheckout(env, delivery, instruction.confirm);
   let result;
   if (instruction.confirm) result = await cloudPost(env, "confirm", instruction.confirm);
   if (instruction.billing) result = await cloudPost(env, "billing", instruction.billing);

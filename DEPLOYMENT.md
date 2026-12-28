@@ -16,7 +16,8 @@ If the initial upload succeeds but binding fails, inspect the existing Worker an
 ## Product deployment options
 
 The workflow above publishes the marketing site only. For the Blasto Cloud
-pilot, configure the [separate signup and payment switches](docs/STRIPE_SIGNUP.md#blasto-cloud).
+pilot, update Admin first so it can recognize a retry of the same invitation.
+Then configure the [separate signup and payment switches](docs/STRIPE_SIGNUP.md#blasto-cloud).
 Only Admin and the private operator can provision workspaces. Both the desktop
 and CLI versions of `blastoinc/stack-installer` open Cloud signup in the browser.
 The two customer-run paths continue below. See the

@@ -193,7 +193,7 @@ enum Billing {
     Customer(matches: Facts),
     PortalForm(customer: string, return_url: string),
     PortalReply(mode: string, url: string),
-    Invite(offline: string, secret: boolean, code: string, email: string),
+    Invite(offline: string, secret: boolean, code: string, email: string, owner: string, workspace: string),
     InviteAnswer(accepted: boolean, status: u32, result: Facts, retry: string),
 }
 
@@ -294,7 +294,7 @@ function answer_billing(request: Billing): string {
         Billing.Customer(matches) => only_customer(matches),
         Billing.PortalForm(customer, return_url) => portal_form(customer, return_url),
         Billing.PortalReply(mode, url) => portal_reply(mode, url),
-        Billing.Invite(offline, secret, code, email) => check_invite(offline, secret, code, email),
+        Billing.Invite(offline, secret, code, email, owner, workspace) => check_invite(offline, secret, code, email, owner, workspace),
         Billing.InviteAnswer(accepted, status, result, retry) => invite_answer(accepted, status, result, retry),
     };
 }
@@ -564,13 +564,18 @@ test(dispatch("attempt", '{"scope":"ip","now":9,"until":9,"count":20}') === '{"u
 test(dispatch("reserve", '{"now":5,"until":6,"days":14}') === '{"error":"trial_already_started"}');
 test(dispatch("signature", '{"configured":true,"header":"t=1000,v1=00","now":1301000}') === '{"error":"invalid_signature"}');
 test(dispatch("signature", '{"configured":true,"header":"t=1000,v1=00","now":1300000}') === '{"prefix":"1000.","signatures":[]}');
-test(dispatch("invite", '{"offline":"ONE, TWO","secret":false,"code":"TWO","email":""}') === '{"mode":"offline"}');
-test(dispatch("invite", '{"offline":"","secret":false,"code":"TWO","email":""}') === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
+test(check_invite("", true, "ONE", "", "", "").includes('"private":false') === true);
+test(check_invite("", true, "ONE", "", "short", "") === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
+test(check_invite("", true, "ONE", "", "a".repeat(64), "").includes('"private":true') === true);
+test(check_invite("", true, "ONE", "buyer@example.org", "a".repeat(64), "") === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
+test(check_invite("", true, "ONE", "buyer@example.org", "a".repeat(64), "11111111-1111-1111-1111-111111111111").includes('"tenant_id":"11111111-1111-1111-1111-111111111111"') === true);
+test(dispatch("invite", '{"offline":"ONE, TWO","secret":false,"code":"TWO","email":"","owner":"","workspace":""}') === '{"mode":"offline"}');
+test(dispatch("invite", '{"offline":"","secret":false,"code":"TWO","email":"","owner":"","workspace":""}') === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
 test(dispatch("inviteAnswer", '{"accepted":false,"status":404,"result":{"shards":[{"/error":"sINVITE_EXPIRED"}]},"retry":""}') === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
 test(dispatch("inviteAnswer", '{"accepted":false,"status":0,"result":{"shards":[]},"retry":""}') === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
 test(dispatch("inviteAnswer", '{"accepted":false,"status":429,"result":{"shards":[{"/error":"sRATE_LIMITED"}]},"retry":"30"}') === '{"error":"RATE_LIMITED","headers":{"Retry-After":"30"}}');
 test(dispatch("inviteAnswer", '{"accepted":false,"status":410,"result":{"shards":[{"/error":"sINVITE_EXPIRED"}]},"retry":"30"}') === '{"error":"INVITE_EXPIRED","headers":{}}');
-test(dispatch("invite", '{"offline":" one ","secret":false,"code":"ONE","email":""}') === '{"mode":"offline"}');
+test(dispatch("invite", '{"offline":" one ","secret":false,"code":"ONE","email":"","owner":"","workspace":""}') === '{"mode":"offline"}');
 test(redemption("", true) === '{"error":"INVITE_REQUIRED"}');
 test(redemption("ONE", true) === '{"done":true}');
 test(post_name("2026-02-30-name.json").issue === "date");
