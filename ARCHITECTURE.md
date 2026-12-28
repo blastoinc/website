@@ -7,6 +7,8 @@ Each request for a page resolves to a static asset. The build runs Blasto ahead 
 | `/` | home.blasto | Four-length Blasto Inc video player, then Vibe, Bots and the rest of the ecosystem, plus the Command Center walkthrough. Screenshots in public/screenshots |
 | `/videos/` | videos.blasto | Same four-length player, chapter seeking on the 12m 09s deep dive, and a categorized walkthrough catalog |
 | `/pulse/`, `/vibe/`, `/bots/`, `/core/`, `/node/`, `/app-forge/`, `/os/`, `/pricing/` | Matching root filename | Product details, plan coverage and the matching product walkthrough. |
+| `/signup/`, `/trial/`, success and cancel | signup-form.blasto, signup-success.blasto, signup-cancel.blasto | Shared bilingual form with an optional managed quote, invitation and receipt |
+| `/api/billing/cloud-quote`, `/api/billing/cloud-upgrade`, `/api/signup/cloud-status` | blasto/edge.blasto, blasto/cloud.blasto, blasto/signup.blasto, blasto/webhook.blasto | Server-side Admin bridge for quotes, trial conversion, verified payments and private status. Never provision resources from a browser. |
 | `/download/` | download.blasto, releases.blasto | Desktop app downloads. Only the apps listed as released appear |
 | `/blasto/` | blasto.blasto | Language showcase, tour rule and installers |
 | `/blasto/intake/` | intake.blasto | Standalone bug and feature processing with open-source Blasto. |

@@ -1,3 +1,4 @@
+import { compare_hosting } from "./deployment.blasto";
 import { page_start, site_footer, film_library, film_chapters, film_card } from "./navigation.blasto";
 
 function catalog(): string {
@@ -44,7 +45,8 @@ function catalog(): string {
       </div>
       <div class="film-catalog-group" data-topic="infra">
         <h3>Infrastructure &amp; Deployment</h3>
-        <p>Install Blasto and manage access for your team.</p>
+        <p>These videos show how to run Blasto yourself. The Blasto Cloud pilot also lets you start in a browser without the installer.</p>
+        `, compare_hosting(), `
         <div class="film-catalog-grid">
         `, film_card("infra", "0:34", "Infrastructure & Deployment", "Blasto Core", "Choose the models you want, keep work safe and up to date, and step in when a decision needs you.", "https://videos.blasto.dev/blasto-product-core-v4-20261225.jpg", "https://videos.blasto.dev/blasto-product-core-v4-20261225.mp4", "https://videos.blasto.dev/blasto-product-core-v4-20261225.vtt"), `
         `, film_card("infra", "0:53", "Infrastructure & Deployment", "Blasto Node", "Works with Blasto Core. Run AI models or Blasto programs on your own computer and sign in through the browser.", "https://videos.blasto.dev/blasto-product-node-v4-20261225.jpg", "https://videos.blasto.dev/blasto-product-node-v4-20261225.mp4", "https://videos.blasto.dev/blasto-product-node-v4-20261225.vtt"), `

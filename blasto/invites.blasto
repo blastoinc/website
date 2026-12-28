@@ -1,5 +1,6 @@
 import { Facts, fact, object, pair, problem, text, text_pair } from "./facts.blasto";
-import { tidy } from "./text.blasto";
+import { tidy, only } from "./text.blasto";
+import { cloud_id } from "./cloud.blasto";
 
 export function invite_status(code: string): string {
     if (code === "INVITE_INVALID") return "404";
@@ -22,18 +23,23 @@ export function listed(codes: string, code: string): boolean {
 }
 
 // "allowlist" is the CI override. An empty redeem email only validates the code.
-export function check_invite(allowlist: string, secret: boolean, code: string, redeemer: string): string {
+export function check_invite(allowlist: string, secret: boolean, code: string, redeemer: string, owner: string, workspace: string): string {
     const offline = tidy(allowlist).toUpperCase();
     if (offline !== "") return listed(offline, code) ? '{"mode":"offline"}' : problem("INVITE_INVALID");
     if (!secret) return problem("INVITE_SERVICE_UNAVAILABLE");
     const redeem = redeemer !== "";
+    const managed = owner !== "";
+    if (managed && (owner.length !== 64 || !only(owner, "0123456789abcdef"))) return problem("INVITE_SERVICE_UNAVAILABLE");
+    if (managed && redeem ? !cloud_id(workspace) : workspace !== "") return problem("INVITE_SERVICE_UNAVAILABLE");
     let body = [text_pair("code", code)];
     if (redeem) {
         body.push(text_pair("email", redeemer));
         body.push(text_pair("product", "website"));
+        if (managed) body.push(text_pair("tenant_id", workspace));
     }
     return object([
         text_pair("mode", redeem ? "redeem" : "validate"),
+        pair("private", (redeem || managed).toString()), text_pair("owner", owner),
         text_pair("path", "/api/v1/invites/" + (redeem ? "redeem" : "validate")), pair("body", object(body)),
     ]);
 }

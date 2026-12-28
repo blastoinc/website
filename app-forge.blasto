@@ -1,3 +1,4 @@
+import { compare_hosting } from "./deployment.blasto";
 import { page_start, site_footer } from "./navigation.blasto";
 import { download_button, released } from "./releases.blasto";
 
@@ -6,7 +7,7 @@ function content(): string {
       <div class="eyebrow"><i></i>Windows x64 · Mac Apple silicon · Linux x64</div>
       <h1>Build a CLI tool or a <em>small local desktop app.</em></h1>
       <p>Blasto Forge is a CLI tool and a small local desktop app powered by Blasto Core AI. Describe what you want, then review the generated Blasto code before you build.</p>
-      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>`, download_button("forge-desktop", released("forge-desktop")), `<a href="/core/">Explore Blasto Core</a></div>
+      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>`, download_button("forge-desktop", released("forge-desktop")), `<a href="/core/">Explore Blasto Core</a>`, compare_hosting(), `</div>
     </section>
     <figure class="product-shot">
       <img src="/blasto-forge-desktop.png" width="802" height="562" alt="Blasto Forge with a build prompt, CLI tool and local desktop app choices, Windows, Mac and Linux targets, AI model selection, a live project preview and build controls">

@@ -39,3 +39,9 @@ STRIPE_PRICE_OPERATIONS_MONTHLY=
 STRIPE_PRICE_OPERATIONS_ANNUAL=
 STRIPE_PRICE_COMPLETE_MONTHLY=
 STRIPE_PRICE_COMPLETE_ANNUAL=
+# Default off. The pilot uses the live Admin catalog and a separate server secret.
+BLASTO_CLOUD_ENABLED=false
+BLASTO_CLOUD_SERVICE_SECRET=
+# Only annual managed invoices need the two recurring hosting product IDs.
+STRIPE_CLOUD_BASE_PRODUCT=
+STRIPE_CLOUD_USER_PRODUCT=

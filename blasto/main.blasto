@@ -1,3 +1,4 @@
+import { cloud_stripe, cloud_service, managed_enabled, cloud_slug, cloud_choice, cloud_preview, cloud_estimate, cloud_reservation, cloud_answer, cloud_attach, cloud_confirmation, cloud_status_request, cloud_progress } from "./cloud.blasto";
 import { Contract, due_days, invoice_start, invoice_step, terms } from "./invoice.blasto";
 import { Source, discounted, included, trial_days_allowed } from "./catalog.blasto";
 import { feed_date, iso_time, valid_stamp } from "./clock.blasto";
@@ -9,10 +10,11 @@ import { accepted_language, language, negotiate, primary_language } from "./lang
 import { Lexicon, PageRequest, lexicon, localized_page, location, page, render_policy, rendered, spanish_href, spanish_targets, spanish_text, with_site_key } from "./pages.blasto";
 import { OutputItem, blog_output, featured, list_posts, post_file, post_name, post_summary } from "./posts.blasto";
 import { Onboarding, billing_failure } from "./replies.blasto";
-import { Account, Address, Link, Quote, access, attempt, check_form, checkout, completed, destination, email, find_session, only_customer, plans, portal, portal_form, portal_reply, quote, read_account, reserve, session_form, session_reply, signup, status_reply, summary, trial_license, trial_reply, valid_session } from "./signup.blasto";
+import { checkout_id, Account, Address, Link, Quote, access, attempt, check_form, checkout, completed, destination, email, find_session, only_customer, plans, portal, portal_form, portal_reply, quote, read_account, reserve, session_form, session_reply, signup, status_reply, summary, trial_license, trial_reply, valid_session } from "./signup.blasto";
 import { challenge, challenge_token, verification } from "./turnstile.blasto";
 import { update, update_list } from "./updates.blasto";
 import { invoice_sync, Delivery, action, admit, blocked_by_revocation, fulfill, linked_license, read_event, receipt, signature, stale_renewal, update_suspension } from "./webhook.blasto";
+import { cloud_paid, cloud_event, cloud_link } from "./webhook.blasto";
 
 // Every Worker decision enters here as one operation name and one input. Modules hold
 // the rules. JavaScript performs the I/O that the answers ask for.
@@ -23,7 +25,7 @@ import { invoice_sync, Delivery, action, admit, blocked_by_revocation, fulfill, 
 function shapes(): string {
     return object([
         pair("catalog", '[' +
-            '"/policy/*#json","/products","/products/*/id","/products/*/name","/products/*/monthly_cents"' +
+            '"/managed_cloud","/cloud_checkout","/policy/*#json","/products","/products/*/id","/products/*/name","/products/*/monthly_cents"' +
             ',"/products/*/annual_cents","/bundles","/bundles/*/id","/bundles/*/name","/bundles/*/bundle_discount_pct"' +
             ',"/bundles/*/products","/bundles/*/products/*","/deals","/deals/*","/deals/*/code","/deals/*/code#upper"' +
             ',"/deals/*/discount_pct","/deals/*/percent_off","/deals/*/active","/deals/*/expires_at"' +
@@ -34,7 +36,7 @@ function shapes(): string {
             ',"/*/expires_at#time"' +
             ']'),
         pair("query", '[' +
-            '"/promo","/promo#upper"' +
+            '"/promo","/promo#upper","/cloud","/webhook","/selection","/seats","/interval"' +
             ']'),
         pair("body", '[' +
             '"","/invite_code","/invite_code#upper","/inviteCode","/inviteCode#upper","/email","/email#lower"' +
@@ -42,7 +44,17 @@ function shapes(): string {
             ',"/plan","/billing_cycle","/products","/products/*","/seats","/workers","/net_terms","/days_until_due"' +
             ',"/po_number","/po_number#trim","/po_number#size","/billing_contact","/billing_contact#trim","/billing_contact#size"' +
             ',"/locale","/promo_code","/promo_code#upper","/trial_days","/interval","/include_trial","/customer_id"' +
+            ',"/upgrade_token","/hosting","/slug","/slug#lower","/total_cents","/host","/domain","/custom_domain","/customDomain","/instance_urls","/bucket","/cluster"' +
             ',"/phone","/phone#trim","/code","/code#trim"' +
+            ']'),
+        pair("cloud", '[' +
+            '"/ok","/workspace/id","/workspace/host","/workspace/stage"' +
+            ',"/workspace/available","/license/id","/tenant_id","/price/selection"' +
+            ',"/price/interval","/price/software_cents","/price/seats","/price/hosting/base_cents"' +
+            ',"/price/hosting/user_cents","/price/hosting/total_cents","/price/total_cents","/price/trial_days","/price/savings_cents"' +
+            ',"/workspace/price/selection","/workspace/price/interval","/workspace/price/software_cents","/workspace/price/seats"' +
+            ',"/workspace/price/hosting/base_cents","/workspace/price/hosting/user_cents","/workspace/price/hosting/total_cents","/workspace/price/total_cents"' +
+            ',"/workspace/price/trial_days"' +
             ']'),
         pair("lookup", '[' +
             '"","/valid","/line_type_intelligence/type"' +
@@ -66,7 +78,7 @@ function shapes(): string {
         pair("session", '[' +
             '"/id","/url","/status","/subscription/id","/subscription/status","/subscription/start_date"' +
             ',"/subscription/trial_end","/subscription/items/data/0/current_period_end","/metadata/selection"' +
-            ',"/metadata/selection#json","/metadata/workspace_name#json"' +
+            ',"/metadata/selection#json","/metadata/workspace_name#json","/metadata/cloud_id"' +
             ']'),
         pair("customers", '[' +
             '"/data","/data/0/id"' +
@@ -75,9 +87,10 @@ function shapes(): string {
             '"/ok","/data/valid","/error","/error/code"' +
             ']'),
         pair("event", '[' +
-            '"/created","/data/object/created","/data/object/due_date","/data/object/status_transitions/paid_at"' +
+            '"/created","/data/object/amount_total","/data/object/created","/data/object/due_date","/data/object/status_transitions/paid_at"' +
             ',"/data/object/status_transitions/finalized_at","/data/object/collection_method","/data/object/number"' +
             ',"/data/object/hosted_invoice_url","/data/object/amount_due","/data/object/amount_paid","/data/object/currency"' +
+            ',"/data/object/billing_reason","/data/object/total","/data/object/amount_remaining","/data/object/starting_balance","/data/object/ending_balance"' +
             ',"/data/object/description","/data/object/metadata/*","/data/object/parent/subscription_details/metadata/*"' +
             ',"/data/object/subscription_details/metadata/*","/data/object/subscription/metadata/*"' +
             ',"/data/object/parent/subscription_details/metadata/email#lower","/data/object/parent/subscription_details/metadata/email#size"' +
@@ -115,6 +128,45 @@ function shapes(): string {
     ]);
 }
 
+enum Hosted {
+    CloudStripe(id: string, step: string, ref: string),
+    CloudService(url: string, configured: boolean),
+    CloudEvent(delivery: Delivery, event: Facts),
+    CloudLink(result: Facts),
+    ManagedEnabled(enabled: string, configured: boolean, url: string),
+    CloudSlug(value: string),
+    CloudChoice(body: Facts, enabled: boolean),
+    CloudPreview(available: boolean, query: Facts),
+    CloudEstimate(result: Facts, selection: string, interval: string, seats: i64),
+    CloudReservation(quote: Quote, body: Facts, owner: string, days: i64, billing: boolean),
+    CloudAnswer(status: u32, result: Facts),
+    CloudAttach(quote: Quote, body: Facts, owner: string, result: Facts, base_product: string, user_product: string),
+    CloudConfirmation(quote: Quote),
+    CloudStatusRequest(id: string, valid: boolean),
+    CloudProgress(result: Facts, expected: string, proof: string, created: boolean),
+}
+
+interface HostedCall { request: Hosted; }
+function answer_hosted(request: Hosted): string {
+    return match (request) {
+        Hosted.CloudEvent(delivery, event) => cloud_event(delivery, event),
+        Hosted.CloudLink(result) => cloud_link(result),
+        Hosted.CloudStripe(id, step, ref) => cloud_stripe(id, step, ref),
+        Hosted.CloudService(url, configured) => cloud_service(url, configured),
+        Hosted.ManagedEnabled(enabled, configured, url) => managed_enabled(enabled, configured, url).toString(),
+        Hosted.CloudSlug(value) => cloud_slug(value).toString(),
+        Hosted.CloudChoice(body, enabled) => cloud_choice(body, enabled),
+        Hosted.CloudPreview(available, query) => cloud_preview(available, query),
+        Hosted.CloudEstimate(result, selection, interval, seats) => cloud_estimate(result, selection, interval, seats),
+        Hosted.CloudReservation(quote, body, owner, days, billing) => cloud_reservation(quote, body, owner, days, billing),
+        Hosted.CloudAnswer(status, result) => cloud_answer(status, result),
+        Hosted.CloudAttach(quote, body, owner, result, base_product, user_product) => cloud_attach(quote, body, owner, result, base_product, user_product),
+        Hosted.CloudConfirmation(quote) => cloud_confirmation(quote),
+        Hosted.CloudStatusRequest(id, valid) => cloud_status_request(id, valid),
+        Hosted.CloudProgress(result, expected, proof, created) => cloud_progress(result, expected, proof, created),
+    };
+}
+
 enum Billing {
     Access(endpoint: string, path: string, ip: string, configured: string, own: string, origin: string, supplied: boolean, trusted: boolean, invoiceKey: boolean),
     Attempt(scope: string, now: i64, until: i64, count: u32),
@@ -141,7 +193,7 @@ enum Billing {
     Customer(matches: Facts),
     PortalForm(customer: string, return_url: string),
     PortalReply(mode: string, url: string),
-    Invite(offline: string, secret: boolean, code: string, email: string),
+    Invite(offline: string, secret: boolean, code: string, email: string, owner: string, workspace: string),
     InviteAnswer(accepted: boolean, status: u32, result: Facts, retry: string),
 }
 
@@ -242,7 +294,7 @@ function answer_billing(request: Billing): string {
         Billing.Customer(matches) => only_customer(matches),
         Billing.PortalForm(customer, return_url) => portal_form(customer, return_url),
         Billing.PortalReply(mode, url) => portal_reply(mode, url),
-        Billing.Invite(offline, secret, code, email) => check_invite(offline, secret, code, email),
+        Billing.Invite(offline, secret, code, email, owner, workspace) => check_invite(offline, secret, code, email, owner, workspace),
         Billing.InviteAnswer(accepted, status, result, retry) => invite_answer(accepted, status, result, retry),
     };
 }
@@ -338,9 +390,11 @@ function dispatch(op: string, input: string): string {
             if (const hook: HookCall = JSON.parse(request)) {
                 return answer_hook(hook.request);
             } else {
-                // A sentinel that no operation returns on success. Input that does not
-                // match the operation's types is also a fault in the host.
-                return "err:unknown_op";
+                if (const hosted: HostedCall = JSON.parse(request)) {
+                    return answer_hosted(hosted.request);
+                } else {
+                    return "err:unknown_op";
+                }
             }
         }
     }
@@ -406,7 +460,7 @@ test(dispatch("event", '{"kind":"customer.subscription.updated","status":"paused
 test(dispatch("event", '{"kind":"checkout.session.completed","status":"","invited":false,"unpaid":true}') === "pending");
 test(invite_status("INVITE_REVOKED") === "410");
 test(invite_status("UNKNOWN") === "0");
-test(plain(dispatch("session", '{"configured":true,"id":"cs_abcde1234567"}')) === '{"url":"https://api.stripe.com/v1/checkout/sessions/cs_abcde1234567","version":"2026-11-18.endive","query":{"expand[]":"subscription"},"form":null}');
+test(plain(dispatch("session", '{"configured":true,"id":"cs_abcde1234567"}')) === '{"url":"https://api.stripe.com/v1/checkout/sessions/cs_abcde1234567","version":"2026-12-16.endive","query":{"expand[]":"subscription"},"form":null}');
 test(dispatch("session", '{"configured":true,"id":"cs_abcde123456?"}') === '{"error":"invalid_session"}');
 test(dispatch("session", '{"configured":false,"id":"cs_abcde1234567"}') === '{"error":"invalid_session"}');
 test(dispatch("contentType", "Application/JSON; charset=utf-8") === "true");
@@ -510,13 +564,18 @@ test(dispatch("attempt", '{"scope":"ip","now":9,"until":9,"count":20}') === '{"u
 test(dispatch("reserve", '{"now":5,"until":6,"days":14}') === '{"error":"trial_already_started"}');
 test(dispatch("signature", '{"configured":true,"header":"t=1000,v1=00","now":1301000}') === '{"error":"invalid_signature"}');
 test(dispatch("signature", '{"configured":true,"header":"t=1000,v1=00","now":1300000}') === '{"prefix":"1000.","signatures":[]}');
-test(dispatch("invite", '{"offline":"ONE, TWO","secret":false,"code":"TWO","email":""}') === '{"mode":"offline"}');
-test(dispatch("invite", '{"offline":"","secret":false,"code":"TWO","email":""}') === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
+test(check_invite("", true, "ONE", "", "", "").includes('"private":false') === true);
+test(check_invite("", true, "ONE", "", "short", "") === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
+test(check_invite("", true, "ONE", "", "a".repeat(64), "").includes('"private":true') === true);
+test(check_invite("", true, "ONE", "buyer@example.org", "a".repeat(64), "") === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
+test(check_invite("", true, "ONE", "buyer@example.org", "a".repeat(64), "11111111-1111-1111-1111-111111111111").includes('"tenant_id":"11111111-1111-1111-1111-111111111111"') === true);
+test(dispatch("invite", '{"offline":"ONE, TWO","secret":false,"code":"TWO","email":"","owner":"","workspace":""}') === '{"mode":"offline"}');
+test(dispatch("invite", '{"offline":"","secret":false,"code":"TWO","email":"","owner":"","workspace":""}') === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
 test(dispatch("inviteAnswer", '{"accepted":false,"status":404,"result":{"shards":[{"/error":"sINVITE_EXPIRED"}]},"retry":""}') === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
 test(dispatch("inviteAnswer", '{"accepted":false,"status":0,"result":{"shards":[]},"retry":""}') === '{"error":"INVITE_SERVICE_UNAVAILABLE"}');
 test(dispatch("inviteAnswer", '{"accepted":false,"status":429,"result":{"shards":[{"/error":"sRATE_LIMITED"}]},"retry":"30"}') === '{"error":"RATE_LIMITED","headers":{"Retry-After":"30"}}');
 test(dispatch("inviteAnswer", '{"accepted":false,"status":410,"result":{"shards":[{"/error":"sINVITE_EXPIRED"}]},"retry":"30"}') === '{"error":"INVITE_EXPIRED","headers":{}}');
-test(dispatch("invite", '{"offline":" one ","secret":false,"code":"ONE","email":""}') === '{"mode":"offline"}');
+test(dispatch("invite", '{"offline":" one ","secret":false,"code":"ONE","email":"","owner":"","workspace":""}') === '{"mode":"offline"}');
 test(redemption("", true) === '{"error":"INVITE_REQUIRED"}');
 test(redemption("ONE", true) === '{"done":true}');
 test(post_name("2026-02-30-name.json").issue === "date");
@@ -583,3 +642,16 @@ test(dispatch("phoneLocale", '{"asked":"","query":"","cookie":"","accept":"es-MX
 test(dispatch("phoneLocale", '{"asked":"fr","query":"","cookie":"lang=es","accept":"en"}') === '"es"');
 test(dispatch("phoneFailure", '{"code":"phone_not_mobile","locale":"es"}').includes('"status":400') === true);
 test(dispatch("billingFailure", "phone_not_mobile") === '{"status":400,"body":{"api_version":"2026-12-01","ok":false,"error":{"code":"phone_not_mobile"}}}');
+
+test(dispatch("cloudSlug", '{"value":"acme-1"}') === "true");
+test(cloud_paid({ shards: [new Map<string, string>()] }, 24300) === false);
+test(checkout_id("abcd1234-5678-9876-0000-123456789012") === "blasto_web_klmnbcde");
+test(dispatch("route", '{"path":"/api/billing/cloud-upgrade","method":"POST","extra":true}') === "cloudUpgrade");
+test(dispatch("route", '{"path":"/api/billing/cloud-upgrade","method":"GET","extra":true}') === "method_not_allowed");
+test(dispatch("cloudSlug", '{"value":"acme.example.com"}') === "false");
+test(dispatch("cloudSlug", '{"value":"-acme"}') === "false");
+test(dispatch("cloudSlug", '{"value":""}') === "false");
+test(dispatch("managedEnabled", '{"enabled":"true","configured":true,"url":"https://admin.test/"}') === "true");
+test(dispatch("managedEnabled", '{"enabled":"true","configured":true,"url":"http://admin.test/"}') === "false");
+test(dispatch("route", '{"path":"/api/billing/cloud-quote","method":"GET","extra":true}') === "cloudQuote");
+test(dispatch("route", '{"path":"/api/signup/cloud-status","method":"GET","extra":true}') === "method_not_allowed");

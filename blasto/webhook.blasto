@@ -1,3 +1,4 @@
+import { cloud_id } from "./cloud.blasto";
 import { terms } from "./invoice.blasto";
 import { iso_time } from "./clock.blasto";
 import { included } from "./catalog.blasto";
@@ -135,7 +136,11 @@ export function read_event(signed: boolean, live: boolean, now: i64, event: Fact
     if (text(event, at + "/customer_details/email") !== "") contact = at + "/customer_details/email";
     const address = address_at(event, contact);
     const company = first_of(text(event, meta + "/workspace_name"), text(event, meta + "/company"), "");
-    const report = live && invoice_status(kind) !== "" && invoiceId !== "" && subscription !== "";
+    // The commercial ledger represents annual net-term contracts only.
+    // A card renewal or seat adjustment must never become an annual contract.
+    const managed = text(event, meta + "/hosting") === "cloud" || text(event, meta + "/cloud_id") !== "";
+    const report = live && invoice_status(kind) !== "" && invoiceId !== "" && subscription !== "" &&
+        (!managed || (commercial && text(event, at + "/billing_reason") !== "subscription_update"));
     const track = subscription !== "" && (result === "active" || result === "suspended");
     const delivery: Delivery = {
         id: id, action: result, sync: live && result !== "open" && result !== "pending" && result !== "ignored" && (!isInvoice || subscription !== ""),
@@ -300,7 +305,7 @@ export function metadata_path(event: Facts): string {
     const base = "/data/object/";
     for (const path of ["parent/subscription_details/metadata", "subscription_details/metadata", "subscription/metadata"]) {
         const at = base + path;
-        if (present(event, at + "/payment_mode") || present(event, at + "/plan") ||
+        if (present(event, at + "/cloud_id") || present(event, at + "/payment_mode") || present(event, at + "/plan") ||
             present(event, at + "/selection") || present(event, at + "/tenant_id")) return at;
     }
     return base + "metadata";
@@ -349,4 +354,61 @@ export function invoice_sync(event: Facts, tenant: string, license: string, subs
         pair("due_at", stamp(due)), pair("paid_at", stamp(paid)), text_pair("status", status), text_pair("notes", text(event, at + "description")),
     ]);
     return object([pair("body", body)]);
+}
+
+// Only use a settled credit balance when the complete USD invoice matches
+// the agreed renewal. Do not count a partial payment as a full renewal.
+export function cloud_paid(event: Facts, total: i64): boolean {
+    const at = "/data/object/";
+    const cash = whole(event, at + "amount_paid", 0 - 1);
+    if (cash < 0 || whole(event, at + "total", total) !== total) return false;
+    if (cash === total) return true;
+    const start = whole(event, at + "starting_balance", 0);
+    const end = whole(event, at + "ending_balance", 1);
+    return text(event, at + "status") === "paid" && whole(event, at + "amount_remaining", 1) === 0 &&
+        whole(event, at + "total", 0) === total && start < 0 && end <= 0 && end > start &&
+        cash === total + start - end;
+}
+
+// Called only after signature and event admission. A Cloud subscription never
+// goes through the generic license path, even if the pilot is subsequently closed.
+export function cloud_event(d: Delivery, event: Facts): string {
+    const at = "/data/object";
+    const invoice = d.renewal.kind.startsWith("invoice.");
+    const meta = (invoice ? metadata_path(event) : at + "/metadata") + "/";
+    const id = text(event, meta + "cloud_id");
+    if (id === "" && text(event, meta + "hosting") !== "cloud") return '{"managed":false}';
+    const owner = text(event, meta + "cloud_owner");
+    const total = parse_whole(text(event, meta + "cloud_total"), 0);
+    if (!cloud_id(id) || text(event, meta + "hosting") !== "cloud" || owner.length !== 64 || total < 1) return problem("invalid_event");
+    // Mid-period adjustment invoices have a different amount. Only the
+    // restricted operator reconciles them against an explicit, approved quote.
+    if (invoice && text(event, at + "/billing_reason") === "subscription_update")
+        return '{"managed":true,"outcome":"adjustment"}';
+    const paid = invoice && d.action === "active";
+    const checkout = d.checkout && d.action === "provision";
+    const change = paid || d.action === "suspended" || d.action === "revoked";
+    if (!change && !checkout) return '{"managed":true,"outcome":"pending"}';
+    if (d.subscription === "" || d.renewal.created < 1) return problem("invalid_event");
+    if (checkout && (text(event, at + "/payment_status") !== "paid" || !d.buyer.valid ||
+        d.buyer.email !== text(event, meta + "email#lower"))) return problem("invalid_event");
+    if ((checkout || paid) && (text(event, at + "/currency") !== "usd" ||
+        (checkout ? whole(event, at + "/amount_total", -1) !== total : !cloud_paid(event, total)))) return problem("cloud_conflict");
+    const redeem = checkout && text(event, meta + "cloud_upgrade") !== "true";
+    let fields = [pair("managed", "true"), pair("redeem", redeem.toString()), text_pair("outcome", d.action)];
+    const common = [text_pair("id", id), text_pair("subscription", d.subscription)];
+    if (checkout || (paid && d.renewal.commercial)) fields.push(pair("confirm", object([
+        common.join(","), text_pair("owner_ref", owner), pair("total_cents", total.toString())])));
+    if (change) fields.push(pair("billing", object([
+        common.join(","), text_pair("status", d.action), pair("created", d.renewal.created.toString()),
+        pair("period_end", d.renewal.invoice.end.toString()), text_pair("invoice_id", d.renewal.invoice.id),
+        pair("total_cents", total.toString())])));
+    return object(fields);
+}
+
+export function cloud_link(result: Facts): string {
+    const id = text(result, "/license/id");
+    const tenant = text(result, "/tenant_id");
+    if (id === "" || !cloud_id(tenant) || tenant !== text(result, "/workspace/id")) return problem("license_not_linked");
+    return object([text_pair("license", id), text_pair("tenant", tenant)]);
 }

@@ -1,3 +1,4 @@
+import { cloud_access } from "./deployment.blasto";
 import { page_start, site_footer } from "./navigation.blasto";
 import { download_button, released } from "./releases.blasto";
 
@@ -33,19 +34,21 @@ function installers(all: boolean): string {
 // The site build passes "public". Tests pass "preview" to check every app before it is public.
 function content(all: boolean): string {
     const list = installers(all);
-    if (list === "") return `    <section class="intro">
+    if (list === "") return [`    <section class="intro">
       <div class="eyebrow"><i></i>Mac · Windows · Linux</div>
       <h1>Desktop apps are on the way.</h1>
       <p>The first installers are not public yet. Request early access to get started with Blasto.</p>
       <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/contact/">Contact</a></div>
     </section>
-  </main>`;
+`, cloud_access(), `
+  </main>`].join("");
     return [`    <section class="intro">
       <div class="eyebrow"><i></i>Mac · Windows · Linux</div>
       <h1>Download Blasto for your computer</h1>
       <p>Choose an app and your type of computer. When you open the app, enter the Blasto address of your company and sign in.</p>
       <p>Not sure which Mac you have? Open the Apple menu and choose About This Mac. If the chip name starts with Apple, choose Apple chip.</p>
     </section>
+`, cloud_access(), `
     <div class="products">
 `, list, `    </div>
     <section class="block">

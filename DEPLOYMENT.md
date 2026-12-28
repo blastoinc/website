@@ -15,9 +15,12 @@ If the initial upload succeeds but binding fails, inspect the existing Worker an
 
 ## Product deployment options
 
-The workflow above publishes the marketing site only. Customers install Blasto
-products with the separate stack installer in `blastoinc/stack-installer`. It
-runs as a GUI or a CLI, for Cloudflare and on-premise. See the
+The workflow above publishes the marketing site only. For the Blasto Cloud
+pilot, update Admin first so it can recognize a retry of the same invitation.
+Then configure the [separate signup and payment switches](docs/STRIPE_SIGNUP.md#blasto-cloud).
+Only Admin and the private operator can provision workspaces. Both the desktop
+and CLI versions of `blastoinc/stack-installer` open Cloud signup in the browser.
+The two customer-run paths continue below. See the
 [customer install guide](docs/INSTALL.md).
 
 | Part | Customer | Installer |

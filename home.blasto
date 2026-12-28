@@ -93,7 +93,7 @@ test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v4-2026
 test(content().includes(`crossorigin="anonymous"`) === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-command-center-v4-20261225.mp4") === true);
 test(content().includes(`id="command-center"`) === true);
-test(content().includes("Files can stay on your own computer out of the box") === true);
+test(content().includes("Blasto Cloud stores your files in private workspace storage.") === true);
 test(content().includes("/screenshots/01-vibe-web-idea-generator-en.webp") === true);
 
 function main(): void {

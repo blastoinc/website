@@ -862,3 +862,208 @@ test("phone check reports a wrong code and a failed Admin grant", async t => {
   }, {}, 502, { ip: "203.0.113.42" });
   assert.equal(failed.error.code, "upstream_error");
 });
+
+const managedEnv = { ...admin, ...stripe, BLASTO_CLOUD_ENABLED: "true", BLASTO_CLOUD_SERVICE_SECRET: randomUUID(),
+  STRIPE_CLOUD_BASE_PRODUCT: "prod_base", STRIPE_CLOUD_USER_PRODUCT: "prod_user" };
+const managedOrder = { ...account, hosting: "cloud", slug: "Studio", seats: 5, selection: "vibe", total_cents: 24300 };
+function cloudService(t, catalog, stripeRequest) {
+  const id = randomUUID();
+  let stage = "reserved";
+  const price = { interval: "trial", selection: "vibe", seats: 5, total_cents: 24300, software_cents: 17400,
+    hosting: { total_cents: 6900, base_cents: 1900, user_cents: 1000, users: 5 }, trial_days: 14 };
+  const calls = mock(t, (url, init) => {
+    if (url.endsWith("/api/billing/catalog")) return { ...catalog, managed_cloud: true, cloud_checkout: true };
+    if (url.endsWith("/api/admin/invoices/sync-stripe")) {
+      assert.equal(JSON.parse(init.body).tenant_id, id);
+      return { ok: true };
+    }
+    if (url.startsWith(admin.BLASTO_ADMIN_URL + "/api/v1/invites/"))
+      return { ok: true, data: url.endsWith("/redeem") ? { redeemed: true } : { valid: true } };
+    if (url.startsWith("https://api.stripe.com/")) return stripeRequest(url, init);
+    assert.ok(url.startsWith(admin.BLASTO_ADMIN_URL + "/api/v1/cloud/"), url);
+    assert.equal(init.headers["X-Blasto-Service-Secret"], managedEnv.BLASTO_CLOUD_SERVICE_SECRET);
+    assert.equal(init.redirect, "manual");
+    const body = JSON.parse(init.body);
+    if (url.endsWith("/quote")) return { ok: true, price };
+    if (url.endsWith("/reserve")) {
+      assert.equal(body.slug, "studio");
+      assert.match(body.owner_ref, /^[0-9a-f]{64}$/);
+      assert.equal(body.seats, 5);
+      price.interval = body.interval;
+      if (body.upgrade_token === "a".repeat(64)) stage = "upgrade";
+    } else {
+      assert.equal(body.id, id);
+      if (url.endsWith("/confirm")) stage = "queued";
+    }
+    return { ok: true, tenant_id: id, license: { id: "private-license" }, workspace: {
+      id, host: "studio.core.blasto.dev", stage, available: stage === "active", price, cluster: "private-name" } };
+  });
+  return { id, price, calls, activate() { stage = "active"; } };
+}
+
+test("managed signup requires an enabled pilot, a single label, consent, a valid invite and a server quote", async t => {
+  const service = cloudService(t, await call("billing/plans"));
+  const order = { ...managedOrder, email: randomUUID() + "@example.org" };
+  await call("signup/trial", order, {}, 503);
+  await call("billing/cloud-quote?selection=vibe&interval=trial&seats=5", undefined, {}, 503);
+  for (const patch of [{ slug: "other.example.org" }, { domain: "other.example.org" }, { seats: 1.5 }, { total_cents: 0 },
+    { customDomain: "other.example.org" }, { cluster: "a" }, { slug: "-name" }, { trial_days: 60 }])
+    await call("signup/trial", { ...order, ...patch, email: randomUUID() + "@example.org" }, managedEnv, 400);
+  assert.equal(service.calls.length, 0);
+  await call("signup/trial", { ...order, invite_code: "bad" }, managedEnv, 404);
+  assert.ok(!service.calls.some(c => c.url.endsWith("/reserve")));
+  assert.equal((await call("billing/plans", undefined, managedEnv)).managed_cloud, true);
+  const params = "billing/cloud-quote?selection=vibe&interval=trial&seats=5";
+  const { price } = await call(params, undefined, managedEnv);
+  assert.equal(price.total_cents, 24300);
+  assert.equal(price.hosting_cents, 6900);
+  service.price.total_cents++;
+  await call(params, undefined, managedEnv, 503);
+  await call("signup/trial", order, managedEnv, 409);
+  assert.ok(!service.calls.some(c => c.url.endsWith("/confirm")));
+});
+
+test("Cloud validation and redemption use only the server owner and reserved workspace at the same Admin", async t => {
+  const { calls, id } = cloudService(t, await call("billing/plans"));
+  const email = randomUUID() + "@example.org";
+  const body = { ...managedOrder, email, owner_ref: "a".repeat(64), tenant_id: randomUUID() };
+  const result = await call("signup/trial", body, { ...managedEnv, ...inviteEnv }, 201,
+    { "X-Blasto-Cloud-Owner": body.owner_ref, "X-Blasto-Service-Secret": "browser" });
+  const owner = JSON.parse(calls.find(c => c.url.endsWith("/reserve")).body).owner_ref;
+  assert.notEqual(owner, body.owner_ref);
+  assert.notEqual(id, body.tenant_id);
+  const invites = calls.filter(c => c.url.includes("/invites/"));
+  assert.deepEqual(invites.map(c => c.url), ["validate", "redeem"].map(path =>
+    admin.BLASTO_ADMIN_URL + "/api/v1/invites/" + path));
+  for (const request of invites) {
+    assert.equal(request.headers["X-Blasto-Service-Secret"], inviteEnv.BLASTO_INVITE_SERVICE_SECRET);
+    assert.equal(request.headers["X-Blasto-Cloud-Owner"], owner);
+    assert.equal(request.redirect, "manual");
+  }
+  assert.deepEqual(invites.map(c => JSON.parse(c.body)), [
+    { code: body.invite_code }, { code: body.invite_code, email, product: "website", tenant_id: id },
+  ]);
+  assert.equal(result.id, id);
+  for (const value of [owner, inviteEnv.BLASTO_INVITE_SERVICE_SECRET, body.tenant_id])
+    assert.ok(!JSON.stringify(result).includes(value));
+});
+
+test("trial returns a private progress receipt and shows the assigned URL only after verified activation", async t => {
+  const service = cloudService(t, await call("billing/plans"));
+  const result = await call("signup/trial", { ...managedOrder, email: randomUUID() + "@example.org" }, managedEnv, 201);
+  assert.equal(result.mode, "cloud");
+  assert.equal(result.trial.id, service.id);
+  assert.equal(result.ready, false);
+  assert.equal(result.url, undefined);
+  assert.equal(result.onboarding, undefined);
+  assert.doesNotMatch(JSON.stringify(result), /private-name|private-license|@example|owner_ref/);
+  const proof = { id: result.id, receipt: result.receipt };
+  await call("signup/cloud-status", { ...proof, id: randomUUID() }, managedEnv, 404);
+  await call("signup/cloud-status", { ...proof, receipt: "" }, managedEnv, 404);
+  service.activate();
+  const ready = await call("signup/cloud-status", proof, { ...managedEnv, BLASTO_CLOUD_ENABLED: "false" });
+  assert.equal(ready.url, "https://studio.core.blasto.dev");
+  assert.equal(ready.ready, true);
+});
+
+test("Cloud Checkout separates software, one workspace and paid users, honors retries and never grants unpaid access", async t => {
+  const service = cloudService(t, await call("billing/plans"), () => ({ id: "cs_test_account", url: "https://checkout.stripe.com/session" }));
+  const order = { ...managedOrder, email: randomUUID() + "@example.org", interval: "monthly" };
+  await call("signup/checkout", order, { ...managedEnv, STRIPE_SECRET_KEY: "" }, 503);
+  const result = await call("signup/checkout", order, managedEnv);
+  assert.equal(result.amount_cents, 24300);
+  await call("signup/checkout", order, managedEnv);
+  const sessions = service.calls.filter(c => c.url.endsWith("/checkout/sessions"));
+  assert.equal(sessions.length, 2);
+  assert.ok(sessions[0].headers["Idempotency-Key"]);
+  assert.equal(sessions[0].headers["Idempotency-Key"], sessions[1].headers["Idempotency-Key"]);
+  const f = sessions[0].body;
+  assert.match(f.get("integration_identifier"), /^blasto_web_[a-z]{8}$/);
+  assert.equal(f.get("integration_identifier"), sessions[1].body.get("integration_identifier"));
+  for (const [i, cents, quantity] of [[0, "17400", "1"], [1, "1900", "1"], [2, "1000", "5"]]) {
+    const prefix = "line_items[" + i + "]";
+    assert.equal(f.get(prefix + "[price_data][unit_amount]"), cents);
+    assert.equal(f.get(prefix + "[quantity]"), quantity);
+  }
+  assert.equal(f.has("allow_promotion_codes"), false);
+  assert.equal(f.get("subscription_data[metadata][cloud_id]"), service.id);
+  for (const [index, name] of ["software", "workspace", "user"].entries())
+    assert.equal(f.get("line_items[" + index + "][price_data][product_data][metadata][blasto_item]"), name);
+  const metadata = Object.fromEntries([...f].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v]));
+  const paid = { metadata, customer_email: order.email, subscription: "sub_cloud", payment_status: "paid", amount_total: 24300, currency: "usd" };
+  const event = (object, status = 200) => signedWebhook(handleBillingApi, "checkout.session.completed", object, randomUUID(),
+    managedEnv, status, 0, false, Math.floor(Date.now()/1000));
+  await event({ ...paid, payment_status: "unpaid" });
+  await event({ ...paid, amount_total: 1 }, 409);
+  assert.equal(service.calls.filter(c => c.url.endsWith("/confirm")).length, 0);
+  await event(paid);
+  const confirmed = service.calls.filter(c => c.url.endsWith("/confirm"));
+  assert.equal(confirmed.length, 1);
+  assert.equal(JSON.parse(confirmed[0].body).subscription, "sub_cloud");
+});
+
+test("converting a trial requires its owner proof and cannot bypass the two signup invite checks", async t => {
+  const service = cloudService(t, await call("billing/plans"), () => ({ id: "cs_test_upgrade", url: "https://checkout.stripe.com/session" }));
+  const order = { ...managedOrder, email: randomUUID() + "@example.org", interval: "monthly", upgrade_token: "a".repeat(64) };
+  delete order.invite_code;
+  assert.equal((await call("billing/plans", undefined, managedEnv)).cloud_checkout, true);
+  assert.equal((await call("billing/plans", undefined, { ...managedEnv, STRIPE_WEBHOOK_SECRET: "" })).cloud_checkout, undefined);
+  for (const path of ["signup/checkout", "signup/trial"]) await call(path, order, managedEnv, 409);
+  for (const patch of [{ hosting: "on-premise" }, { invite_code: "CI-TEST" }, { upgrade_token: "bad" }, { upgrade_token: "" },
+    { upgrade_token: "c".repeat(64) }]) await call("billing/cloud-upgrade", { ...order, ...patch }, managedEnv, 409);
+  assert.ok(!service.calls.some(c => c.url.endsWith("/checkout/sessions")));
+  const paid = await call("billing/cloud-upgrade", order, managedEnv);
+  assert.equal(paid.amount_cents, 24300);
+  const form = service.calls.find(c => c.url.endsWith("/checkout/sessions")).body;
+  assert.equal(form.get("metadata[cloud_upgrade]"), "true");
+  assert.equal(form.get("subscription_data[metadata][cloud_upgrade]"), "true");
+  assert.equal(form.has("metadata[invite_code]"), false);
+  assert.equal(form.toString().includes(order.upgrade_token), false);
+  assert.ok(form.get("cancel_url").endsWith("&hosting=cloud&upgrade=1"));
+  const metadata = Object.fromEntries([...form].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v]));
+  const session = { metadata, customer_email: order.email, subscription: "sub_trial", payment_status: "paid", amount_total: 24300, currency: "usd" };
+  await signedWebhook(handleBillingApi, "checkout.session.completed", session, randomUUID(), managedEnv, 200, 0, false, Math.floor(Date.now()/1000));
+  assert.equal(service.calls.filter(c => c.url.endsWith("/confirm")).length, 1);
+});
+
+test("prorated invoices never extend or suspend access and paid credits must reconcile to the exact renewal", async t => {
+  const service = cloudService(t, await call("billing/plans"));
+  const metadata = { hosting: "cloud", cloud_id: service.id, cloud_total: "24300", cloud_owner: "a".repeat(64) };
+  const now = Math.floor(Date.now() / 1000);
+  const invoice = { id: "in_test", currency: "usd", subscription: "sub_credit", period_end: now + 30 * 86400, metadata,
+    amount_paid: 22550, total: 24300, starting_balance: -1750, ending_balance: 0, amount_remaining: 0, status: "paid" };
+  const event = (type, patch, status = 200) => signedWebhook(handleBillingApi, type, { ...invoice, ...patch },
+    randomUUID(), managedEnv, status, 0, false, now);
+  for (const kind of ["invoice.paid", "invoice.payment_failed"])
+    await event(kind, { amount_paid: 1750, total: 1750, billing_reason: "subscription_update" });
+  for (const patch of [{ status: "open" }, { amount_remaining: 99 }, { starting_balance: 0 }, { amount_paid: 1 },
+    { total: 30000 }, { amount_paid: 24300, total: 25300 }]) await event("invoice.paid", patch, 409);
+  assert.equal(service.calls.filter(c => c.url.endsWith("/billing")).length, 0);
+  await event("invoice.paid", {});
+  assert.equal(service.calls.filter(c => c.url.endsWith("/billing")).length, 1);
+  assert.equal(service.calls.filter(c => c.url.endsWith("/sync-stripe")).length, 0);
+});
+
+test("Cloud invoicing preserves the annual seat count, net terms and the approved price", async t => {
+  const due = Math.floor(Date.now()/1000) + 30*86400;
+  const invoice = { id: "in_cloud", amount_due: 233280, status: "open", currency: "usd", due_date: due, hosted_invoice_url: "https://invoice.stripe.com/in_cloud" };
+  const service = cloudService(t, await call("billing/plans"), url => {
+    if (url.endsWith("/customers")) return { id: "cus_1" };
+    if (url.endsWith("/products")) return { id: "prod_1" };
+    if (url.endsWith("/subscriptions")) return { id: "sub_invoice", latest_invoice: invoice };
+    return invoice;
+  });
+  Object.assign(service.price, { software_cents: 167040, total_cents: 233280,
+    hosting: { total_cents: 66240, base_cents: 18240, user_cents: 9600, users: 5 } });
+  const order = { ...managedOrder, email: randomUUID() + "@example.org", billing_cycle: "annual", total_cents: 233280 };
+  const receipt = await call("signup/invoice", order, managedEnv);
+  assert.equal(receipt.amount_cents, 233280);
+  const hold = JSON.parse(service.calls.find(c => c.url.endsWith("/reserve")).body);
+  assert.equal(hold.invoice_days, 30);
+  const form = service.calls.find(c => c.url.endsWith("/subscriptions")).body;
+  assert.equal(form.get("items[1][price_data][unit_amount]"), "18240");
+  assert.equal(form.get("items[2][price_data][unit_amount]"), "9600");
+  assert.equal(form.get("items[2][quantity]"), "5");
+  assert.equal(form.get("metadata[cloud_id]"), service.id);
+  assert.ok(!service.calls.some(c => c.url.endsWith("/confirm")));
+});
