@@ -1,7 +1,7 @@
 import { iso_time } from "./clock.blasto";
 import { Facts, count, fact, is_text, object, pair, parse_whole, problem, text, text_pair, whole } from "./facts.blasto";
 import { billing_reply, first_of } from "./replies.blasto";
-import { Quote, field_size, managed_metadata, managed_lines } from "./signup.blasto";
+import { Quote, field_size } from "./signup.blasto";
 import { stripe_call } from "./stripe.blasto";
 
 export function terms(days: i64): string {
@@ -95,7 +95,7 @@ export function invoice_step(q: Quote, contract: Contract, step: string, result:
     if (step === "customer" || step === "product") {
         if (step === "customer") {
             c = with_ids(c, id, "", "");
-            if (price === "" || q.promo !== "" || q.cloud.id !== "") {
+            if (price === "" || q.promo !== "") {
                 return next_call(c, "product", stripe_call("products", "{}", object([text_pair("name", q.plan.name)])));
             }
         }
@@ -112,14 +112,10 @@ export function invoice_step(q: Quote, contract: Contract, step: string, result:
         if (step === "product") {
             fields.push(text_pair("items[0][price_data][product]", id));
             fields.push(text_pair("items[0][price_data][currency]", "usd"));
-            fields.push(text_pair("items[0][price_data][unit_amount]", q.cloud.id === "" ? q.amount.toString() : q.cloud.software_cents.toString()));
+            fields.push(text_pair("items[0][price_data][unit_amount]", q.amount.toString()));
             fields.push(text_pair("items[0][price_data][recurring][interval]", "year"));
         } else {
             fields.push(text_pair("items[0][price]", price));
-        }
-        if (q.cloud.id !== "") {
-            fields.push(managed_lines(q, true));
-            for (const [key, value] of managed_metadata(q)) fields.push(text_pair("metadata[" + key + "]", value));
         }
         return next_call(c, "subscription", stripe_call("subscriptions", "{}", object(fields)));
     }
@@ -130,8 +126,6 @@ export function invoice_step(q: Quote, contract: Contract, step: string, result:
         if (c.invoice === "") return problem("upstream_error");
         if (text(result, prefix) !== "") return next_call(c, "read", stripe_call("invoices/" + c.invoice, "{}", "null"));
     } else if (!mock && id !== c.invoice) return problem("upstream_error");
-    if (!mock && q.cloud.id !== "" && (whole(result, prefix + "/amount_due", -1) !== q.amount ||
-        text(result, prefix + "/currency") !== "usd")) return problem("cloud_conflict");
     const status = mock ? "open" : text(result, prefix + "/status");
     if (status === "draft" && (step === "subscription" || step === "read")) {
         return next_call(c, "finalize", stripe_call("invoices/" + c.invoice + "/finalize", "{}", '{"auto_advance":"false"}'));

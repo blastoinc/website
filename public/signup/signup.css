@@ -36,18 +36,3 @@
   .signup .row button { width:100% }
   .signup .switch button { font-size:14px }
 }
-
-.signup [hidden] { display:none !important }
-.signup #managed { min-width:0; border:0; padding:0; margin:0 }
-.signup .workspaceName { display:flex; align-items:center; gap:.3rem }
-.signup .workspaceName input { min-width:0; text-transform:lowercase }
-.signup #suffix { flex:none; white-space:nowrap; font-weight:600; font-size:clamp(.79rem,2vw,.96rem); color:var(--accent) }
-.signup #slugHelp,.signup #peopleHelp,.signup #ownHosting { color:var(--muted); font-size:.875rem }
-.signup .breakdown { padding:16px; margin:18px 0; border-radius:var(--blasto-radius-md); background:var(--blasto-bg-sunken) }
-.signup .breakdown h3 { margin:0; font-size:1rem }
-.signup .breakdown dl { display:grid; grid-template-columns:minmax(0,1fr) auto; margin:14px 0; font-size:.92rem; row-gap:8px }
-.signup .breakdown dd { text-align:right; font-variant-numeric:tabular-nums }
-.signup .breakdown dd:last-child,.signup .breakdown dt:last-of-type { border-top:1px solid var(--line); padding-top:8px; font-weight:700 }
-.signup #refreshCloud,.signup #refreshPrice { min-height:44px; color:var(--accent); font-weight:600 }
-.signup .receipt dd { overflow-wrap:anywhere }
-.signup #addressPreview { display:block; margin-top:8px; color:var(--blasto-accent-text); font-size:.9rem; overflow-wrap:anywhere }

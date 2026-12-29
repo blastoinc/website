@@ -1,4 +1,3 @@
-import { compare_hosting } from "./deployment.blasto";
 import { page_start, site_footer, card, product_film } from "./navigation.blasto";
 import { download_button, released } from "./releases.blasto";
 
@@ -7,7 +6,7 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Pulse</div>
       <h1>Find problems <em>worth solving.</em></h1>
       <p>Blasto Core powers AI discovery across real-world signals. Find out who feels the pain and whether they would pay for a fix.</p>
-      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=pulse">Have an invite code? Sign up</a>`, download_button("pulse-desktop", released("pulse-desktop")), `<a href="/pricing/">Learn about 14-day trials</a>`, compare_hosting(), `</div>
+      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=pulse">Have an invite code? Sign up</a>`, download_button("pulse-desktop", released("pulse-desktop")), `<a href="/pricing/">Learn about 14-day trials</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
 `, product_film("blasto-product-pulse-v4-20261225", "See Blasto Pulse in action", "1:36", "Blasto Pulse walkthrough"), `

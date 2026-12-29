@@ -6,11 +6,8 @@ function content(): string {
       <h2 id="status" role="status"></h2>
       <dl id="details"></dl>
       <p id="message"></p>
-      <button hidden type="button" id="refreshCloud" data-copy="refreshCloud">Check setup progress</button>
-      <div id="selfSteps">
       <h2 data-copy="steps">Next steps</h2>
       <p data-copy="help">For setup instructions, open Help &amp; Docs in the app.</p>
-      </div>
       <a id="web" href="/pulse/">Blasto Pulse</a>
       <a id="vibe" href="/vibe/">Blasto Vibe</a>
       <a id="bots" href="/bots/">Blasto Bots</a>

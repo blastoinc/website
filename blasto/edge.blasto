@@ -15,8 +15,6 @@ export function route(path: string, method: string, extra: boolean): string {
         if (method !== "GET") return "greetingMethod";
         return extra ? "invalidGreeting" : "greeting";
     }
-    if (p === "/api/billing/cloud-quote") return method === "GET" ? "cloudQuote" : "method_not_allowed";
-    if (p === "/api/signup/cloud-status") return method === "POST" ? "cloudStatus" : "method_not_allowed";
     if (p === "/api/signup/status" || p === "/api/billing/plans") {
         if (method !== "GET") return "method_not_allowed";
         return p === "/api/signup/status" ? "status" : "plans";
@@ -27,7 +25,6 @@ export function route(path: string, method: string, extra: boolean): string {
     if (p === "/api/signup/checkout") action = "checkout";
     if (p === "/api/signup/free-premium/phone/start") action = "phoneStart";
     if (p === "/api/signup/free-premium/phone/check") action = "phoneCheck";
-    if (p === "/api/billing/cloud-upgrade") action = "cloudUpgrade";
     if (p === "/api/billing/portal") action = "portal";
     if (p === "/api/webhooks/stripe") action = "stripe";
     if (action !== "") return method === "POST" ? action : "method_not_allowed";
@@ -140,7 +137,6 @@ export function services(admin: string, api: string, key: boolean): string {
     if (admin !== "") public_api = admin;
     if (api !== "") public_api = api;
     return object([
-        text_pair("cloud", licenses.startsWith("https://") ? licenses + "/api/v1/cloud/" : ""),
         text_pair("invoices", licenses + "/api/admin/invoices/sync-stripe"),
         text_pair("licenses", licenses + "/api/admin/licenses"), text_pair("catalog", admin === "" ? "" : licenses + "/api/billing/catalog"),
         pair("live", (key && admin !== "").toString()),

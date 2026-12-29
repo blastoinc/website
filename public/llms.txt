@@ -14,7 +14,6 @@ To write Blasto code, read the language guide in Markdown first. It has the synt
 
 ## Products
 
-- [Hosting choices](https://blasto.dev/pricing/#hosting) · Run Blasto in your own account, on your computer or server, or request the Blasto Cloud pilot. Managed hosting adds a workspace fee plus a fee per paid user.
 - [Command Center](https://blasto.dev/#command-center): Review decisions and approvals
 - [Blasto OS (coming soon)](https://blasto.dev/os/): Lightweight Linux desktop based on Debian 13
 - [Home](https://blasto.dev/): Everything Blasto Inc makes

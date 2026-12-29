@@ -41,6 +41,9 @@ export function signup(invite: boolean, address: Address, name: u32, company: u3
 
 export interface Account { email: string; name: string; company: string; locale: string; selection: string; code: string; }
 
+// "issue" is reported after the attempt under "limit_key" is counted.
+export interface Applicant { account: Account; issue: string; limit_key: string; }
+
 // A form is one JSON object. Anything else, or an oversized body, is refused.
 export function check_form(body: Facts): string {
     return is_object(body, "") ? "{}" : problem("invalid_request");
@@ -51,22 +54,18 @@ export function read_account(body: Facts, path: string, endpoint: string, truste
     const code = text(body, invite + "#upper");
     const address = address_at(body, "/email");
     const invoice = endpoint === "invoice";
-    const upgrade = endpoint === "cloudUpgrade";
-    const proof = text(body, "/upgrade_token");
-    // A separate billing operation converts an invited trial in place. It can
-    // never request a new workspace or enter the customer-hosted path.
-    if (upgrade && (text(body, "/hosting") !== "cloud" || code !== "" || proof.length !== 64 ||
-        !only(proof, "0123456789abcdef"))) return problem("cloud_conflict");
-    if (!upgrade && present(body, "/upgrade_token")) return problem("cloud_conflict");
-    const result = signup(upgrade || (invoice && trusted) || code !== "", address, field_size(body, "/name"), field_size(body, "/company"));
+    const result = signup((invoice && trusted) || code !== "", address, field_size(body, "/name"), field_size(body, "/company"));
     if (result !== "ok") return problem(result);
     const locale = fact(body, "/locale") === "" ? "en" : text(body, "/locale");
-    const account: Account = {
-        email: address.value, name: text(body, "/name#trim"), company: text(body, "/company#trim"),
-        locale: locale, selection: invoice && present(body, "/plan") ? text(body, "/plan") : text(body, "/selection"), code: code,
+    const applicant: Applicant = {
+        account: {
+            email: address.value, name: text(body, "/name#trim"), company: text(body, "/company#trim"),
+            locale: locale, selection: invoice && present(body, "/plan") ? text(body, "/plan") : text(body, "/selection"), code: code,
+        },
+        issue: locale === "en" || locale === "es" ? "" : "invalid_locale",
+        limit_key: path + ":" + address.value,
     };
-    return object([pair("account", JSON.stringify(account)), text_pair("issue", locale === "en" || locale === "es" ? "" : "invalid_locale"),
-        text_pair("limit_key", path + ":" + address.value)]);
+    return JSON.stringify(applicant);
 }
 
 // Count attempts in a ten minute window. The host stores the result.
@@ -97,24 +96,16 @@ export function safe_link(link: Link, site: string): boolean {
 
 // Everything a trial or Checkout needs, priced on the server. "redeem" is the email that
 // uses up the invite now. It is empty when Stripe confirms the payment first.
-export interface Price { selection: string; interval: string; seats: i64; software_cents: i64; base_cents: i64;
-    user_cents: i64; hosting_cents: i64; total_cents: i64; trial_days: i64;
-    id: string; owner: string; stage: string; base_product: string; user_product: string;
-}
-
-
-
 export interface Quote {
     account: Account; plan: Plan; promo: string; interval: string; amount: i64; days: i64;
     site: string; success_url: string; cancel_url: string; key: string; price_name: string;
     stripe: boolean; redeem: string;
-    cloud: Price;
 }
 
 export function quote(endpoint: string, account: Account, source: Source, body: Facts, origin: string, success: Link, cancel: Link): string {
     const loaded = load_catalog(source);
     if (!loaded.ok) return problem("upstream_error");
-    const catalog = loaded;
+    const catalog = loaded.catalog;
     const plan = find_plan(catalog, account.selection);
     if (plan.id === "") return problem("invalid_selection");
     const promo = read_promo(catalog, body, "/promo_code");
@@ -142,16 +133,13 @@ export function quote(endpoint: string, account: Account, source: Source, body: 
         if (success.given && !safe_link(success, origin)) return problem("invalid_url");
         if (cancel.given && !safe_link(cancel, origin)) return problem("invalid_url");
     }
-    const managed = text(body, "/hosting") === "cloud" ? "&hosting=cloud" : "";
-    const standard = site + "/signup/success/?session_id={CHECKOUT_SESSION_ID}&mode=stripe&plan=" + plan.id + managed;
+    const standard = site + "/signup/success/?session_id={CHECKOUT_SESSION_ID}&mode=stripe&plan=" + plan.id;
     const result: Quote = {
         account: account, plan: plan, promo: promo.deal.code, interval: interval, amount: amount, days: days, site: site,
         success_url: success.given ? success.href : standard,
-        cancel_url: cancel.given ? cancel.href : site + "/signup/cancel/?plan=" + plan.id + managed + (endpoint === "cloudUpgrade" ? "&upgrade=1" : ""),
+        cancel_url: cancel.given ? cancel.href : site + "/signup/cancel/?plan=" + plan.id,
         key: account.email + ":" + plan.id,
         price_name: "STRIPE_PRICE_" + plan.id.toUpperCase() + "_" + interval.toUpperCase(),
-        cloud: { id: "", owner: "", stage: "", seats: 0, software_cents: 0, base_cents: 0, user_cents: 0,
-            base_product: "", user_product: "", selection: "", interval: "", trial_days: 0, hosting_cents: 0, total_cents: 0 },
         stripe: source.stripe, redeem: trial || !source.stripe ? account.email : "",
     };
     return JSON.stringify(result);
@@ -160,14 +148,9 @@ export function quote(endpoint: string, account: Account, source: Source, body: 
 export function plans(source: Source, query: Facts): string {
     const loaded = load_catalog(source);
     if (!loaded.ok) return problem("upstream_error");
-    const promo = read_promo(loaded, query, "/promo");
+    const promo = read_promo(loaded.catalog, query, "/promo");
     if (!promo.valid) return problem("invalid_promo");
-    let pairs = catalog_pairs(loaded);
-    if (fact(query, "/cloud") === "btrue" && fact(source.catalog, "/managed_cloud") === "btrue") {
-        pairs += ',"managed_cloud":true';
-        if (source.stripe && fact(query, "/webhook") === "btrue" && fact(source.catalog, "/cloud_checkout") === "btrue")
-            pairs += ',"cloud_checkout":true';
-    }
+    let pairs = catalog_pairs(loaded.catalog);
     if (fact(query, "/promo") !== "") pairs += "," + pair("promo", promo.asked ? deal_json(promo.deal, "valid") : "null");
     return billing_reply(200, pairs);
 }
@@ -200,79 +183,28 @@ export function trial_reply(q: Quote, live: boolean, now: i64, hash: string, lic
         pair("trial", trial), onboarding_pair(onboarding)].join(","));
 }
 
-// Quantities are billable people across the workspace. The base is never multiplied.
-export function managed_lines(q: Quote, invoice: boolean): string {
-    let fields: string[] = [];
-    for (const index of ["1", "2"]) {
-        const base = index === "1";
-        const line = (invoice ? "items[" : "line_items[") + index + "]";
-        const prefix = line + "[price_data]";
-        fields.push(text_pair(line + "[quantity]", base ? "1" : q.cloud.seats.toString()));
-        fields.push(text_pair(prefix + "[currency]", "usd"));
-        fields.push(text_pair(prefix + "[unit_amount]", base ? q.cloud.base_cents.toString() : q.cloud.user_cents.toString()));
-        fields.push(text_pair(prefix + "[recurring][interval]", q.interval === "annual" ? "year" : "month"));
-        if (invoice) {
-            fields.push(text_pair(prefix + "[product]", base ? q.cloud.base_product : q.cloud.user_product));
-        } else {
-            fields.push(text_pair(prefix + "[product_data][metadata][blasto_item]", base ? "workspace" : "user"));
-            const en = base ? "Blasto Cloud workspace" : "Blasto Cloud user";
-            const es = base ? "Espacio de Blasto Cloud" : "Usuario de Blasto Cloud";
-            fields.push(text_pair(prefix + "[product_data][name]", q.account.locale === "es" ? es : en));
-        }
-    }
-    return fields.join(",");
-}
-
-export function managed_metadata(q: Quote): Map<string, string> {
-    const fields = new Map<string, string>();
-    if (q.cloud.id !== "") {
-        fields.set("hosting", "cloud");
-        fields.set("cloud_id", q.cloud.id);
-        if (q.cloud.stage === "upgrade") fields.set("cloud_upgrade", "true");
-        fields.set("cloud_owner", q.cloud.owner);
-        fields.set("cloud_total", q.amount.toString());
-        fields.set("cloud_users", q.cloud.seats.toString());
-    }
-    return fields;
-}
-
-// Keep the suffix stable when retrying a managed order with its UUID.
-export function checkout_id(ref: string): string {
-    const hex = ref.slice(0, 8);
-    let suffix = "";
-    for (let i: u32 = 0; i < 8; i++) {
-        const position = "0123456789abcdef".indexOf(hex.charAt(i)) ?? 0;
-        suffix += "abcdefghijklmnop".charAt(u32(position));
-    }
-    return "blasto_web_" + suffix;
-}
-
 // Stripe form fields for a subscription Checkout session.
 export function session_form(q: Quote, ref: string, price: string): string {
     const line = "line_items[0]";
     let fields = [
-        text_pair("integration_identifier", checkout_id(ref)),
         text_pair("mode", "subscription"), text_pair("customer_email", q.account.email), text_pair("client_reference_id", ref),
         text_pair("success_url", q.success_url), text_pair("cancel_url", q.cancel_url), text_pair("locale", q.account.locale),
         text_pair(line + "[quantity]", "1"),
     ];
-    if (price !== "" && q.promo === "" && q.cloud.id === "") {
+    if (price !== "" && q.promo === "") {
         fields.push(text_pair(line + "[price]", price));
     } else {
         const prefix = line + "[price_data]";
         fields.push(text_pair(prefix + "[currency]", "usd"));
-        fields.push(text_pair(prefix + "[unit_amount]", q.cloud.id === "" ? q.amount.toString() : q.cloud.software_cents.toString()));
+        fields.push(text_pair(prefix + "[unit_amount]", q.amount.toString()));
         fields.push(text_pair(prefix + "[product_data][name]", q.plan.name));
-        if (q.cloud.id !== "") fields.push(text_pair(prefix + "[product_data][metadata][blasto_item]", "software"));
         fields.push(text_pair(prefix + "[product_data][description]", q.plan.products.join(" + ")));
         fields.push(text_pair(prefix + "[recurring][interval]", q.interval === "annual" ? "year" : "month"));
     }
     // A site promo and a Stripe promotion code cannot stack.
-    if (q.cloud.id !== "") {
-        fields.push(managed_lines(q, false));
-    } else if (q.promo === "") fields.push(text_pair("allow_promotion_codes", "true"));
+    if (q.promo === "") fields.push(text_pair("allow_promotion_codes", "true"));
     if (q.days > 0) fields.push(text_pair("subscription_data[trial_period_days]", q.days.toString()));
-    const metadata = managed_metadata(q);
+    const metadata = new Map<string, string>();
     metadata.set("workspace_name", q.account.company);
     metadata.set("selection", q.plan.id);
     metadata.set("products", q.plan.products.join(","));
@@ -285,10 +217,8 @@ export function session_form(q: Quote, ref: string, price: string): string {
         fields.push(text_pair("metadata[" + key + "]", value));
         fields.push(text_pair("subscription_data[metadata][" + key + "]", value));
     }
-    if (q.cloud.stage !== "upgrade") {
-        fields.push(text_pair("metadata[invite_code]", q.account.code));
-        fields.push(text_pair("subscription_data[metadata][invite_required]", "true"));
-    }
+    fields.push(text_pair("metadata[invite_code]", q.account.code));
+    fields.push(text_pair("subscription_data[metadata][invite_required]", "true"));
     return stripe_call("checkout/sessions", "{}", object(fields));
 }
 
@@ -323,8 +253,6 @@ export function find_session(configured: boolean, id: string): string {
 export function completed(session: Facts): string {
     const sub = scalar(session, "/subscription/id");
     if (text(session, "/status") !== "complete" || sub === "" || !present(session, "/metadata/selection")) return problem("pending");
-    const cloud = text(session, "/metadata/cloud_id");
-    if (cloud !== "") return object([text_pair("cloud", cloud)]);
     return object([text_pair("key", "subscription:" + sub)]);
 }
 
@@ -354,7 +282,7 @@ export function access(endpoint: string, path: string, ip: string, configured: s
     if (supplied && origin !== site) return problem("invalid_origin");
     const server = (endpoint === "portal" || endpoint === "invoice") && trusted;
     let actions = JSON.stringify([endpoint]);
-    if (endpoint === "checkout" || endpoint === "cloudUpgrade") actions = '["signup","trial"]';
+    if (endpoint === "checkout") actions = '["signup","trial"]';
     if (endpoint === "invoice") actions = '["invoice","signup"]';
     if (endpoint === "phoneStart") actions = '["phone-start"]';
     if (endpoint === "phoneCheck") actions = '["phone-check"]';
