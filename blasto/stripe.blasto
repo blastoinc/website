@@ -4,7 +4,7 @@ import { object, pair, text_pair } from "./facts.blasto";
 // sends it. A request without a form is a GET.
 export function stripe_call(path: string, query: string, form: string): string {
     return object([
-        text_pair("url", "https://api.stripe.com/v1/" + path), text_pair("version", "2026-12-16.endive"),
+        text_pair("url", "https://api.stripe.com/v1/" + path), text_pair("version", "2026-11-18.endive"),
         pair("query", query), pair("form", form),
     ]);
 }

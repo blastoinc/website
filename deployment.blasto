@@ -1,50 +1,13 @@
-export function compare_hosting(): string {
-    return `<a class="textlink" href="/pricing/#hosting">Compare hosting options</a>`;
-}
-
 export function install_note(): string {
-    return [`    <section class="product">
-      <h2>Choose where Blasto runs</h2>
-      <p>Use your own cloud account, run Blasto on your computer or server, or join the Blasto Cloud pilot. With Blasto Cloud, we handle setup, updates and backups. You sign in at an address like acme.core.blasto.dev.</p>
-      `, compare_hosting(), `
-    </section>`].join("");
+    return `    <section class="product">
+      <h2>Install Blasto your way</h2>
+      <p>Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest.</p>
+    </section>`;
 }
 
 export function storage_note(): string {
     return `    <section class="product">
-      <h2>Where your files live</h2>
-      <p>If you run Blasto yourself, files can stay on your computer or be shared across storage computers. Blasto Cloud stores your files in private workspace storage. Blasto Node is optional.</p>
+      <h2>Keep files on your computer</h2>
+      <p>Files can stay on your own computer out of the box, or be split out across optional storage computers with automatic load balancing.</p>
     </section>`;
-}
-
-export function hosting_options(): string {
-    return `    <section class="block" id="hosting">
-      <h2>Compare hosting options</h2>
-      <p>Choose a product or bundle first. Then decide who will run your workspace.</p>
-      <div class="products">
-        <section class="product">
-          <h3>Your Cloudflare account</h3>
-          <p>Sign in through the installer. You control your account and pay the provider for hosting. Blasto charges only for the software.</p>
-          <a class="textlink" href="/signup/?hosting=cloudflare">Start 14-day free trial</a>
-        </section>
-        <section class="product">
-          <h3>Your computer or server</h3>
-          <p>Run the installer on your own hardware. You manage storage, updates and backups. Blasto charges only for the software.</p>
-          <a class="textlink" href="/signup/?hosting=on-premise">Start 14-day free trial</a>
-        </section>
-        <section class="product">
-          <h3>Blasto Cloud pilot</h3>
-          <p>We set up and manage your workspace. Hosting adds one base fee per workspace plus a fee for each paid user. We count each person once across all apps.</p>
-          <a class="textlink" href="/signup/?hosting=cloud">Explore Blasto Cloud</a>
-        </section>
-      </div>
-    </section>`;
-}
-
-export function cloud_access(): string {
-    return [`    <section class="block">
-      <h2>Using Blasto Cloud?</h2>
-      <p>Open the workspace address in your welcome email. You can use Blasto in your browser without a server installer.</p>
-      `, compare_hosting(), `
-    </section>`].join("");
 }

@@ -126,7 +126,7 @@ test(get_node(true).includes("not available yet") === false);
 test(content().includes("https://videos.blasto.dev/blasto-product-node-v4-20261225.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-node-v4-20261225.vtt") === true);
 test(content().includes(`preload="metadata"`) === true);
-test(content().includes("Blasto Cloud stores your files in private workspace storage.") === true);
+test(content().includes("Files can stay on your own computer out of the box") === true);
 
 function main(): void {
     console.log(page_start("node", "/node/", "Blasto Node · Works with Blasto Core", "Blasto Node works with Blasto Core. Put your own computer to work for your team from the desktop app or the command line."));

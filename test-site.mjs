@@ -189,7 +189,7 @@ for (const lang of ["en", "es"]) {
   for (const [id] of snippets(body)) assert.ok(body.includes('data-copy="' + id + '"'));
 }
 const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
-assert.equal(deployment.version, 13);
+assert.equal(deployment.version, 12);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
 // Product pages say what Blasto does for customers, not how the platform is built.
 const platformTerm = new RegExp("(?<![\\p{L}\\p{N}])(?:" + deployment.platform_terms.map(term => term.replaceAll(".", "\\.")).join("|") +
@@ -198,26 +198,23 @@ for (const [term, clean] of [["Install Docker Desktop first", "Install Blasto"],
   assert.match(term, platformTerm);
   assert.doesNotMatch(clean, platformTerm);
 }
-const choices = Object.fromEntries(["en", "es"].map(language =>
-  [language, JSON.parse(readFileSync(join(root, "i18n/locales/" + language + ".json"), "utf8"))]));
+const installNote = /<section class="product">\s*<h2>(?:Install Blasto your way|Instale Blasto a su manera)<\/h2>\s*<p>([^<]+)<\/p>\s*<\/section>/g;
+const storageNote = /<section class="product">\s*<h2>(?:Keep files on your computer|Archivos en su equipo)<\/h2>\s*<p>([^<]+)<\/p>\s*<\/section>/g;
 for (const path of new Set([...deployment.products, ...deployment.note, ...deployment.storage, "/cloudflare/"])) {
   const content = mainContent(path);
   for (const [lang, view] of [["en", content], ["es", spanishPage(content)]]) {
     const text = view.replace(/<svg\b[\s\S]*?<\/svg>/g, "")
       .replace(/<script src="https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js[^"]*"[^>]*><\/script>/g, "");
     assert.doesNotMatch(text, platformTerm, path + " " + lang);
-    const words = choices[lang];
-    for (const [key, routes] of [["deployment.summary", deployment.note], ["deployment.storage.summary", deployment.storage]]) {
-      assert.equal(text.split("<p>" + words[key] + "</p>").length - 1, Number(routes.includes(path)), path + " " + lang + " " + key);
-    }
-    if (path === "/pricing/") {
-      for (const key of ["byo", "server", "cloudTitle", "cloudDetails"]) assert.ok(text.includes(words["deployment." + key]), key);
-      assert.match(text, /id="hosting"/);
-      assert.ok(text.includes('href="/signup/?hosting=cloud"') || text.includes('href="/es/signup/?hosting=cloud"'));
-      assert.doesNotMatch(text.replace(words["deployment.byo"], "").replace("?hosting=cloudflare", ""), /Cloudflare/i);
-    } else if (path !== "/cloudflare/") assert.doesNotMatch(text, /Cloudflare/i, path + " " + lang);
-    if (["/", "/vibe/", "/pulse/", "/bots/", "/app-forge/", "/node/", "/core/", "/download/"].includes(path))
-      assert.ok(text.includes("/pricing/#hosting"), path);
+    const notes = [...text.matchAll(installNote)].map(match => match[1]);
+    assert.deepEqual(notes, !deployment.note.includes(path) ? [] : [lang === "en"
+      ? "Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest."
+      : "Instale Blasto donde usted quiera. Inicie sesión en el navegador y el instalador se encarga del resto."], path + " " + lang);
+    const storage = [...text.matchAll(storageNote)].map(match => match[1]);
+    assert.deepEqual(storage, !deployment.storage.includes(path) ? [] : [lang === "en"
+      ? "Files can stay on your own computer out of the box, or be split out across optional storage computers with automatic load balancing."
+      : "Los archivos pueden permanecer en su propio equipo desde el primer uso, o repartirse entre equipos de almacenamiento opcionales con distribución automática de la carga."], path + " " + lang);
+    if (path !== "/cloudflare/") assert.doesNotMatch(text, /Cloudflare/i, path + " " + lang);
   }
 }
 assert.doesNotMatch(JSON.stringify(signup), platformTerm);
@@ -593,9 +590,6 @@ for (const path of ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"
   }
   if (path === "/signup/" || path === "/trial/") {
     assert.ok(page.includes("Start 14-day free trial"), path);
-    for (const field of ["hosting", "slug", "seats", "cadence", "quoteDetails"]) assert.ok(page.includes('id="' + field + '"'));
-    assert.ok(page.includes(".core.blasto.dev"));
-    assert.doesNotMatch(page, /name="(?:domain|host|custom_domain)"/);
     assert.doesNotMatch(page, /Subscribe via Stripe|Add a card now and subscribe after the trial/);
   }
   assert.ok(page.includes('href="/signup/signup.css"'));

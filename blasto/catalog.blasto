@@ -6,7 +6,6 @@ export interface Deal { code: string; discount: string; }
 export interface Policy { json: string; trial_days: i64; annual_discount: float; }
 
 export interface Catalog {
-    ok: boolean;
     source: string;
     policy: Policy;
     plans: Plan[];
@@ -210,7 +209,9 @@ export function read_deals(facts: Facts, list: string, now: i64): Deals {
     return { ok: true, items: items };
 }
 
-export function build_catalog(source: Source, admin: boolean): Catalog {
+export interface Loaded { ok: boolean; catalog: Catalog; }
+
+export function build_catalog(source: Source, admin: boolean): Loaded {
     const none: Map<string, string>[] = [];
     const facts: Facts = admin ? source.catalog : { shards: none };
     const policy = read_policy(facts);
@@ -226,13 +227,15 @@ export function build_catalog(source: Source, admin: boolean): Catalog {
         configured.ok && is_list(source.promos, "");
     return {
         ok: ok,
-        source: admin ? "admin" : "fallback", policy: policy, plans: plans.items, bundles: bundles.items, deals: deals,
-        card_upfront: source.card_upfront !== "false" && source.card_upfront !== "0", stripe: source.stripe,
+        catalog: {
+            source: admin ? "admin" : "fallback", policy: policy, plans: plans.items, bundles: bundles.items, deals: deals,
+            card_upfront: source.card_upfront !== "false" && source.card_upfront !== "0", stripe: source.stripe,
+        },
     };
 }
 
 // The public catalog can be unavailable independently of provisioning.
-export function load_catalog(source: Source): Catalog {
+export function load_catalog(source: Source): Loaded {
     if (source.admin) {
         const live = build_catalog(source, true);
         if (live.ok) return live;
