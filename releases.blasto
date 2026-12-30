@@ -1,14 +1,9 @@
 // The apps whose installers are public. Add an app here and to "released" in
-// spec/downloads.blastospec only after its "Publish download" run has finished.
+// spec/downloads.blastospec only after its latest GitHub Release carries the
+// stable file names, SHA256SUMS and SHA256SUMS.asc.
 export function released(app: string): boolean {
     const live: string[] = ["node-desktop"];
     return live.includes(app);
-}
-
-export function any_released(): boolean {
-    return released("vibe-desktop") || released("bots-desktop") || released("pulse-desktop")
-        || released("command-center-desktop") || released("forge-desktop") || released("node-desktop")
-        || released("stack-installer");
 }
 
 // The button on a product page. It stays hidden until the app can be downloaded.

@@ -22,13 +22,10 @@ runs:
         echo "9d486d8cab8952cda69fd4617a9a60959adf794c836b388c3fc2ce67ff940a3a  $RUNNER_TEMP/blasto.tgz" | sha256sum -c
         mkdir -p .blasto/target/release
         tar -xzf "$RUNNER_TEMP/blasto.tgz" -C .blasto/target/release blasto
-        npm ci --ignore-scripts --prefix hyperdrive
         node scripts/build-blasto.mjs --check
         git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check
         node build-edge.mjs
         node test-edge.mjs
-        node test-signup.mjs
-        node test-turnstile.mjs
         node build-demos.mjs
         node test-demos.mjs
         node build-site.mjs

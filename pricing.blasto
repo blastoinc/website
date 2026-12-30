@@ -1,51 +1,41 @@
 import { page_start, site_footer } from "./navigation.blasto";
 
-function plan(id: string, title: string, detail: string): string {
-    return [`<section class="product"><h3>`, html.escape(title), `</h3><p>`, html.escape(detail),
-        `</p><div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=`, html.escape(id),
-        `">Start 14-day free trial</a></div></section>`].join("");
-}
-
 function content(): string {
-    return [`<section class="intro">
+    return `    <section class="intro">
       <div class="eyebrow"><i></i> Pricing</div>
-      <h1>Try Blasto for 14 days.<br><em>Pricing is coming soon.</em></h1>
-      <p>Blasto is launching as an invite-only 14-day trial, so you can try it out. We will announce full pricing soon.</p>
-      <p>Access is by invitation only. Join the waitlist to request an invitation.</p>
-    </section>
-    <h2>Products you can try</h2>
-    <div class="products">`,
-        plan("pulse", "Blasto Pulse", "Score problems and test assumptions before you invest."),
-        plan("vibe", "Blasto Vibe", "Plan, build and deploy shared projects."),
-        plan("bots", "Blasto Bots", "Run personal and shared spaces with live browser takeover."),
-        `</div><h2>Bundles</h2><div class="products">`,
-        plan("builder", "Builder Bundle", "Blasto Pulse and Blasto Vibe"),
-        plan("operations", "Operations Bundle", "Blasto Vibe and Blasto Bots"),
-        plan("complete", "Blasto Complete", "All three products with Blasto Core"),
-        `</div><section class="block">
-      <h2>What about pricing?</h2>
-      <p>We will announce it soon. For now, you can try Blasto with an invitation.</p>
-      <p>Blasto Node adds your own computers as workers. Pricing for Node is coming soon too.</p>
+      <h1>Blasto is free.<br><em>For teams of every size.</em></h1>
+      <p>Every Blasto product is free, with everything included. You don’t need an account with us, a card or a trial.</p>
+      <div class="actions"><a class="btn btn-primary" href="/download/">Download free</a></div>
     </section>
     <section class="block">
-      <h2>Ready to get started?</h2>
-      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a>
-      <a class="btn btn-secondary" href="/signup/">Start 14-day free trial</a>
-      <a href="/contact/">Ask about enterprise options →</a></div>
+      <h2>What is free</h2>
+      <p>Blasto Vibe, Blasto Bots, Blasto Pulse, Blasto Core, Blasto Node, Blasto Forge and Command Center. There is no paid version.</p>
     </section>
-  </main>`].join("");
+    <section class="block">
+      <h2>What you may still pay others for</h2>
+      <p>You run Blasto on your own computer, server or cloud account. Other companies set their own prices and bill you directly.</p>
+      <ul>
+        <li>An AI provider, when you use its models. You can also run models on your own computer.</li>
+        <li>Cloudflare, if you install Blasto in your Cloudflare account.</li>
+        <li>A database company, if you choose a hosted database.</li>
+      </ul>
+    </section>
+    <section class="block" id="privacy">
+      <h2>No tracking</h2>
+      <p>This website has no analytics, no tracking cookies and no scripts from other companies. It only saves your language and color theme in your browser.</p>
+      <p>Blasto products do not send us reports about how you use them.</p>
+    </section>
+  </main>`;
 }
 
-test(content().includes("Blasto Complete") === true);
-test(content().includes("invite-only 14-day trial") === true);
-test(content().includes("announce full pricing soon") === true);
-test(content().includes("Start 14-day free trial") === true);
-test(content().includes("Subscribe via Stripe") === false);
-test(content().includes(`href="/#waitlist"`) === true);
-test(content().includes("Save ") === false);
+test(content().includes("There is no paid version.") === true);
+test(content().includes(`href="/download/"`) === true);
+test(content().includes("no analytics, no tracking cookies") === true);
+test(content().includes("/signup/") === false);
+test(content().includes("$") === false);
 
 function main(): void {
-    console.log(page_start("pricing", "/pricing/", "Pricing · Blasto Inc", "Blasto is launching as an invite-only 14-day trial. Request early access to try it out. Full pricing is coming soon."));
+    console.log(page_start("pricing", "/pricing/", "Pricing · Blasto Inc", "Every Blasto product is free for teams of every size. No account with us, no card and no trial."));
     console.log(content());
     console.log(site_footer());
 }

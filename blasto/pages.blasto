@@ -2,13 +2,21 @@ import { object, pair, text_pair } from "./facts.blasto";
 import { language, primary_language } from "./language.blasto";
 import { digits, escape_html, only, tidy } from "./text.blasto";
 
-export interface Asset { lang: string; path: string; redirect: string; status: u32; }
+// "search" is false when a redirect must drop the query string.
+export interface Asset { lang: string; path: string; redirect: string; status: u32; search: boolean; }
+
 // Earlier addresses of the current Forge page, and anything below them.
 export function former_forge(place: string): boolean {
     if (place === "/app-quick" || place.startsWith("/app-quick/")) return true;
     if (place === "/quick-desktop" || place.startsWith("/quick-desktop/")) return true;
     if (place === "/quick" || place.startsWith("/quick/")) return true;
     return false;
+}
+
+// Blasto is free, so the signup, trial and checkout pages lead to the downloads.
+export function former_signup(place: string): boolean {
+    const name = place.stripSuffix("/");
+    return name === "/signup" || name === "/trial" || name === "/signup/success" || name === "/signup/cancel";
 }
 
 export function page(path: string, selected: string): Asset {
@@ -19,12 +27,13 @@ export function page(path: string, selected: string): Asset {
     while (start + 32 <= end && path.slice(start, start + 32) === "/".repeat(32)) start += 32;
     while (start < end && path.charAt(u32(start)) === "/") start++;
     let place = "/" + path.slice(start, end);
-    const renamed = former_forge(place);
-    if (renamed) place = "/app-forge/";
+    const signup = former_signup(place);
+    const renamed = signup || former_forge(place);
+    if (renamed) place = signup ? "/download/" : "/app-forge/";
     const target = language(primary_language(selected), lang);
     const lang_move = path === "/es" || target !== lang;
     const move = lang_move || renamed;
-    return { lang: lang, path: place, redirect: move ? (target === "es" ? "/es" : "") + place : "", status: renamed && !lang_move ? 301 : 302 };
+    return { lang: lang, path: place, redirect: move ? (target === "es" ? "/es" : "") + place : "", status: renamed && !lang_move ? 301 : 302, search: !signup };
 }
 
 export function location(lang: string, same: boolean, target: string): string {
@@ -383,7 +392,7 @@ export function rewrite_markup(markup: Markup, videos: boolean, links: boolean):
 }
 
 export interface PageRequest {
-    html: string; path: string; lang: string; search: string; site_key: string;
+    html: string; path: string; lang: string; search: string;
     english_label: string; spanish_label: string; lexicon: Lexicon;
 }
 
@@ -430,14 +439,6 @@ export function share_link(html: string, lang: string): string {
     return lang === "es" ? html.replace(opening + "/", opening + "/es/") : html;
 }
 
-export function with_site_key(html: string, site_key: string): string {
-    const key = tidy(site_key);
-    if (key === "") return html;
-    const escaped = key.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
-    const widget = 'class="cf-turnstile" data-sitekey="';
-    return html.replaceAll(widget + '"', widget + escaped + '"');
-}
-
 // Render built English HTML for one language. The path has no /es prefix.
 export function localized_page(r: PageRequest): string {
     let html = r.html;
@@ -447,5 +448,5 @@ export function localized_page(r: PageRequest): string {
         html = walk_markup({ data: Bytes.fromString(html) }, r.lexicon, !library, true);
     }
     // Write the alternate destination after the links so English stays unprefixed.
-    return with_site_key(share_link(canonical_links(language_link(html, r), r.lang), r.lang), r.site_key);
+    return share_link(canonical_links(language_link(html, r), r.lang), r.lang);
 }

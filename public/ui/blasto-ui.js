@@ -468,7 +468,7 @@
   }
 
   /* ---------- App switcher: contracts/app-switcher-v1.json ---------- */
-  var APP_SWITCHER_ORDER = ["command-center", "core", "vibe", "pulse", "bots", "admin"];
+  var APP_SWITCHER_ORDER = ["command-center", "core", "vibe", "pulse", "bots"];
   // Mirrors the contract's names, uri_scheme and descriptions. host is the first label of the app's public hostname.
   var APP_CATALOG = {
     "command-center": {
@@ -490,10 +490,6 @@
     bots: {
       name: "Blasto Bots", host: "bots", uri_scheme: "blasto-bots://",
       en: "Create bots that help your team", es: "Cree bots que ayuden a su equipo"
-    },
-    admin: {
-      name: "Blasto Admin", host: "admin", uri_scheme: null,
-      en: "Manage licenses and billing", es: "Administre licencias y facturación"
     }
   };
 
@@ -506,13 +502,12 @@
   /**
    * The full app list for signed-out pages and failed or missing entitlement responses. Development hosts
    * (*.dev.blasto.dev) link to development; every other host links to production.
-   * opts: hostname (this page), includeAdmin (true; only an explicit false drops Admin), lang
+   * opts: hostname (this page), lang
    */
   function getDefaultApps(opts) {
     opts = opts || {};
     var domain = /(^|\.)dev\.blasto\.dev$/.test(hostnameOf(opts)) ? "dev.blasto.dev" : "blasto.dev";
-    var ids = APP_SWITCHER_ORDER.filter(function (id) { return id !== "admin" || opts.includeAdmin !== false; });
-    return sortSwitcherApps(ids.map(function (id) {
+    return sortSwitcherApps(APP_SWITCHER_ORDER.map(function (id) {
       var entry = APP_CATALOG[id];
       return { id: id, name: entry.name, icon_key: id, web_url: "https://" + entry.host + "." + domain, uri_scheme: entry.uri_scheme, sso_handoff: true };
     }), opts);
@@ -582,7 +577,7 @@
   /**
    * Replaces the content of container with the app list and returns its rows. The desktop menu and the navigation sheet share it.
    * apps: entitled_apps from the server; empty or missing shows getDefaultApps(opts).
-   * opts: currentApp, lang, hostname, includeAdmin, iconBase ("/repo-icons/"), iconUrl(app), heading (true), menu (true inside role="menu")
+   * opts: currentApp, lang, hostname, iconBase ("/repo-icons/"), iconUrl(app), heading (true), menu (true inside role="menu")
    */
   function renderSwitcherItems(container, apps, opts) {
     opts = opts || {};

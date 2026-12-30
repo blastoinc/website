@@ -5,56 +5,50 @@ The manual **Deploy to production** workflow runs the same build and Wrangler 4.
 ## Production
 
 1. Configure the repository secret `CLOUDFLARE_API_TOKEN` for the active blasto.dev zone. The deploy script needs zone and DNS read access, Worker script deployment and access to inspect routes and manage the custom domain. It discovers the account ID from the zone.
-2. Choose a database with `node setup.mjs`, apply its schema and commit `wrangler.jsonc`. Hyperdrive with MySQL is recommended and D1 is supported. See [Database](docs/SETUP.md#database). Existing installs can skip this step. Set `TURNSTILE_SITE_KEY` and the `TURNSTILE_SECRET_KEY` Worker secret before publishing. See [Turnstile bot protection](docs/SETUP.md#turnstile-bot-protection).
+2. Check that every app in `released` in [downloads.blastospec](spec/downloads.blastospec) has a public repository and a latest GitHub Release with the listed files. Otherwise its links on `/download/` fail.
 3. Select the reviewed `main` revision in Actions and keep **deploy** checked. Only the publish step receives the token. The workflow refuses to publish other branches.
-4. Confirm that `verify-live.mjs` passes. It compares deployed bytes with the build, checks the 404 and security headers and verifies the greeting against UTC. For a new domain, allow time for DNS and TLS.
+4. Confirm that `verify-live.mjs` passes. It compares deployed bytes with the build, checks the 404 and security headers, verifies the greeting against UTC, checks the closed APIs and former signup pages, and follows the GitHub address of every released file. For a new domain, allow time for DNS and TLS.
 
 The Worker is `blasto-dev`. The custom domain is the apex only. Worker previews and workers.dev are disabled. The script checks for conflicting routes, DNS records and domain bindings before uploading. Wrangler uploads the assets and Worker without changing routes. The Cloudflare API then binds the domain if necessary.
 
 If the initial upload succeeds but binding fails, inspect the existing Worker and DNS ownership before retrying. For a regression, revert the site change on main and run the workflow again. When comparing builds, check the site compiler and examples pinned in `.github/actions/build/action.yml` and the Worker checksums in `generated/blasto/SHA256SUMS`.
 
+## Before the first deploy without billing
+
+This version removes signup, billing and the waitlist. The deploy does not touch
+Stripe, Twilio, Turnstile, databases or the secrets saved on the Worker. Do these
+steps by hand:
+
+1. **Before deploying, cancel every live subscription in Stripe and disable the
+   webhook endpoint for blasto.dev.** Afterwards `/api/webhooks/stripe` answers
+   410 and nothing processes Stripe events, but Stripe would keep charging.
+2. After deploying, delete the old Worker secrets, such as the Stripe, Twilio,
+   Turnstile, invite and license values. The Worker ignores them.
+3. Decide what to do with the stored billing records, the Turnstile widget and the
+   Twilio service. Nothing here deletes them.
+4. In the Cloudflare dashboard, keep Web Analytics and log exports off for the
+   zone, because `/pricing/#privacy` promises no tracking.
+
 ## Product deployment options
 
-The workflow above publishes the marketing site only. Customers install Blasto
-products with the separate stack installer in `blastoinc/stack-installer`. It
-runs as a GUI or a CLI, for Cloudflare and on-premise. See the
-[customer install guide](docs/INSTALL.md).
+The workflow above publishes the marketing site only. Every Blasto product is
+free. People choose one of three ways to install it. See the
+[customer install guide](docs/INSTALL.md) and `/download/`.
 
-| Part | Customer | Installer |
+| Way | What the customer does | Where the details are |
 | --- | --- | --- |
-| Account | Signs in through the browser | Handles licenses and keys |
-| Location | Chooses Cloudflare, with a domain already active there, or on-premise, with Docker Desktop installed first | Sets up every product there |
-| Database | Keeps Hyperdrive with MySQL (recommended), or chooses D1 or their own MySQL server | Creates and connects it, or connects to the customer's server |
-| Compute | Runs Blasto Node as a GUI or a CLI on each computer | Blasto Node installs compute and the AI worker |
+| Installer app | Opens the app, chooses this computer, a server or Cloudflare, and follows the steps | `blastoinc/stack-installer` |
+| Docker | Runs `ghcr.io/blastoinc/<core, vibe, bots, pulse or command-center>` on a computer or server | `docs/self-hosting.md` in each repository |
+| Cloudflare | Puts the apps in their own Cloudflare account, with a domain already active there | `blastoinc/stack-installer` |
 
-The public site shows only a short install note and never hosts the installer
-GUI. Keep the details below out of public pages. Before changing the note,
-confirm that a released installer does what it says.
+None of them needs an account at Blasto, a license or a key from Blasto. An AI
+provider, Cloudflare or a database company may still charge the customer. On
+Cloudflare, PlanetScale provides MySQL and Cloudflare bills it monthly until the
+customer deletes the database.
 
-Hyperdrive runs only on Cloudflare. On-premise, the same choice means the
-products connect to MySQL directly, and D1 covers Core only while the other apps
-use MySQL on the server. On Cloudflare, PlanetScale provides MySQL and Cloudflare
-bills it monthly until the customer deletes the database.
+Blasto Node runs as a GUI or a CLI on each computer that should do work, and
+installs compute and the AI worker.
 
-Command Center installs, but customers cannot sign in to it yet.
-
-### Runtime checks for operators
-
-These checks cover the runtimes underneath the installer. They are not customer
-instructions. Use the installed version's Help & Docs for commands.
-
-| Path | Setup | Acceptance check |
-| --- | --- | --- |
-| Cloudflare Workers | Deploy to Cloudflare's global edge with the product's configured bindings. | Confirm a request reaches the intended Worker. Keep `upload_source_maps` false for blasto.dev and exclude maps from public assets. |
-| Self-hosted | Run Node.js or pull private Docker Hub images for Docker on a VPS, AWS or Kubernetes. Configure the database, S3, MinIO or local disk, SMTP and automatic Let's Encrypt HTTPS. Existing SQLite and Postgres installs remain supported. | Without Cloudflare credentials or services, verify HTTPS, mail delivery and persistence of records and files after restart. |
-| One-click local install | Use http://localhost without SSL or bundled Caddy for https://*.localhost with one-command local CA trust. | Confirm the local Blasto worker registers automatically. Repeat on a fresh install with `--no-worker` and confirm no registration. |
-
+Keep these details out of the product pages. Before changing the install note or
+`/download/`, confirm that the released installer and images do what they say.
 Keep worker credentials out of screenshots.
-
-All three product paths require strict Ed25519 license verification before
-granting commercial access. Verify the signed entitlement with a trusted
-public key and enforce scope and validity. Reject missing, malformed,
-altered, expired or out-of-scope licenses. Keep signing keys off the site
-and out of distributed packages. The worker opt-out only skips registration.
-
-Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries. See [invite configuration](docs/SETUP.md#invite-only-signup).

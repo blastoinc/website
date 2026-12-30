@@ -1,6 +1,7 @@
 // Test the actual Blasto module offline. Only the static Wasm import and
 // Cloudflare's request metadata and asset binding need stand-ins.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { execFileSync } from "node:child_process";
 import { root, compiler } from "./paths.mjs";
@@ -117,122 +118,68 @@ for (const [lang, ai, compute, intro] of [
   assert.ok(footer.includes('<a lang="' + alternate + '" href="' + (alternate === "es" ? "/es" : "") + '/node/?a=1&amp;b=2">'));
   assert.ok(footer.includes("data-blasto-theme-control"));
   assert.ok(page.includes("<p>" + intro));
-  assert.ok(page.includes('href="' + (lang === "es" ? "/es" : "") + '/#waitlist"'));
+  assert.ok(page.includes('href="' + (lang === "es" ? "/es" : "") + '/download/"'));
   assert.ok(page.includes("<h2>" + ai + "</h2>") && page.includes("<h2>" + compute + "</h2>"));
 }
 console.log("Checked all 24 Blasto greetings, the public endpoint, static file fallback and bilingual Node page.");
 
-{
-  const endpoint = "https://blasto.dev/api/v1/waitlist";
-  const turnstile = { TURNSTILE_SITE_KEY: "site-key", TURNSTILE_SECRET_KEY: "secret-key" };
-  const send = (data, env = {}) => edge.fetch(new Request(endpoint, {
-    method: "POST", body: JSON.stringify(data),
-    headers: { "Content-Type": "application/json", Origin: "https://blasto.dev", Cookie: "blasto_session=private" },
-  }), { ...turnstile, ...env });
-  const siteverify = options => {
-    const token = new URLSearchParams(options?.body).get("response") || "";
-    if (!token.startsWith("ok:")) return { success: false };
-    const [, action, hostname] = token.split(":");
-    return { success: true, action, hostname: hostname || "blasto.dev" };
-  };
-  const preflight = await edge.fetch(new Request(endpoint, { method: "OPTIONS" }), {});
-  assert.equal(preflight.status, 204);
-  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), null);
-  assert.equal(preflight.headers.get("Access-Control-Allow-Headers"), "Content-Type");
-  assert.equal(preflight.headers.get("Access-Control-Allow-Credentials"), null);
-  assert.equal((await edge.fetch(new Request(endpoint), {})).status, 405);
-
-  const original = globalThis.fetch;
-  const calls = [];
-  const success = { api_version: "1", ok: true, data: { request: { id: "123", status: "pending" } } };
-  const valid = { name: " Ana ", email: " ANA@example.org ", "cf-turnstile-response": "ok:waitlist" };
-  try {
-    globalThis.fetch = async (url, options) => {
-      if (String(url).includes("/turnstile/v0/siteverify")) return Response.json(siteverify(options));
-      calls.push(new Request(url, options));
-      return Response.json(success);
-    };
-    for (const input of [null, {}, { ...valid, name: " " }, { ...valid, email: "bad" }, { ...valid, company: [] }]) {
-      const response = await send(input);
-      assert.equal(response.status, 400);
-      assert.equal((await response.json()).error, "INVALID_INPUT");
+// The waitlist and billing closed when Blasto became free. Every method gets the same short answer.
+// Nothing reads the body, calls another service, logs a request or uses an old setting.
+const en = JSON.parse(readFileSync(new URL("i18n/locales/en.json", import.meta.url), "utf8"));
+const es = JSON.parse(readFileSync(new URL("i18n/locales/es.json", import.meta.url), "utf8"));
+const oldSettings = new Proxy({
+  ADMIN_API_URL: "https://admin.test", BLASTO_ADMIN_URL: "https://admin.test", BLASTO_INVITE_SERVICE_SECRET: "old",
+  BLASTO_INVITE_CODES: "OLD-CODE", STRIPE_SECRET_KEY: "old", STRIPE_WEBHOOK_SECRET: "old", TWILIO_AUTH_TOKEN: "old",
+  TURNSTILE_SITE_KEY: "old", TURNSTILE_SECRET_KEY: "old", IDENTITY_PEPPER: "old", BLASTO_DATABASE: "d1", ALLOWED_ORIGINS: "*",
+}, { get(_target, name) { assert.fail("Read the old setting " + String(name)); } });
+const network = globalThis.fetch;
+const consoles = Object.fromEntries(["log", "info", "warn", "error", "debug"].map(name => [name, console[name]]));
+globalThis.fetch = () => assert.fail("A closed route must not call another service");
+for (const name of Object.keys(consoles)) console[name] = () => assert.fail("A closed route must not log");
+let closed = 0;
+try {
+  for (const [path, version, error] of [
+    ...["/api/v1/waitlist", "/api/waitlist"].map(path => [path, "1", "WAITLIST_CLOSED"]),
+    ...["/api/billing/plans", "/api/billing/checkout", "/api/billing/unknown", "/api/signup/trial", "/api/signup/status",
+      "/api/webhooks/stripe"].map(path => [path, "2026-12-01", { code: "billing_closed" }]),
+  ]) {
+    for (const [query, accept, locale] of [["", "en", "en"], ["", "es-MX", "es"], ["?lang=es", "en", "es"], ["?lang=en", "es", "en"], ["", "fr", "en"]]) {
+      for (const method of ["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"]) {
+        const request = new Request(new URL(path + query, url), {
+          method, headers: { "Accept-Language": accept, Origin: "https://partner.test", Cookie: "session=private",
+            "Content-Type": "application/json", "Stripe-Signature": "t=1,v1=old" },
+          body: ["GET", "HEAD", "OPTIONS"].includes(method) ? undefined : JSON.stringify({ email: "ana@example.test", language: "de" }),
+        });
+        const response = await edge.fetch(request, oldSettings);
+        const label = method + " " + path + query;
+        assert.equal(response.status, 410, label);
+        assert.equal(request.bodyUsed, false, label + " must not read the body");
+        assert.equal(response.headers.get("Cache-Control"), "no-store", label);
+        assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff", label);
+        assert.equal(response.headers.get("Access-Control-Allow-Origin"), null, label);
+        assert.equal(response.headers.get("Set-Cookie"), null, label);
+        assert.deepEqual(await response.json(), { ok: false, api_version: version, error, locale,
+          message: (locale === "es" ? es : en)["api.closed"] }, label);
+        closed++;
+      }
     }
-    assert.equal(calls.length, 0);
-    const response = await send({ ...valid, company: " Example ", use_case: " Testing ", language: "es-MX",
-      source: "other", note: "ignored" }, { ADMIN_API_URL: "https://admin.test/", BLASTO_ADMIN_URL: "https://other.test" });
-    assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), success);
-    assert.equal(calls[0].url, "https://admin.test/api/v1/waitlist");
-    assert.equal(calls[0].method, "POST");
-    assert.equal(calls[0].redirect, "manual");
-    assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://blasto.dev");
-    assert.equal(calls[0].headers.get("Origin"), null);
-    assert.equal(calls[0].headers.get("Cookie"), null);
-    assert.deepEqual(await calls[0].json(), { name: "Ana", email: "ana@example.org", company: "Example",
-      use_case: "Testing", language: "es", source: "website" });
-    await send(valid, { BLASTO_ADMIN_URL: "https://other.test" });
-    await send(valid);
-    assert.equal(calls[1].url, "https://other.test/api/v1/waitlist");
-    assert.equal(calls[2].url, "https://admin.blasto.dev/api/v1/waitlist");
-    assert.equal((await calls[2].json()).language, "en");
-    const failure = { ok: false, api_version: "1", error: "INVALID_INPUT", message: "Invalid input.", locale: "en" };
-    globalThis.fetch = async (url, options) => String(url).includes("/turnstile/v0/siteverify")
-      ? Response.json(siteverify(options)) : Response.json(failure, { status: 400 });
-    const rejected = await send(valid);
-    assert.equal(rejected.status, 400);
-    assert.deepEqual(await rejected.json(), failure);
-    globalThis.fetch = async (url, options) => String(url).includes("/turnstile/v0/siteverify")
-      ? Response.json(siteverify(options)) : Response.json(failure, { status: 307, headers: { Location: "/other" } });
-    const redirect = await send(valid);
-    assert.equal(redirect.status, 502);
-    assert.equal((await redirect.json()).error, "WAITLIST_UNAVAILABLE");
-    globalThis.fetch = async (url, options) => {
-      if (String(url).includes("/turnstile/v0/siteverify")) return Response.json(siteverify(options));
-      throw new Error("offline");
-    };
-    const offline = await send({ ...valid, language: "es" });
-    assert.equal(offline.status, 502);
-    assert.equal((await offline.json()).locale, "es");
-    globalThis.fetch = async (url, options) => {
-      if (String(url).includes("/turnstile/v0/siteverify")) return Response.json(siteverify(options));
-      calls.push(new Request(url, options));
-      return Response.json(success);
-    };
-    const before = calls.length;
-    assert.equal((await send({ ...valid, "cf-turnstile-response": "" })).status, 400);
-    assert.equal((await send({ ...valid, "cf-turnstile-response": "bad" })).status, 403);
-    assert.equal((await send({ ...valid, "cf-turnstile-response": "ok:signup" })).status, 403);
-    assert.equal((await send({ ...valid, "cf-turnstile-response": "ok:waitlist:evil.test" })).status, 403);
-    assert.equal((await send(valid, { TURNSTILE_SECRET_KEY: "" })).status, 503);
-    assert.equal((await send(valid, { TURNSTILE_SITE_KEY: "" })).status, 503);
-    assert.equal(calls.length, before);
-  } finally {
-    globalThis.fetch = original;
   }
+} finally {
+  globalThis.fetch = network;
+  Object.assign(console, consoles);
 }
+console.log("Checked " + closed + " closed waitlist and billing requests.");
 
-// Exercise billing through the public dispatcher as well as its direct adapter.
-for (const [path, method, status, code] of [
-  ["/api/billing/plans", "GET", 200],
-  ["/api/billing/plans", "POST", 405, "method_not_allowed"],
-  ["/api/signup/status", "GET", 400, "invalid_session"],
-  ["/api/signup/unknown", "GET", 404, "not_found"],
-  ["/api/webhooks/stripe", "POST", 400, "invalid_signature"],
+// The former signup pages lead to the free downloads without their old query.
+for (const [from, status, to] of [
+  ["/signup/?plan=pulse&invite=private", 301, "/download/"], ["/trial/", 301, "/download/"],
+  ["/signup/success/?session_id=private", 301, "/download/"], ["/signup/cancel/", 301, "/download/"],
+  ["/es/signup/?plan=pulse", 301, "/es/download/"], ["/es/trial/", 301, "/es/download/"],
+  ["/es/signup/success/?session_id=private", 301, "/es/download/"], ["/es/signup/cancel/", 301, "/es/download/"],
+  ["/signup/?plan=pulse&lang=es", 302, "/es/download/"],
 ]) {
-  const response = await edge.fetch(new Request(new URL(path, url), { method }), {});
-  assert.equal(response.status, status, path);
-  assert.equal(response.headers.get("Cache-Control"), "no-store");
-  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
-  const body = await response.json();
-  assert.equal(body.api_version, "2026-12-01");
-  assert.equal(body.error?.code, code);
-}
-
-for (const origin of ["*", "https://partner.test", "https://partner.test.invalid"]) {
-  const response = await edge.fetch(new Request(new URL("/api/waitlist?lang=es", url), {
-    method: "POST", headers: { Origin: origin, "Content-Type": "application/jsonp" },
-  }), { ALLOWED_ORIGINS: "*, https://partner.test" });
-  assert.equal(response.status, 400);
-  assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin === "https://partner.test" ? origin : null);
-  assert.equal((await response.json()).locale, "es");
+  const response = await edge.fetch(new Request(new URL(from, url)), { ASSETS: { fetch: () => assert.fail("Redirects must not fetch an asset") } });
+  assert.equal(response.status, status, from);
+  assert.equal(new URL(response.headers.get("Location"), url).href, new URL(to, url).href, from);
+  assert.equal(response.headers.get("Set-Cookie"), null, from);
 }

@@ -22,7 +22,7 @@ Understand the three projects, try a real program without an account, see what g
 | No public product documentation assets or links, localized 404s for `/docs` and `/es/docs` | [Site tests](../test-site.mjs) and [Worker tests](../test-edge.mjs) |
 | Homepage, links, programs and examples | [Page tests](../test-pages.mjs) and browser checks |
 | GitHub page links on blasto.dev | [GitHub links](github-links.blastospec) |
-| Worker routes, redirects and the Blasto Admin endpoints they call | [Routes](routes.blastospec) and the [coverage check](../docs/blastospec-enforcement.md) |
+| Worker routes and redirects | [Routes](routes.blastospec) and the [coverage check](../docs/blastospec-enforcement.md) |
 | Video, keyboard controls and small screens | [Playback and layout review](../README.md) |
 | Availability of the live service | Outside this offline draft |
 
@@ -253,7 +253,7 @@ Keep the expected answers separate from the implementation. If the rules change,
 ## Appearance and navigation
 
 [The visual refresh contract](visual-refresh.blastospec) covers Blasto UI 2.2.0,
-the footer theme controls, the five-item menu, form feedback and narrow screens.
+the footer theme controls, the five-item menu, button feedback and narrow screens.
 [The language contract](i18n.blastospec) covers path-based rendering, browser
 language detection and the footer link. Run `node test-i18n.mjs` before building.
 Run `node test-site.mjs` after building. With the same Playwright and Chromium
@@ -261,24 +261,16 @@ setup as the cart check, run `node test-ui-browser.mjs` to exercise the controls
 and check the generated pages in both languages and both themes. The browser
 suite checks footer contrast at 390 and 1440 pixels and overflow at six widths.
 
-## Waitlist
+## Closed signup, billing and waitlist
 
-[waitlist.blastospec](waitlist.blastospec) records `POST /api/v1/waitlist` and the `/api/waitlist` alias. The Worker validates the request and forwards it to Admin.
-
-## Signup and billing
-
-[signup-billing.blastospec](signup-billing.blastospec) maps request examples to HTTP statuses for the plans, trial, Checkout, status, portal and Stripe webhook APIs, including Turnstile checks on public posts. During the invite-only trial, `/pricing/`, `/signup/` and `/trial/` show one action: Start 14-day free trial. [Node tests](../test-signup.mjs) exercise the behavior and English and Spanish parity for `/signup/`, `/trial/` and the success and cancel pages. See [the integration guide](../docs/STRIPE_SIGNUP.md).
-
-## Blasto Free phone verification
-
-[free-premium.blastospec](free-premium.blastospec) records `POST /api/signup/free-premium/phone/start` and `POST /api/signup/free-premium/phone/check`, the mobile-only text check, hourly send limits and the Admin grant. Trial reservation uses the same canonical email hash.
+[closed-api.blastospec](closed-api.blastospec) records the 410 answers of the former waitlist, signup, billing and Stripe paths, and the redirects from the former signup pages to `/download/`. The Worker reads, stores and forwards nothing from these requests. The [Worker test](../test-edge.mjs) checks every method in both languages.
 
 ## Deployment copy
 
-[BlastoSpec v11 deployment contract](deployment.blastospec) records where the install
-note and storage note appear, which platform terms stay off the public pages and the commercial
-runtime requirements. Site checks cover the rendered copy in both languages. Product release checks for installation
-and Ed25519 enforcement belong to the respective runtimes.
+[The deployment contract](deployment.blastospec) records where the install note
+and storage note appear, which platform terms stay off the public pages, which
+pages may name Docker and Cloudflare, and what the site says about cost and
+privacy. Site checks cover the rendered copy in both languages.
 
 ## Language guide
 
@@ -290,7 +282,7 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 ## Desktop downloads
 
-[downloads.blastospec](downloads.blastospec) records `/download/` and `/es/download/`, the public file names of every app, the Linux release key, and which apps are released. To add an app, wait for its **Publish download** run, then list it in `released` and in [releases.blasto](../releases.blasto) together. Site checks compare the two.
+[downloads.blastospec](downloads.blastospec) records `/download/` and `/es/download/`, the three ways to install, the GitHub address and public file names of every app, the container images, the Linux release key, and which apps are released. To add an app, wait until its repository is public and its latest GitHub Release has every file, then list it in `released` and in [releases.blasto](../releases.blasto) together. Site checks compare the two.
 
 ## Image viewer
 
@@ -298,4 +290,4 @@ and Ed25519 enforcement belong to the respective runtimes.
 
 ## Homepage and videos
 
-[videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, shareable video hashes, the waitlist button under the homepage player, chapter seeking on the deep dive, per-product walkthroughs and the categorized catalog on `/videos/`. Site checks cover the rendered players in both languages.
+[videos.blastospec](videos.blastospec) records the four-length HTML5 player on `/` and `/videos/`, English captions, shareable video hashes, the download button under the homepage player, chapter seeking on the deep dive, per-product walkthroughs and the categorized catalog on `/videos/`. Site checks cover the rendered players in both languages.

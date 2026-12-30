@@ -1,34 +1,17 @@
 import { iso_time } from "./clock.blasto";
-import { Facts, fact, is_object, is_text, object, pair, present, problem, text, text_pair } from "./facts.blasto";
-import { language, primary_language } from "./language.blasto";
-import { address_at, email } from "./signup.blasto";
-import { only, trim_slashes } from "./text.blasto";
+import { object, pair, problem, text_pair } from "./facts.blasto";
+import { only } from "./text.blasto";
 
-// Only typed request facts cross the bridge. The host owns I/O and credentials.
+// Only typed request facts cross the bridge. The host owns I/O.
 export function route(path: string, method: string, extra: boolean): string {
-    const p = path;
-    if (p === "/api/v1/waitlist" || p === "/api/waitlist") {
-        if (method === "OPTIONS") return "preflight";
-        return method === "POST" ? "waitlist" : "waitlistMethod";
-    }
-    if (p === "/api/greeting") {
+    if (path === "/api/greeting") {
         if (method !== "GET") return "greetingMethod";
         return extra ? "invalidGreeting" : "greeting";
     }
-    if (p === "/api/signup/status" || p === "/api/billing/plans") {
-        if (method !== "GET") return "method_not_allowed";
-        return p === "/api/signup/status" ? "status" : "plans";
-    }
-    let action = "";
-    if (p === "/api/signup/trial") action = "trial";
-    if (p === "/api/signup/invoice") action = "invoice";
-    if (p === "/api/signup/checkout") action = "checkout";
-    if (p === "/api/signup/free-premium/phone/start") action = "phoneStart";
-    if (p === "/api/signup/free-premium/phone/check") action = "phoneCheck";
-    if (p === "/api/billing/portal") action = "portal";
-    if (p === "/api/webhooks/stripe") action = "stripe";
-    if (action !== "") return method === "POST" ? action : "method_not_allowed";
-    if (p.startsWith("/api/billing/") || p.startsWith("/api/signup/")) return "not_found";
+    // Blasto is free, so nothing here signs up, pays or waits. The addresses stay reserved.
+    if (path === "/api/v1/waitlist" || path === "/api/waitlist") return "waitlistClosed";
+    if (path === "/api/webhooks/stripe") return "billingClosed";
+    if (path.startsWith("/api/billing/") || path.startsWith("/api/signup/")) return "billingClosed";
     return "asset";
 }
 
@@ -61,86 +44,16 @@ export function greeting_reply(action: string, greeting: string, now: i64, colo:
     return object([pair("status", status), pair("headers", api_headers(extra)), pair("body", body)]);
 }
 
-// "allowed" is the comma-separated operator setting. A wildcard never matches.
-export function cors(caller: string, allowed: string): boolean {
-    if (caller === "" || caller === "*") return false;
-    if (caller === "https://blasto.dev" || caller === "https://www.blasto.dev") return true;
-    const origins = allowed.split(",");
-    return origins.some(origin => origin.trim() === caller);
-}
-
-// The reply to a preflight needs only these headers. Every other waitlist reply adds them.
-export function cors_headers(caller: string, allowed: string): string {
-    const shared = ',"Vary":"Origin","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type"';
-    const headers = api_headers(shared + (cors(caller, allowed) ? "," + text_pair("Access-Control-Allow-Origin", caller) : ""));
-    return object([pair("preflight", "204"), pair("headers", headers)]);
-}
-
-export function is_json(media: string): boolean {
-    const end = media.indexOf(";") ?? media.length;
-    return media.slice(0, i64(end)).trim().toLowerCase() === "application/json";
-}
-
-// Build the record Admin receives. Unknown fields never leave the Worker.
-export function waitlist(action: string, body: Facts, media: string, locale: string): string {
-    if (action !== "waitlist") return object([text_pair("error", "METHOD_NOT_ALLOWED"), text_pair("locale", locale)]);
-    const invalid = object([text_pair("error", "INVALID_INPUT"), text_pair("locale", locale)]);
-    if (!is_json(media) || !is_object(body, "")) return invalid;
-    const chosen = language(primary_language(text(body, "/language")), locale);
-    const rejected = object([text_pair("error", "INVALID_INPUT"), text_pair("locale", chosen)]);
-    let fields = [text_pair("language", chosen), text_pair("source", "website")];
-    for (const name of ["name", "email", "company", "use_case"]) {
-        const path = "/" + name;
-        if (fact(body, path) === "") continue;
-        if (!is_text(body, path)) return rejected;
-        const value = text(body, path + (name === "email" ? "#lower" : "#trim"));
-        if (value !== "") fields.push(text_pair(name, value));
+// The reply of a retired endpoint, for every method. "key" names the localized message in
+// the site catalogs. The host never reads the request body. Each error keeps the shape
+// that clients of that endpoint already read.
+export function closed_reply(action: string, locale: string): string {
+    let version = "2026-12-01";
+    let error = object([text_pair("code", "billing_closed")]);
+    if (action === "waitlistClosed") {
+        version = "1";
+        error = JSON.stringify("WAITLIST_CLOSED");
     }
-    if (text(body, "/name#trim") === "" || !email(address_at(body, "/email"))) return rejected;
-    return object([text_pair("error", ""), text_pair("locale", chosen), text_pair("challenge", "waitlist"),
-        pair("body", object(fields))]);
-}
-
-// "key" names the localized message in the site catalogs. The host sends no error
-// when Admin did not give a usable answer.
-export function wait_failure(sent: string, locale: string): string {
-    const error = sent === "" ? "WAITLIST_UNAVAILABLE" : sent;
-    const known = match (error) {
-        "METHOD_NOT_ALLOWED" => '"status":405,"key":"waitlist.method","headers":{"Allow":"POST, OPTIONS"}',
-        "INVALID_INPUT" => '"status":400,"key":"waitlist.invalid","headers":{}',
-        "TURNSTILE_UNAVAILABLE" => '"status":503,"key":"waitlist.unavailable","headers":{}',
-        "TURNSTILE_REQUIRED" => '"status":400,"key":"waitlist.challenge","headers":{}',
-        "TURNSTILE_FAILED" => '"status":403,"key":"waitlist.challenge","headers":{}',
-        _ => '"status":502,"key":"waitlist.error","headers":{}',
-    };
-    return "{" + known + ',"body":' + object([pair("ok", "false"), text_pair("api_version", "1"),
-        text_pair("error", error), text_pair("locale", locale)]) + "}";
-}
-
-// Relay only a complete Admin answer. Anything else becomes a generic failure.
-export function accept_answer(status: u32, result: Facts): boolean {
-    if (text(result, "/api_version") !== "1") return false;
-    const ok = fact(result, "/ok");
-    if (status === 200) {
-        return ok === "btrue" && text(result, "/data/request/status") === "pending" && present(result, "/data/request/id");
-    }
-    const locale = text(result, "/locale");
-    return status >= 400 && ok === "bfalse" && is_text(result, "/error") && is_text(result, "/message") &&
-        (locale === "en" || locale === "es");
-}
-
-// Public endpoints prefer ADMIN_API_URL. Licenses always use BLASTO_ADMIN_URL. "live"
-// means the Worker can provision there. Without an Admin there is no catalog to read.
-export function services(admin: string, api: string, key: boolean): string {
-    const licenses = trim_slashes(admin);
-    let public_api = "https://admin.blasto.dev";
-    if (admin !== "") public_api = admin;
-    if (api !== "") public_api = api;
-    return object([
-        text_pair("invoices", licenses + "/api/admin/invoices/sync-stripe"),
-        text_pair("licenses", licenses + "/api/admin/licenses"), text_pair("catalog", admin === "" ? "" : licenses + "/api/billing/catalog"),
-        pair("live", (key && admin !== "").toString()),
-        text_pair("invites", public_api), text_pair("waitlist", trim_slashes(public_api) + "/api/v1/waitlist"),
-        text_pair("grant", trim_slashes(public_api) + "/api/v1/free-premium/grant"),
-    ]);
+    const body = object([pair("ok", "false"), text_pair("api_version", version), pair("error", error), text_pair("locale", locale)]);
+    return object([pair("status", "410"), pair("headers", api_headers("")), text_pair("key", "api.closed"), pair("body", body)]);
 }

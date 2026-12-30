@@ -7,7 +7,6 @@ import * as browserLanguages from "./i18n/browser-languages.mjs";
 import { formatPublicationTimes, formatDate, formatTime, formatDateTime, formatRelativeTime } from "./i18n/datetime.mjs";
 import { localizedAsset, localizedPage, spanishPage } from "./i18n/site.mjs";
 import { prepareUpdates } from "./updates.mjs";
-import { copy as signup } from "./public/signup/signup.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const spec = JSON.parse(read("spec/i18n.blastospec"));
@@ -79,7 +78,7 @@ for (const [lang, catalog] of [["en", en], ["es", es]]) {
 // The app menu descriptions in the kit match the catalogs too.
 const appCatalog = read("public/ui/blasto-ui.js").split("var APP_CATALOG = {")[1].split("\n  };")[0];
 const appDescriptions = [...appCatalog.matchAll(/"?([\w-]+)"?: \{\s+name: .*\n\s+en: "([^"]+)", es: "([^"]+)"/g)];
-assert.equal(appDescriptions.length, 6, "Blasto UI app descriptions");
+assert.equal(appDescriptions.length, 5, "Blasto UI app descriptions");
 for (const [, id, english, spanish] of appDescriptions) {
   assert.equal(en["switcher." + id], english, "Blasto UI en " + id);
   assert.equal(es["switcher." + id], spanish, "Blasto UI es " + id);
@@ -93,20 +92,6 @@ for (const [lang, catalog] of [["en", en], ["es", es]]) {
   assert.ok(entries.length > 0, lang);
   for (const [, key, value] of entries) assert.equal(catalog[key], value, "lightbox.js " + lang + " " + key);
 }
-
-// Signup uses different keys. The unique English fallback identifies each catalog entry.
-const translations = new Map(Object.entries(en).map(([key, text]) => [text, es[key]]));
-assert.deepEqual(Object.keys(signup.es).sort(), Object.keys(signup.en).sort());
-for (const [key, value] of Object.entries(signup.es)) {
-  checkSpanish("signup.js " + key, value);
-  assert.equal(value, translations.get(signup.en[key]), "signup.js " + key);
-}
-// These two English fallbacks include Spanish even before the Worker translates them.
-const form = read("signup-form.blasto");
-assert.ok(form.includes('aria-label="' + en["signup.language"] + '"'));
-assert.ok(form.includes("<noscript>" + en["signup.noscript"] + "</noscript>"));
-assert.equal(en["signup.language"], es["signup.language"].split(" / ").reverse().join(" / "));
-assert.equal(en["signup.noscript"], es["signup.noscript"].split(/(?<=\.) /).reverse().join(" "));
 
 const root = new URL(".", import.meta.url);
 const files = readdirSync(root, { withFileTypes: true }).filter(entry => entry.isFile() && !entry.name.startsWith("test-")).map(entry => entry.name);
@@ -155,9 +140,10 @@ for (const text of ["Video length", "58s Pitch", "2m 46s Overview", "5m 01s Walk
   "Blasto Pulse: Finding Problems Worth Solving",
   "Command Center: Your Calm Chief of Staff",
   "Blasto Core & Blasto Node: The Engine & Your Worker Fleet",
-  "Admin, Blasto Stack Installer & Flexible Hosting",
+  "Blasto Stack Installer & Flexible Hosting",
   "Platforms, Localization & How to Join",
-  "See all videos", "Walkthroughs", "Start Here", "Build & Ship",
+  "These videos were made before Blasto became free. You no longer need the waitlist, invitation or Blasto Admin they mention.",
+  "Report a problem or ask for a feature", "See all videos", "Walkthroughs", "Start Here", "Build & Ship",
   "AI Teammates & Operations", "Infrastructure & Deployment"]) {
   assert.ok(known.has(text), "missing translation for " + text);
 }
@@ -191,7 +177,7 @@ assert.equal(formatRelativeTime(stamp, "es", Date.parse(stamp) + 86400000), "aye
 const updates = JSON.stringify([{ through: "2024-03-01T04:59:59Z", topic: "A", title: "T", summary: "S", pr: 1 }]);
 assert.equal(prepareUpdates(updates, "es")[0].label, formatDate(day, "es"));
 
-// Only the waitlist API negotiates, when a request names no language.
+// Only the closed APIs negotiate, when a request names no language.
 const request = (query, cookie, accept, path = "/blog/") => new Request("https://blasto.dev" + path + query,
   { headers: { cookie, "accept-language": accept } });
 assert.equal(requestLanguage(request("", "", "fr")).lang, "en");
@@ -213,12 +199,11 @@ for (const text of ['lang="es" dir="ltr"', 'aria-label="Principal">Inicio', es["
 assert.ok(page.includes(">19:30</time>"));
 assert.equal(page, spanishPage(html));
 assert.equal(spanishPage("<h3>The Last Table ↗</h3>"), "<h3>La última mesa ↗</h3>");
-const help = en["signup.help"].replaceAll("&", "&amp;");
-assert.ok(read("signup-success.blasto").includes(">" + help + "</p>"));
-assert.equal(spanishPage("<p>" + help + "</p>"), "<p>" + es["signup.help"] + "</p>");
-for (const [lang, catalog] of Object.entries({ en, es })) {
-  assert.ok(!Object.keys(catalog).some(key => key === "nav.docs" || key.startsWith("docs.")));
-  assert.equal(signup[lang].help, catalog["signup.help"]);
+const chapter = en["videos.chapter7"].replaceAll("&", "&amp;");
+assert.notEqual(chapter, en["videos.chapter7"]);
+assert.equal(spanishPage("<p>" + chapter + "</p>"), "<p>" + es["videos.chapter7"] + "</p>");
+for (const catalog of [en, es]) {
+  assert.ok(!Object.keys(catalog).some(key => key === "nav.docs" || /^(?:docs|signup|waitlist)\./.test(key)));
 }
 // The path is the language. A saved cookie or browser preference cannot change an English URL.
 for (const query of ["", "?lang=en", "?lang=xx"]) {
@@ -230,7 +215,7 @@ for (const query of ["", "?lang=en", "?lang=xx"]) {
 // Old ?lang= links move to the matching path and keep the rest of the query.
 const unreachable = { fetch: () => assert.fail("Redirects must not fetch an asset") };
 for (const [from, to] of [
-  ["/?lang=es", "/es/"], ["/vibe/?lang=es", "/es/vibe/"], ["/signup/?plan=pulse&lang=es-MX", "/es/signup/?plan=pulse"],
+  ["/?lang=es", "/es/"], ["/vibe/?lang=es", "/es/vibe/"], ["/pricing/?a=1&lang=es-MX", "/es/pricing/?a=1"],
   ["/es/?lang=en", "/"], ["/es/vibe/?lang=en&a=1", "/vibe/?a=1"], ["/es", "/es/"], ["/es?lang=es", "/es/"], ["/es?lang=en", "/"],
 ]) {
   const moved = await localizedAsset(new Request("https://blasto.dev" + from), unreachable);
@@ -243,6 +228,16 @@ for (const [from, to] of ["/app-quick", "/quick-desktop", "/quick"].flatMap(old 
   ["/es" + old + "/", "/es/app-forge/"], ["/es" + old, "/es/app-forge/"], ["/es" + old + "/?a=1", "/es/app-forge/?a=1"],
   [old + "/?lang=en", "/app-forge/"], ["/es" + old + "/?lang=es", "/es/app-forge/"],
   [old + "/?lang=es&a=1", "/es/app-forge/?a=1"], ["/es" + old + "/?lang=en", "/app-forge/"],
+])) {
+  const moved = await localizedAsset(new Request("https://blasto.dev" + from), unreachable);
+  assert.equal(moved.status, from.startsWith("/es/") === to.startsWith("/es/") ? 301 : 302, from);
+  assert.equal(moved.headers.get("location"), "https://blasto.dev" + to, from);
+}
+// The former signup pages lead to the free downloads. Their old query may hold a plan or a payment session, so it is dropped.
+for (const [from, to] of ["/signup", "/trial", "/signup/success", "/signup/cancel"].flatMap(old => [
+  [old + "/", "/download/"], [old, "/download/"], [old + "/?plan=pulse", "/download/"], [old + "/?session_id=cs_1&lang=en", "/download/"],
+  ["/es" + old + "/", "/es/download/"], ["/es" + old + "/?plan=pulse", "/es/download/"],
+  [old + "/?plan=pulse&lang=es", "/es/download/"], ["/es" + old + "/?lang=en", "/download/"],
 ])) {
   const moved = await localizedAsset(new Request("https://blasto.dev" + from), unreachable);
   assert.equal(moved.status, from.startsWith("/es/") === to.startsWith("/es/") ? 301 : 302, from);
@@ -266,7 +261,7 @@ for (const [from, to] of [["/es/vibe?a=1", "/es/vibe/?a=1"], ["/vibe?a=1", "/vib
 assert.equal((await localizedAsset(request("", "", "", "/estimate/"), assets)).headers.get("content-language"), "en");
 
 // Internal page links stay in Spanish. Files, APIs, fragments and other hosts do not move.
-for (const [from, to] of [["/", "/es/"], ["/#waitlist", "/es/#waitlist"], ["/signup/?plan=vibe", "/es/signup/?plan=vibe"],
+for (const [from, to] of [["/", "/es/"], ["/#vision", "/es/#vision"], ["/download/?a=1#install", "/es/download/?a=1#install"],
   ["/pricing/", "/es/pricing/"], ["https://blasto.dev", "https://blasto.dev/es/"], ["https://blasto.dev/blog/", "https://blasto.dev/es/blog/"]]) {
   assert.equal(localizedPage('<a class="x" href="' + from + '">', "/", "es"), '<a class="x" href="' + to + '">');
   assert.equal(localizedPage('<a class="x" href="' + from + '">', "/", "en"), '<a class="x" href="' + from + '">');
@@ -275,14 +270,14 @@ for (const same of ["/api/greeting", "/blasto.mp4", "/blasto-vision.pdf", "/upda
   "mailto:hi@example.org", "https://github.com/blastoinc", "https://videos.blasto.dev/other.mp4"]) {
   assert.equal(localizedPage('<a href="' + same + '">', "/", "es"), '<a href="' + same + '">');
 }
-for (const tag of ['<link rel="stylesheet" href="/styles.css">', '<script src="/waitlist.js"></script>', '<img src="/mark.svg">',
-  '<form method="post" action="/api/v1/waitlist">']) assert.equal(localizedPage(tag, "/", "es"), tag);
+for (const tag of ['<link rel="stylesheet" href="/styles.css">', '<script src="/nav.js"></script>', '<img src="/mark.svg">',
+  '<form method="get" action="/api/greeting">']) assert.equal(localizedPage(tag, "/", "es"), tag);
 
 const switcher = '<a lang="es" href="?lang=es">Español</a>';
 assert.ok(read("navigation.blasto").includes(switcher));
 assert.equal(localizedPage(switcher, "/vibe/", "en"), '<a lang="es" href="/es/vibe/">Español</a>');
-assert.equal(localizedPage(switcher, "/signup/", "es", "?plan=a&b=$&"),
-  '<a lang="en" href="/signup/?plan=a&amp;b=$&amp;">English</a>');
+assert.equal(localizedPage(switcher, "/pricing/", "es", "?plan=a&b=$&"),
+  '<a lang="en" href="/pricing/?plan=a&amp;b=$&amp;">English</a>');
 for (const [path, href] of [["//example.org/", "/es/example.org/"], ["/es///example.org/", "/example.org/"]]) {
   const hostile = await localizedAsset(request("", "", "", path),
     { fetch: () => new Response(switcher, { status: 404, headers: { "Content-Type": "text/html" } }) });
@@ -363,10 +358,3 @@ const original = await localizedAsset(request("", "", "en"), assets);
 assert.equal(original.headers.get("set-cookie"), null);
 assert.equal(await original.text(), html);
 console.log("Checked " + Object.keys(en).length + " bilingual messages, language paths and localized dates and times.");
-
-const navigation = read("navigation.blasto");
-for (const [key, fallback] of Object.entries(en)) {
-  if (!key.startsWith("waitlist.") || key === "waitlist.method") continue;
-  assert.ok(navigation.includes(">" + fallback + "<"), key);
-  assert.ok(spanishPage(navigation).includes(">" + es[key] + "<"), key);
-}

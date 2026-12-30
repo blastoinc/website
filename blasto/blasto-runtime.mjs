@@ -94,53 +94,30 @@ export function route(request) {
   return invoke("route", JSON.stringify({ path: pathname, method: request.method, extra: Boolean(search || request.body) }));
 }
 
-// Addresses of the services this Worker calls, from the operator settings.
-export function services(env) {
-  return decide("services", { admin: env.BLASTO_ADMIN_URL || "", api: env.ADMIN_API_URL || "",
-    key: Boolean(env.BLASTO_ADMIN_API_KEY) });
-}
-
 // Which JSON fields each operation reads. Blasto owns the lists.
 export const shapes = JSON.parse(invoke("shapes"));
 
-const normalize = {
-  trim: value => value.trim(),
-  lower: value => value.trim().toLowerCase(),
-  upper: value => value.trim().toUpperCase(),
-};
-function encode(value, as) {
-  if (as === "json") return "j" + JSON.stringify(value);
-  if (as === "time") {
-    const time = Date.parse(value);
-    return Number.isNaN(time) ? "z" : "n" + time;
-  }
+function encode(value) {
   if (value === null) return "z";
   if (Array.isArray(value)) return "a" + value.length;
   if (typeof value === "object") return "o" + Object.keys(value).length;
   if (typeof value !== "string") return typeof value === "number" ? "n" + value : "b" + value;
-  if (as === "size") return "n" + value.length;
   // Wasm text is UTF-8, which cannot hold a lone surrogate.
-  const text = normalize[as]?.(value) ?? value;
-  return text.isWellFormed() ? "s" + text : "w" + text.toWellFormed();
+  return value.isWellFormed() ? "s" + value : "w" + value.toWellFormed();
 }
 
 // Blasto reads JSON with fixed fields. Flatten untyped JSON into the fields named by
 // a shape, keyed by JSON Pointer. See blasto/facts.blasto. This applies no rules.
 export function facts(value, shape) {
   const found = [];
-  function visit(node, keys, path, as) {
+  function visit(node, keys, path) {
     if (node === undefined) return;
-    if (!keys.length) return found.push([path + (as ? "#" + as : ""), encode(node, as)]);
+    if (!keys.length) return found.push([path, encode(node)]);
     if (node === null || typeof node !== "object") return;
     const [key, ...rest] = keys;
-    for (const name of key === "*" ? Object.keys(node) : [key]) {
-      if (Object.hasOwn(node, name)) visit(node[name], rest, path + "/" + name.replaceAll("~", "~0").replaceAll("/", "~1"), as);
-    }
+    if (Object.hasOwn(node, key)) visit(node[key], rest, path + "/" + key);
   }
-  for (const field of shape) {
-    const [pointer, as] = field.split("#");
-    visit(value, pointer.split("/").slice(1), "", as);
-  }
+  for (const field of shape) visit(value, field.split("/").slice(1), "");
   // Oversized input arrives empty, so it fails the same checks as missing fields.
   const size = found.reduce((total, [path, text]) => total + path.length + text.length, 0);
   return { shards: size > 262144 ? [] : shards(found) };
@@ -152,5 +129,3 @@ export function shards(entries) {
   for (let i = 0; i < entries.length; i += 512) groups.push(Object.fromEntries(entries.slice(i, i + 512)));
   return groups;
 }
-
-export const headers = JSON.parse(invoke("headers"));

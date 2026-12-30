@@ -60,14 +60,6 @@ export function has_hidden(value: string): boolean {
     return has_code(value, true);
 }
 
-export function has_control(value: string): boolean {
-    const data = Bytes.fromString(value);
-    for (const byte of data) {
-        if (byte < 32) return true;
-    }
-    return false;
-}
-
 // Trim every space JavaScript trims, not only the ASCII ones.
 export function tidy(value: string): string {
     let result = value.trim();
@@ -96,12 +88,4 @@ export function digits(value: string): boolean {
 
 export function escape_html(value: string): string {
     return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-}
-
-export function trim_slashes(value: string): string {
-    let result = value;
-    while (result.endsWith("/")) {
-        result = result.stripSuffix("/");
-    }
-    return result;
 }

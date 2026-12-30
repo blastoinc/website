@@ -12,7 +12,7 @@ BlastoSpec files use the `.blastospec` extension by default. The checks also rea
 
 Each check is `off`, `warn` or `required`. With `warn`, findings are printed and the check passes. With `required`, it fails when it finds a gap. A check missing from the settings uses `warn`.
 
-This repository requires `coverage_check` and `require_spec`. A pull request that adds a route, command or screen must list it in a file under `spec/`. Worker routes and the Blasto Admin endpoints they call are in [routes.blastospec](../spec/routes.blastospec). The other three checks stay at `warn`.
+This repository requires `coverage_check` and `require_spec`. A pull request that adds a route, command or screen must list it in a file under `spec/`. Worker routes are in [routes.blastospec](../spec/routes.blastospec). The other three checks stay at `warn`.
 
 The workflow also runs `python3 scripts/test_blastospec_coverage.py`, which tests the scanner itself.
 
