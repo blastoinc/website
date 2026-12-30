@@ -19,7 +19,10 @@ body{margin:0;color:var(--ink);background:var(--blasto-canvas-gradient);font:400
 .wrap{width:min(1180px,100% - 2 * var(--gutter));margin-inline:auto}
 a{color:inherit;text-decoration:none}
 a:where(:not(.btn)):hover{color:var(--blasto-accent-hover)}
-p a,.textlink,.quickstart a,.guide-body section a,.actions>a:not(.btn){color:var(--blasto-accent-text)}
+p a,.product li a,.textlink,.quickstart a,.guide-body section a,.actions>a:not(.btn){color:var(--blasto-accent-text)}
+.product li a{text-decoration:underline;text-underline-offset:3px}
+#install,#apps{scroll-margin-top:90px}
+#apps{margin-block:65px 14px}
 :where(button){background:none;border:none;font:inherit;cursor:pointer;color:inherit}
 input,select,textarea{font:inherit;accent-color:var(--blasto-accent)}
 input:not([type=checkbox],[type=radio]),select,textarea{min-height:var(--blasto-control-h);padding:10px 12px;border:1px solid var(--blasto-line-strong);background:var(--surface);color:var(--ink)}
