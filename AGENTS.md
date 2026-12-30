@@ -25,7 +25,7 @@ is built or hosted. Docker and Cloudflare are named only where people choose how
 to install. Keep deployment.blasto and both catalogs aligned with
 spec/deployment.blastospec, which lists the terms to leave out. The open-source
 Blasto language may be discussed and linked anywhere. Say that the products are
-free. Do not call them open source. Keep Worker source map uploads disabled.
+free. /pricing/ names their MIT license. Keep Worker source map uploads disabled.
 Follow the compiled-only distribution invariant in spec/deployment.blastospec
 for every deploy. See [spec/README.md](spec/README.md) for the other rule files.
 

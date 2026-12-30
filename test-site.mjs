@@ -589,8 +589,8 @@ for (const lang of ["en", "es"]) {
   assert.doesNotMatch(os, /download|descarg|ubuntu/i);
   const pricing = localizedPage(mainContent("/pricing/"), "/pricing/", lang);
   for (const term of ['href="' + prefix + '/download/"',
-    ...(lang === "es" ? ["Blasto es gratis.", "Para equipos de cualquier tamaño.", "No hay una versión de pago.", "Un proveedor de IA", "en su cuenta de Cloudflare", "una base de datos alojada", "Sin seguimiento"]
-      : ["Blasto is free.", "For teams of every size.", "There is no paid version.", "An AI provider", "in your Cloudflare account", "a hosted database", "No tracking"])]) {
+    ...(lang === "es" ? ["Blasto es gratis.", "Para equipos de cualquier tamaño.", "No hay una versión de pago.", "con la licencia MIT", "Un proveedor de IA", "en su cuenta de Cloudflare", "una base de datos alojada", "Sin seguimiento"]
+      : ["Blasto is free.", "For teams of every size.", "There is no paid version.", "under the MIT license", "An AI provider", "in your Cloudflare account", "a hosted database", "No tracking"])]) {
     assert.ok(pricing.includes(term), term);
   }
   assert.doesNotMatch(pricing, /\d+ ?%|[$€]\s*\d|annual|anual|monthly|mensual|invoice|factura|enterprise|open.source|código abierto|\u2014/iu);

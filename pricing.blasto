@@ -10,6 +10,7 @@ function content(): string {
     <section class="block">
       <h2>What is free</h2>
       <p>Blasto Vibe, Blasto Bots, Blasto Pulse, Blasto Core, Blasto Node, Blasto Forge and Command Center. There is no paid version.</p>
+      <p>You may use, change and share them under the MIT license.</p>
     </section>
     <section class="block">
       <h2>What you may still pay others for</h2>
@@ -29,6 +30,7 @@ function content(): string {
 }
 
 test(content().includes("There is no paid version.") === true);
+test(content().includes("under the MIT license") === true);
 test(content().includes(`href="/download/"`) === true);
 test(content().includes("no analytics, no tracking cookies") === true);
 test(content().includes("/signup/") === false);

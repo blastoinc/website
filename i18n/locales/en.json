@@ -191,6 +191,7 @@
   "pricing.intro": "Every Blasto product is free, with everything included. You don’t need an account with us, a card or a trial.",
   "pricing.free.title": "What is free",
   "pricing.free.detail": "Blasto Vibe, Blasto Bots, Blasto Pulse, Blasto Core, Blasto Node, Blasto Forge and Command Center. There is no paid version.",
+  "pricing.free.license": "You may use, change and share them under the MIT license.",
   "pricing.others.title": "What you may still pay others for",
   "pricing.others.detail": "You run Blasto on your own computer, server or cloud account. Other companies set their own prices and bill you directly.",
   "pricing.others.ai": "An AI provider, when you use its models. You can also run models on your own computer.",

@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "operation": "website.deployment.copy.v1",
   "note": ["/", "/core/", "/node/"],
   "storage": ["/", "/core/", "/node/"],
@@ -20,7 +20,7 @@
     "Show an Add a machine entry point on /node/ with steps for the existing authenticated desktop connection. Link the updates until Node is listed as released in downloads.blastospec, then link /download/.",
     "Never ask customers to copy or paste a key or a node token. Never host or embed the installer GUI on the public website.",
     "Say that every Blasto product is free for teams of every size, with no account at Blasto, card or trial. On /pricing/, also say once that an AI provider, Cloudflare or a database company may charge the customer directly.",
-    "Do not call a Blasto product open source. Only the Blasto language, the SDKs, Blasto OS and the integrations are.",
+    "On /pricing/, say once that people may use, change and share the products under the MIT license. Lead with free everywhere else.",
     "Set no analytics, tracking cookies or third-party scripts. The Worker keeps no visitor data and calls no other service. /pricing/ states this in plain words.",
     "Disable Worker source map uploads. Publish no signing keys or source maps.",
     "Compiled-only distribution: deploy the Worker and browser assets as minified production output. Include no raw source, source maps, tests, specs or repository checkouts. A release must not ship if its artifact includes source files or source maps.",
