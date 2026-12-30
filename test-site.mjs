@@ -194,7 +194,7 @@ for (const lang of ["en", "es"]) {
   for (const [id] of snippets(body)) assert.ok(body.includes('data-copy="' + id + '"'));
 }
 const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
-assert.equal(deployment.version, 13);
+assert.equal(deployment.version, 14);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
 // Product pages say what Blasto does for customers, not how the platform is built.
 const platformTerm = new RegExp("(?<![\\p{L}\\p{N}])(?:" + deployment.platform_terms.map(term => term.replaceAll(".", "\\.")).join("|") +
