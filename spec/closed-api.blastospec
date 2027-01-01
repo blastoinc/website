@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "operation": "website.closed.api.v1",
+  "revision": 1,
+  "purpose": "Tell old pages, apps and services that signup, trials, billing and the waitlist have ended because Blasto is free.",
+  "routes": [
+    "POST /api/v1/waitlist",
+    "POST /api/waitlist",
+    "ANY /api/billing/*",
+    "ANY /api/signup/*",
+    "POST /api/webhooks/stripe"
+  ],
+  "answers": {
+    "waitlist": { "status": 410, "body": { "ok": false, "api_version": "1", "error": "WAITLIST_CLOSED", "locale": "en|es", "message": "api.closed" } },
+    "billing": { "status": 410, "body": { "ok": false, "api_version": "2026-12-01", "error": { "code": "billing_closed" }, "locale": "en|es", "message": "api.closed" } }
+  },
+  "pages": {
+    "from": ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"],
+    "to": "/download/"
+  },
+  "invariants": [
+    "Answer every method, including OPTIONS, with 410, Cache-Control: no-store and no cross-origin headers.",
+    "Take message from the api.closed catalog entry. Select the language with ?lang=, then the saved cookie, then Accept-Language, then English.",
+    "Never read the request body, call another service, store anything, set a cookie or write a log.",
+    "Ignore settings left over from billing, invites, Turnstile, Twilio and Blasto Admin. They never cause an error.",
+    "Send the former signup pages, in both languages, to /download/ in the same language. Drop the old query from the address, because it may hold a plan, an invite or a payment session.",
+    "Stripe events are no longer processed. Cancel live subscriptions in Stripe before deploying this version.",
+    "Provide English and formal Spanish copy."
+  ]
+}

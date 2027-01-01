@@ -23,7 +23,7 @@ function catalog(): string {
         `, film_card("start", "0:58", "Start Here", "58s Pitch", "A short introduction to Blasto Inc, from finding a problem to shipping a fix with people and AI teammates.", "https://videos.blasto.dev/blasto-inc-short-v4-20261225.jpg", "https://videos.blasto.dev/blasto-inc-short-v4-20261225.mp4", "https://videos.blasto.dev/blasto-inc-short-v4-20261225.vtt"), `
         `, film_card("start", "2:46", "Start Here", "2m 46s Overview", "A short overview of how Blasto Vibe, Blasto Bots, Blasto Pulse and Blasto Core work together.", "https://videos.blasto.dev/blasto-inc-medium-v4-20261225.jpg", "https://videos.blasto.dev/blasto-inc-medium-v4-20261225.mp4", "https://videos.blasto.dev/blasto-inc-medium-v4-20261225.vtt"), `
         `, film_card("start", "5:01", "Start Here", "5m 01s Walkthrough", "A five-minute tour of the product flow, from finding a problem through daily work with people and bots.", "https://videos.blasto.dev/blasto-inc-long-v4-20261225.jpg", "https://videos.blasto.dev/blasto-inc-long-v4-20261225.mp4", "https://videos.blasto.dev/blasto-inc-long-v4-20261225.vtt"), `
-        `, film_card("start", "12:09", "Start Here", "12m 09s Deep Dive", "The full walkthrough, including Command Center, Blasto Node, Blasto Admin and how to join.", "https://videos.blasto.dev/blasto-inc-extra-long-v4-20261225.jpg", "https://videos.blasto.dev/blasto-inc-extra-long-v4-20261225.mp4", "https://videos.blasto.dev/blasto-inc-extra-long-v4-20261225.vtt"), `
+        `, film_card("start", "12:09", "Start Here", "12m 09s Deep Dive", "The full walkthrough, including Command Center, Blasto Node and hosting.", "https://videos.blasto.dev/blasto-inc-extra-long-v4-20261225.jpg", "https://videos.blasto.dev/blasto-inc-extra-long-v4-20261225.mp4", "https://videos.blasto.dev/blasto-inc-extra-long-v4-20261225.vtt"), `
         </div>
       </div>
       <div class="film-catalog-group" data-topic="build">
@@ -44,11 +44,10 @@ function catalog(): string {
       </div>
       <div class="film-catalog-group" data-topic="infra">
         <h3>Infrastructure &amp; Deployment</h3>
-        <p>Install Blasto and manage access for your team.</p>
+        <p>Run Blasto and put your own computers to work.</p>
         <div class="film-catalog-grid">
         `, film_card("infra", "0:34", "Infrastructure & Deployment", "Blasto Core", "Choose the models you want, keep work safe and up to date, and step in when a decision needs you.", "https://videos.blasto.dev/blasto-product-core-v4-20261225.jpg", "https://videos.blasto.dev/blasto-product-core-v4-20261225.mp4", "https://videos.blasto.dev/blasto-product-core-v4-20261225.vtt"), `
         `, film_card("infra", "0:53", "Infrastructure & Deployment", "Blasto Node", "Works with Blasto Core. Run AI models or Blasto programs on your own computer and sign in through the browser.", "https://videos.blasto.dev/blasto-product-node-v4-20261225.jpg", "https://videos.blasto.dev/blasto-product-node-v4-20261225.mp4", "https://videos.blasto.dev/blasto-product-node-v4-20261225.vtt"), `
-        `, film_card("infra", "1:50", "Infrastructure & Deployment", "Blasto Admin, Stack Installer & Hosting", "Install Blasto with the Stack Installer, sign in through the browser and manage access from Blasto Admin.", "https://videos.blasto.dev/blasto-product-admin-v4-20261225.jpg", "https://videos.blasto.dev/blasto-product-admin-v4-20261225.mp4", "https://videos.blasto.dev/blasto-product-admin-v4-20261225.vtt"), `
         </div>
       </div>
       <p class="film-empty" hidden>Nothing matched that search. Try a broader word or show every topic.</p>
@@ -74,7 +73,7 @@ function content(): string {
     </section>
 `, film_library(film_chapters(), `
       <div class="actions">
-        <a class="btn btn-primary" href="/#waitlist">Request early access</a>
+        <a class="btn btn-primary" href="/download/">Download free</a>
       </div>`), catalog(), `
   </main>`].join("");
 }
@@ -93,8 +92,8 @@ test(content().includes(`data-start="670"`) === true);
 test(content().includes("12m 09s Deep Dive") === true);
 test(content().includes(`crossorigin="anonymous"`) === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-vibe-v4-20261225.mp4") === true);
-test(content().includes("https://videos.blasto.dev/blasto-product-admin-v4-20261225.mp4") === true);
-test(content().includes("manage access from Blasto Admin") === true);
+test(content().includes("blasto-product-admin") === false);
+test(content().includes("made before Blasto became free") === true);
 test(content().includes(`id="film-search"`) === true);
 test(content().includes("Infrastructure &amp; Deployment") === true);
 

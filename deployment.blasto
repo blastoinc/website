@@ -1,7 +1,8 @@
 export function install_note(): string {
     return `    <section class="product">
       <h2>Install Blasto your way</h2>
-      <p>Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest.</p>
+      <p>Blasto is free. Use the installer app, run it with Docker or put it in your own Cloudflare account.</p>
+      <div class="actions"><a class="btn btn-secondary" href="/download/#install">See the three ways to install</a></div>
     </section>`;
 }
 

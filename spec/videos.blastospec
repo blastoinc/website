@@ -11,7 +11,7 @@
     "Stream each MP4 from https://videos.blasto.dev/. Keep Short and Medium posters and English captions on this site. Load Long and Extra Long posters and English captions from https://videos.blasto.dev/.",
     "Give the player a captions track with srclang en and label English. Use click-to-play with preload none, controls and playsinline. Set crossorigin anonymous on the player so hosted caption tracks from videos.blasto.dev render.",
     "Open #short, #medium, #long or #extra-long, including the aliases #pitch, #overview, #walkthrough and #deep-dive, to select that tab and load its MP4, poster and captions. Matching is case-insensitive. Clicking a tab writes the canonical hash with history.replaceState. Listen for hashchange. On / and /es/, a recognized video hash scrolls to the player and respects prefers-reduced-motion.",
-    "Place a waitlist button under the homepage player.",
+    "Place a Download free button that opens /download/ under the homepage and /videos/ players. Under each length switcher, say that the videos were made before Blasto became free, until new cuts replace them.",
     "On /videos/, list the eight deep-dive chapters. Choosing a chapter seeks that timestamp and plays.",
     "Keep the length tabs keyboard accessible with tab roles. Localize the visible labels in English and formal Spanish.",
     "On /vibe/, /bots/, /pulse/, /core/, /node/ and the Command Center section on /, embed the matching product walkthrough with poster, MP4 and English captions from https://videos.blasto.dev/, preload metadata, controls, playsinline and crossorigin anonymous. Show a runtime badge, a section heading and a link to /videos/.",

@@ -1,6 +1,6 @@
 // The host flattens JSON into JSON Pointer paths before a call. Each value starts
 // with its kind: s text, w text the host had to repair, n number, b boolean,
-// z null, a array length, o object size and j raw JSON. A path that is not there
+// z null, a array length and o object size. A path that is not there
 // was not sent. Modules list the paths they read in the shapes operation.
 export interface Facts { shards: Map<string, string>[]; }
 
@@ -15,27 +15,10 @@ export function fact(facts: Facts, path: string): string {
     return "";
 }
 
-export function is_text(facts: Facts, path: string): boolean {
-    const value = fact(facts, path);
-    return value.startsWith("s") || value.startsWith("w");
-}
-
 export function text(facts: Facts, path: string): string {
     const value = fact(facts, path);
     if (value.startsWith("s")) return value.stripPrefix("s");
     return value.startsWith("w") ? value.stripPrefix("w") : "";
-}
-
-// Text or a number, for identifiers that upstream services may send either way.
-export function scalar(facts: Facts, path: string): string {
-    const value = fact(facts, path);
-    return value.startsWith("n") ? value.stripPrefix("n") : text(facts, path);
-}
-
-// Neither missing nor null.
-export function present(facts: Facts, path: string): boolean {
-    const value = fact(facts, path);
-    return value !== "" && value !== "z";
 }
 
 export function parse_whole(value: string, other: i64): i64 {
@@ -51,22 +34,9 @@ export function whole(facts: Facts, path: string, other: i64): i64 {
     return value.startsWith("n") ? parse_whole(value.stripPrefix("n"), other) : other;
 }
 
-export function is_list(facts: Facts, path: string): boolean {
-    return fact(facts, path).startsWith("a");
-}
-
 export function count(facts: Facts, path: string): i64 {
     const value = fact(facts, path);
     return value.startsWith("a") ? parse_whole(value.stripPrefix("a"), 0) : 0;
-}
-
-export function is_object(facts: Facts, path: string): boolean {
-    return fact(facts, path).startsWith("o");
-}
-
-export function raw_json(facts: Facts, path: string): string {
-    const value = fact(facts, path);
-    return value === "" ? "null" : value.stripPrefix("j");
 }
 
 export function pair(name: string, json: string): string {

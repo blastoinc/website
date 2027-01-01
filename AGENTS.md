@@ -16,38 +16,32 @@ Follow `CLAUDE.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, and `docs/SETUP.md`.
 
 ## Customer installation
 
-Customers install the whole stack with the separate installer in `blastoinc/stack-installer`, as a GUI or a CLI, on Cloudflare or on-premise. They sign in through the browser and need to know at most their domain. The installer handles licenses, keys and the database. Blasto Node installs compute and the AI worker, also as a GUI or a CLI. Never ask customers to paste keys, and never host the installer GUI on this website. Keep [docs/INSTALL.md](docs/INSTALL.md) in step with the installer. The website shows only the short note in deployment.blasto.
+Every Blasto product is free. People install it with the installer app in `blastoinc/stack-installer`, with Docker or in their own Cloudflare account. `/download/` shows the three ways, for people who are not developers first, and follows [spec/downloads.blastospec](spec/downloads.blastospec). Every download comes from GitHub Releases and every image from `ghcr.io/blastoinc`. Link the self-hosting guide in each repository instead of repeating its commands or settings. Never ask customers to paste keys, and never host the installer interface on this website. Keep [docs/INSTALL.md](docs/INSTALL.md) in step with the installer. Product pages show only the short note in deployment.blasto.
 
-## Deployment and licensing
+## Deployment copy
 
 Public pages describe what Blasto does for customers, never how the platform
-is built or hosted. Keep deployment.blasto and both catalogs aligned with
+is built or hosted. Docker and Cloudflare are named only where people choose how
+to install. Keep deployment.blasto and both catalogs aligned with
 spec/deployment.blastospec, which lists the terms to leave out. The open-source
-Blasto language may be discussed and linked anywhere. DEPLOYMENT.md lists the
-runtime checks for operators. Preserve strict
-Ed25519 license enforcement in all product runtimes. Never present
-`--no-worker` as a licensing exception. Keep Worker source map uploads
-disabled and signing keys outside the repository. Follow LICENSE.
+Blasto language may be discussed and linked anywhere. Say that the products are
+free. /pricing/ names their MIT license. Keep Worker source map uploads disabled.
 Follow the compiled-only distribution invariant in spec/deployment.blastospec
 for every deploy. See [spec/README.md](spec/README.md) for the other rule files.
 
-## Database
+## Free, without accounts or tracking
 
-`node setup.mjs` sets `BLASTO_DATABASE` to `hyperdrive` (MySQL, recommended) or `d1` in `wrangler.jsonc`. Keep both backends in `database.mjs` and both schemas under `migrations/` equivalent, and check them with `node test-database.mjs` in CI. Leave `BLASTO_DATABASE` unset for existing `BILLING_KV` installs. Keep `mysql2` out of `edge.mjs`.
+Every product is free for teams of every size. There is no signup, trial, checkout, invite or waitlist, and the website needs no other service. `/pricing/` says so, and says once that an AI provider, Cloudflare or a database company may charge the customer directly.
 
-## Invite-only access
+The former APIs answer 410 and the former signup pages lead to `/download/`. Follow [spec/closed-api.blastospec](spec/closed-api.blastospec). Never bring back a form that asks visitors for personal data.
 
-Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holders use `/signup/` with an optional plan query. Existing trial and Stripe routes remain available. Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries.
-
-Set the same `BLASTO_INVITE_SERVICE_SECRET` Worker secret on Admin and the website. Keep it out of client assets. For offline development or CI only, `BLASTO_INVITE_CODES` accepts a comma-separated allowlist instead of calling the invite service. It logs one warning per isolate and does not track uses. Leave it unset in production.
-
-The bilingual form posts JSON to `/api/v1/waitlist`. The Worker validates name and email, accepts optional company and use_case, and forwards the page language and source `website` to the same path on Admin. Set `ADMIN_API_URL` or `BLASTO_ADMIN_URL` in that order of precedence. The default is `https://admin.blasto.dev`. Admin owns pending requests and operator alerts. Forward without browser Origin or credentials and avoid automatic retries. Admin alerts once per normalized email until deletion.
+Add no analytics, tracking cookies or third-party scripts. The Worker logs, stores and forwards nothing. The only stored values are the visitor's own language and theme choices. `/pricing/#privacy` promises this, so change that text first if it ever stops being true. People follow new versions with `/updates/feed.xml` or GitHub Releases, and send problems and requests to https://github.com/blastoinc/bugs.
 
 ## Language Requirement (Blasto Only)
 All Cloudflare Worker application logic in this repository must stay written in the **Blasto programming language** (`.blasto` source files compiled to `program.wasm`). Do not rewrite or regress Worker business logic back into TypeScript or JavaScript; keep TypeScript/JavaScript strictly limited to the minimal Cloudflare Worker / WASI runtime bridge and build/test tooling.
 
-- **In Blasto:** routes, redirects, headers and cache policy, language negotiation and page translation, prices, promos, trials, signup and waitlist validation, email canonicalization, phone checks, Turnstile rules, invite answers, rate limits, every Stripe request (`blasto/stripe.blasto`), Twilio Lookup and Verify request shapes (`blasto/identity.blasto`), license requests, webhook decisions and license links, error codes and statuses, update rules, and blog post names, order, sizes, summaries and output checks (`blasto/posts.blasto`). Each area has a module in `blasto/`, imported by `blasto/main.blasto`.
-- **In JavaScript, I/O only:** `edge.mjs` (assets, bindings, `fetch`), `billing-api.mjs` (Stripe, Twilio and Admin `fetch`, WebCrypto HMAC and hashing, `request.cf`, per-isolate maps), `database.mjs` (storage), `turnstile.mjs` (Siteverify `fetch`), `i18n/site.mjs` and `i18n/datetime.mjs` (catalog loading and `Intl` labels), `updates.mjs` and `posts.mjs` (reading files), `blasto/blasto-runtime.mjs` (WASI bridge).
-- A shim gathers input, asks Blasto through `decide` or `invoke`, then performs the answer. A new price, limit, validation rule, status, error code or header value in a shim is a regression. Add it to a `.blasto` module with a `test(...)` in `blasto/main.blasto`. Reject any change that moves such a rule into TypeScript or JavaScript, even temporarily. When a host call fails, the shim passes on the missing result and Blasto chooses the error. Secrets stay in the shim and never cross into Blasto.
+- **In Blasto:** routes, redirects, headers and cache policy, language negotiation and page translation, the closed signup, billing and waitlist answers, error codes and statuses, update rules, and blog post names, order, sizes, summaries and output checks (`blasto/posts.blasto`). Each area has a module in `blasto/`, imported by `blasto/main.blasto`.
+- **In JavaScript, I/O only:** `edge.mjs` (assets, bindings, `request.cf` and the clock), `i18n/site.mjs` and `i18n/datetime.mjs` (catalog loading and `Intl` labels), `updates.mjs` and `posts.mjs` (reading files), `blasto/blasto-runtime.mjs` (WASI bridge).
+- A shim gathers input, asks Blasto through `decide` or `invoke`, then performs the answer. A new limit, validation rule, status, error code or header value in a shim is a regression. Add it to a `.blasto` module with a `test(...)` in `blasto/main.blasto`. Reject any change that moves such a rule into TypeScript or JavaScript, even temporarily. The Worker has no secrets and calls no other service.
 - `i18n/browser-languages.mjs`, `public/` and `demo-worker.js` run in the browser, not the Worker. `test-i18n.mjs` keeps the browser language rules equal to the Blasto ones.
-- After changing `blasto/`, run `node scripts/build-blasto.mjs --test-only` and `node scripts/build-blasto.mjs`, then commit the source with `generated/blasto/program.wasm` and `SHA256SUMS`. The `.blastospec` files in [spec/](spec/README.md) define the required behavior. Follow [signup-billing](spec/signup-billing.blastospec), [free-premium](spec/free-premium.blastospec), [waitlist](spec/waitlist.blastospec), [greeting](spec/greeting.blastospec), [i18n](spec/i18n.blastospec) and [deployment](spec/deployment.blastospec) for Worker changes.
+- After changing `blasto/`, run `node scripts/build-blasto.mjs --test-only` and `node scripts/build-blasto.mjs`, then commit the source with `generated/blasto/program.wasm` and `SHA256SUMS`. The `.blastospec` files in [spec/](spec/README.md) define the required behavior. Follow [routes](spec/routes.blastospec), [closed-api](spec/closed-api.blastospec), [greeting](spec/greeting.blastospec), [i18n](spec/i18n.blastospec) and [deployment](spec/deployment.blastospec) for Worker changes.

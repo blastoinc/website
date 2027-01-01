@@ -1,8 +1,8 @@
 {
   "version": 1,
   "operation": "website.downloads.v1",
-  "revision": 1,
-  "purpose": "One public page where customers download every Blasto desktop app.",
+  "revision": 2,
+  "purpose": "One public page with the three ways to install Blasto and every Blasto desktop app. All of it is free and comes from GitHub.",
   "routes": [
     "GET /download/",
     "GET /es/download/"
@@ -10,7 +10,12 @@
   "screens": [
     "download/index.html"
   ],
-  "address": "https://downloads.blasto.dev",
+  "address": "https://github.com/blastoinc/{app}/releases/latest/download/{file}",
+  "images": {
+    "registry": "ghcr.io/blastoinc",
+    "apps": ["core", "vibe", "bots", "pulse", "command-center"],
+    "guide": "https://github.com/blastoinc/{app}/blob/main/docs/self-hosting.md"
+  },
   "released": [
     "node-desktop"
   ],
@@ -68,10 +73,13 @@
     "fingerprint": "9C8D19614817C40F743A8D7D835B1722B6A5B59E"
   },
   "invariants": [
-    "Link only the names under /<app>/latest/ at the address. They stay the same for every version. Never link GitHub Releases, CI artifacts or dated build folders.",
-    "Show an app only after its Publish download run has finished. Then add it to released here and to releases.blasto in the same pull request, and run node verify-live.mjs after the deploy.",
-    "While no app is released, say that installers are not public yet, offer early access and leave the page out of the footer.",
-    "Once an app is released, link the page from the footer and from the app's product page. Keep the five-item main menu unchanged.",
+    "Link only the names listed here at the address. GitHub sends them to the latest release, so each release must carry these exact names, SHA256SUMS that covers them and SHA256SUMS.asc. Never link CI artifacts, a private bucket or another host.",
+    "Show an app only when its repository is public and its latest GitHub Release carries every listed name. Then add it to released here and to releases.blasto in the same pull request, and run node verify-live.mjs after the deploy.",
+    "Show three ways to install first: the installer app, Docker and Cloudflare. Until stack-installer is released, say that the installer app is not ready to download and link the updates.",
+    "Link the page from the footer and from every product page. Once an app is released, its product page also links straight to it. Keep the five-item main menu unchanged.",
+    "For Docker, name the image and link the self-hosting guide in the app's repository. Do not repeat commands or settings here, because the guide changes with each version.",
+    "Tell people how to get new versions without an email address: the app looks on GitHub when they ask, or they follow the updates feed or GitHub Releases. Problems and requests go to https://github.com/blastoinc/bugs.",
+    "verify-live.mjs follows the GitHub redirects of every released file and requires a final 200 from GitHub.",
     "Show the Linux release key fingerprint and serve the public key from blasto.dev, so customers can check a download against a second source.",
     "Never host or embed the installer interface on the website. The page only links to files.",
     "Provide English and formal Spanish copy."

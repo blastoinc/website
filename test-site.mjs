@@ -8,11 +8,10 @@ import { readPosts } from "./posts.mjs";
 import { localizedAsset, localizedPage, spanishPage } from "./i18n/site.mjs";
 import { formatDate } from "./i18n/datetime.mjs";
 import { prepareUpdates } from "./updates.mjs";
-import { copy as signup } from "./public/signup/signup.js";
 
 const pages = ["home", "pulse", "vibe", "bots", "core", "node", "app-forge", "os", "blasto", "pricing", "blog", "updates", "videos"];
 const paths = [...pages.map(name => name === "home" ? "/" : "/" + name + "/"), "/blasto/guide/"];
-for (const name of [...pages, "download", "guide", "intake", "signup", "trial", "signup-success", "signup-cancel", "post", "cloudflare", "contact", "videos", "missing"]) {
+for (const name of [...pages, "download", "guide", "intake", "post", "cloudflare", "contact", "videos", "missing"]) {
   execFileSync(compiler, ["test", name + ".blasto"], { cwd: root, stdio: "inherit" });
 }
 
@@ -35,7 +34,7 @@ for (const file of readdirSync(assets, { recursive: true })) {
 }
 const posts = readPosts(join(root, "blog/posts"));
 const updates = prepareUpdates(readFileSync(join(root, "updates.json"), "utf8"));
-for (const path of [...paths, "/download/", "/blasto/intake/", "/signup/", "/trial/", "/signup/success/", "/signup/cancel/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
+for (const path of [...paths, "/download/", "/blasto/intake/", "/blog/the-last-table/", "/contact/", "/cloudflare/", "/404.html",
   ...posts.map(p => "/blog/" + p.slug + "/"), ...updates.map(u => "/updates/" + u.day + "/")]) {
   assert.ok(html.has(path), "Missing page " + path);
 }
@@ -95,7 +94,14 @@ for (const [path, page] of html) {
     }
   }
   for (const link of paths) assert.ok(spanish.includes('<a href="/es' + link + '"'), path + " missing /es" + link);
-  assert.ok(spanish.includes('<a href="/es/#waitlist">') && spanish.includes('action="/api/v1/waitlist"') === page.includes('action="/api/v1/waitlist"'), path);
+  // Blasto is free. Signup, trials, billing and the waitlist have no page, form or link any more.
+  assert.ok(!html.has("/signup/") && !html.has("/trial/"));
+  assert.doesNotMatch(page + spanish, /\/signup\/|\/trial\/|#waitlist|\/api\/(?:v1\/waitlist|waitlist|billing|signup)|turnstile|admin\.blasto\.dev|downloads\.blasto\.dev|stripe\.com/i, path);
+  // No analytics or other third-party scripts, frames, styles or images.
+  for (const [, source] of (page + spanish).matchAll(/<(?:script|link rel="(?:stylesheet|preload)"|img|iframe|source|track|video)\b[^>]*?\s(?:src|href|poster)="([^"]+)"/g)) {
+    const { origin: host } = new URL(source, origin);
+    assert.ok([origin, "https://videos.blasto.dev"].includes(host), path + " loads " + source);
+  }
   // Every link to a page keeps Spanish visitors on /es/, except the switcher's English link.
   for (const [tag, href] of spanish.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>/g)) {
     const url = new URL(href, origin + "/es" + path);
@@ -136,8 +142,7 @@ for (const [path, page] of html) {
   assert.equal(page.split('<script src="/nav.js" defer></script>').length, 2, path);
   for (const [, href] of (english + spanish).matchAll(/\s(?:href|src|poster)="([^"]+)"/gi)) {
     const url = new URL(href, origin + path);
-    if (url.origin !== origin || url.pathname === "/api/greeting" || url.pathname.startsWith("/api/billing/") ||
-        url.pathname.startsWith("/api/signup/") || url.pathname === "/api/webhooks/stripe") continue;
+    if (url.origin !== origin || url.pathname === "/api/greeting") continue;
     assert.doesNotMatch(url.pathname, retired, path + " → " + href);
     const target = html.get(url.pathname.replace(/^\/es\//, "/"));
     const message = path + " → " + href;
@@ -189,7 +194,7 @@ for (const lang of ["en", "es"]) {
   for (const [id] of snippets(body)) assert.ok(body.includes('data-copy="' + id + '"'));
 }
 const deployment = JSON.parse(readFileSync(join(root, "spec/deployment.blastospec"), "utf8"));
-assert.equal(deployment.version, 12);
+assert.equal(deployment.version, 14);
 assert.equal(JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8")).upload_source_maps, false);
 // Product pages say what Blasto does for customers, not how the platform is built.
 const platformTerm = new RegExp("(?<![\\p{L}\\p{N}])(?:" + deployment.platform_terms.map(term => term.replaceAll(".", "\\.")).join("|") +
@@ -198,28 +203,29 @@ for (const [term, clean] of [["Install Docker Desktop first", "Install Blasto"],
   assert.match(term, platformTerm);
   assert.doesNotMatch(clean, platformTerm);
 }
-const installNote = /<section class="product">\s*<h2>(?:Install Blasto your way|Instale Blasto a su manera)<\/h2>\s*<p>([^<]+)<\/p>\s*<\/section>/g;
+const installNote = /<section class="product">\s*<h2>(?:Install Blasto your way|Instale Blasto a su manera)<\/h2>\s*<p>([^<]+)<\/p>\s*<div class="actions"><a class="btn btn-secondary" href="((?:\/es)?\/download\/#install)">[^<]+<\/a><\/div>\s*<\/section>/g;
+// Docker and Cloudflare appear only where people choose how to install.
+const installTerm = new RegExp("(?<![\\p{L}\\p{N}])(?:" + deployment.install_terms.join("|") + ")(?![\\p{L}\\p{N}])", "giu");
 const storageNote = /<section class="product">\s*<h2>(?:Keep files on your computer|Archivos en su equipo)<\/h2>\s*<p>([^<]+)<\/p>\s*<\/section>/g;
 for (const path of new Set([...deployment.products, ...deployment.note, ...deployment.storage, "/cloudflare/"])) {
   const content = mainContent(path);
-  for (const [lang, view] of [["en", content], ["es", spanishPage(content)]]) {
-    const text = view.replace(/<svg\b[\s\S]*?<\/svg>/g, "")
-      .replace(/<script src="https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js[^"]*"[^>]*><\/script>/g, "");
-    assert.doesNotMatch(text, platformTerm, path + " " + lang);
-    const notes = [...text.matchAll(installNote)].map(match => match[1]);
+  for (const [lang, view] of [["en", content], ["es", localizedPage(content, path, "es")]]) {
+    const text = view.replace(/<svg\b[\s\S]*?<\/svg>/g, "");
+    const rest = text.replace(installNote, "");
+    assert.doesNotMatch(deployment.install.includes(path) ? rest.replace(installTerm, "") : rest, platformTerm, path + " " + lang);
+    const notes = [...text.matchAll(installNote)].map(match => match.slice(1));
     assert.deepEqual(notes, !deployment.note.includes(path) ? [] : [lang === "en"
-      ? "Install Blasto wherever you want. Sign in with your browser and the installer takes care of the rest."
-      : "Instale Blasto donde usted quiera. Inicie sesión en el navegador y el instalador se encarga del resto."], path + " " + lang);
+      ? ["Blasto is free. Use the installer app, run it with Docker or put it in your own Cloudflare account.", "/download/#install"]
+      : ["Blasto es gratis. Use la aplicación de instalación, ejecútelo con Docker o póngalo en su propia cuenta de Cloudflare.", "/es/download/#install"]], path + " " + lang);
     const storage = [...text.matchAll(storageNote)].map(match => match[1]);
     assert.deepEqual(storage, !deployment.storage.includes(path) ? [] : [lang === "en"
       ? "Files can stay on your own computer out of the box, or be split out across optional storage computers with automatic load balancing."
       : "Los archivos pueden permanecer en su propio equipo desde el primer uso, o repartirse entre equipos de almacenamiento opcionales con distribución automática de la carga."], path + " " + lang);
-    if (path !== "/cloudflare/") assert.doesNotMatch(text, /Cloudflare/i, path + " " + lang);
+    if (path !== "/cloudflare/" && !deployment.install.includes(path)) assert.doesNotMatch(rest, /Cloudflare/i, path + " " + lang);
   }
 }
-assert.doesNotMatch(JSON.stringify(signup), platformTerm);
 for (const [path, page] of html) {
-  assert.doesNotMatch(page, /id="deployment"|#deployment|href="[^"]*\/command-center\//, path);
+  assert.doesNotMatch(page, /id="deployment"|#deployment|href="(?:\/es)?\/command-center\//, path);
   assert.doesNotMatch(page.match(/<footer\b[\s\S]*?<\/footer>/)[0], /\/cloudflare\//, path);
 }
 // The language demo and the open-source project stay public.
@@ -229,9 +235,15 @@ assert.ok(mainContent("/cloudflare/").includes('id="greet"'));
 const githubLinks = JSON.parse(readFileSync(join(root, "spec/github-links.blastospec"), "utf8"));
 const githubOrg = githubLinks.github_org;
 const githubDownload = /^https:\/\/github\.com\/blastoinc\/blasto\/releases\/download\/v\d+\.\d+\.\d+\/[\w.-]+$/;
+const downloads = JSON.parse(readFileSync(join(root, "spec/downloads.blastospec"), "utf8"));
+const downloadAddress = (app, file) => downloads.address.replace("{app}", app).replace("{file}", file);
+const guides = downloads.images.apps.map(app => downloads.images.guide.replace("{app}", app));
+const releaseFiles = Object.entries(downloads.apps).flatMap(([app, files]) => [...files, "SHA256SUMS", "SHA256SUMS.asc"].map(file => downloadAddress(app, file)));
 function assertGithubPageLinks(text, label) {
+  const page = label.replace(/^\/es\//, "/");
   for (const href of [...text.matchAll(/href="(https:\/\/github\.com\/[^"]+)"/g)].map(match => match[1])) {
-    assert.ok(href === githubOrg || githubDownload.test(href), label + " " + href);
+    assert.ok(href === githubOrg || href === githubLinks.requests || githubDownload.test(href) ||
+      (page === "/download/" && [githubLinks.installer_guide, ...guides, ...releaseFiles].includes(href)), label + " " + href);
   }
   for (const href of [...text.matchAll(/\]\((https:\/\/github\.com\/[^)]+)\)/g)].map(match => match[1])) {
     assert.equal(href, githubOrg, label + " " + href);
@@ -240,6 +252,7 @@ function assertGithubPageLinks(text, label) {
 assert.equal(githubOrg, "https://github.com/blastoinc");
 for (const [path, page] of html) {
   assert.ok(page.includes('href="' + githubOrg + '"'), path);
+  assert.ok(page.match(/<footer\b[\s\S]*?<\/footer>/)[0].includes('href="' + githubLinks.requests + '"'), path);
   assertGithubPageLinks(page, path);
   const spanishPath = path === "/404.html" ? "/es/404.html" : "/es" + path;
   assertGithubPageLinks(localizedPage(page, path, "es"), spanishPath);
@@ -250,24 +263,38 @@ assert.ok(readFileSync(join(assets, "llms.txt"), "utf8").includes("](" + githubO
 assert.ok(readFileSync(join(assets, "blasto/guide.md"), "utf8").includes("](" + githubOrg + ")"));
 
 // The download page shows only released apps. The preview shows every app, so its links are checked early.
-const downloads = JSON.parse(readFileSync(join(root, "spec/downloads.blastospec"), "utf8"));
 const preview = execFileSync(compiler, ["run", "download.blasto", "--", "preview"], { cwd: root, encoding: "utf8" })
   .match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
-const downloadLinks = page => [...page.matchAll(/href="(https:\/\/downloads\.blasto\.dev\/[^"]+)"/g)].map(match => match[1]);
+const downloadLinks = page => [...page.matchAll(/href="(https:\/\/github\.com\/blastoinc\/[\w-]+\/releases\/latest\/download\/[^"]+)"/g)].map(match => match[1]);
 const expectedLinks = apps => apps.flatMap(app => [...downloads.apps[app], "SHA256SUMS", "SHA256SUMS.asc"]
-  .map(file => downloads.address + "/" + app + "/latest/" + file)).sort();
+  .map(file => downloadAddress(app, file))).sort();
 assert.deepEqual(downloadLinks(preview).sort(), expectedLinks(Object.keys(downloads.apps)));
 assert.deepEqual(downloadLinks(mainContent("/download/")).sort(), expectedLinks(downloads.released));
 for (const view of [preview, spanishPage(preview)]) {
-  assert.doesNotMatch(view, platformTerm);
+  assert.doesNotMatch(view.replace(installTerm, ""), platformTerm);
   assert.equal(view.match(/<code>([0-9A-F ]+)<\/code>/)[1].replaceAll(" ", ""), downloads.release_key.fingerprint);
 }
 for (const [key, text] of Object.entries(JSON.parse(readFileSync(join(root, "i18n/locales/es.json"), "utf8")))) {
   if (key.startsWith("download.") && !/^download\.(?:button|meta|summary|soon\.)/.test(key)) assert.ok(spanishPage(preview).includes(text), key);
 }
 for (const [path, page] of html) {
-  const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)[0];
-  assert.equal(footer.includes('href="/download/"'), downloads.released.length > 0, path);
+  assert.ok(page.match(/<footer\b[\s\S]*?<\/footer>/)[0].includes('href="/download/"'), path);
+}
+// Three ways to install, for people who are not developers first.
+for (const [lang, view] of [["en", mainContent("/download/")], ["es", localizedPage(mainContent("/download/"), "/download/", "es")]]) {
+  const titles = [...view.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]);
+  assert.deepEqual(titles, lang === "en" ? ["Installer app", "Docker", "Cloudflare"] : ["Aplicación de instalación", "Docker", "Cloudflare"]);
+  assert.ok(view.includes('id="install"') && view.indexOf('id="install"') < view.indexOf('id="apps"'));
+  for (const [index, app] of downloads.images.apps.entries()) {
+    assert.ok(view.includes('href="' + guides[index] + '"') && view.includes("<code>" + downloads.images.registry + "/" + app + "</code>"), app);
+  }
+  assert.equal(view.includes('href="#stack-installer"'), downloads.released.includes("stack-installer"), lang);
+  assert.ok(view.includes('href="/updates/feed.xml"') && view.includes('href="' + githubLinks.requests + '"'), lang);
+}
+// The main button on every product page leads to the free downloads.
+for (const path of ["/", "/pulse/", "/vibe/", "/bots/", "/core/", "/node/", "/app-forge/", "/pricing/", "/videos/"]) {
+  assert.match(mainContent(path), /<a class="btn btn-(?:primary|secondary)" href="\/download\/">Download free<\/a>/, path);
+  assert.match(localizedPage(mainContent(path), path, "es"), /href="\/es\/download\/">Descargar gratis<\/a>/, path);
 }
 for (const [path, app] of [["/vibe/", "vibe-desktop"], ["/bots/", "bots-desktop"], ["/pulse/", "pulse-desktop"],
   ["/app-forge/", "forge-desktop"], ["/node/", "node-desktop"]]) {
@@ -280,7 +307,7 @@ assert.ok(coreContent.includes("<small>Works with Blasto Core</small>"));
 assert.ok(spanishPage(coreContent).includes("<small>Funciona con Blasto Core</small>"));
 assert.doesNotMatch(html.get("/node/"), /href="\/docs/);
 const nodeContent = mainContent("/node/");
-for (const href of ["/core/", "/#waitlist", "/signup/?plan=complete", "/pricing/"]) {
+for (const href of ["/core/", "/download/", "/pricing/"]) {
   assert.ok(nodeContent.includes('href="' + href + '"'), href);
 }
 
@@ -496,19 +523,24 @@ function filmHarness({ pathname = "/", hash = "", reduceMotion = false, chapters
   click.player.pause();
   click.tabs[0].keydown("ArrowRight");
   assert.deepEqual(click.player.plays[2], [click.tabs[1].dataset.src, 0]);
-  const other = filmHarness({ hash: "#waitlist" });
+  const other = filmHarness({ hash: "#vision" });
   assert.equal(other.tabs[0].getAttribute("aria-selected"), "true");
-  assert.equal(other.location.hash, "#waitlist");
+  assert.equal(other.location.hash, "#vision");
   assert.equal(other.library.scrolled, null);
 }
 assert.ok(html.get("/").indexOf("<video") < html.get("/").indexOf("<h1>"), "The promo leads the homepage");
-assert.ok(html.get("/").indexOf('href="#waitlist"') > html.get("/").indexOf("<video"), "The waitlist button follows the homepage player");
+assert.ok(html.get("/").indexOf('class="btn btn-primary" href="/download/"') > html.get("/").indexOf("<video"), "The download button follows the homepage player");
 const videosPage = html.get("/videos/");
+for (const path of ["/", "/videos/"]) {
+  assert.ok(mainContent(path).includes("These videos were made before Blasto became free."), path);
+  assert.ok(spanishPage(mainContent(path)).includes("Estos vídeos se hicieron antes de que Blasto fuera gratis."), path);
+}
+assert.ok(!videosPage.includes("blasto-product-admin"));
 assert.equal((videosPage.match(/data-start="/g) ?? []).length, 8);
 for (const start of ["0", "80", "183", "290", "386", "472", "560", "670"]) {
   assert.ok(videosPage.includes('data-start="' + start + '"'), start);
 }
-assert.equal((videosPage.match(/class="film-card"/g) ?? []).length, 11);
+assert.equal((videosPage.match(/class="film-card"/g) ?? []).length, 10);
 assert.ok(videosPage.includes('id="film-search"'));
 assert.ok(videosPage.includes('id="film-modal"'));
 assert.ok(videosPage.includes('id="film-modal-player"'));
@@ -518,7 +550,7 @@ for (const topic of ["all", "start", "build", "operations", "infra"]) {
 for (const file of [
   "blasto-product-vibe-v4-20261225", "blasto-product-bots-v4-20261225", "blasto-product-pulse-v4-20261225",
   "blasto-product-command-center-v4-20261225", "blasto-product-core-v4-20261225",
-  "blasto-product-node-v4-20261225", "blasto-product-admin-v4-20261225"
+  "blasto-product-node-v4-20261225"
 ]) {
   assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".mp4"), file);
   assert.ok(videosPage.includes("https://videos.blasto.dev/" + file + ".jpg"), file);
@@ -540,7 +572,7 @@ for (const lang of ["en", "es"]) {
   const prefix = lang === "es" ? "/es" : "";
   const forge = localizedPage(mainContent("/app-forge/"), "/app-forge/", lang);
   for (const term of ["/blasto-forge-desktop.png", "Blasto Core", "Windows x64", "Linux x64", "SHA-256",
-    'href="' + prefix + '/#waitlist"', 'href="' + prefix + '/core/"',
+    'href="' + prefix + '/download/"', 'href="' + prefix + '/core/"',
     ...(lang === "es" ? ["Blasto Forge", "herramienta de línea de comandos", "vista previa del proyecto en directo", "firma de código", "Inicie sesión con Blasto Core"]
       : ["Blasto Forge", "CLI tool", "live project preview", "code signing", "Sign in with Blasto Core", "Mac Apple silicon"])]) {
     assert.ok(forge.includes(term), term);
@@ -549,20 +581,19 @@ for (const lang of ["en", "es"]) {
   assert.doesNotMatch(forge, /Quick|\u2014/u);
   const os = localizedPage(mainContent("/os/"), "/os/", lang);
   for (const term of ["Debian 13 (Trixie)", "Btrfs", "LXQt", "256 MiB", "768 MiB", "3 GiB", "6 GiB",
-    "https://github.com/blastoinc", 'href="' + prefix + '/#waitlist"',
+    "https://github.com/blastoinc", 'href="' + prefix + '/updates/"',
     ...(lang === "es" ? ["Blasto OS. Próximamente.", "objetivos de diseño", "sin telemetría", "kernel anterior"]
       : ["Blasto OS. Coming soon.", "design targets", "no telemetry", "previous known-good kernel"])]) {
     assert.ok(os.includes(term), term);
   }
   assert.doesNotMatch(os, /download|descarg|ubuntu/i);
   const pricing = localizedPage(mainContent("/pricing/"), "/pricing/", lang);
-  for (const term of ['href="' + prefix + '/#waitlist"', 'href="' + prefix + '/signup/"',
-    ...(lang === "es" ? ["prueba de 14 días solo por invitación", "Anunciaremos los precios completos próximamente", "Los precios de Node también llegarán pronto", "Iniciar prueba gratuita de 14 días"]
-      : ["invite-only 14-day trial", "We will announce full pricing soon", "Pricing for Node is coming soon too", "Start 14-day free trial"])]) {
+  for (const term of ['href="' + prefix + '/download/"',
+    ...(lang === "es" ? ["Blasto es gratis.", "Para equipos de cualquier tamaño.", "No hay una versión de pago.", "con la licencia MIT", "Un proveedor de IA", "en su cuenta de Cloudflare", "una base de datos alojada", "Sin seguimiento"]
+      : ["Blasto is free.", "For teams of every size.", "There is no paid version.", "under the MIT license", "An AI provider", "in your Cloudflare account", "a hosted database", "No tracking"])]) {
     assert.ok(pricing.includes(term), term);
   }
-  // Prices are not public yet, so the page must not promise savings, billing terms or a free Node.
-  assert.doesNotMatch(pricing, /\d+ ?%|annual|anual|monthly|mensual|invoice|factura|Subscribe via Stripe|Suscribirse con Stripe|free Node|Node gratis|\u2014/iu);
+  assert.doesNotMatch(pricing, /\d+ ?%|[$€]\s*\d|annual|anual|monthly|mensual|invoice|factura|enterprise|open.source|código abierto|\u2014/iu);
 }
 
 // Keep discovery, building, operations and the upcoming OS in order.
@@ -581,31 +612,13 @@ for (const suffix of ["", "-es"]) {
   assert.doesNotMatch(readFileSync(join(root, "public/videos/blasto-node" + suffix + "-20261222.vtt"), "utf8"), /\btokens?\b/i);
 }
 
-for (const path of ["/signup/", "/trial/", "/signup/success/", "/signup/cancel/"]) {
-  const page = html.get(path);
-  assert.match(page, /<script type="module" src="\/signup\/signup\.js"><\/script>/);
-  if (path === "/signup/" || path === "/trial/") {
-    assert.ok(page.includes('class="cf-turnstile"'), path);
-    assert.ok(page.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"), path);
-  }
-  if (path === "/signup/" || path === "/trial/") {
-    assert.ok(page.includes("Start 14-day free trial"), path);
-    assert.doesNotMatch(page, /Subscribe via Stripe|Add a card now and subscribe after the trial/);
-  }
-  assert.ok(page.includes('href="/signup/signup.css"'));
-  assert.doesNotMatch(page, /<style\b|\s(?:style|on\w+)\s*=|<script\b(?![^>]*\bsrc=)/i);
-}
 console.log("Checked " + html.size + " pages and their internal links.");
 
-for (const path of ["/", "/contact/"]) {
-  const content = mainContent(path);
-  assert.ok(content.includes('id="waitlist"'));
-  assert.ok(content.includes('action="/api/v1/waitlist"'));
-  assert.ok(content.includes('src="/waitlist.js"'));
-  assert.ok(content.includes('class="cf-turnstile"'));
-  assert.ok(content.includes('data-action="waitlist"'));
-  assert.ok(content.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"));
-  for (const field of ["name", "email", "company", "use_case"]) {
-    assert.ok(content.includes('name="' + field + '"'));
-  }
-}
+// The browser may load only this site's own code and the videos. The privacy text on /pricing/ relies on it.
+const policy = readFileSync(join(assets, "_headers"), "utf8").match(/^\/\*\n\s+Content-Security-Policy: (.+)$/m)[1];
+for (const rule of ["default-src 'none'", "script-src 'self'", "connect-src 'self'"]) assert.ok(policy.split("; ").includes(rule), rule);
+assert.deepEqual([...new Set(policy.match(/https?:\/\/[^\s;]+/g))], ["https://videos.blasto.dev"]);
+assert.ok(!policy.includes("frame-src"));
+assert.ok(mainContent("/pricing/").includes("no analytics, no tracking cookies and no scripts from other companies"));
+assert.ok(mainContent("/contact/").includes('class="btn btn-primary" href="' + githubLinks.requests + '"'));
+assert.doesNotMatch(mainContent("/contact/"), /<form\b|<input\b/);

@@ -12,9 +12,7 @@ assert.equal(config.name, service);
 assert.deepEqual(config.routes, [{ pattern: hostname, custom_domain: true }]);
 assert.equal(config.workers_dev, false);
 assert.equal(config.preview_urls, false);
-const database = config.vars?.BLASTO_DATABASE;
-assert.ok([undefined, "hyperdrive", "d1"].includes(database), "Choose a database with node setup.mjs.");
-assert.equal(config.main, database === "hyperdrive" ? "hyperdrive/index.mjs" : "edge.mjs");
+assert.equal(config.main, "edge.mjs");
 assert.deepEqual(config.assets, {
   directory: "./public", binding: "ASSETS",
   run_worker_first: true, not_found_handling: "404-page",

@@ -14,7 +14,7 @@
     "Say that visitors can compile and download executables for Windows x64, Mac Apple silicon and Linux x64, with Blasto Inc code signing support and SHA-256 verification.",
     "Say that visitors sign in with Blasto Core and choose an AI model, or leave the choice on Auto.",
     "Link the page from Products, the footer, the homepage product listing and llms.txt.",
-    "Keep platform architecture terms off the page. Do not claim Blasto Node is free or included for free.",
+    "Keep platform architecture terms off the page. Say that Blasto Forge and every other Blasto product is free, and link /download/.",
     "Avoid em dashes in English and Spanish copy."
   ]
 }

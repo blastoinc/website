@@ -1,5 +1,3 @@
-import { any_released } from "./releases.blasto";
-
 export function menu_link(current: string, section: string, path: string, label: string): string {
     const active = current === section ? ` aria-current="page"` : "";
     const title = section === "node" ? ` title="Works with Blasto Core"` : "";
@@ -57,7 +55,7 @@ export function footer_menu(): string {
         menu_link(current, "blasto", "/blasto/", "Blasto"),
         menu_link(current, "guide", "/blasto/guide/", "Language Guide"),
         menu_link(current, "intake", "/blasto/intake/", "Bugs and features"),
-        any_released() ? menu_link(current, "download", "/download/", "Download") : "",
+        menu_link(current, "download", "/download/", "Download"),
         menu_link(current, "pricing", "/pricing/", "Pricing"),
         menu_link(current, "blog", "/blog/", "Blog"),
         menu_link(current, "updates", "/updates/", "Updates"),
@@ -116,8 +114,7 @@ export function site_footer(): string {
       <a class="wordmark" href="/">Blasto Inc</a>
       `, footer_menu(), `
     </div>
-    <a href="/#waitlist">Request early access</a>
-    <a href="/signup/">Have an invite code? Sign up</a>
+    <a href="https://github.com/blastoinc/bugs">Report a problem or ask for a feature</a>
     <a href="/contact/">Contact</a>
     <a href="https://github.com/blastoinc">GitHub</a>
     <div class="footer-preferences">
@@ -140,7 +137,6 @@ export function page_start(current: string, path: string, title: string, summary
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
   <link rel="canonical" href="https://blasto.dev`, html.escape(path), `">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  `, current === "signup" ? `<link rel="stylesheet" href="/signup/signup.css"><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=blastoTurnstileReady" async defer></script><script type="module" src="/signup/signup.js"></script>` : "", `
   `, current === "home" || current === "videos" ? `<script src="/videos.js" defer></script>` : "", `
   <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml">
 </head>
@@ -186,7 +182,7 @@ export function film_chapters(): string {
           <li><button type="button" data-start="290"><span>04:50</span> Blasto Pulse: Finding Problems Worth Solving</button></li>
           <li><button type="button" data-start="386"><span>06:26</span> Command Center: Your Calm Chief of Staff</button></li>
           <li><button type="button" data-start="472"><span>07:52</span> Blasto Core &amp; Blasto Node: The Engine &amp; Your Worker Fleet</button></li>
-          <li><button type="button" data-start="560"><span>09:20</span> Admin, Blasto Stack Installer &amp; Flexible Hosting</button></li>
+          <li><button type="button" data-start="560"><span>09:20</span> Blasto Stack Installer &amp; Flexible Hosting</button></li>
           <li><button type="button" data-start="670"><span>11:10</span> Platforms, Localization &amp; How to Join</button></li>
         </ol>
       </div>`;
@@ -203,6 +199,7 @@ export function film_library(chapters: string, cta: string): string {
       <figure class="film" role="tabpanel" id="film-panel" aria-labelledby="tab-short">
         `, video_player("blasto-inc-short-v4-20261225", "58s Pitch", "en"), `
       </figure>
+      <p class="film-note">These videos were made before Blasto became free. You no longer need the waitlist, invitation or Blasto Admin they mention.</p>
 `, chapters, cta, `
     </div>
 `].join("");
@@ -241,30 +238,4 @@ export function film_card(topic: string, runtime: string, category: string, titl
 // The Worker also swaps these English captures for the -es files.
 export function screenshot(name: string, width: string, height: string, alt: string, caption: string): string {
     return [`<figure><img src="/screenshots/`, html.escape(name), `-en.webp" width="`, width, `" height="`, height, `" loading="lazy" alt="`, html.escape(alt), `"><figcaption>`, html.escape(caption), `</figcaption></figure>`].join("");
-}
-
-export function waitlist(): string {
-    return `<section id="waitlist" class="card" aria-labelledby="waitlist-title">
-      <h2 id="waitlist-title">Join the waitlist</h2>
-      <p>Access is by invitation only. Join the waitlist to request an invitation.</p>
-      <form method="post" action="/api/v1/waitlist">
-        <label class="field">Name<input name="name" autocomplete="name" required></label>
-        <label class="field">Email<input type="email" name="email" autocomplete="email" required></label>
-        <label class="field">Company (optional)<input name="company" autocomplete="organization"></label>
-        <label class="field">Use case (optional)<textarea name="use_case" rows="3"></textarea></label>
-        <div class="cf-turnstile" data-sitekey="" data-action="waitlist"></div>
-        <button class="btn btn-primary" type="submit" disabled>Request early access</button>
-        <noscript>Enable JavaScript to join the waitlist.</noscript>
-        <div role="status" aria-live="polite">
-          <p hidden data-state="loading">Sending your request...</p>
-          <p hidden data-state="success">You are on the waitlist. We have received your request for an invitation.</p>
-          <p hidden data-state="invalid">Check your name and email address.</p>
-          <p hidden data-state="challenge">Complete the bot check and try again.</p>
-          <p hidden data-state="unavailable">Bot protection is unavailable right now.</p>
-          <p hidden data-state="error">We could not confirm your request. Check your connection and try again.</p>
-        </div>
-      </form>
-    </section>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=blastoTurnstileReady" async defer></script>
-    <script type="module" src="/waitlist.js"></script>`;
 }

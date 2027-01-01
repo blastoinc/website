@@ -20,20 +20,21 @@ export function spanishPage(html) {
 
 // Render the built English HTML for one language. The path has no /es prefix.
 // Live verification uses the same function to predict the deployed bytes.
-export function localizedPage(html, path, lang, search = "", siteKey = "") {
+export function localizedPage(html, path, lang, search = "") {
   const spanish = lang === "es";
   const page = { html: spanish ? formatPublicationTimes(html, "es") : html, path, lang, search,
-    site_key: siteKey, english_label: es["nav.english"], spanish_label: en["nav.spanish"] };
+    english_label: es["nav.english"], spanish_label: en["nav.spanish"] };
   return invoke("localize", '{"page":' + withLexicon(page, spanish ? lexicon() : noWords) + "}");
 }
 
 // The path alone selects the language. Every /es/ page renders the English
 // asset at the same path without the prefix.
-export async function localizedAsset(request, assets, env = {}) {
+export async function localizedAsset(request, assets) {
   const url = new URL(request.url);
-  const { lang, path, redirect, status } = decide("page", { path: url.pathname, selected: url.searchParams.get("lang") ?? "" });
+  const { lang, path, redirect, status, search } = decide("page", { path: url.pathname, selected: url.searchParams.get("lang") ?? "" });
   if (redirect) {
-    url.searchParams.delete("lang");
+    if (search) url.searchParams.delete("lang");
+    else url.search = "";
     url.pathname = redirect;
     return Response.redirect(url.href, status);
   }
@@ -61,7 +62,6 @@ export async function localizedAsset(request, assets, env = {}) {
   for (const [key, value] of Object.entries(policy.set)) headers.set(key, value);
   for (const key of policy.remove) headers.delete(key);
   url.searchParams.delete("lang");
-  const siteKey = typeof env.TURNSTILE_SITE_KEY === "string" ? env.TURNSTILE_SITE_KEY : "";
-  const body = response.body && localizedPage(await response.text(), path, lang, url.search, siteKey);
+  const body = response.body && localizedPage(await response.text(), path, lang, url.search);
   return new Response(body, { status: response.status, headers });
 }

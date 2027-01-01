@@ -1,9 +1,13 @@
 import { page_start, site_footer } from "./navigation.blasto";
 import { download_button, released } from "./releases.blasto";
 
-// Every name under latest/ stays the same for each new version.
+// Every GitHub Release carries these names, so the link stays the same for each new version.
+function latest(app: string, name: string): string {
+    return ["https://github.com/blastoinc/", app, "/releases/latest/download/", name].join("");
+}
+
 function file(app: string, name: string, label: string): string {
-    return [`<a class="btn btn-secondary" href="https://downloads.blasto.dev/`, html.escape(app), "/latest/", html.escape(name), `">`, html.escape(label), "</a>"].join("");
+    return [`<a class="btn btn-secondary" href="`, html.escape(latest(app, name)), `">`, html.escape(label), "</a>"].join("");
 }
 
 function installer(app: string, name: string, title: string, detail: string, intel: boolean, all: boolean): string {
@@ -14,7 +18,7 @@ function installer(app: string, name: string, title: string, detail: string, int
         file(app, [name, "-windows-x64.exe"].join(""), "Windows"),
         file(app, [name, "-linux-x64.deb"].join(""), "Debian or Ubuntu"),
         file(app, [name, "-linux-x64.AppImage"].join(""), "Other Linux (AppImage)"),
-        `<a href="https://downloads.blasto.dev/`, html.escape(app), `/latest/SHA256SUMS">Checksums</a><a href="https://downloads.blasto.dev/`, html.escape(app), `/latest/SHA256SUMS.asc">Checksum signature</a></div></section>
+        `<a href="`, html.escape(latest(app, "SHA256SUMS")), `">Checksums</a><a href="`, html.escape(latest(app, "SHA256SUMS.asc")), `">Checksum signature</a></div></section>
 `].join("");
 }
 
@@ -30,24 +34,48 @@ function installers(all: boolean): string {
     ].join("");
 }
 
+// One container image. Its guide on GitHub holds the commands and settings.
+function image(repo: string, title: string): string {
+    return [`<li><a href="https://github.com/blastoinc/`, html.escape(repo), `/blob/main/docs/self-hosting.md">`, html.escape(title), `</a> <code>ghcr.io/blastoinc/`, html.escape(repo), "</code></li>"].join("");
+}
+
+function ways(installer_ready: boolean): string {
+    return [`    <h2 id="install">Three ways to install</h2>
+    <div class="products">
+      <section class="product"><small>Easiest</small><h3>Installer app</h3>
+        <p>Open the app and follow the steps. It sets up Blasto on your computer, your server or your Cloudflare account, and creates the passwords and keys for you.</p>
+        `, installer_ready ? `<div class="actions"><a class="btn btn-secondary" href="#stack-installer">Get the installer app</a></div>`
+            : `<p>The installer app is not ready to download yet.</p><div class="actions"><a class="btn btn-secondary" href="/updates/">Follow the updates</a></div>`, `
+      </section>
+      <section class="product"><small>For your own server</small><h3>Docker</h3>
+        <p>Run Blasto on any computer or server that has Docker. Open the guide for each app to see the steps.</p>
+        <ul>`,
+        image("core", "Blasto Core"),
+        image("vibe", "Blasto Vibe"),
+        image("bots", "Blasto Bots"),
+        image("pulse", "Blasto Pulse"),
+        image("command-center", "Command Center"), `</ul>
+      </section>
+      <section class="product"><small>In the cloud</small><h3>Cloudflare</h3>
+        <p>Run Blasto in your own Cloudflare account, with no server to look after. The installer app does this for you too. Developers can start with the guide on GitHub.</p>
+        <div class="actions"><a class="btn btn-secondary" href="https://github.com/blastoinc/stack-installer">Read the installer guide</a></div>
+      </section>
+    </div>
+`].join("");
+}
+
 // The site build passes "public". Tests pass "preview" to check every app before it is public.
 function content(all: boolean): string {
-    const list = installers(all);
-    if (list === "") return `    <section class="intro">
-      <div class="eyebrow"><i></i>Mac · Windows · Linux</div>
-      <h1>Desktop apps are on the way.</h1>
-      <p>The first installers are not public yet. Request early access to get started with Blasto.</p>
-      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/contact/">Contact</a></div>
-    </section>
-  </main>`;
     return [`    <section class="intro">
       <div class="eyebrow"><i></i>Mac · Windows · Linux</div>
-      <h1>Download Blasto for your computer</h1>
-      <p>Choose an app and your type of computer. When you open the app, enter the Blasto address of your company and sign in.</p>
-      <p>Not sure which Mac you have? Open the Apple menu and choose About This Mac. If the chip name starts with Apple, choose Apple chip.</p>
+      <h1>Download Blasto free</h1>
+      <p>Blasto is free for every team. You don’t need an account with us, a card or a trial.</p>
     </section>
+`, ways(all || released("stack-installer")), `    <h2 id="apps">Desktop apps</h2>
+    <p>Choose an app and your type of computer. When you open the app, enter the Blasto address of your company and sign in.</p>
+    <p>Not sure which Mac you have? Open the Apple menu and choose About This Mac. If the chip name starts with Apple, choose Apple chip.</p>
     <div class="products">
-`, list, `    </div>
+`, installers(all), `    </div>
     <section class="block">
       <h2>Check a download on Linux</h2>
       <p>Mac and Windows check the publisher for you. On Linux, download the checksums and their signature next to the installer, then run these commands in that folder.</p>
@@ -59,21 +87,33 @@ sha256sum --check --ignore-missing SHA256SUMS</code></pre>
       <p>The fingerprint must match this one:</p>
       <p><code>9C8D 1961 4817 C40F 743A  8D7D 835B 1722 B6A5 B59E</code></p>
     </section>
+    <section class="block" id="updates">
+      <h2>Get new versions</h2>
+      <p>Blasto apps look on GitHub for a new version when you ask them to. You can also follow our updates or the releases on GitHub, without giving an email address.</p>
+      <div class="actions"><a class="btn btn-secondary" href="/updates/feed.xml">Updates feed (RSS)</a><a href="https://github.com/blastoinc">Releases on GitHub</a></div>
+      <p>Is something broken or missing? Tell us on GitHub and we will look at it.</p>
+      <div class="actions"><a class="btn btn-secondary" href="https://github.com/blastoinc/bugs">Open the request page</a></div>
+    </section>
   </main>`].join("");
 }
 
 test(download_button("vibe-desktop", false) === "");
 test(download_button("vibe-desktop", true).includes(`href="/download/#vibe-desktop"`) === true);
 test(released("missing") === false);
-test(content(true).includes("https://downloads.blasto.dev/vibe-desktop/latest/Blasto-Vibe-Desktop-mac-arm64.dmg") === true);
-test(content(true).includes("https://downloads.blasto.dev/node-desktop/latest/Blasto-Node-linux-x64.deb") === true);
+test(content(true).includes("https://github.com/blastoinc/vibe-desktop/releases/latest/download/Blasto-Vibe-Desktop-mac-arm64.dmg") === true);
+test(content(true).includes("https://github.com/blastoinc/node-desktop/releases/latest/download/Blasto-Node-linux-x64.deb") === true);
 test(content(true).includes("Command-Center-mac-x64.dmg") === false);
 test(content(true).includes("Blasto-Forge-Desktop-mac-x64.dmg") === false);
 test(content(true).includes(`id="stack-installer"`) === true);
-test(content(true).includes("not public yet") === false);
+test(content(true).includes("not ready to download yet") === false);
+test(ways(false).includes("not ready to download yet") === true);
+test(ways(false).includes("#stack-installer") === false);
+test(content(false).includes(`<code>ghcr.io/blastoinc/command-center</code>`) === true);
+test(content(false).includes("https://github.com/blastoinc/core/blob/main/docs/self-hosting.md") === true);
+test(content(false).includes("Blasto is free for every team.") === true);
 
 function main(view: string): void {
-    console.log(page_start("download", "/download/", "Download · Blasto Inc", "Download the Blasto desktop apps for Mac, Windows and Linux."));
+    console.log(page_start("download", "/download/", "Download · Blasto Inc", "Download Blasto free. Install it with an app, with Docker or in your own Cloudflare account."));
     console.log(content(view === "preview"));
     console.log(site_footer());
 }

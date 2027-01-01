@@ -11,13 +11,11 @@ The Worker logic lives in the `blasto/` modules, with `blasto/main.blasto` as th
 ```sh
 node scripts/build-blasto.mjs --check
 node test-i18n.mjs
-node test-signup.mjs
-node test-turnstile.mjs
 npx --yes wrangler@4.176.0 deploy --dry-run --config wrangler.jsonc
 npx --yes wrangler@4.176.0 dev --local
 ```
 
-Try `/api/billing/plans` or `/api/greeting` on the local server. Build the site below for HTML and browser demos. Hyperdrive also needs `npm ci --ignore-scripts --prefix hyperdrive`.
+Try `/api/greeting` on the local server. Build the site below for HTML and browser demos.
 
 To change Worker policy, use Blasto 0.8.0 with the Rust WASI target installed. The script uses `BLASTO_BIN` when set, otherwise `blasto` on PATH.
 
@@ -39,8 +37,6 @@ Use Node 24, Git and Rust 1.88.0 with rustup. Run these commands from the site r
 export RUSTUP_TOOLCHAIN=1.88.0
 node build-edge.mjs
 node test-edge.mjs
-node test-signup.mjs
-node test-turnstile.mjs
 node build-demos.mjs
 node test-demos.mjs
 node build-site.mjs
@@ -57,26 +53,15 @@ Preview with `npx --yes wrangler@4.176.0 dev --local`. Check the four-length vid
 
 Pushes and pull requests run the same checks in GitHub Actions. Keep authored assets in `public/` and commit the Blasto sources for generated pages.
 
-## Self-service billing
+## Free products
 
-Start a no-card 14-day trial at `/trial/` or `/signup/`. Checkout returns to `/signup/success/` or `/signup/cancel/`. See [Stripe signup](docs/STRIPE_SIGNUP.md) for the billing, signup and webhook APIs, preview modes and production configuration.
-
-Run `node setup.mjs` to choose where billing records live. It recommends Hyperdrive with MySQL and also supports D1. See [Database](docs/SETUP.md#database).
+Every Blasto product is free, so the site has no signup, billing or waitlist. The old API paths answer 410 and the old pages lead to `/download/`. See [the contract](spec/closed-api.blastospec). The site sets no analytics or tracking cookies and the Worker stores nothing about visitors.
 
 ## Where Blasto runs
 
-Customers install the whole stack on Cloudflare or on-premise with the separate
-stack installer. They sign in through the browser and need to know at most their
-domain. See the [customer install guide](docs/INSTALL.md),
-[deployment options](DEPLOYMENT.md#product-deployment-options) and the
-[BlastoSpec v9 contract](spec/deployment.blastospec). All three product
-paths require strict Ed25519 license verification. This private website is
-covered by the [commercial license](LICENSE).
-
-## Invite-only access
-
-Link early access requests to `/#waitlist` or `/contact/#waitlist`. Invite holders use `/signup/` with an optional plan query. Existing trial and Stripe routes remain available. Both signup endpoints require `invite_code` or `inviteCode`. The Worker redeems before trial provisioning and validates before Checkout, including mock sessions. Signed Checkout fulfillment requires successful redemption before provisioning and records it by subscription for retries.
-
-Set the same `BLASTO_INVITE_SERVICE_SECRET` Worker secret on Admin and the website. Keep it out of client assets. For offline development or CI only, `BLASTO_INVITE_CODES` accepts a comma-separated allowlist instead of calling the invite service. It logs one warning per isolate and does not track uses. Leave it unset in production.
-
-The bilingual form posts JSON to `/api/v1/waitlist`. The Worker validates name and email, accepts optional company and use_case, requires a Turnstile token, and forwards the page language and source `website` to the same path on Admin. Set `ADMIN_API_URL` or `BLASTO_ADMIN_URL` in that order of precedence. The default is `https://admin.blasto.dev`. Admin owns pending requests and operator alerts. Forward without browser Origin or credentials and avoid automatic retries. Admin alerts once per normalized email until deletion.
+People install Blasto with the installer app, with Docker or in their own
+Cloudflare account. See the [customer install guide](docs/INSTALL.md),
+[deployment options](DEPLOYMENT.md#product-deployment-options), the
+[deployment contract](spec/deployment.blastospec) and the
+[download contract](spec/downloads.blastospec). See [LICENSE](LICENSE) for the
+terms of this website.

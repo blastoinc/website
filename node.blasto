@@ -2,13 +2,13 @@ import { install_note, storage_note } from "./deployment.blasto";
 import { page_start, site_footer, product_film } from "./navigation.blasto";
 import { released } from "./releases.blasto";
 
-// Until the installer is public, people ask their Blasto contact for it.
+// Until the installer is public, people can follow the updates.
 function get_node(live: boolean): string {
     if (live) return `      <p>Already have Blasto Core? Download Blasto Node on the computer you want to add.</p>
       <div class="actions"><a class="btn btn-primary" href="/download/#node-desktop">Download Blasto Node</a></div>
 `;
-    return `      <p>Already have Blasto Core? Get the approved desktop installer for your computer from your Blasto contact. Public installer downloads are not available yet.</p>
-      <div class="actions"><a class="btn btn-primary" href="/contact/">Request the Node installer</a></div>
+    return `      <p>Already have Blasto Core? The desktop installer for Blasto Node is not public yet. Follow the updates to hear when it is.</p>
+      <div class="actions"><a class="btn btn-primary" href="/updates/">Follow the updates</a></div>
 `;
 }
 
@@ -20,8 +20,7 @@ function content(): string {
         <p>Blasto Node works with Blasto Core. Put your own computer to work for your team from the desktop app or the command line.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#add-machine">Add a machine</a>
-          <a href="/#waitlist">Request early access</a>
-          <a class="btn btn-secondary" href="/signup/?plan=complete">Have an invite code? Sign up</a>
+          <a class="btn btn-secondary" href="/download/">Download free</a>
           <a href="/core/">Explore Blasto Core</a>
         </div>
       </div>
@@ -102,7 +101,7 @@ function content(): string {
     <section class="product">
       <h2>Help inside the app</h2>
       <p>Open the setup guides or ask the Help Assistant powered by Blasto Core. Both are available in English and Spanish right in Blasto Node.</p>
-      <div class="actions"><a class="btn btn-secondary" href="/pricing/">Learn about 14-day trials</a></div>
+      <div class="actions"><a class="btn btn-secondary" href="/pricing/">What it costs</a></div>
     </section>
 `, storage_note(), `
 `, install_note(), `
@@ -117,12 +116,12 @@ test(content().includes("an empty folder or one that is not a git repository") =
 test(content().includes("Results are not written into that folder") === true);
 test(content().includes("Worker Auto-Updates panel") === true);
 test(content().includes("Auto-heal stops problem updates") === true);
-test(content().includes("/signup/?plan=complete") === true);
+test(content().includes(`href="/download/"`) === true);
 test(content().includes(`href="#add-machine"`) === true);
 test(content().includes(`id="add-machine"`) === true);
-test(get_node(false).includes("Request the Node installer") === true);
+test(get_node(false).includes("not public yet") === true);
 test(get_node(true).includes(`href="/download/#node-desktop"`) === true);
-test(get_node(true).includes("not available yet") === false);
+test(get_node(true).includes("not public yet") === false);
 test(content().includes("https://videos.blasto.dev/blasto-product-node-v4-20261225.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-product-node-v4-20261225.vtt") === true);
 test(content().includes(`preload="metadata"`) === true);

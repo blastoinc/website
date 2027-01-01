@@ -44,10 +44,10 @@ try {
   await visitor.waitForURL(origin + video.replace("#medium", "#long"));
   assert.equal(await visitor.evaluate(() => localStorage.getItem("blasto.lang_preference")), "en");
   await visitor.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-  await visitor.goto(origin + "/signup/?plan=pulse");
+  await visitor.goto(origin + "/download/?from=pulse");
   assert.equal(await visitor.locator("html").getAttribute("lang"), "en", "The cookie must override browser detection");
-  await visitor.locator("#language").selectOption("es");
-  await visitor.waitForURL(origin + "/es/signup/?plan=pulse");
+  await visitor.locator('footer a[lang="es"]').click();
+  await visitor.waitForURL(origin + "/es/download/?from=pulse");
   assert.equal(await visitor.evaluate(() => localStorage.getItem("blasto.lang_preference")), "es");
   await spanishBrowser.close();
 
@@ -112,40 +112,6 @@ try {
   await page.waitForURL(origin + "/es/pricing/");
   await page.locator('footer a[lang="en"]').click();
   await page.waitForURL(origin + "/pricing/");
-
-  // Submit twice while the first request is in flight. No real form data leaves the browser.
-  await page.goto(origin + "/es/contact/");
-  await resize(320);
-  const form = page.locator("#waitlist form");
-  const submit = form.locator("button");
-  await form.locator("[name=name]").fill("Ana");
-  await form.locator("[name=email]").fill("ana@example.test");
-  await submit.click();
-  assert.equal(await submit.getAttribute("data-state"), "error");
-  assert.ok(await form.locator('[data-state="challenge"]').isVisible());
-  await form.evaluate(element => {
-    const token = document.createElement("input");
-    token.name = "cf-turnstile-response";
-    token.type = "hidden";
-    token.value = "test-only";
-    element.append(token);
-  });
-  let calls = 0;
-  const hold = Promise.withResolvers();
-  await page.route("**/api/v1/waitlist", async route => {
-    calls++;
-    assert.equal(route.request().postDataJSON().language, "es");
-    await hold.promise;
-    await route.fulfill({ json: { ok: true, data: { request: { status: "pending" } } } });
-  });
-  await submit.click();
-  await form.evaluate(element => element.requestSubmit());
-  assert.ok(await submit.isDisabled());
-  assert.equal(await submit.getAttribute("aria-busy"), "true");
-  hold.resolve();
-  await form.locator('[role=status] [data-state="success"]').waitFor();
-  assert.ok(await submit.isDisabled());
-  assert.equal(calls, 1);
 
   // The language link and theme track have opaque backgrounds. A transparent
   // button or the system subtitle inherits the surface behind its text.
@@ -219,7 +185,7 @@ try {
     console.log(lang, colorScheme, pages.length, "pages checked at six widths.");
   }
   assert.deepEqual(errors, []);
-  console.log("Checked language detection and switching, theme persistence, responsive navigation, feedback and overflow.");
+  console.log("Checked language detection and switching, theme persistence, responsive navigation and overflow.");
 } finally {
   await browser.close();
 }

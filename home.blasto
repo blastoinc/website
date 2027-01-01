@@ -1,19 +1,18 @@
 import { install_note, storage_note } from "./deployment.blasto";
-import { page_start, site_footer, card, screenshot, waitlist, film_library, product_film } from "./navigation.blasto";
+import { page_start, site_footer, card, screenshot, film_library, product_film } from "./navigation.blasto";
 
 function content(): string {
     return [`    <section class="hero film-first">
 `, film_library("", `
       <div class="actions">
-        <a class="btn btn-primary" href="#waitlist">Request early access</a>
+        <a class="btn btn-primary" href="/download/">Download free</a>
       </div>`), `
       <div>
         <div class="eyebrow"><i></i> Blasto Inc</div>
         <h1>You stay in control<br><em>of everything you build and run.</em></h1>
         <p>Blasto helps you build software that keeps your business rules, from the first idea to the computer it runs on.</p>
         <div class="actions">
-          <a class="btn btn-secondary" href="/signup/">Have an invite code? Sign up</a>
-          <a href="/pricing/">Learn about 14-day trials</a>
+          <a href="/pricing/">What it costs</a>
         </div>
       </div>
     </section>
@@ -80,12 +79,11 @@ function content(): string {
     </section>
 `, storage_note(), `
 `, install_note(), `
-`, waitlist(), `
   </main>`].join("");
 }
 
 test(content().includes("/blasto/#projects") === true);
-test(content().includes("/api/v1/waitlist") === true);
+test(content().includes(`<a class="btn btn-primary" href="/download/">Download free</a>`) === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-short-v4-20261225.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-extra-long-v4-20261225.mp4") === true);
 test(content().includes("https://videos.blasto.dev/blasto-inc-long-v4-20261225.jpg") === true);

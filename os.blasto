@@ -54,15 +54,15 @@ function content(): string {
     </section>
     <section class="block">
       <h2>Get notified</h2>
-      <p>Mention Blasto OS when you join the waitlist.</p>
-      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Join the waitlist</a></div>
+      <p>News about Blasto OS appears in our daily updates. You don’t need to give an email address.</p>
+      <div class="actions"><a class="btn btn-primary" href="/updates/">Follow the updates</a></div>
     </section>
   </main>`;
 }
 
 test(content().includes("Debian 13 (Trixie)") === true);
 test(content().includes("previous known-good kernel") === true);
-test(content().includes("/#waitlist") === true);
+test(content().includes(`href="/updates/"`) === true);
 test(content().includes(`href="https://github.com/blastoinc"`) === true);
 test(content().includes("https://github.com/blastoinc/os") === false);
 

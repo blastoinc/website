@@ -6,7 +6,7 @@ function content(): string {
       <div class="eyebrow"><i></i>Blasto Bots</div>
       <h1>Work alongside <em>your bots.</em></h1>
       <p>Keep private tasks in a personal space. Invite people and bots to a shared space for work that needs a second pair of eyes.</p>
-      <div class="actions"><a class="btn btn-primary" href="/#waitlist">Request early access</a><a class="btn btn-secondary" href="/signup/?plan=bots">Have an invite code? Sign up</a>`, download_button("bots-desktop", released("bots-desktop")), `<a href="/pricing/">Learn about 14-day trials</a></div>
+      <div class="actions"><a class="btn btn-primary" href="/download/">Download free</a>`, download_button("bots-desktop", released("bots-desktop")), `<a href="/pricing/">What it costs</a></div>
       <p>For setup instructions, open Help &amp; Docs in the app.</p>
     </section>
 `, product_film("blasto-product-bots-v4-20261225", "See Blasto Bots in action", "1:46", "Blasto Bots walkthrough"), `
